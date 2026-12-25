@@ -55,7 +55,7 @@ describe('alma CLI connection errors', () => {
         expect(stderr).toContain('Is Alma running');
     });
 
-    it('`alma status` tells a blocked connection apart too', async () => {
+    it('`astra-app status` tells a blocked connection apart too', async () => {
         const { code, stdout } = await runCli(['status'], { ALMA_API_URL: 'http://127.0.0.1:24001' }, ['--import', epermFetch]);
         expect(code).toBe(1);
         expect(stdout).toContain('EPERM');

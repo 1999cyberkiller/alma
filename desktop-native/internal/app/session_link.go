@@ -1,7 +1,7 @@
 package app
 
 // A conversation's link, as Codex copies a thread's deep link (X:
-// @Xezn_w): Copy Link in a thread's menu puts alma://thread/<id> on the
+// @Xezn_w): Copy Link in a thread's menu puts astra-app://thread/<id> on the
 // clipboard. Opened from anywhere (a browser, a note, a chat), the link
 // brings Alma forward on that conversation (menusDeliverLink); pasted on
 // its own into a composer, it goes in as the conversation's reference, the
@@ -13,8 +13,12 @@ import (
 	"strings"
 )
 
-// sessionLink is a conversation's link.
+// sessionLink is a conversation's link, for the system to open Astra with.
 func sessionLink(id string) string { return astraScheme + "://thread/" + a1EncodeSegment(id) }
+
+// sessionRef is the conversation as a reference inside a message, which the
+// server and the phone apps read by alma:// alone (astra_links.go).
+func sessionRef(id string) string { return "alma://thread/" + a1EncodeSegment(id) }
 
 // sessionLinkParse reads alma://thread/<id> or
 // alma://thread/<id>/message/<slot>: the conversation and the message.
@@ -69,7 +73,7 @@ func (a *App) sessionLinkPaste(key, text string) bool {
 	if t == nil {
 		return false
 	}
-	uri := sessionLink(id)
+	uri := sessionRef(id)
 	if slot != "" {
 		uri += "/message/" + a1EncodeSegment(slot)
 	}

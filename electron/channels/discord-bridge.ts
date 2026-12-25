@@ -625,10 +625,10 @@ export class DiscordBridge {
                 // Check tool invocation args (bash command containing selfie)
                 const args = part.toolInvocation?.args || part.args || {};
                 const command = args.command || args.input || '';
-                if (/alma\s+selfie/i.test(command)) return true;
+                if (/(?:alma|astra-app)\s+selfie/i.test(command)) return true;
                 // Check tool result text for selfie indicators
                 const result = typeof part.result === 'string' ? part.result : part.text || '';
-                if (/alma\s+selfie/i.test(result)) return true;
+                if (/(?:alma|astra-app)\s+selfie/i.test(result)) return true;
             }
         } catch {
             // ignore
@@ -1573,7 +1573,7 @@ export class DiscordBridge {
                     for (const tp of toolParts) {
                         const cmd = tp.input?.command || '';
                         // Match: alma discord send <channelId> "message" or alma discord dm <userId> "message"
-                        const m = cmd.match(/alma\s+discord\s+(?:send|dm)\s+\S+\s+"([^"]+)"/);
+                        const m = cmd.match(/(?:alma|astra-app)\s+discord\s+(?:send|dm)\s+\S+\s+"([^"]+)"/);
                         if (m) sentViaTool.add(m[1]);
                     }
                     if (sentViaTool.size > 0) {
@@ -2131,7 +2131,7 @@ export class DiscordBridge {
                 voiceSentByTool = ((msg.parts || []) as any[]).some((p: any) => {
                     if (!p.input?.command) return false;
                     const cmd = p.input.command as string;
-                    return cmd.includes('alma tts') || cmd.includes('alma msg voice') || (cmd.includes('astra-app send') && /\.(wav|ogg|mp3|opus)/.test(cmd));
+                    return /\b(?:alma|astra-app) tts/.test(cmd) || /\b(?:alma|astra-app) msg voice/.test(cmd) || (/\b(?:alma|astra-app) send/.test(cmd) && /\.(wav|ogg|mp3|opus)/.test(cmd));
                 });
                 if (voiceSentByTool) {
                     debugLog('[DiscordBridge] AI already sent voice via Bash tool call, marking voiceSentByTool');

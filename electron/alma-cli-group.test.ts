@@ -7,7 +7,7 @@ import path from 'node:path';
 const run = promisify(execFile);
 const almaBin = path.resolve('bin/alma');
 
-describe('alma thread group & herdr group CLI', () => {
+describe('astra-app thread group & herdr group CLI', () => {
     let server: Server;
     let base = '';
     const calls: Array<{ method: string; url: string; body: unknown }> = [];
@@ -153,7 +153,7 @@ describe('alma thread group & herdr group CLI', () => {
         expect(threads.t_cap.metadata.threadGroup).toEqual({ id: 'grp_mu', name: 'Mu Docs' });
     });
 
-    it('inherits caller group on alma thread spawn unless --no-group is passed', async () => {
+    it('inherits caller group on astra-app thread spawn unless --no-group is passed', async () => {
         const inherited = await cli(['thread', 'spawn', 'Worker A', 'Do work'], { ALMA_THREAD_ID: 't_cap' });
         const idA = inherited.stdout.trim();
         expect(threads[idA].metadata.threadGroup).toEqual({ id: 'grp_mu', name: 'Mu Docs' });

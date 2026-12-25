@@ -3051,7 +3051,7 @@
             "envOff": "注入：オフ",
             "saved": "保存しました",
             "deleted": "削除しました",
-            "cliHint": "CLI：alma secret set <NAME>（値は stdin から）· alma secret list · alma secret rm <NAME>"
+            "cliHint": "CLI：astra-app secret set <NAME>（値は stdin から）· astra-app secret list · astra-app secret rm <NAME>"
         },
         "imageGen": {
             "title": "画像生成",
@@ -3067,7 +3067,7 @@
             "customKey": "API キー",
             "customModel": "モデル ID",
             "customAdd": "追加",
-            "description": "画像生成スキル（alma image generate / edit）が使うモデル。Gemini と OpenAI 互換プロバイダー（GPT Image・DALL·E…）に対応。会話で別のモデルを指定しない限り、ここで選んだモデルがそのまま使われます。「自動」は有効化済みのモデルから Alma が選びます。",
+            "description": "画像生成スキル（astra-app image generate / edit）が使うモデル。Gemini と OpenAI 互換プロバイダー（GPT Image・DALL·E…）に対応。会話で別のモデルを指定しない限り、ここで選んだモデルがそのまま使われます。「自動」は有効化済みのモデルから Alma が選びます。",
             "aspectRatio": "アスペクト比",
             "aspectRatioDescription": "生成画像のデフォルトの縦横比。入力欄からも変更できます。"
         },
@@ -4947,7 +4947,7 @@
         "tools": "ツール",
         "models": "モデル",
         "agents": "エージェント",
-        "configHint": "変更: alma project config set <id> --json '{…}'（ユーザーのシェル）",
+        "configHint": "変更: astra-app project config set <id> --json '{…}'（ユーザーのシェル）",
         "pendingProposal": "Alma が更新を提案しています — 承認または却下（承認まで確定カードは変わりません）",
         "proposalWaiting": "Alma がこのプロジェクトカードの更新を提案しています",
         "accept": "承認",
@@ -5128,7 +5128,7 @@
         "pins": {
             "buttonTitle": "ピン留め参照",
             "title": "ピン留め参照 — {{name}}",
-            "description": "このプロジェクトのすべてのスレッドが常に参照するオブジェクト（プラン、ルール、エージェント、フォルダなど）。ここまたは `alma workspace pin` でのみ設定でき、会話からは変更できません。",
+            "description": "このプロジェクトのすべてのスレッドが常に参照するオブジェクト（プラン、ルール、エージェント、フォルダなど）。ここまたは `astra-app workspace pin` でのみ設定でき、会話からは変更できません。",
             "empty": "まだピン留めがありません。下で検索して追加してください。",
             "searchPlaceholder": "ピン留めするオブジェクトを検索（スキル、エージェント、ファイルなど）",
             "saving": "保存中…"

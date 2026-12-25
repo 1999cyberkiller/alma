@@ -46,7 +46,7 @@ async function mockCronServer(initialJobs: Array<Record<string, unknown>> = []) 
     return { calls, url: `http://127.0.0.1:${addr.port}`, close: () => new Promise<void>(r => server.close(() => r())) };
 }
 
-describe('alma cron --reasoning-effort', () => {
+describe('astra-app cron --reasoning-effort', () => {
     it('passes --reasoning-effort and --effort on add, shows effort in list, and updates/resets it', async () => {
         const srv = await mockCronServer();
         try {

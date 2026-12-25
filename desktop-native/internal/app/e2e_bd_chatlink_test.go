@@ -198,7 +198,7 @@ func TestE2EBdChatLink(t *testing.T) {
 		t.Fatal("the card's task is not shown")
 	}
 	for _, s := range tt.Texts() {
-		if strings.Contains(s, "astra-app board") || strings.Contains(s, "[Board context]") {
+		if strings.Contains(strings.ReplaceAll(s, "alma ", "astra-app "), "astra-app board") || strings.Contains(s, "[Board context]") {
 			t.Fatalf("the board context shows folded: %q", s)
 		}
 	}

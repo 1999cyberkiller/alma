@@ -53,19 +53,19 @@ function makeFakeBundle(root: string): string {
     return bundle;
 }
 
-describe('alma daemon CLI', () => {
-    it('shows help for `alma daemon --help` and rejects unknown subcommands', async () => {
+describe('astra-app daemon CLI', () => {
+    it('shows help for `astra-app daemon --help` and rejects unknown subcommands', async () => {
         const help = await runCli(['daemon', '--help'], {});
         expect(help.code).toBe(0);
-        expect(help.stdout).toContain('alma daemon status');
-        expect(help.stdout).toContain('alma daemon install');
-        expect(help.stdout).toContain('alma daemon uninstall');
-        expect(help.stdout).toContain('alma daemon restart');
-        expect(help.stdout).toContain('alma daemon logs');
+        expect(help.stdout).toContain('astra-app daemon status');
+        expect(help.stdout).toContain('astra-app daemon install');
+        expect(help.stdout).toContain('astra-app daemon uninstall');
+        expect(help.stdout).toContain('astra-app daemon restart');
+        expect(help.stdout).toContain('astra-app daemon logs');
 
         const bad = await runCli(['daemon', 'frobnicate'], {});
         expect(bad.code).toBe(1);
-        expect(bad.stderr).toContain('Usage: alma daemon');
+        expect(bad.stderr).toContain('Usage: astra-app daemon');
     });
 
     it('renders launchd plist via `install --dry-run` and strips safeStorage keys', async () => {
@@ -187,7 +187,7 @@ describe('alma daemon CLI', () => {
             expect(afterJson.dataDir).toBe(dataDir);
             expect(afterJson.health.version).toBe('0.4.2752');
 
-            // Verify `alma daemon logs -n 2` reads the configured daemon.log
+            // Verify `astra-app daemon logs -n 2` reads the configured daemon.log
             const logFile = path.join(dataDir, 'logs', 'daemon.log');
             fs.mkdirSync(path.dirname(logFile), { recursive: true });
             fs.writeFileSync(logFile, 'line1\nline2\nline3\nline4\n');

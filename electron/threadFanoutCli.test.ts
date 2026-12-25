@@ -8,7 +8,7 @@ const run = promisify(execFile);
 
 type Req = { method: string; url: string; body: unknown };
 
-describe('alma thread send / spawn / wait', () => {
+describe('astra-app thread send / spawn / wait', () => {
     let server: Server;
     let base: string;
     const requests: Req[] = [];
@@ -78,7 +78,7 @@ describe('alma thread send / spawn / wait', () => {
     it('send posts the prompt with the calling thread', async () => {
         const { stdout } = await cli({ ALMA_THREAD_ID: 'coord' }, 'send', 't1', '--model', 'p:m', 'do', 'part', 'one');
         expect(requests).toEqual([{ method: 'POST', url: '/api/threads/t1/send', body: { text: 'do part one', model: 'p:m', fromThreadId: 'coord' } }]);
-        expect(stdout).toContain('alma thread wait t1');
+        expect(stdout).toContain('astra-app thread wait t1');
     });
 
     it('send retries while the thread is between turns', async () => {

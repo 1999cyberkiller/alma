@@ -506,7 +506,7 @@ func (b *Bot) deliverResponse(g *gen, threadID, assistantMessageID string) error
 					toolSentToChat = true
 				}
 			}
-			if strings.Contains(cmd, "alma tts") || strings.Contains(cmd, "alma msg voice") || (strings.Contains(cmd, "astra-app send") && voiceFileRe.MatchString(cmd)) {
+			if strings.Contains(strings.ReplaceAll(cmd, "alma ", "astra-app "), "astra-app tts") || strings.Contains(strings.ReplaceAll(cmd, "alma ", "astra-app "), "astra-app msg voice") || (strings.Contains(strings.ReplaceAll(cmd, "alma ", "astra-app "), "astra-app send") && voiceFileRe.MatchString(cmd)) {
 				toolSentVoice = true
 			}
 		}

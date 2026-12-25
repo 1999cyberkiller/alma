@@ -690,7 +690,7 @@
      "isCopy": "/"
     },
     {
-     "isCopy": "/../alma-agy-history/x"
+     "isCopy": "/../astra-app-agy-history/x"
     },
     {
      "isCopy": "-other/x"
@@ -699,7 +699,7 @@
      "isCopy": "/a/../b"
     },
     {
-     "isCopyAbs": "/tmp/alma-agy-history/x"
+     "isCopyAbs": "/tmp/astra-app-agy-history/x"
     },
     {
      "isCopyAbs": "rel/x"

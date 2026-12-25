@@ -1065,8 +1065,8 @@ func (s *Service) handleResponse(threadID string, usedToolModel bool, lastMessag
 	}
 	failed := usedToolModel && (text == "" || strings.Contains(text, "I cannot") || strings.Contains(text, "I'm not able") ||
 		strings.Contains(text, "error") || strings.Contains(text, "Error") ||
-		(strings.Contains(lastMessage, "GROUP CHAT PATROL") && !strings.Contains(text, "alma group") &&
-			!strings.Contains(text, "alma discord") && !strings.Contains(text, "alma feishu") && !strings.Contains(text, "HEARTBEAT_OK")))
+		(strings.Contains(lastMessage, "GROUP CHAT PATROL") && !strings.Contains(strings.ReplaceAll(text, "alma ", "astra-app "), "astra-app group") &&
+			!strings.Contains(strings.ReplaceAll(text, "alma ", "astra-app "), "astra-app discord") && !strings.Contains(strings.ReplaceAll(text, "alma ", "astra-app "), "astra-app feishu") && !strings.Contains(text, "HEARTBEAT_OK")))
 	if failed {
 		log.Printf("[Heartbeat] Tool model may have failed, retrying with main model...")
 		if s.retryMain(c, threadID, lastMessage) {

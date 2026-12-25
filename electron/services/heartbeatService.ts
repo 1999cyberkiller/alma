@@ -328,9 +328,9 @@ export class HeartbeatService {
                     responseText.includes('Error') ||
                     // Tool model didn't call any tools when patrol context was present
                     (this.lastHeartbeatMessage.includes('GROUP CHAT PATROL') &&
-                        !responseText.includes('alma group') &&
-                        !responseText.includes('alma discord') &&
-                        !responseText.includes('alma feishu') &&
+                        !/\b(?:alma|astra-app) group/.test(responseText) &&
+                        !/\b(?:alma|astra-app) discord/.test(responseText) &&
+                        !/\b(?:alma|astra-app) feishu/.test(responseText) &&
                         !responseText.includes('HEARTBEAT_OK')));
 
             if (toolModelFailed) {
