@@ -507,7 +507,9 @@ struct LiveProse<Original: View>: View {
     var body: some View {
         if translatable, LiveTranslator.shared.active {
             LiveProseTranslated(text: text, live: live, mode: LiveTranslator.shared.mode, original: original)
-        } else if translatable, !LiveTranslator.shared.same {
+        } else if translatable, !LiveTranslator.shared.same, !SimplePrefs.shared.shown {
+            // The simple interface has the switch in More, no button under
+            // every paragraph.
             LiveProseOnDemand(text: text, live: live, original: original)
         } else {
             original()

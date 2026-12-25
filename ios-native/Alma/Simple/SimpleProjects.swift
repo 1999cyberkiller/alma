@@ -28,7 +28,7 @@ final class SimplePins {
 }
 
 /// A project's icon and colour. Nobody picks them: its id does, the same
-/// every time and on every phone.
+/// every time.
 enum SimpleProjectMark {
     static let icons: [AstraIcon] = [.flower, .moon, .bookOpen, .compass, .chartBar, .leaf, .coffee, .rocket,
                                      .palette, .puzzle, .mountain, .sailboat, .lightbulb, .umbrella]
@@ -40,8 +40,37 @@ enum SimpleProjectMark {
         return Int(h >> 1)
     }
 
-    static func icon(_ id: String) -> AstraIcon { icons[hash(id) % icons.count] }
+    @MainActor static func icon(_ id: String) -> AstraIcon { SimpleProjectIcons.shared.icon(id) }
     static func color(_ id: String) -> Color { SimplePalette.project[hash(id) / icons.count % SimplePalette.project.count] }
+}
+
+/// Which icon each project got, kept on the phone: two projects share one
+/// only when there are more projects than icons.
+@MainActor
+final class SimpleProjectIcons {
+    static let shared = SimpleProjectIcons()
+    static let key = "simple.projectIcons"
+
+    private var given: [String: Int]
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        given = defaults.dictionary(forKey: Self.key) as? [String: Int] ?? [:]
+    }
+
+    /// The one its id points at, or the next one along used least.
+    func icon(_ id: String) -> AstraIcon {
+        let icons = SimpleProjectMark.icons
+        if let i = given[id], icons.indices.contains(i) { return icons[i] }
+        var uses = [Int](repeating: 0, count: icons.count)
+        for i in given.values where icons.indices.contains(i) { uses[i] += 1 }
+        let first = SimpleProjectMark.hash(id) % icons.count, fewest = uses.min() ?? 0
+        let i = icons.indices.map { (first + $0) % icons.count }.first { uses[$0] == fewest } ?? first
+        given[id] = i
+        defaults.set(given, forKey: Self.key)
+        return icons[i]
+    }
 }
 
 /// The projects on the computer: the pinned ones, then the rest.

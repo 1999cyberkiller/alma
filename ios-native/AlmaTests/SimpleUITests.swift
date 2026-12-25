@@ -109,10 +109,16 @@ final class SimpleUITests: XCTestCase {
     }
 
     /// A project keeps its icon and colour from one launch to the next.
-    func testAProjectsMarkComesFromItsId() {
+    func testAProjectsMarkComesFromItsId() throws {
         XCTAssertEqual(SimpleProjectMark.hash("w1"), 0x1047_3805 >> 1)
-        XCTAssertEqual(SimpleProjectMark.icon("w1"), SimpleProjectMark.icon("w1"))
-        XCTAssertGreaterThan(Set((0..<60).map { SimpleProjectMark.icon("project-\($0)") }).count, 8)
+        let d = try suite()
+        let icons = SimpleProjectIcons(defaults: d)
+        let ids = SimpleProjectMark.icons.indices.map { "project-\($0)" }
+        let first = ids.map { icons.icon($0) }
+        // No two alike while there are icons left, then still one for each.
+        XCTAssertEqual(Set(first).count, ids.count)
+        XCTAssertTrue(SimpleProjectMark.icons.contains(icons.icon("one more")))
+        XCTAssertEqual(ids.map { SimpleProjectIcons(defaults: d).icon($0) }, first)
     }
 
     /// The gallery's addresses name the host the request went through.
