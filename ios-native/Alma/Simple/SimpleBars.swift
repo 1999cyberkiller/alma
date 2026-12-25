@@ -24,12 +24,35 @@ extension View {
     /// The page's name for Back's menu and VoiceOver, and none in the bar.
     /// An empty principal item, and not `toolbar(removing: .title)`: with
     /// that alone iOS 27.3 still drew the title on a stack's first page.
-    func barWithoutTitle(_ title: Text) -> some View {
+    /// `project`: whose chat it is, named there instead.
+    func barWithoutTitle(_ title: Text, project: String? = nil) -> some View {
         navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+                ToolbarItem(placement: .principal) {
+                    if let project { SimpleProjectPill(id: project) } else { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+                }
             }
+    }
+}
+
+/// The project a chat is in, in the middle of its bar.
+private struct SimpleProjectPill: View {
+    @AppEnvironment private var app
+    let id: String
+    @Namespace private var glassSpace
+
+    var body: some View {
+        if let p = app.projectWorkspaces.first(where: { $0.id == id }) {
+            HStack(spacing: 8) {
+                AstraGlyph(SimpleProjectMark.icon(id), size: 20).foregroundStyle(SimpleProjectMark.color(id))
+                Text(verbatim: p.displayName).font(.subheadline.weight(.medium)).foregroundStyle(SimplePalette.ink).lineLimit(1)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .composerGlassPiece(Capsule(), id: "project", in: glassSpace)
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 
@@ -97,7 +120,7 @@ struct SimpleChatBar: ViewModifier {
     func body(content: Content) -> some View {
         if let simple {
             content
-                .barWithoutTitle(Text(verbatim: title))
+                .barWithoutTitle(Text(verbatim: title), project: simple.isHome ? nil : model.workspaceId)
                 .toolbar {
                     if simple.isHome {
                         ToolbarItem(placement: .topBarLeading) { SimpleMenuButton(nav: simple.nav, waiting: othersWaiting) }
@@ -225,15 +248,19 @@ struct SimpleTabBar: View {
 
     private func icon(_ tab: SimpleTab) -> some View {
         let on = nav.tab == tab
+        // An agent waits on the reader.
+        let waits = tab == .code && !on && app.agentFleet()?.needsYou.isEmpty == false
         return AstraTabGlyph(icon: tab.icon, selected: on)
             .overlay(alignment: .topTrailing) {
-                if tab == .code, !on { CodeTabDot().offset(x: 3, y: -1.5) }
+                if waits { SimpleDot().offset(x: 3, y: -1.5) }
             }
             .frame(width: 68, height: SimpleMetrics.tabHeight)
-            .background(on || from == tab ? SimplePalette.pill : .clear, in: Capsule())
-            .contentShape([.interaction, .accessibility], Rectangle())
-            .accessibilityElement(children: .combine)
+            .background {
+                if on || from == tab { Capsule().fill(SimplePalette.pill).padding(.vertical, -3.5) }
+            }
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(tab.title)
+            .accessibilityValue(waits ? Text("Needs input") : Text(verbatim: ""))
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { nav.pick(tab) }
             .accessibilityIdentifier("simpleTab.\(tab.rawValue)")
@@ -297,19 +324,6 @@ struct SimpleTabBar: View {
                     nav.pick(tab(g))
                 }
             }
-    }
-}
-
-/// An agent waits on the reader. A view of its own: only it is drawn again
-/// as agents move, not the page the bar is on.
-private struct CodeTabDot: View {
-    @AppEnvironment private var app
-
-    var body: some View {
-        if app.agentFleet()?.needsYou.isEmpty == false {
-            Circle().fill(SimplePalette.dot).frame(width: 8, height: 8)
-                .accessibilityLabel("Needs input")
-        }
     }
 }
 

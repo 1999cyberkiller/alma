@@ -30,7 +30,7 @@ enum SimplePalette {
     static let sheet = Theme.dyn(0xf6f6f6, 0x191919)
     /// The composer's glass. On the dark page plain glass comes out as light
     /// as a menu's; this tint takes it down to the page.
-    static let bar = Theme.dynA(0xffffff, 0, 0x343434, 0.84)
+    static let bar = Theme.dynA(0xffffff, 0, 0x343434, 0.7)
     /// A menu: glass, but enough of a card, by the ground under it, to cover
     /// what it lies on.
     static let menu = Theme.dynA(0xffffff, 0.84, 0x000000, 0)
