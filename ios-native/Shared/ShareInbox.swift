@@ -12,9 +12,12 @@ import Foundation
 import Security
 
 enum ShareInbox {
-    /// With the team's prefix, which only the build knows: each Info.plist
-    /// carries what its entitlements were signed with.
-    static let accessGroup = Bundle.main.object(forInfoDictionaryKey: "AstraShareGroup") as? String ?? "me.cyberkiller1999.astra.share"
+    /// With the prefix of the team that signed the app. A build made to be
+    /// signed later doesn't know it, so it is read off an item of our own;
+    /// the Info.plist has what the build knew, for a simulator.
+    static let accessGroup = group(beside: ownGroup())
+        ?? Bundle.main.object(forInfoDictionaryKey: "AstraShareGroup") as? String ?? groupName
+    private static let groupName = "me.cyberkiller1999.astra.share"
     static let service = "alma.share"
     /// Older than this, a share nobody picked up is dropped.
     static let lifetime: TimeInterval = 24 * 60 * 60
@@ -34,6 +37,35 @@ enum ShareInbox {
         var text: String
         var files: [File]
         var at: Date
+    }
+
+    /// The share group of the team whose keychain group `own` is; nil when
+    /// `own` carries no team.
+    static func group(beside own: String?) -> String? {
+        guard let own, let team = own.split(separator: ".").first, team.count == 10,
+              team.allSatisfy({ $0.isASCII && ($0.isUppercase || $0.isNumber) }) else { return nil }
+        // Signed with a profile's own list, `TEAMID.*` is a group by that very
+        // name, the only one there is, and the extension has it too.
+        return own.hasSuffix(".*") ? own : "\(team).\(groupName)"
+    }
+
+    /// The group an item of ours lands in when none is named.
+    private static func ownGroup() -> String? {
+        let item: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "alma.share-group",
+            kSecAttrAccount as String: "probe",
+            kSecUseDataProtectionKeychain as String: true,
+        ]
+        var add = item
+        add[kSecValueData as String] = Data()
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        add[kSecReturnAttributes as String] = true
+        SecItemDelete(item as CFDictionary)
+        var out: AnyObject?
+        guard SecItemAdd(add as CFDictionary, &out) == errSecSuccess else { return nil }
+        SecItemDelete(item as CFDictionary)
+        return (out as? [String: Any])?[kSecAttrAccessGroup as String] as? String
     }
 
     private static func base(_ service: String) -> [String: Any] {

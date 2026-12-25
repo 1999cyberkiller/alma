@@ -28,6 +28,12 @@ A simulator build needs no team. For a phone, put your own in
 DEVELOPMENT_TEAM = XXXXXXXXXX
 ```
 
+Or build without a team and sign the result with a tool of your choice:
+`scripts/ipa.sh` writes an unsigned IPA to `build/ipa`, and a second one
+without the widgets and the share sheet for a profile that covers one bundle
+id only. The share sheet's keychain group is worked out on the phone, from
+whichever team signed the app.
+
 ## Notifications
 
 Pushes go through Alma's relay, whose key belongs to yetone's team, so they
