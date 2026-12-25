@@ -23,7 +23,7 @@ struct SimpleRootView: View {
     @State private var nav = SimpleNav()
 
     var body: some View {
-        SimpleShell(app: app, nav: nav, open: nav.drawer)
+        SimpleShell(app: app, nav: nav)
             .ignoresSafeArea()
             .overlay { SimplePlusOverlay(nav: nav) }
             .tint(Theme.accent)

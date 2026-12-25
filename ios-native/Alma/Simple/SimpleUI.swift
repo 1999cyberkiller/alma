@@ -106,7 +106,11 @@ final class SimpleNav {
     /// The chat on the home page: a new one until another is picked.
     private(set) var home: String
     /// The drawer with the list of chats, under the page.
-    private(set) var drawer = false
+    private(set) var drawer = false {
+        didSet { if drawer != oldValue { slide?(drawer) } }
+    }
+    /// Moves the page for it: SimpleShell's.
+    @ObservationIgnored var slide: ((Bool) -> Void)?
     /// Taken by the home composer, which clears it.
     var ask: ComposerAsk?
     /// The + menu, or a held tab's, while it is open.
@@ -163,13 +167,13 @@ final class SimpleNav {
     }
 
     /// Changes what the page shows. Picked in the drawer, it is put up as it
-    /// is, and the page slides back over with it.
+    /// is, on the page that is already on its way back.
     private func place(_ change: () -> Void) {
         plus = nil
         var t = Transaction()
         t.disablesAnimations = drawer
-        withTransaction(t, change)
         closeList()
+        withTransaction(t, change)
     }
 
     /// Makes `id` home and shows it.

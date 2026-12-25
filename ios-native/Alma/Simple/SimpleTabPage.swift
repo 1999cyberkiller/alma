@@ -204,10 +204,9 @@ struct SimpleGlassButton: View {
 // MARK: - The page's ends
 
 extension View {
-    /// What a page has at its foot, over its rows: they fade into `page`
-    /// from a little above it, and are gone by the tabs. Not `bottomBand`:
-    /// there iOS 26's own edge effect left rows readable between the
-    /// composer and the tabs.
+    /// What a page has at its foot, over its rows: they pass under its
+    /// glass and are gone by the tabs. Not `bottomBand`: there iOS 26's own
+    /// edge effect left rows readable between the composer and the tabs.
     func simpleFootBand<Band: View>(page: Color = SimplePalette.page, @ViewBuilder _ band: () -> Band) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             band().simpleFootFade(page)
@@ -236,15 +235,16 @@ extension View {
 
 struct SimpleFootFade: View {
     let page: Color
-    private static let lead: CGFloat = 48
+    private static let lead: CGFloat = 30
 
     var body: some View {
         VStack(spacing: 0) {
             LinearGradient(stops: [
                 .init(color: page.opacity(0), location: 0),
-                .init(color: page.opacity(0.35), location: 0.2),
-                .init(color: page.opacity(0.92), location: 0.46),
-                .init(color: page, location: 0.62),
+                .init(color: page.opacity(0.2), location: 0.34),
+                .init(color: page.opacity(0.6), location: 0.6),
+                .init(color: page.opacity(0.95), location: 0.88),
+                .init(color: page, location: 1),
             ], startPoint: .top, endPoint: .bottom)
                 .frame(height: 104)
             page

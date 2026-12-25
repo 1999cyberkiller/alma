@@ -248,19 +248,13 @@ struct SimpleTabBar: View {
 
     private func icon(_ tab: SimpleTab) -> some View {
         let on = nav.tab == tab
-        // An agent waits on the reader.
-        let waits = tab == .code && !on && app.agentFleet()?.needsYou.isEmpty == false
         return AstraTabGlyph(icon: tab.icon, selected: on)
-            .overlay(alignment: .topTrailing) {
-                if waits { SimpleDot().offset(x: 3, y: -1.5) }
-            }
             .frame(width: 68, height: SimpleMetrics.tabHeight)
             .background {
                 if on || from == tab { Capsule().fill(SimplePalette.pill).padding(.vertical, -3.5) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(tab.title)
-            .accessibilityValue(waits ? Text("Needs input") : Text(verbatim: ""))
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { nav.pick(tab) }
             .accessibilityIdentifier("simpleTab.\(tab.rawValue)")
@@ -271,6 +265,7 @@ struct SimpleTabBar: View {
         ZStack {
             if from != nil {
                 Text(nav.tab.title)
+                    .contentTransition(.identity)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(SimplePalette.onButton)
                     .padding(.horizontal, 14)

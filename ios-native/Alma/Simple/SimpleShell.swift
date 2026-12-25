@@ -9,14 +9,12 @@ import WebKit
 struct SimpleShell: UIViewControllerRepresentable {
     let app: AppModel
     let nav: SimpleNav
-    let open: Bool
     @Environment(\.scenePhase) private var phase
 
     func makeUIViewController(context: Context) -> SimpleShellController { SimpleShellController(app, nav) }
 
     func updateUIViewController(_ shell: SimpleShellController, context: Context) {
         if shell.scene.phase != phase { shell.scene.phase = phase }
-        shell.show(open)
     }
 }
 
@@ -57,6 +55,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         self.app = app
         self.nav = nav
         super.init(nibName: nil, bundle: nil)
+        nav.slide = { [weak self] in self?.show($0) }
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -152,7 +151,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
 
     // MARK: The drawer
 
-    func show(_ open: Bool) {
+    private func show(_ open: Bool) {
         if open != self.open { settle(open) }
     }
 
@@ -197,6 +196,8 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
             self.leaf.layer.borderWidth = 0
             self.page.layer.shadowOpacity = 0
         }
+        // Off at once, before what is still to be laid out for it.
+        CATransaction.flush()
     }
 
     private func feel(_ open: Bool) {
@@ -276,7 +277,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
     /// one comes in from the other side.
     private func scrub(_ off: CGFloat?) {
         let place = {
-            self.veil.alpha = min(1, 2 * abs(off ?? 0))
+            self.veil.alpha = min(1, pow(2 * abs(off ?? 0), 2))
             self.pages.view.transform = CGAffineTransform(translationX: -80 * (off ?? 0), y: 0)
         }
         if off == nil { UIView.animate(springDuration: 0.25, bounce: 0, animations: place) } else { place() }
