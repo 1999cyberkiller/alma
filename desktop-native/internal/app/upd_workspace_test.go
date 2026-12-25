@@ -209,7 +209,7 @@ func TestUpdHyprCapture(t *testing.T) {
 	env.Run = func(_ context.Context, _ string, _ ...string) (string, error) {
 		return `[
 			{"address":"0x100","mapped":true,"pid":100,"class":"kitty","title":"zsh","workspace":{"id":1,"name":"1"}},
-			{"address":"0x499","mapped":true,"pid":499,"class":"Alma","title":"Alma","workspace":{"id":7,"name":"7"}}
+			{"address":"0x499","mapped":true,"pid":499,"class":"astra-app","title":"Astra","workspace":{"id":7,"name":"7"}}
 		]`, nil
 	}
 	ws = updLinuxCaptureWith(context.Background(), env)

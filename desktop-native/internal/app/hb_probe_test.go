@@ -151,7 +151,7 @@ func TestHbIsOwnApp(t *testing.T) {
 	if hbIsOwnApp(nil, 1) {
 		t.Error("null is not own")
 	}
-	for _, f := range []*hbFrontApp{{BundleID: s("me.cyberkiller1999.astra.desk")}, {AppName: s("ALMA")}, {Pid: &pid}} {
+	for _, f := range []*hbFrontApp{{BundleID: s("me.cyberkiller1999.astra.desk")}, {AppName: s("ASTRA")}, {Pid: &pid}} {
 		if !hbIsOwnApp(f, 99) {
 			t.Errorf("own: %+v", f)
 		}

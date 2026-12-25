@@ -34,6 +34,9 @@ the owner's website, astra-site.
   upstream's code too (`alma-cli-help`, `threadListCli`, `turn-tool-tokens.golden`
   and eight in `electron/herdr/`). When comparing with upstream, compare why a test
   fails, not only which one: a rename mistake once hid in three of these.
+- `go test` in `desktop-native` needs `-timeout 60m` (2205 tests in `internal/app`
+  alone): at the default 10 minutes it stops after a fifth of them, on both
+  trees, and a comparison then looks clean.
 - To try a checkout without touching the installed Astra's data, use
   `scripts/dev-isolated.sh` (own home folder, port 25001).
 - Left as Alma's on purpose: `ALMA_*` variables, Go module and folder names, a

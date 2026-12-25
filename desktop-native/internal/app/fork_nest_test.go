@@ -233,7 +233,7 @@ func TestForkNestGtdSidebar(t *testing.T) {
 	}
 	tt.ClickAt(link.X+link.W/2, link.Y+link.H/2)
 	frames(4)
-	if clip != "alma://thread/p1" {
+	if clip != "astra-app://thread/p1" {
 		t.Fatalf("copied %q", clip)
 	}
 }

@@ -65,7 +65,7 @@ func TestSessionLinkPaste(t *testing.T) {
 	a.threads = []api.Thread{{ID: "t1", Title: "Plan the trip"}}
 	a.cmp.caret = -1
 	a.draft["k"] = "look at "
-	if !a.sessionLinkPaste("k", "alma://thread/t1") {
+	if !a.sessionLinkPaste("k", sessionLink("t1")) { // what Copy Link put on the clipboard
 		t.Fatal("the link stayed text")
 	}
 	if got := a.draft["k"]; got != "look at @Plan the trip " {
