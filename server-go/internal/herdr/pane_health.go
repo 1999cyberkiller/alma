@@ -809,7 +809,7 @@ func CodexScreenShowsNewSession(screen string) bool {
 // sleepNoticeMark and sleepNoticeEnd open and close sleepNoticeText.
 const (
 	sleepNoticeMark = "[Alma] Asleep:"
-	sleepNoticeEnd  = "alma herdr sleep'"
+	sleepNoticeEnd  = "duruo herdr sleep'"
 )
 
 // ScreenShowsAsleep is whether screen ends at Alma's sleep notice: the
@@ -832,8 +832,9 @@ func ScreenShowsAsleep(screen string) bool {
 	joined := ""
 	end := -1
 	for i, r := range rows {
-		joined += strings.TrimRight(r, " \t\r")
-		if strings.Contains(joined, sleepNoticeEnd) {
+		// Without its spaces: a row that wraps at one loses it.
+		joined += strings.ReplaceAll(strings.TrimRight(r, " \t\r"), " ", "")
+		if strings.Contains(joined, strings.ReplaceAll(sleepNoticeEnd, " ", "")) {
 			end = i
 			break
 		}
