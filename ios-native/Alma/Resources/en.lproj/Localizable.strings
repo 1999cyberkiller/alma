@@ -97,3 +97,10 @@
 "All tasks completed" = "All tasks completed";
 "Hide task list" = "Hide task list";
 "Tasks, %lld of %lld done" = "Tasks, %lld of %lld done";
+
+/* Pairing: the app and the computer's are both Astra. The keys stay
+   upstream's, so its changes merge. */
+"Connect Alma to this computer?" = "Connect Astra to this computer?";
+"On your computer, open Alma → Settings → Remote Access." = "On your computer, open Astra → Settings → Remote Access.";
+"Scan the QR in Alma → Settings → Remote Access" = "Scan the QR in Astra → Settings → Remote Access";
+"That isn't an Alma pairing link." = "That isn't an Astra pairing link.";

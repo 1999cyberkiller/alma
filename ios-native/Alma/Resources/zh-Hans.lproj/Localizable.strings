@@ -137,7 +137,7 @@
 "Computer" = "电脑";
 "Computer screen" = "电脑屏幕";
 "Connect" = "连接";
-"Connect Alma to this computer?" = "要把 Alma 连接到这台电脑吗？";
+"Connect Alma to this computer?" = "要把 Astra 连接到这台电脑吗？";
 "Connected" = "已连接";
 "Connected · Direct" = "已连接 · 直连";
 "Connected · Local network" = "已连接 · 局域网直连";
@@ -393,7 +393,7 @@
 "Offline" = "离线";
 "Online" = "在线";
 "On" = "开";
-"On your computer, open Alma → Settings → Remote Access." = "在电脑上打开 Alma → 设置 → 远程访问。";
+"On your computer, open Alma → Settings → Remote Access." = "在电脑上打开 Astra → 设置 → 远程访问。";
 "On your local Wi-Fi" = "在本地 Wi-Fi 中";
 "Don't show again" = "不再提示";
 "Local Wi-Fi notice" = "本地 Wi-Fi 提示";
@@ -513,7 +513,7 @@
 "Running tasks" = "运行中的任务";
 "Same as Computer paints the theme the computer has chosen for this appearance, so both terminals look alike." = "“与电脑相同”会使用电脑为当前外观选择的主题，让两边的终端看起来一样。";
 "Scan QR code" = "扫描二维码";
-"Scan the QR in Alma → Settings → Remote Access" = "扫描 Alma → 设置 → 远程访问 中的二维码";
+"Scan the QR in Alma → Settings → Remote Access" = "扫描 Astra → 设置 → 远程访问 中的二维码";
 "Screen" = "屏幕";
 "Screen unavailable" = "屏幕不可用";
 "Screen width" = "屏幕宽度";
@@ -1001,7 +1001,7 @@
 "task %@" = "任务 %@";
 "task" = "任务";
 "Tell Alma what matters to you and it keeps it here." = "告诉 Alma 你在意的事，它会记在这里。";
-"That isn't an Alma pairing link." = "这不是 Alma 配对链接。";
+"That isn't an Alma pairing link." = "这不是 Astra 配对链接。";
 "The computer did not open the socket in time" = "电脑未能及时打开连接";
 "The computer did not respond in time" = "电脑未能及时响应";
 "The computer stopped answering through the relay" = "电脑已停止通过中继响应";
