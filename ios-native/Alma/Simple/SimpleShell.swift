@@ -27,7 +27,10 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
     let scene = SceneState()
     private let app: AppModel
     private let nav: SimpleNav
+    /// What moves, with its shadow, and in it all that is cut to the screen's
+    /// round corners.
     private let page = Page()
+    private let leaf = UIView()
     /// Between the pages and the tabs: what dims or hides a page. Views of
     /// the page's own colour, and never `alpha` on the page: glass is lost
     /// under a view that is partly clear.
@@ -70,19 +73,21 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         super.viewDidLoad()
         view.backgroundColor = UIColor(SimplePalette.drawer)
         view.addSubview(page)
-        page.backgroundColor = UIColor(SimplePalette.page)
+        page.addSubview(leaf)
+        page.layer.shadowRadius = 10
+        page.layer.shadowOffset = CGSize(width: -1, height: 0)
+        leaf.backgroundColor = UIColor(SimplePalette.page)
+        leaf.layer.cornerCurve = .continuous
         veil.backgroundColor = UIColor(SimplePalette.page)
         cover.backgroundColor = UIColor(SimplePalette.drawer)
-        for v in [veil, cover] {
-            v.isUserInteractionEnabled = false
-            v.alpha = 0
-        }
+        for v in [veil, cover] { v.isUserInteractionEnabled = false }
+        veil.alpha = 0
         for c in [pages, bar] {
             addChild(c)
-            page.addSubview(c.view)
+            leaf.addSubview(c.view)
             c.didMove(toParent: self)
         }
-        page.insertSubview(veil, aboveSubview: pages.view)
+        leaf.insertSubview(veil, aboveSubview: pages.view)
         page.close = { [weak self] in self?.nav.closeList() }
         for g in [pan, tap] {
             g.delegate = self
@@ -113,6 +118,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         let foot = SimpleTabBar.over + SimpleMetrics.tabHeight + view.safeAreaInsets.bottom + band
         page.bounds = all
         page.center = CGPoint(x: all.midX, y: all.midY)
+        leaf.frame = all
         pages.view.bounds = all
         pages.view.center = page.center
         veil.frame = all
@@ -151,11 +157,13 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
     private func lift() {
         addDrawer()
         drawer.view.isHidden = false
-        page.clipsToBounds = true
-        page.layer.cornerCurve = .continuous
-        page.layer.cornerRadius = view.safeAreaInsets.bottom > 0 ? SimpleMetrics.pageCorner : 0
-        page.layer.borderWidth = 0.7
-        page.layer.borderColor = UIColor(SimplePalette.edge).resolvedColor(with: traitCollection).cgColor
+        let corner = view.safeAreaInsets.bottom > 0 ? SimpleMetrics.pageCorner : 0
+        leaf.clipsToBounds = true
+        leaf.layer.cornerRadius = corner
+        leaf.layer.borderWidth = 0.7
+        leaf.layer.borderColor = UIColor(SimplePalette.edge).resolvedColor(with: traitCollection).cgColor
+        page.layer.shadowPath = UIBezierPath(roundedRect: page.bounds, cornerRadius: corner).cgPath
+        page.layer.shadowOpacity = 0.14
     }
 
     private func settle(_ opens: Bool, speed: CGFloat = 0) {
@@ -173,9 +181,10 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         } completion: { _ in
             guard !self.open, self.shift == 0, self.pan.state == .possible else { return }
             self.drawer.view.isHidden = true
-            self.page.clipsToBounds = false
-            self.page.layer.cornerRadius = 0
-            self.page.layer.borderWidth = 0
+            self.leaf.clipsToBounds = false
+            self.leaf.layer.cornerRadius = 0
+            self.leaf.layer.borderWidth = 0
+            self.page.layer.shadowOpacity = 0
         }
     }
 
