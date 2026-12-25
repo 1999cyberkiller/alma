@@ -132,6 +132,22 @@ final class SimpleFlowUITests: XCTestCase {
         app.terminate()
     }
 
+    /// What five trips of the drawer cost, to compare one build with another.
+    func testDrawerCost() {
+        let app = launch("dark")
+        let list = app.buttons["simpleList"].firstMatch, compose = app.buttons["simpleCompose"].firstMatch
+        XCTAssertTrue(list.waitForExistence(timeout: 30))
+        sleep(3)
+        measure(metrics: [XCTCPUMetric(application: app)]) {
+            for _ in 0..<5 {
+                list.tap()
+                _ = settles { compose.isHittable }
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+                _ = settles { !compose.isHittable }
+            }
+        }
+    }
+
     /// Every tab's own page names itself on the page, never in the bar too.
     private func noTitle(_ app: XCUIApplication) {
         XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable && $0.frame.width > 2 }.map { $0.label }, [])

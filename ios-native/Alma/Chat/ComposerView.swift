@@ -801,7 +801,7 @@ struct ComposerView: View {
                                   onSkipPolish: { placePolished(nil) })
         }
         .composerGlassPiece(RoundedRectangle(cornerRadius: barRadius, style: .continuous),
-                            id: "bar", in: glassSpace, on: !pieces)
+                            id: "bar", in: glassSpace, tint: simple ? SimplePalette.bar : nil, on: !pieces)
         .contentShape(RoundedRectangle(cornerRadius: barRadius, style: .continuous))
         .onTapGesture { requestFocus() }
         .overlay(alignment: .top) { if !pieces, !simple { ChristmasPile(model: model, radius: barRadius) } }

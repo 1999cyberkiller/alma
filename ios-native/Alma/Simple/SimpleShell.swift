@@ -111,6 +111,17 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         drawer.view.layoutIfNeeded()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard let keyboard = view.window.flatMap(KeyboardGuideTracker.install) else { return }
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved), name: KeyboardGuideTracker.changed, object: keyboard)
+    }
+
+    /// The tabs would show through it.
+    @objc private func keyboardMoved(_ note: Notification) {
+        bar.view.isHidden = (note.object as? KeyboardGuideTracker)?.docked == true
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         // A phone with a home button has no band under the page.

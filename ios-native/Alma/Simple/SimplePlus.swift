@@ -136,7 +136,7 @@ private struct SimplePlusCard: View {
         }
         .padding(.vertical, SimplePlusMenu.inset)
         .composerGlassPiece(shape, id: "plusMenu", in: glassSpace, tint: SimplePalette.menu)
-        .background { shape.fill(SimplePalette.menu).shadow(color: .black.opacity(0.17), radius: 23, y: 14) }
+        .background { shape.fill(SimplePalette.menuGround).shadow(color: .black.opacity(0.17), radius: 23, y: 14) }
         .contentShape(shape)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)

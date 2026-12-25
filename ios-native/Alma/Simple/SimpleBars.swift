@@ -231,6 +231,7 @@ struct SimpleTabBar: View {
             }
             .frame(width: 68, height: SimpleMetrics.tabHeight)
             .background(on || from == tab ? SimplePalette.pill : .clear, in: Capsule())
+            .contentShape([.interaction, .accessibility], Rectangle())
             .accessibilityElement(children: .combine)
             .accessibilityLabel(tab.title)
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -352,7 +353,7 @@ struct SimpleComposerLook<Plus: View>: View {
         }
         .padding(.horizontal, 10)
         .frame(height: SimpleMetrics.barHeight)
-        .composerGlassPiece(Capsule(), id: "look", in: glassSpace)
+        .composerGlassPiece(Capsule(), id: "look", in: glassSpace, tint: SimplePalette.bar)
         .padding(.horizontal, SimpleMetrics.gutter)
     }
 }

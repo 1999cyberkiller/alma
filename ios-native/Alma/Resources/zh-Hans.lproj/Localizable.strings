@@ -2408,7 +2408,6 @@
 "Simple interface" = "极简界面";
 "All Settings" = "全部设置";
 "The full interface is back when you close Settings." = "关闭设置后就会回到完整界面。";
-"Chats, projects, coding agents and what was made. Turn it off to bring back bots, list layouts, routines and the computer's screen." = "只留对话、项目、Code 和成品。关掉后，机器人、列表布局、定时任务和电脑屏幕会回来。";
 "Your Name" = "称呼";
 "Optional" = "可不填";
 "Shown in the greeting of a new chat. Kept on this phone." = "显示在新对话的问候里，只存在这台手机上。";

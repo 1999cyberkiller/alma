@@ -42,9 +42,7 @@ struct SimpleSettingsView: View {
                         NavigationLink { SettingsView(embedded: true) } label: { row(.sliders, "All Settings", nil) }
                             .accessibilityIdentifier("settings.all")
                     }
-                    SimpleNote(words: prefs.on
-                        ? "Chats, projects, coding agents and what was made. Turn it off to bring back bots, list layouts, routines and the computer's screen."
-                        : "The full interface is back when you close Settings.")
+                    if !prefs.on { SimpleNote(words: "The full interface is back when you close Settings.") }
                 }
             }
             .buttonStyle(.pressableRow)

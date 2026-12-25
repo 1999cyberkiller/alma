@@ -539,7 +539,7 @@ struct ChatView: View {
     /// being typed in. Not with a hardware keyboard (nothing on screen to
     /// put away), nor over an iPad's docked keyboard, which has its own key.
     private var showsHideKeyboard: Bool {
-        guard model.composerFocused else { return false }
+        guard model.composerFocused, !simple else { return false }
         if UIDevice.current.userInterfaceIdiom != .pad { return HideKeyboardButton.shows }
         return GCKeyboard.coalesced == nil && !keyboardDocked
     }
@@ -711,7 +711,11 @@ struct ChatView: View {
                             LoadingHint(status: app.status)
                         }
                     } else if simple {
+                        // With no button for it, a tap puts the keyboard away.
                         SimpleGreeting(model: model)
+                            .frame(maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                            .onTapGesture { hideKeyboard() }
                     } else {
                         EmptyThreadHint()
                     }
