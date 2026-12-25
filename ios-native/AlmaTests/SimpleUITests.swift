@@ -74,8 +74,10 @@ final class SimpleUITests: XCTestCase {
     func testListLeavesOutArchivedAndBackgroundChatsUntilSearched() throws {
         let app = AppModel()
         func chat(_ id: String, _ extra: [String: JSONValue] = [:]) throws -> ChatThread {
-            try XCTUnwrap(ChatThread(.object(["id": .string(id), "title": .string("Chat \(id)"),
-                                              "createdAt": "2026-12-01T00:00:00Z", "updatedAt": "2026-12-01T00:00:00Z"].merging(extra) { $1 })))
+            var fields: [String: JSONValue] = ["id": .string(id), "title": .string("Chat \(id)"),
+                                               "createdAt": "2026-12-01T00:00:00Z", "updatedAt": "2026-12-01T00:00:00Z"]
+            fields.merge(extra) { $1 }
+            return try XCTUnwrap(ChatThread(.object(fields)))
         }
         app.seedThreadsForTesting([
             try chat("plain"),

@@ -515,7 +515,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.Surface.grouped)
             .listRowBackground(Theme.Surface.cell)
-            .navigationTitle(embedded ? "All Settings" : "Settings")
+            .navigationTitle(Text(embedded ? "All Settings" : "Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !embedded {

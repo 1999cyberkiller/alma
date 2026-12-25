@@ -104,8 +104,8 @@ final class SimpleNav {
     func model(_ id: String, _ app: AppModel) -> ThreadModel {
         guard id.hasPrefix("draft-") else { return app.threadModel(for: id) }
         if let real = made[id] { return app.openThreadModel(id) ?? app.threadModel(for: real) }
-        return app.lazyDraftModel(id, title: ChatThread.untitled) { [weak self] m in
-            m.onCreated = { t in self?.made[id] = t.id }
+        return app.lazyDraftModel(id, title: ChatThread.untitled) { m in
+            m.onCreated = { [weak self] t in self?.made[id] = t.id }
         }
     }
 }

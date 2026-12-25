@@ -24,9 +24,11 @@ struct SimpleSettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section(app.pairings.count > 1 ? "Your Devices" : "Your Device") {
+                Section {
                     ForEach(app.pairings) { computer($0) }
                     Button { adding = true } label: { Label("Add a Device", systemImage: "plus") }
+                } header: {
+                    Text(app.pairings.count > 1 ? "Your Devices" : "Your Device")
                 }
                 Section("Appearance") {
                     Picker("Theme", selection: $appearance) {
