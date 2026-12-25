@@ -75,7 +75,14 @@ final class SimpleFlowUITests: XCTestCase {
         sleep(1)
         shot("9-keyboard-\(look)")
         // The first word leaves the bar as tall as it was.
-        let still = plus.frame
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        var still = plus.frame
+        XCTAssertTrue(settles {
+            usleep(500_000)
+            let was = still
+            still = plus.frame
+            return abs(still.midY - was.midY) < 0.6
+        })
         field.typeText("帮我看看")
         // `typeText` sends the keyboard away for a second and a half.
         sleep(2)
