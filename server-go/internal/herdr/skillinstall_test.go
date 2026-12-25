@@ -298,7 +298,7 @@ func TestSyncAgentSkills(t *testing.T) {
 		t.Fatalf("written %v", written)
 	}
 	claude, codex := written[0], written[1]
-	mine := "---\nname: duruo-send-file\n---\nmine"
+	mine := "---\nname: astra-app-send-file\n---\nmine"
 	if err := os.WriteFile(codex, []byte(mine), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -425,7 +425,7 @@ func cuSkill(t *testing.T, on bool) {
 	t.Cleanup(func() { ComputerUseSkillOn = was })
 }
 
-// duruo-computer-use goes to the coding agents where Alma's helper runs and
+// astra-app-computer-use goes to the coding agents where Alma's helper runs and
 // nowhere else; turned off, it goes like the others (Discord: royce).
 func TestComputerUseSkill(t *testing.T) {
 	h := t.TempDir()
@@ -457,13 +457,13 @@ func TestComputerUseSkill(t *testing.T) {
 // and Alma's copy of it goes; the others stay (Discord: royce).
 func TestAgentSkillsOffOneByOne(t *testing.T) {
 	cuSkill(t, true)
-	set, err := jsonx.Parse([]byte(`{"general":{"agentSkillsOff":["duruo-legion","nope",3,"duruo-computer-use"]}}`))
+	set, err := jsonx.Parse([]byte(`{"general":{"agentSkillsOff":["astra-app-legion","nope",3,"astra-app-computer-use"]}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	so, _ := jsonx.AsObject(set)
 	off := AgentSkillsOff(so)
-	if strings.Join(off, ",") != "duruo-legion,duruo-computer-use" {
+	if strings.Join(off, ",") != "astra-app-legion,astra-app-computer-use" {
 		t.Fatalf("off %v", off)
 	}
 	if AgentSkillsOff(nil) != nil {

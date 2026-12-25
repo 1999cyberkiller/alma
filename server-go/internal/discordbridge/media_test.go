@@ -38,8 +38,8 @@ func TestMediaPlan(t *testing.T) {
 	}{
 		{name: "empty", msg: `{"role":"assistant"}`, ok: true},
 		{name: "tts tool", msg: `{"parts":[{"type":"tool-Bash","input":{"command":"alma tts hi"}}]}`, ok: true, voiceByTool: true},
-		{name: "send wav", msg: `{"parts":[{"type":"tool-Bash","input":{"command":"duruo send /x/a.wav"}}]}`, ok: true, voiceByTool: true},
-		{name: "send txt", msg: `{"parts":[{"type":"tool-Bash","input":{"command":"duruo send /x/a.txt"}}]}`, ok: true},
+		{name: "send wav", msg: `{"parts":[{"type":"tool-Bash","input":{"command":"astra-app send /x/a.wav"}}]}`, ok: true, voiceByTool: true},
+		{name: "send txt", msg: `{"parts":[{"type":"tool-Bash","input":{"command":"astra-app send /x/a.txt"}}]}`, ok: true},
 		{name: "selfie args", msg: `{"parts":[{"type":"tool-Bash","args":{"command":"alma  Selfie"}}]}`, ok: true, selfie: true},
 		{name: "selfie invocation", msg: `{"parts":[{"type":"tool-Bash","toolInvocation":{"args":{"input":"alma selfie x"}}}]}`, ok: true, selfie: true},
 		{name: "selfie result", msg: `{"parts":[{"type":"tool-Bash","result":"ran alma selfie"}]}`, ok: true, selfie: true},

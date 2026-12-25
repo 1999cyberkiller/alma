@@ -12,7 +12,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/routetest"
 )
 
-// TestG453SendPhotoInject: `duruo send photo` inside a Node-less Go turn
+// TestG453SendPhotoInject: `astra-app send photo` inside a Node-less Go turn
 // splices the photo (and its caption) after the tool call into the message
 // the turn streams; a Node turn, an odd tool call id and the rest of the
 // deferrals name their rule.

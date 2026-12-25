@@ -23,14 +23,14 @@ import (
 	"github.com/yetone/alma/server-go/internal/jsonx"
 )
 
-// idleTaskFile is TASKS_FILE (join(homedir(), '.config', 'duruo', 'tasks',
+// idleTaskFile is TASKS_FILE (join(homedir(), '.config', 'astra-app', 'tasks',
 // 'tasks.json')); tests replace it.
 var idleTaskFile = func() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return "", errors.New("no home folder")
 	}
-	return filepath.Join(home, ".config", "duruo", "tasks", "tasks.json"), nil
+	return filepath.Join(home, ".config", "astra-app", "tasks", "tasks.json"), nil
 }
 
 // loneSurrogateEsc: JSON.stringify escapes only lone surrogates, which a

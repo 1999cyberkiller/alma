@@ -1,15 +1,21 @@
 # CLAUDE.md
 
-## This is Duruo（杜若）, a fork of yetone/alma (READ FIRST)
+## This is Astra, a fork of yetone/alma (READ FIRST)
 
-Duruo installs beside Alma and shares nothing with it: its own folders
-(`~/.config/duruo`, `~/.duruo`, `Application Support/duruo`), port (24001),
-bundle id (`app.duruo.desktop`), command (`duruo`), link scheme (`duruo://`)
-and package names. Never point a build of this repo at Alma's.
+Astra installs beside Alma and shares nothing with it: its own folders
+(`~/.config/astra-app`, `~/.astra-app`, `Application Support/astra-app`), port
+(24001), bundle id (`me.cyberkiller1999.astra.desk`; the iPhone app is
+`me.cyberkiller1999.astra`), command (`astra-app`), link scheme
+(`astra-app://`) and package names. Never point a build of this repo at Alma's.
+
+People see "Astra" (also `~/Documents/Astra` and `AstraSync`); underneath it is
+`astra-app`, never plain `astra`: that is DataStax's command and folder
+(`~/.astra`), OpenAI's GPT-6 Astra model in agents' command lines, and close to
+the owner's website, astra-site.
 
 - Upstream spells those names out in hundreds of places. They are rules in
-  `scripts/duruo/identity.mjs`. **After every merge from upstream** run
-  `node scripts/duruo/identity.mjs`, and `--check` before a pull request.
+  `scripts/astra/identity.mjs`. **After every merge from upstream** run
+  `node scripts/astra/identity.mjs`, and `--check` before a pull request.
   A new place that touches the user's computer under Alma's name gets a rule
   there, not a hand edit.
 - Taking upstream's changes: `git fetch https://github.com/yetone/alma main`,
@@ -21,16 +27,20 @@ and package names. Never point a build of this repo at Alma's.
   `TURN_TOOLS_GOLDEN_UPDATE=1 pnpm exec vitest run electron/turn-tools.golden.test.ts`,
   `TOOL_TOKENS_GOLDEN_UPDATE=1 TURN_PROMPT_GOLDEN_UPDATE=1 pnpm exec vitest run electron/turn-tool-tokens.golden.test.ts electron/turn-prompt.golden.test.ts electron/turn-channel.golden.test.ts electron/turn-guide.golden.test.ts`,
   `CT_UPDATE_GOLDEN=1 pnpm exec vitest run electron/go-b96-bridge.test.ts -t "Windows Firewall scripts golden"`.
-- To try a checkout without touching the installed Duruo's data, use
+  In `builtin_tool_tokens.json`, `AskUserQuestion` (2377) and
+  `PresentationInspectTemplate` (1087) keep upstream's units: Linux counts them
+  differently on upstream's own code too.
+- To try a checkout without touching the installed Astra's data, use
   `scripts/dev-isolated.sh` (own home folder, port 25001).
 - Left as Alma's on purpose: `ALMA_*` variables, Go module and folder names, a
   project's `.alma` folder, the `alma` command inside the agent's own shell
-  (it is Duruo's, next to `duruo`), `alma://` references in conversations and
+  (it is Astra's, next to `astra-app`), `alma://` references in conversations and
   the phone pairing link, which Alma's phone apps read.
 - Where the text below says Alma, it means this app unless it is about upstream.
-- Duruo has no update feed: a build looks for updates only when it was
+- Astra has no update feed: a build looks for updates only when it was
   packaged with `-feed-url`. Never use `https://updates.alma.now/` for it,
-  which would replace Duruo with Alma.
+  which would replace Astra with Alma. The Linux server's own updater is off
+  for the same reason; it runs only with `ALMA_SERVER_UPDATE_URL`.
 - Keep `LICENSE` and yetone's copyright line.
 
 **Note**: This project uses [bd (beads)](https://github.com/steveyegge/beads) for issue tracking. Use `bd` commands instead of markdown TODOs. See AGENTS.md for workflow details.
@@ -162,7 +172,7 @@ Backend and Web UI (repo root):
 This fork does not follow upstream's "ship every change at once" rule. Work on
 a branch, open a draft pull request, and stop there: merging, tagging and
 releasing wait for the owner's word. Upstream's release and website workflows
-are removed here; they publish yetone's Alma, not Duruo.
+are removed here; they publish yetone's Alma, not Astra.
 
 ## Credit who reported it
 

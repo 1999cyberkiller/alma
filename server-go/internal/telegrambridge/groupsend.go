@@ -17,7 +17,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/weixinbot"
 )
 
-// G40: the sends the routes and `duruo send` make through MessageBridge
+// G40: the sends the routes and `astra-app send` make through MessageBridge
 // (sendGroupMessage, sendGroupPhoto / Document / Video / Voice, pinMessage,
 // unpinMessage, leaveGroup) for the bot Go owns outright: /api/groups/:chatId/*
 // (GroupRoute) and go-chat-send-bridge's Telegram branch (ChatSend). The

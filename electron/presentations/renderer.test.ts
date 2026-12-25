@@ -39,9 +39,9 @@ function twoPagePdf(): Uint8Array {
 
 describe('presentation renderer', () => {
     it('only searches inside the packaged resources directory by default', () => {
-        const candidates = packagedRendererCandidates('/Applications/Duruo.app/Contents/Resources');
+        const candidates = packagedRendererCandidates('/Applications/Astra.app/Contents/Resources');
         expect(candidates.length).toBeGreaterThan(0);
-        expect(candidates.every(candidate => candidate.startsWith('/Applications/Duruo.app/Contents/Resources'))).toBe(true);
+        expect(candidates.every(candidate => candidate.startsWith('/Applications/Astra.app/Contents/Resources'))).toBe(true);
     });
 
     it('resolves development renderers only from the explicit repository root', () => {

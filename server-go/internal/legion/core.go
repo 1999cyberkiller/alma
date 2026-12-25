@@ -152,7 +152,7 @@ type Unit struct {
 	Role        string       `json:"role"`
 	Agent       string       `json:"agent"`
 	Model       string       `json:"model,omitempty"`
-	Effort      string       `json:"effort,omitempty"` // in its agent's own terms (duruo lead spawn --effort); "" is the agent's default
+	Effort      string       `json:"effort,omitempty"` // in its agent's own terms (astra-app lead spawn --effort); "" is the agent's default
 	Computer    *Computer    `json:"computer,omitempty"`
 	Notes       []string     `json:"notes"`
 	Stats       Stats        `json:"stats"`
@@ -880,13 +880,13 @@ func commanderBrief(op *Op, squad *Squad, members []commandUnit) string {
 		objectives = append(objectives, "- `"+objectiveLine(x.Cmd, x.Dir)+"`")
 	}
 	if squad.Signoff {
-		objectives = append(objectives, "- the reviewer signs off (`duruo legion debrief --signoff` once it has)")
+		objectives = append(objectives, "- the reviewer signs off (`astra-app legion debrief --signoff` once it has)")
 	}
 	var steps []string
 	if scout != nil {
-		steps = append(steps, "Scout. Start "+titleCase(scout.unit.Callsign)+" first: `duruo legion spawn "+scout.unit.Callsign+" \"<what to map>\" --file - <<'EOF'` … `EOF`. It reads and reports; it changes nothing. When it reports, record what it read: `duruo legion scout --files <n> --dir <folder> --dir <folder> …`.")
+		steps = append(steps, "Scout. Start "+titleCase(scout.unit.Callsign)+" first: `astra-app legion spawn "+scout.unit.Callsign+" \"<what to map>\" --file - <<'EOF'` … `EOF`. It reads and reports; it changes nothing. When it reports, record what it read: `astra-app legion scout --files <n> --dir <folder> --dir <folder> …`.")
 	}
-	plan := "Plan. File the rounds as JSON: `duruo legion plan --file - <<'EOF'` {\"rounds\":[{\"title\":\"Define the interfaces\",\"tasks\":[{\"callsign\":\"<callsign>\",\"what\":\"<its piece>\",\"area\":\"<folder>\",\"est\":<minutes>}]}, …], \"conflicts\":[{\"path\":\"<file or glob>\",\"callsigns\":[\"<a>\",\"<b>\"]}]} `EOF`. Name every file that several members will touch as a conflict."
+	plan := "Plan. File the rounds as JSON: `astra-app legion plan --file - <<'EOF'` {\"rounds\":[{\"title\":\"Define the interfaces\",\"tasks\":[{\"callsign\":\"<callsign>\",\"what\":\"<its piece>\",\"area\":\"<folder>\",\"est\":<minutes>}]}, …], \"conflicts\":[{\"path\":\"<file or glob>\",\"callsigns\":[\"<a>\",\"<b>\"]}]} `EOF`. Name every file that several members will touch as a conflict."
 	if o.ConfirmBrief {
 		plan += " The user sees the briefing and confirms it: wait for the message that says go (it carries their choice for each conflict)."
 	}
@@ -896,14 +896,14 @@ func commanderBrief(op *Op, squad *Squad, members []commandUnit) string {
 	steps = append(steps, plan)
 	if !op.ScoutOnly {
 		steps = append(steps,
-			"Rounds. `duruo legion round` starts the next round. Start each of its members with `duruo legion spawn <callsign> \"<its piece>\" --file - <<'EOF'` … `EOF` (it uses that unit's agent, model and computer, and links the thread to the operation; titles are \"<Callsign>: <its piece>\"). Or in one call: `duruo legion go` starts the next round and spawns all its members, each with its task's \"brief\" from the plan when it has one, else its \"what\" (`duruo legion go --plan - <<'EOF'` … `EOF` files the plan first).",
-			"As work lands: `duruo legion take <callsign> <folder> --tests 38/38` when an area is changed and its tests pass; `duruo legion report <callsign> \"<one line>\" [--dir <folder> --progress 0.5]` for progress worth telling.")
+			"Rounds. `astra-app legion round` starts the next round. Start each of its members with `astra-app legion spawn <callsign> \"<its piece>\" --file - <<'EOF'` … `EOF` (it uses that unit's agent, model and computer, and links the thread to the operation; titles are \"<Callsign>: <its piece>\"). Or in one call: `astra-app legion go` starts the next round and spawns all its members, each with its task's \"brief\" from the plan when it has one, else its \"what\" (`astra-app legion go --plan - <<'EOF'` … `EOF` files the plan first).",
+			"As work lands: `astra-app legion take <callsign> <folder> --tests 38/38` when an area is changed and its tests pass; `astra-app legion report <callsign> \"<one line>\" [--dir <folder> --progress 0.5]` for progress worth telling.")
 	}
 	steps = append(steps,
-		"When only the user can decide: `duruo legion ask <callsign> \"<question>\" --option \"<a>\" --option \"<b>\"`. The answer comes back to you as a message; keep the rest moving meanwhile.",
-		"A rework: send it back (`duruo lead send #n`) and record it with `duruo legion lesson <callsign> \"<what to do differently>\"`; the lesson goes with that unit into every later operation.")
+		"When only the user can decide: `astra-app legion ask <callsign> \"<question>\" --option \"<a>\" --option \"<b>\"`. The answer comes back to you as a message; keep the rest moving meanwhile.",
+		"A rework: send it back (`astra-app lead send #n`) and record it with `astra-app legion lesson <callsign> \"<what to do differently>\"`; the lesson goes with that unit into every later operation.")
 	if !op.ScoutOnly {
-		steps = append(steps, "Debrief. When the work is in, `duruo legion debrief`. It runs the objectives and prints what failed. Send failures back to their owners, then debrief again. If the task cannot be done, `duruo legion debrief --end \"<why>\" --lost` ends it as lost; if the user calls it off, `--end \"<why>\"` alone stops it, neither won nor lost. Then tell the user the result in two or three lines.")
+		steps = append(steps, "Debrief. When the work is in, `astra-app legion debrief`. It runs the objectives and prints what failed. Send failures back to their owners, then debrief again. If the task cannot be done, `astra-app legion debrief --end \"<why>\" --lost` ends it as lost; if the user calls it off, `--end \"<why>\"` alone stops it, neither won nor lost. Then tell the user the result in two or three lines.")
 	}
 	var b strings.Builder
 	b.WriteString("<legion-op id=\"" + op.ID + "\">\n")
@@ -911,7 +911,7 @@ func commanderBrief(op *Op, squad *Squad, members []commandUnit) string {
 	b.WriteString("Task: " + op.Task + "\n\n")
 	b.WriteString("Your squad — each one runs with exactly its agent, model and computer:\n" + roster + "\n\n")
 	b.WriteString("How this squad fights — " + label(formationPlay, squad.Formation) + "\n\n")
-	b.WriteString("How the operation runs (every `duruo legion` command here applies to this operation):\n")
+	b.WriteString("How the operation runs (every `astra-app legion` command here applies to this operation):\n")
 	for i, s := range steps {
 		if i > 0 {
 			b.WriteByte('\n')
@@ -929,7 +929,7 @@ func commanderBrief(op *Op, squad *Squad, members []commandUnit) string {
 	if len(objectives) > 0 {
 		b.WriteString(strings.Join(objectives, "\n"))
 	} else {
-		b.WriteString("- none set: the reviewer signs off instead (`duruo legion debrief --signoff`)")
+		b.WriteString("- none set: the reviewer signs off instead (`astra-app legion debrief --signoff`)")
 	}
 	b.WriteString("\n</legion-op>")
 	return b.String()

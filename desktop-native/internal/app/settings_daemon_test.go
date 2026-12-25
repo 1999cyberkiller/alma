@@ -113,12 +113,12 @@ func TestSettingsDaemonToggleOnAndOffHandoff(t *testing.T) {
 			return []string{"ALMA_SAFE_STORAGE_KEY=mock"}
 		},
 		appVersion:      func() string { return "0.4.2752" },
-		keychainService: func() string { return "app.duruo.desktop" },
+		keychainService: func() string { return "me.cyberkiller1999.astra.desk" },
 		buildSpec: func(p int, appVersion, keychainService string) (daemon.Spec, error) {
 			return daemon.Spec{
-				Program: "/Applications/Duruo.app/Contents/Resources/alma-server/go/alma-server",
+				Program: "/Applications/Astra.app/Contents/Resources/alma-server/go/alma-server",
 				Port:    p,
-				DataDir: "/Users/test/Library/Application Support/duruo",
+				DataDir: "/Users/test/Library/Application Support/astra-app",
 				Env: map[string]string{
 					"ALMA_VERSION":          appVersion,
 					"ALMA_KEYCHAIN_SERVICE": keychainService,
@@ -214,9 +214,9 @@ func TestSettingsDaemonEnableRollbackOnFailure(t *testing.T) {
 		checkAvailable:       func() error { return nil },
 		ensureSafeStorageKey: func() []string { return nil },
 		appVersion:           func() string { return "0.4.2752" },
-		keychainService:      func() string { return "app.duruo.desktop" },
+		keychainService:      func() string { return "me.cyberkiller1999.astra.desk" },
 		buildSpec: func(p int, appVersion, keychainService string) (daemon.Spec, error) {
-			return daemon.Spec{Program: "/Applications/Duruo.app/alma-server", Port: p}, nil
+			return daemon.Spec{Program: "/Applications/Astra.app/alma-server", Port: p}, nil
 		},
 		writeConfig: func(spec daemon.Spec) (string, error) { return "/tmp/test.plist", nil },
 		install: func(spec daemon.Spec) error {

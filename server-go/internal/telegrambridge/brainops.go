@@ -70,7 +70,7 @@ func fatiguePath() string {
 	if home == "" {
 		home = "~"
 	}
-	return filepath.Join(home, ".config", "duruo", "fatigue.json")
+	return filepath.Join(home, ".config", "astra-app", "fatigue.json")
 }
 
 // recordFatigue is fatigueService.recordMessage(); false (nothing written)

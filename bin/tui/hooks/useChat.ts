@@ -13,12 +13,12 @@ import { api } from '../api/client.js';
 import type { ChatMessage, MessagePart } from '../components/MessageBubble.js';
 import type { ToolCallData, SubagentToolPart } from '../components/ToolCall.js';
 
-const HISTORY_FILE = join(homedir(), '.config', 'duruo', 'input-history.txt');
+const HISTORY_FILE = join(homedir(), '.config', 'astra-app', 'input-history.txt');
 const MAX_HISTORY = 100;
 
 function appendInputHistory(text: string) {
     try {
-        mkdirSync(join(homedir(), '.config', 'duruo'), { recursive: true });
+        mkdirSync(join(homedir(), '.config', 'astra-app'), { recursive: true });
         let lines: string[] = [];
         try {
             lines = readFileSync(HISTORY_FILE, 'utf-8').split('\n').filter(Boolean);

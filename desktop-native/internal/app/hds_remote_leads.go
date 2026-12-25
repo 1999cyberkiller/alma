@@ -2,7 +2,7 @@ package app
 
 // The leads of another computer. leadHub.all is GET /api/lead/all of this
 // computer's Alma: the leads started here, those on another computer (with
-// --computer) included. A lead started on that computer itself — `duruo lead
+// --computer) included. A lead started on that computer itself — `astra-app lead
 // spawn` in one of its own herdr chats — is only in its own leads.json, so
 // a Mac viewing a Mac mini listed the lead and its threads as rows side by
 // side, where the Mac mini nests them (bot@telestargate). As with swarms

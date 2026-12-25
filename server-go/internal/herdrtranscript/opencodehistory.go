@@ -832,7 +832,7 @@ func OpencodeSessionIn(db, cwd string, win bool, since float64) (string, bool) {
 	return list[0].ID, true
 }
 // OpencodeCopiesDir is where the copies are written.
-func OpencodeCopiesDir() string { return filepath.Join(nodeTmpdir(), "duruo-opencode-history") }
+func OpencodeCopiesDir() string { return filepath.Join(nodeTmpdir(), "astra-app-opencode-history") }
 
 var (
 	// ocMu holds the caches and the watching connections, and a copy

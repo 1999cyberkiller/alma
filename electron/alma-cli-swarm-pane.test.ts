@@ -1,5 +1,5 @@
 /**
- * `duruo swarm` read only the old herdr's HERDR_PANE_ID, so in a Herdr.app
+ * `astra-app swarm` read only the old herdr's HERDR_PANE_ID, so in a Herdr.app
  * chat (herdr-core sets HC_TERMINAL_ID) every command stopped at "runs
  * inside a herdr chat" (Discord: T_KMO). A herdr-core terminal t7 is pane
  * hc:t7 in Alma's herdr snapshot.
@@ -47,7 +47,7 @@ async function run(env: Record<string, string | undefined>) {
     }
 }
 
-describe('duruo swarm in a herdr chat', () => {
+describe('astra-app swarm in a herdr chat', () => {
     it('takes a Herdr.app terminal (HC_TERMINAL_ID) as pane hc:<id>', async () => {
         const alma = await fakeAlma();
         const r = await run({ ALMA_API_URL: alma.url, HC_TERMINAL_ID: 't7' });

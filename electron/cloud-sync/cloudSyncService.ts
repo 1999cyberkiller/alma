@@ -36,7 +36,7 @@ interface CloudSyncConfig {
 // Helpers
 // ---------------------------------------------------------------------------
 
-const ALMA_CONFIG_DIR = path.join(os.homedir(), '.config', 'duruo');
+const ALMA_CONFIG_DIR = path.join(os.homedir(), '.config', 'astra-app');
 const CLOUD_SYNC_CONFIG_PATH = path.join(ALMA_CONFIG_DIR, 'cloud-sync.json');
 
 function readConfig(): CloudSyncConfig {

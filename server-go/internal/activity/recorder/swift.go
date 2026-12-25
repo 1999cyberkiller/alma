@@ -3,7 +3,7 @@ package recorder
 // Code generated from electron/services/activityRecorderService.ts
 // (OCR_SWIFT_SOURCE, INPUT_MONITOR_SWIFT_SOURCE) and browserAppleScript.ts
 // (BROWSER_TAB_SWIFT_SOURCE): the template literals as JS reads them, byte for
-// byte, so the compile cache in ~/.duruo/cache/activity-recorder (the source
+// byte, so the compile cache in ~/.astra-app/cache/activity-recorder (the source
 // beside each binary) is shared with Node and nothing is rebuilt.
 
 const ocrSwiftSource = `

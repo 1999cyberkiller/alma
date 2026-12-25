@@ -34,7 +34,7 @@ import (
 func TestCtG3cTaskSetup(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "duruo", "tasks")
+	dir := filepath.Join(home, ".config", "astra-app", "tasks")
 	wdir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(wdir, "a.txt"), []byte("g3c setup\n"), 0o644); err != nil {
 		t.Fatal(err)

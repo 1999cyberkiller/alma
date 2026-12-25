@@ -22,7 +22,7 @@ func TestG222LeadBash(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []*Server{{}, {leads: lead.New(lead.Options{File: file})}} {
-		if got := s.leadBash("t", "duruo lead status"); got != "" {
+		if got := s.leadBash("t", "astra-app lead status"); got != "" {
 			t.Fatalf("alma refused: %q", got)
 		}
 		got := s.leadBash("t", "rm -rf build")

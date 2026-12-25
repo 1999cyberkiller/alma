@@ -279,16 +279,16 @@ func IsBackgroundSource(source string) bool { return backgroundSources[source] }
 var (
 	spendRE    = regexp.MustCompile(`(?i)(place\s+(your\s+)?order|buy\s+now|complete\s+(the\s+)?(purchase|order|booking|payment)|confirm\s+(and\s+)?(pay|purchase|order|booking|payment)|pay\s+now|submit\s+(payment|order)|proceed\s+to\s+(payment|checkout)|\bcheckout\b|book\s+now|reserve\s+now|confirm\s+booking|下单|立即购买|提交订单|确认支付|立即支付|去支付|付款|确认预订|立即预订|确认购买)`)
 	sendBashRE = regexp.MustCompile(`(?i)` + strings.Join([]string{
-		`\b(?:alma|duruo)\s+(?:telegram|discord|feishu|lark|weixin|wechat|email|mail|slack|team|channel|channels|comms)\s+(?:[\w-]+\s+)?(?:send|reply|forward|post|dm|broadcast)\b`,
-		`\b(?:alma|duruo)\s+(?:dm|msg|broadcast)\b`,
+		`\b(?:alma|astra-app)\s+(?:telegram|discord|feishu|lark|weixin|wechat|email|mail|slack|team|channel|channels|comms)\s+(?:[\w-]+\s+)?(?:send|reply|forward|post|dm|broadcast)\b`,
+		`\b(?:alma|astra-app)\s+(?:dm|msg|broadcast)\b`,
 		`\b(?:sendmail|mutt|msmtp)\b`,
 		`(?:^|[;&|]\s*)mail\s+-s\b`,
 		`\bosascript\b[\s\S]*\b(?:Messages|Mail)\b[\s\S]*\bsend\b`,
 		`\bgh\s+(?:issue|pr)\s+(?:create|comment|review)\b`,
 		`\bcurl\b[\s\S]*(?:api\.telegram\.org/bot[^\s]*/send|hooks\.slack\.com|discord(?:app)?\.com/api/webhooks|api\.sendgrid\.com|api\.mailgun\.net|api\.twilio\.com)`,
 	}, "|"))
-	browserBashRE    = regexp.MustCompile(`(?i)\b(?:alma|duruo)\s+(?:browser|iab|cdp|cu|cua)\b`)
-	browserActBashRE = regexp.MustCompile(`(?i)\b(?:alma|duruo)\s+(?:browser|iab|cdp)\s+(?:[\w-]+\s+)?(?:click|dom-click|type|dom-type|press|submit|eval|exec)\b`)
+	browserBashRE    = regexp.MustCompile(`(?i)\b(?:alma|astra-app)\s+(?:browser|iab|cdp|cu|cua)\b`)
+	browserActBashRE = regexp.MustCompile(`(?i)\b(?:alma|astra-app)\s+(?:browser|iab|cdp)\s+(?:[\w-]+\s+)?(?:click|dom-click|type|dom-type|press|submit|eval|exec)\b`)
 	browserToolRE    = regexp.MustCompile(`^(Browser|ChromeRelay)`)
 	browserActToolRE = regexp.MustCompile(`^(Browser|ChromeRelay)(Click|Type|Eval|Upload)$`)
 	fileTools        = map[string]bool{"Write": true, "Edit": true, "MultiEdit": true, "NotebookEdit": true}
@@ -625,7 +625,7 @@ func CodingWorkBlockText(command, kind string) string {
 	first = jsonx.TrimJS(first)
 	return strings.Join([]string{
 		"[Blocked: coding work goes to herdr] `" + Clip(first, 160) + "` is " + codingKindLabel[kind] + ". You don't write code, build, commit, tag, push or release from here — a coding agent in herdr does, where the user can see and take over the work.",
-		"Hand off the whole job instead: load the `herdr` skill, find the project with `duruo herdr workspaces` (`duruo herdr computers --workspaces` for the other computers too; add `--computer <name>` when it is on another one), then `duruo herdr new --workspace <w> --title \"<short title>\" \"<the full task: what to change, how to build/release it, what done means>\"`, and tell the user in one line where it went. Undo nothing you already did; put it in the task.",
+		"Hand off the whole job instead: load the `herdr` skill, find the project with `astra-app herdr workspaces` (`astra-app herdr computers --workspaces` for the other computers too; add `--computer <name>` when it is on another one), then `astra-app herdr new --workspace <w> --title \"<short title>\" \"<the full task: what to change, how to build/release it, what done means>\"`, and tell the user in one line where it went. Undo nothing you already did; put it in the task.",
 		"Only if the user explicitly told you in this conversation to do it yourself, run the command again prefixed with `" + DirectCodingMarker + "`.",
 	}, "\n")
 }

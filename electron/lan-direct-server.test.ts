@@ -266,19 +266,19 @@ describe('ufwEnabled', () => {
 
 describe('Windows firewall scripts', () => {
     it('quotes the exe path and carries the port', () => {
-        const exe = "C:\\Users\\o'neil\\AppData\\Local\\Programs\\Alma\\Duruo.exe";
+        const exe = "C:\\Users\\o'neil\\AppData\\Local\\Programs\\Alma\\Astra.exe";
         const check = windowsFirewallCheckScript(exe, 23019);
-        expect(check).toContain("$exe = 'C:\\Users\\o''neil\\AppData\\Local\\Programs\\Alma\\Duruo.exe'");
+        expect(check).toContain("$exe = 'C:\\Users\\o''neil\\AppData\\Local\\Programs\\Alma\\Astra.exe'");
         expect(check).toContain("$port = '23019'");
         expect(check).toContain("catch { 'unknown'; exit 0 }");
         const allow = windowsFirewallAllowScript(exe, 23019);
         expect(allow).toContain('-LocalPort 23019 -Program $exe -Profile Any -RemoteAddress LocalSubnet,100.64.0.0/10');
-        expect(allow).toContain("-DisplayName 'Duruo LAN direct'");
+        expect(allow).toContain("-DisplayName 'Astra LAN direct'");
     });
 
     it('tells our LocalSubnet-only rule apart once this machine is on a tailnet', () => {
-        const check = windowsFirewallCheckScript('C:\\Alma\\Duruo.exe', 23019);
-        expect(check).toContain(`"$($_.DisplayName)" -eq 'Duruo LAN direct'`);
+        const check = windowsFirewallCheckScript('C:\\Alma\\Astra.exe', 23019);
+        expect(check).toContain(`"$($_.DisplayName)" -eq 'Astra LAN direct'`);
         expect(check).toContain("'stale'; exit 0");
         // stale only after every needed profile let the LAN through
         expect(check.indexOf("'stale'")).toBeGreaterThan(check.indexOf("'blocked'; exit 0"));
@@ -302,9 +302,9 @@ describe('upgradeStaleWindowsRule', () => {
 
     it('rewrites the rule once per process', async () => {
         const allow = vi.fn(async () => {});
-        expect(await upgradeStaleWindowsRule('C:\\Duruo.exe', 23019, path.join(dir, 'declined'), allow)).toBe(true);
-        expect(allow).toHaveBeenCalledWith('C:\\Duruo.exe', 23019);
-        expect(await upgradeStaleWindowsRule('C:\\Duruo.exe', 23019, path.join(dir, 'declined'), allow)).toBe(false);
+        expect(await upgradeStaleWindowsRule('C:\\Astra.exe', 23019, path.join(dir, 'declined'), allow)).toBe(true);
+        expect(allow).toHaveBeenCalledWith('C:\\Astra.exe', 23019);
+        expect(await upgradeStaleWindowsRule('C:\\Astra.exe', 23019, path.join(dir, 'declined'), allow)).toBe(false);
         expect(allow).toHaveBeenCalledTimes(1);
     });
 
@@ -313,11 +313,11 @@ describe('upgradeStaleWindowsRule', () => {
         const cancel = vi.fn(async () => {
             throw new Error('cancelled');
         });
-        expect(await upgradeStaleWindowsRule('C:\\Duruo.exe', 23019, declined, cancel)).toBe(false);
+        expect(await upgradeStaleWindowsRule('C:\\Astra.exe', 23019, declined, cancel)).toBe(false);
         expect(fs.existsSync(declined)).toBe(true);
         resetStaleRuleUpgradeForTests(); // the next launch
         const allow = vi.fn(async () => {});
-        expect(await upgradeStaleWindowsRule('C:\\Duruo.exe', 23019, declined, allow)).toBe(false);
+        expect(await upgradeStaleWindowsRule('C:\\Astra.exe', 23019, declined, allow)).toBe(false);
         expect(allow).not.toHaveBeenCalled();
     });
 
@@ -326,7 +326,7 @@ describe('upgradeStaleWindowsRule', () => {
         const fail = vi.fn(async () => {
             throw new Error('Could not add the Windows Firewall rule');
         });
-        expect(await upgradeStaleWindowsRule('C:\\Duruo.exe', 23019, declined, fail)).toBe(false);
+        expect(await upgradeStaleWindowsRule('C:\\Astra.exe', 23019, declined, fail)).toBe(false);
         expect(fs.existsSync(declined)).toBe(false);
     });
 });

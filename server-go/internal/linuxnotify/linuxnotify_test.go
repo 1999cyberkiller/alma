@@ -123,12 +123,14 @@ func TestStripMarkup(t *testing.T) {
 
 func TestIsOwnAppAndSystemFiltering(t *testing.T) {
 	own := []RawNotification{
+		{AppName: "Astra"},
+		{AppName: "astra-app"},
 		{AppName: "Alma"},
 		{AppName: "alma"},
 		{AppName: "Alma Desktop"},
 		{AppName: "alma-server"},
 		{DesktopEntry: "alma.desktop"},
-		{DesktopEntry: "app.duruo.desktop"},
+		{DesktopEntry: "me.cyberkiller1999.astra.desk"},
 		{DesktopEntry: "me.yetone.alma.desktop"},
 		{AppIcon: "/usr/share/icons/hicolor/256x256/apps/alma.png"},
 		{DesktopEntry: "com.github.electron"},

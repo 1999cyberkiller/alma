@@ -35,7 +35,7 @@ func TestSettingsWorktreesDir(t *testing.T) {
 		t.Fatalf("Advanced didn't open on the row: %q", sh.tt.Texts())
 	}
 	wtdShot(t, sh.tt, "settings-worktrees-dir")
-	if def := sh.a.wsDirDefault("duruo", "worktrees"); filepath.Base(def) != "worktrees" || !filepath.IsAbs(def) {
+	if def := sh.a.wsDirDefault("astra-app", "worktrees"); filepath.Base(def) != "worktrees" || !filepath.IsAbs(def) {
 		t.Errorf("placeholder %q", def)
 	}
 	picked := filepath.Join(t.TempDir(), "big", "worktrees")
@@ -61,7 +61,7 @@ func TestSettingsWorktreesDir(t *testing.T) {
 }
 
 // Settings → Projects → Advanced → Chat folder: found by the search, its
-// placeholder is ~/Documents/Alma, and the picker's folder is saved as
+// placeholder is ~/Documents/Astra, and the picker's folder is saved as
 // general.sessionWorkspaceRoot (Discord: aLezy).
 func TestSettingsChatsDir(t *testing.T) {
 	sh := newSettingsHarness(t, "general", 1200)
@@ -78,7 +78,7 @@ func TestSettingsChatsDir(t *testing.T) {
 	if sh.a.sw.tab != "workspace" || a2Anc.id != "settings-workspace-chats-dir" || !sh.tt.HasText("Chat folder") {
 		t.Fatalf("tab %q anchor %q: %q", sh.a.sw.tab, a2Anc.id, sh.tt.Texts())
 	}
-	if def := sh.a.wsDirDefault("Documents", "Alma"); !strings.HasSuffix(filepath.ToSlash(def), "/Documents/Alma") || !filepath.IsAbs(def) {
+	if def := sh.a.wsDirDefault("Documents", "Astra"); !strings.HasSuffix(filepath.ToSlash(def), "/Documents/Astra") || !filepath.IsAbs(def) {
 		t.Errorf("placeholder %q", def)
 	}
 	picked := filepath.Join(t.TempDir(), "big", "chats")
@@ -103,7 +103,7 @@ func TestSettingsChatsDir(t *testing.T) {
 func TestSettingsCloudSyncFolder(t *testing.T) {
 	var mu sync.Mutex
 	var calls []string
-	enabled, dir := false, "/default/AlmaSync"
+	enabled, dir := false, "/default/AstraSync"
 	sh := newSettingsHarnessWith(t, "data", 1200, func(w http.ResponseWriter, r *http.Request) bool {
 		if !strings.HasPrefix(r.URL.Path, "/api/cloud-sync/") {
 			return false
@@ -132,7 +132,7 @@ func TestSettingsCloudSyncFolder(t *testing.T) {
 		defer mu.Unlock()
 		return strings.Join(calls, ", ")
 	}
-	sh.until(t, "the folder it has", func() bool { return sh.tt.HasText("/default/AlmaSync") })
+	sh.until(t, "the folder it has", func() bool { return sh.tt.HasText("/default/AstraSync") })
 	first, second := t.TempDir(), t.TempDir()
 	picked := first
 	d1HdsPickHook = func() string { return picked }
@@ -153,7 +153,7 @@ func TestSettingsCloudSyncFolder(t *testing.T) {
 	}
 	picked = second
 	sh.click(t, "Choose folder…")
-	moved := filepath.Join(second, "AlmaSync")
+	moved := filepath.Join(second, "AstraSync")
 	want += ", enable " + moved + ", push-snapshot"
 	sh.until(t, "the snapshot moved", func() bool { return said() == want && sh.tt.HasText(moved) })
 }
@@ -173,7 +173,7 @@ func TestDataSCloudFolder(t *testing.T) {
 		}
 		want := dir
 		if !own {
-			want = filepath.Join(dir, "AlmaSync")
+			want = filepath.Join(dir, "AstraSync")
 		}
 		if got := dataSCloudFolder(dir); got != want {
 			t.Errorf("%q: %s, want %s", in, got, want)

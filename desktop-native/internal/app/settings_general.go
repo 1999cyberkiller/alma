@@ -116,7 +116,7 @@ func (a *App) settingsGeneral(c *ui.Context, p *theme.Palette) {
 						T("settings.generalShort.syncSidebarHost", "When off, Alma and Herdr each keep their own selected computer independently"), false)
 				}
 			}
-			// electron/herdr/send-skill.ts: duruo-send-file and duruo-swarm in the agents' skills folders; off takes Alma's copies away.
+			// electron/herdr/send-skill.ts: astra-app-send-file and astra-app-swarm in the agents' skills folders; off takes Alma's copies away.
 			// settings_agent_skills.go: one check per skill under it (Discord: royce).
 			s.agentSkillsRow(c, p, mac && !a.rcRemote())
 			s.d1HerdrNotifyRows(c, p) // d1_herdr_notify.go

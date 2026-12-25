@@ -211,11 +211,11 @@ class PluginManager {
     constructor() {
         // Local plugins: .alma/plugins/ in workspace
         this.localPluginsPath = '.alma/plugins';
-        // Global plugins: ~/.config/duruo/plugins/ (ALMA_PLUGINS_DIR overrides it so an
+        // Global plugins: ~/.config/astra-app/plugins/ (ALMA_PLUGINS_DIR overrides it so an
         // isolated test instance can load its own plugins without touching the user's).
-        this.globalPluginsPath = process.env.ALMA_PLUGINS_DIR || path.join(app.getPath('home'), '.config', 'duruo', 'plugins');
-        // NPM cache: ~/.cache/duruo/plugins/
-        this.npmCachePath = path.join(app.getPath('home'), '.cache', 'duruo', 'plugins');
+        this.globalPluginsPath = process.env.ALMA_PLUGINS_DIR || path.join(app.getPath('home'), '.config', 'astra-app', 'plugins');
+        // NPM cache: ~/.cache/astra-app/plugins/
+        this.npmCachePath = path.join(app.getPath('home'), '.cache', 'astra-app', 'plugins');
     }
 
     /**

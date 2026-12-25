@@ -53,7 +53,7 @@ export function parseCascadeRecord(meta: Record<string, unknown> | null | undefi
 }
 
 /**
- * The metadata patch that makes an Alma thread follow `duruo lead archive`
+ * The metadata patch that makes an Alma thread follow `astra-app lead archive`
  * (Discord: bastijr): archiving a child in the lead panel archives the chat
  * itself at once, generating or not, so the panel never shows
  * "working · [archived]" over a chat that stays in the active list.

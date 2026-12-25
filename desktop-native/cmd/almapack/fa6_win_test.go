@@ -9,7 +9,7 @@ import (
 
 func TestFa6NSISHooks(t *testing.T) {
 	for _, takeover := range []bool{true, false} {
-		s := fa6NSIS(takeover, "app.duruo.desktop")
+		s := fa6NSIS(takeover, "me.cyberkiller1999.astra.desk")
 		want := map[string]int{
 			"!macro customUnInstall":              1,
 			"!macro customInit":                   0,
@@ -31,22 +31,22 @@ func TestFa6NSISHooks(t *testing.T) {
 			}
 		}
 		for _, line := range []string{
-			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithDuruo" "" "Open with Duruo"`,
-			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithDuruo" "Icon" '"$INSTDIR\Duruo.exe",0'`,
-			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithDuruo\command" "" '"$INSTDIR\Duruo.exe" "%1"'`,
-			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo" "" "Open with Duruo"`,
-			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo" "Icon" '"$INSTDIR\Duruo.exe",0'`,
-			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo\command" "" '"$INSTDIR\Duruo.exe" "%V"'`,
-			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithDuruo" "" "Open with Duruo"`,
-			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithDuruo" "Icon" '"$INSTDIR\Duruo.exe",0'`,
-			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithDuruo\command" "" '"$INSTDIR\Duruo.exe" "%1"'`,
-			`WriteRegStr HKCU "Software\Classes\Applications\Duruo.exe\shell\open\command" "" '"$INSTDIR\Duruo.exe" "%1"'`,
-			`DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithDuruo"`,
-			`DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo"`,
-			`DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithDuruo"`,
-			`DeleteRegKey HKCU "Software\Classes\Applications\Duruo.exe"`,
-			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "app.duruo.desktop"`,
-			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "app.duruo.desktop"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAstra" "" "Open with Astra"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAstra" "Icon" '"$INSTDIR\Astra.exe",0'`,
+			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAstra\command" "" '"$INSTDIR\Astra.exe" "%1"'`,
+			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra" "" "Open with Astra"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra" "Icon" '"$INSTDIR\Astra.exe",0'`,
+			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra\command" "" '"$INSTDIR\Astra.exe" "%V"'`,
+			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAstra" "" "Open with Astra"`,
+			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAstra" "Icon" '"$INSTDIR\Astra.exe",0'`,
+			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAstra\command" "" '"$INSTDIR\Astra.exe" "%1"'`,
+			`WriteRegStr HKCU "Software\Classes\Applications\Astra.exe\shell\open\command" "" '"$INSTDIR\Astra.exe" "%1"'`,
+			`DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithAstra"`,
+			`DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra"`,
+			`DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithAstra"`,
+			`DeleteRegKey HKCU "Software\Classes\Applications\Astra.exe"`,
+			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "me.cyberkiller1999.astra.desk"`,
+			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "me.cyberkiller1999.astra.desk"`,
 		} {
 			if !strings.Contains(s, line) {
 				t.Errorf("takeover=%v: no %s", takeover, line)
@@ -61,10 +61,10 @@ func TestFa6NSISHooks(t *testing.T) {
 	}
 	// Electron's shortcuts keep their AppUserModelID: z1 no longer makes
 	// them again.
-	if strings.Contains(z1NSIS, `CreateShortCut "$DESKTOP\Duruo.lnk"`) {
+	if strings.Contains(z1NSIS, `CreateShortCut "$DESKTOP\Astra.lnk"`) {
 		t.Error("z1Install recreates the desktop shortcut")
 	}
-	s := fa6NSIS(true, "app.duruo.desktop")
+	s := fa6NSIS(true, "me.cyberkiller1999.astra.desk")
 	for _, want := range []string{
 		`ExecShellWait "runas" "$EXEPATH" "/S --fa6-machine-cleanup"`,
 		`ExecWait '"$R9\Uninstall Alma.exe" /S /allusers _?=$R9'`,
@@ -79,7 +79,7 @@ func TestFa6NSISHooks(t *testing.T) {
 	}
 	const g = "0123abcd-0000-5000-8000-0123456789ab"
 	t.Setenv("ALMA_E2E_FA6_MACHINE_ID", g+";AlmaFa6")
-	s = fa6NSIS(true, "app.duruo.desktop")
+	s = fa6NSIS(true, "me.cyberkiller1999.astra.desk")
 	for _, want := range []string{
 		`ExecWait '"$R9\Uninstall AlmaFa6.exe" /S /allusers _?=$R9'`,
 		`DeleteRegKey HKLM "Software\` + g + `"`,
@@ -106,7 +106,7 @@ func TestFa6NSISHooks(t *testing.T) {
 func TestFa6Include(t *testing.T) {
 	p := &packer{proj: t.TempDir(), goos: "windows"}
 	p.z1.takeover = true
-	cfg := map[string]any{"identifier": "app.duruo.desktop"}
+	cfg := map[string]any{"identifier": "me.cyberkiller1999.astra.desk"}
 	if err := p.z1Config(cfg); err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestFa6Include(t *testing.T) {
 	}
 	// Without takeover the uninstaller still removes the Run value.
 	p.z1.takeover = false
-	cfg = map[string]any{"identifier": "app.duruo.desktop"}
+	cfg = map[string]any{"identifier": "me.cyberkiller1999.astra.desk"}
 	if err := p.z1Config(cfg); err != nil {
 		t.Fatal(err)
 	}

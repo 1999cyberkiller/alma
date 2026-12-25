@@ -8,7 +8,7 @@ import (
 )
 
 // The stores are in <userData> as Node had them (Discord: Harry: on
-// Windows %APPDATA%\alma\leads, not %USERPROFILE%\.config\duruo\leads).
+// Windows %APPDATA%\alma\leads, not %USERPROFILE%\.config\astra-app\leads).
 func TestUserDataStoresWhereNodeKeptThem(t *testing.T) {
 	t.Setenv("ALMA_USER_DATA_DIR", "")
 	data := filepath.Join(t.TempDir(), "alma")

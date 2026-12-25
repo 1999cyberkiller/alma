@@ -14,7 +14,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "steps": [
     {
@@ -43,7 +43,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\"}"
+    "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\"}"
    },
    "steps": [
     {
@@ -72,7 +72,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p9\", \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p9\", \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "env": {
     "lsof": "p4242\nf0\nn@DIR@/home/.pi/agent/sessions/--w--/2026-12-09T10-00-00-000Z_22222222-3333-4444-5555-666666666666.jsonl\n"
@@ -104,7 +104,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "steps": [
     {
@@ -142,10 +142,10 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/4242.json": "{nope",
-    "home/.cache/duruo/pi-sessions/4243.json": "{\"pid\": 9999, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}",
-    "home/.cache/duruo/pi-sessions/4244.json": "{\"pid\": 4244, \"sessionId\": \"a b\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}",
-    "home/.cache/duruo/pi-sessions/4245.json": "{\"pid\": 4245, \"sessionId\": \"33333333-4444-5555-6666-777777777777\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/4242.json": "{nope",
+    "home/.cache/astra-app/pi-sessions/4243.json": "{\"pid\": 9999, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}",
+    "home/.cache/astra-app/pi-sessions/4244.json": "{\"pid\": 4244, \"sessionId\": \"a b\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}",
+    "home/.cache/astra-app/pi-sessions/4245.json": "{\"pid\": 4245, \"sessionId\": \"33333333-4444-5555-6666-777777777777\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "steps": [
     {
@@ -521,7 +521,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/70.json": "{\"pid\": 70, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"t1\", \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/70.json": "{\"pid\": 70, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"t1\", \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "steps": [
     {
@@ -566,7 +566,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/71.json": "{\"pid\": 71, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"box/t2\", \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/71.json": "{\"pid\": 71, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"box/t2\", \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "steps": [
     {
@@ -598,7 +598,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "steps": [
     {
@@ -672,7 +672,7 @@
     }
    },
    "files": {
-    "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
+    "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
    },
    "env": {
     "lsof": "p500\nf0\nn@DIR@/home/.pi/agent/sessions/--w--/2026-12-09T10-00-00-000Z_22222222-3333-4444-5555-666666666666.jsonl\n"
@@ -714,7 +714,7 @@
     },
     {
      "write": {
-      "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"33333333-4444-5555-6666-777777777777\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/t.jsonl\"}"
+      "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"33333333-4444-5555-6666-777777777777\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/t.jsonl\"}"
      },
      "ago": 5000
     },
@@ -737,7 +737,7 @@
     },
     {
      "write": {
-      "home/.cache/duruo/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"33333333-4444-5555-6666-777777777777\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/other.jsonl\"}"
+      "home/.cache/astra-app/pi-sessions/4242.json": "{\"pid\": 4242, \"sessionId\": \"33333333-4444-5555-6666-777777777777\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/other.jsonl\"}"
      },
      "ago": 3000
     },

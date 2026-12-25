@@ -21,10 +21,10 @@ import (
 type n3aHerdrChat struct {
 	paneID, agent, workspace string
 	reused                   bool
-	// shown: only shown (`duruo herdr card`, a chat that may be busy), nothing sent.
+	// shown: only shown (`astra-app herdr card`, a chat that may be busy), nothing sent.
 	shown bool
 	// computer is the remembered computer the chat was opened on
-	// (`duruo herdr --computer`): its host id, "" for the turn's own.
+	// (`astra-app herdr --computer`): its host id, "" for the turn's own.
 	computer string
 	// workspaceID: the chat's workspace by id, when it comes from a
 	// report's metadata (n3aNoticeChat) rather than a printed line, which
@@ -32,9 +32,9 @@ type n3aHerdrChat struct {
 	workspaceID string
 }
 
-// n3aHerdrLine is the fixed line `duruo herdr new|send` prints, and
-// `duruo herdr card` with no verb (`Herdr chat: …`) for a chat it only shows.
-// `duruo herdr --computer` adds ` on "<name>" (<host id>)`; `card` a ` — <tab>`.
+// n3aHerdrLine is the fixed line `astra-app herdr new|send` prints, and
+// `astra-app herdr card` with no verb (`Herdr chat: …`) for a chat it only shows.
+// `astra-app herdr --computer` adds ` on "<name>" (<host id>)`; `card` a ` — <tab>`.
 var n3aHerdrLine = regexp.MustCompile(`Herdr chat(?: (started|continued))?: (\S+) \[([a-z]+)\] in "([^"\n]*)"(?: on "[^"\n]*" \(([a-f0-9]{16})\))?`)
 
 // n3aTextOf is textOf: strings, arrays and object values, line-joined.
@@ -258,7 +258,7 @@ func n3aWorkspaceOf(snap herdr.Snapshot, id string) herdr.Workspace {
 
 // n3aChatGone: the computer's herdr is up and its live snapshot doesn't
 // list the chat's pane, so the card says the chat is closed and opens
-// nothing. A herdr with no panes at all counts too: `duruo herdr close`
+// nothing. A herdr with no panes at all counts too: `astra-app herdr close`
 // shuts the workspace it opened along with its last chat, and when that
 // was the only one the card stayed "New herdr chat" and opened an empty
 // Agents side (Discord: Lifesign).
@@ -355,7 +355,7 @@ func (a *App) n3aHerdrCard(c *ui.Context, p *theme.Palette, ch n3aHerdrChat, hos
 }
 
 // n3aHerdrTitle is the card's headline: the name the chat's tab was given
-// (`duruo herdr new --title`, as `duruo herdr chats` shows it), else the
+// (`astra-app herdr new --title`, as `astra-app herdr chats` shows it), else the
 // pane's, else the pane's latest turn once named, else its title, else which
 // agent it is (herdr.HeadlineTitle). A turn named after a paste placeholder
 // (`<pasted content id="bb30"`) is no name at all. "… is on it" only while

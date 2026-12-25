@@ -1,6 +1,6 @@
 package app
 
-// `duruo herdr --computer`: coding work handed from a conversation to herdr
+// `astra-app herdr --computer`: coding work handed from a conversation to herdr
 // on another remembered computer. The CLI talks to the server; the
 // remembered computers and their tunnels are this app's (hdm_remote.go),
 // so the server asks for them over the in-app browser host socket it

@@ -340,7 +340,7 @@ function wrapToolExecute(toolName: string, originalExecute: (...args: unknown[])
         // Return a promise that handles the hooks
         const executeWithHooks = async (): Promise<unknown> => {
             // If the user already sent a mid-turn steering message for this
-            // top-level thread, skip launching a new tool call (e.g. `duruo lead wait`)
+            // top-level thread, skip launching a new tool call (e.g. `astra-app lead wait`)
             // so the step ends right away and the steer folds into the model.
             const isSubagent = capturedContext.sessionId?.startsWith('subagent:') === true;
             const abortSignal = (toolOptions as { abortSignal?: AbortSignal } | undefined)?.abortSignal;

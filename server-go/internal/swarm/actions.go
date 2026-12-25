@@ -1,6 +1,6 @@
 package swarm
 
-// actions.go is SwarmService's actions: what `duruo swarm …` and the swarm
+// actions.go is SwarmService's actions: what `astra-app swarm …` and the swarm
 // panel call (swarm.ts, add … snapshot).
 
 import (
@@ -67,7 +67,7 @@ func (s *Service) Add(b *jsonx.Object) (*AddResult, error) {
 	}
 	pane := jsonx.TrimJS(str(b.Val("pane")))
 	if pane == "" {
-		return nil, fail(400, "no_pane", "run `duruo swarm add` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)")
+		return nil, fail(400, "no_pane", "run `astra-app swarm add` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)")
 	}
 	name := lowerName(b.Val("name"))
 	if bad := ValidName(name); bad != "" {
@@ -398,7 +398,7 @@ type WaitResult struct {
 	TimedOut bool   `json:"timedOut"`
 }
 
-// Wait is `duruo swarm wait`: until a post (one naming the caller, unless
+// Wait is `astra-app swarm wait`: until a post (one naming the caller, unless
 // mentions is false) comes after since, or the timeout.
 func (s *Service) Wait(ctx context.Context, q *jsonx.Object) (*WaitResult, error) {
 	s.mu.Lock()
@@ -414,7 +414,7 @@ func (s *Service) Wait(ctx context.Context, q *jsonx.Object) (*WaitResult, error
 	mv := q.Val("mentions")
 	mentionsOnly := !(mv == false || mv == "0" || mv == "false")
 	// Under 300 s: Node's fetch (undici) gives up on a response whose
-	// headers take 300 s, so `duruo swarm wait` would die instead of timing
+	// headers take 300 s, so `astra-app swarm wait` would die instead of timing
 	// out.
 	secs := jsonx.ToNumber(q.Val("timeout"))
 	if math.IsNaN(secs) || secs == 0 {
@@ -506,7 +506,7 @@ func (s *Service) PostText(b *jsonx.Object) (*PostOf, error) {
 	}
 	channel := strings.ToLower(trimHash(jsonx.TrimJS(str(b.Val("channel")))))
 	if channel != "" && channel != Main && !openChannel(st, channel) {
-		return nil, fail(404, "no_channel", "no channel #"+channel+"; `duruo swarm channel create "+channel+"`")
+		return nil, fail(404, "no_channel", "no channel #"+channel+"; `astra-app swarm channel create "+channel+"`")
 	}
 	return &PostOf{s.append(st, from, text, channel, "")}, nil
 }
@@ -597,7 +597,7 @@ type StatusOf struct {
 	Text string `json:"text"`
 }
 
-// Status is `duruo swarm status`.
+// Status is `astra-app swarm status`.
 func (s *Service) Status(q *jsonx.Object) (*StatusOf, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

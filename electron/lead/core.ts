@@ -115,7 +115,7 @@ export const isStopped = (s: ChildState) => s !== 'working' && s !== 'starting';
 /** Programs a lead runs: Alma's CLI and filters that read and print. */
 const LEAD_PROGRAMS = new Set([
     'alma',
-    'duruo',
+    'astra-app',
     'head',
     'tail',
     'grep',
@@ -168,7 +168,7 @@ const HARMLESS_REDIRECT = /^(\d?>&\d|\d?>\s*\/dev\/null|&>\s*\/dev\/null|\d?>\s*
 /**
  * Heredoc bodies out of a command: what is fed in, not what runs. In
  * PowerShell (`ps`) a literal here-string (`@'` … `'@`) is one too: its
- * markers go with it, so `'@ | duruo lead spawn "t" --file -` is checked as
+ * markers go with it, so `'@ | astra-app lead spawn "t" --file -` is checked as
  * the pipe it is.
  */
 export function stripHeredocs(command: string, ps = false): string {
@@ -290,7 +290,7 @@ function scan(cmd: string, ps = false): Scan {
 /**
  * The program a simple command runs, past `VAR=x` assignments, and what it
  * is given; '' for none. A Windows path or launcher counts as its name
- * (`C:\Users\me\.local\bin\duruo.cmd`, `.\alma.exe`).
+ * (`C:\Users\me\.local\bin\astra-app.cmd`, `.\alma.exe`).
  */
 function commandOf(segment: string): { prog: string; args: string } {
     const words = segment.split(/\s+/);
@@ -309,7 +309,7 @@ const PS_UTF8_STATEMENT =
 
 /**
  * A PowerShell command without the statements that make its pipe UTF-8.
- * Windows PowerShell pipes text to a program (`@'…'@ | duruo lead spawn "t"
+ * Windows PowerShell pipes text to a program (`@'…'@ | astra-app lead spawn "t"
  * --file -`) in ASCII unless $OutputEncoding says otherwise, and every
  * Chinese character of a brief reached the thread as '?'; the lead's own
  * fix was refused (X: @lingran7031).
@@ -343,7 +343,7 @@ export function leadBashRefusal(command: string, depth = 0, ps = false): string 
         }
         if (!LEAD_PROGRAMS.has(prog)) return `\`${prog}\` is not available to a lead`;
         if (prog === 'sed' && (/(^|\s)-[a-zA-Z]*i/.test(seg) || !/(^|\s)-[a-zA-Z]*n/.test(seg))) return 'a lead runs sed only as `sed -n` (no -i)';
-        if ((prog === 'alma' || prog === 'duruo') && /^(run|exec|shell|computer|browser (click|type|eval))\b/.test(args))
+        if ((prog === 'alma' || prog === 'astra-app') && /^(run|exec|shell|computer|browser (click|type|eval))\b/.test(args))
             return 'a lead does not run that alma command; hand the work to a thread';
     }
     for (const sub of s.substitutions) {
@@ -356,8 +356,8 @@ export function leadBashRefusal(command: string, depth = 0, ps = false): string 
 export function leadBashDenial(why: string): string {
     return (
         `Refused: ${why}. This conversation is a lead: it plans, starts threads and follows them, and does not do the work itself. ` +
-        'Start a thread for it: `duruo lead spawn [--agent claude|codex|alma] [--workspace WS] [--cwd DIR] "<title>" "<everything it needs>"`, ' +
-        'or read a thread with `duruo lead read #n`.'
+        'Start a thread for it: `astra-app lead spawn [--agent claude|codex|alma] [--workspace WS] [--cwd DIR] "<title>" "<everything it needs>"`, ' +
+        'or read a thread with `astra-app lead read #n`.'
     );
 }
 
@@ -419,7 +419,7 @@ export function reportText(items: ReportItem[], remaining: number): string {
         remaining > 0
             ? `${remaining} other thread${remaining === 1 ? ' is' : 's are'} still working.`
             : 'No other thread is working.',
-        'Decide what comes next. A thread that says it is done without saying what it ran and what that showed goes back (`duruo lead send #n`). Otherwise follow up, start more threads, read one in full (`duruo lead read #n`), or tell the user where things stand: one digest of all the threads, in place of your last one; one line when nothing changed for them. </lead-report>'
+        'Decide what comes next. A thread that says it is done without saying what it ran and what that showed goes back (`astra-app lead send #n`). Otherwise follow up, start more threads, read one in full (`astra-app lead read #n`), or tell the user where things stand: one digest of all the threads, in place of your last one; one line when nothing changed for them. </lead-report>'
     );
     return lines.join('\n');
 }
@@ -530,13 +530,13 @@ Threads:
 ${roster}
 
 How:
-- \`duruo lead spawn [--agent alma|claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] "<title>" --file - <<'EOF'\` … \`EOF\`: a thread with its own context. Give it everything it needs: the goal, the files and constraints, what done looks like, how to check it. A coding agent (claude, codex, pi, omp, amp, opencode, devin, agy, grok) works in an existing project workspace (\`--workspace <name|id>\`, plus optional \`--cwd\` for a subfolder or git worktree; default \`--cwd\` is this chat's project folder, and git worktrees of an open workspace auto-fold into the main repo workspace; pass \`--new-workspace\` only when intentionally opening a brand-new workspace); \`--computer <name>\` runs it on another of the user's computers, the one that has the project (\`duruo herdr computers --workspaces\` lists each computer's workspaces; \`--computer auto\` picks it and says why, or refuses with the reason — tell the user). \`alma\` is an Alma chat (research, writing, tools). Pass \`--isolated\` (Alma chats) for blind review, adversarial/red-team critique, independent valuation, or competing proposals: it starts in a clean context with no personal memory, user profile, project background, activity context, cross-session time clues, or parent thread title — only your brief and system safety rules.
-- \`duruo lead wait [#n …] [--any] [--timeout 9m]\`: block until threads stop; prints each one's last reply. Run it with Bash's \`timeout_ms\` set to 600000. You do not have to wait: end your turn once the threads are running, and the ones that stop are reported to you in a <lead-report> message.
-- \`duruo lead send #n "<text>"\`: a follow-up or correction to a thread.
-- \`duruo lead read #n [--limit 40]\`: a thread's conversation, when its last reply is not enough.
-- \`duruo lead status\`: every thread and its state.
-- \`duruo lead archive #n\`: hide a thread that is finished with.
-Run independent pieces in parallel (spawn them all, then wait). A piece is done when its report says what was run and what that showed, and that covers the brief; when it does not, send the thread back (\`duruo lead send #n\`) before you tell the user it is done.
+- \`astra-app lead spawn [--agent alma|claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] "<title>" --file - <<'EOF'\` … \`EOF\`: a thread with its own context. Give it everything it needs: the goal, the files and constraints, what done looks like, how to check it. A coding agent (claude, codex, pi, omp, amp, opencode, devin, agy, grok) works in an existing project workspace (\`--workspace <name|id>\`, plus optional \`--cwd\` for a subfolder or git worktree; default \`--cwd\` is this chat's project folder, and git worktrees of an open workspace auto-fold into the main repo workspace; pass \`--new-workspace\` only when intentionally opening a brand-new workspace); \`--computer <name>\` runs it on another of the user's computers, the one that has the project (\`astra-app herdr computers --workspaces\` lists each computer's workspaces; \`--computer auto\` picks it and says why, or refuses with the reason — tell the user). \`alma\` is an Alma chat (research, writing, tools). Pass \`--isolated\` (Alma chats) for blind review, adversarial/red-team critique, independent valuation, or competing proposals: it starts in a clean context with no personal memory, user profile, project background, activity context, cross-session time clues, or parent thread title — only your brief and system safety rules.
+- \`astra-app lead wait [#n …] [--any] [--timeout 9m]\`: block until threads stop; prints each one's last reply. Run it with Bash's \`timeout_ms\` set to 600000. You do not have to wait: end your turn once the threads are running, and the ones that stop are reported to you in a <lead-report> message.
+- \`astra-app lead send #n "<text>"\`: a follow-up or correction to a thread.
+- \`astra-app lead read #n [--limit 40]\`: a thread's conversation, when its last reply is not enough.
+- \`astra-app lead status\`: every thread and its state.
+- \`astra-app lead archive #n\`: hide a thread that is finished with.
+Run independent pieces in parallel (spawn them all, then wait). A piece is done when its report says what was run and what that showed, and that covers the brief; when it does not, send the thread back (\`astra-app lead send #n\`) before you tell the user it is done.
 What you tell the user is one digest of all the threads, complete on its own, in place of your last one — not a message per thread. Group it by who has to act, leave out empty groups, and use a short table when there are several threads:
 - Needs you: the thread, what it asks (a permission prompt or a question in its chat), and what each answer leads to ("yes: it merges and goes out").
 - Finished: what came of it, and what shows that it works.

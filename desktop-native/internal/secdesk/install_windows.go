@@ -33,7 +33,7 @@ func InstallDir() string {
 	if pf == "" {
 		pf = `C:\Program Files`
 	}
-	return filepath.Join(pf, "Duruo Screen")
+	return filepath.Join(pf, "Astra Screen")
 }
 
 // Install (elevated): copy this executable to InstallDir, (re)create the
@@ -71,7 +71,7 @@ func Install() error {
 			cfg.BinaryPathName = bin
 			cfg.StartType = mgr.StartAutomatic
 			cfg.ServiceStartName = "LocalSystem"
-			cfg.DisplayName = "Duruo Screen"
+			cfg.DisplayName = "Astra Screen"
 			cfg.Description = "Lets Alma on your phone see and unlock this computer's lock screen and answer its security prompts."
 			err = s.UpdateConfig(cfg)
 		}
@@ -81,7 +81,7 @@ func Install() error {
 		}
 	} else {
 		s, err = m.CreateService(ServiceName, dst, mgr.Config{
-			DisplayName:      "Duruo Screen",
+			DisplayName:      "Astra Screen",
 			Description:      "Lets Alma on your phone see and unlock this computer's lock screen and answer its security prompts.",
 			StartType:        mgr.StartAutomatic,
 			ServiceStartName: "LocalSystem",
@@ -291,5 +291,5 @@ var ErrDeclined = errors.New("administrator approval was declined")
 // ResultFile is where an elevated install/uninstall leaves its error,
 // since its output can't reach the app.
 func ResultFile() string {
-	return filepath.Join(os.Getenv("ProgramData"), "Duruo Screen", "last-error.txt")
+	return filepath.Join(os.Getenv("ProgramData"), "Astra Screen", "last-error.txt")
 }

@@ -25,7 +25,7 @@ describe('feishu/weixin routes in go mode (B95)', () => {
         wxExists = true;
         wx = { ensureBotForGo: vi.fn(() => wxBot), getBotForGo: vi.fn(() => wxBot), connectForGo: vi.fn() };
         Object.assign(deps, {
-            resourcesPath: vi.fn(() => '/Applications/Duruo.app/Contents/Resources'),
+            resourcesPath: vi.fn(() => '/Applications/Astra.app/Contents/Resources'),
             cwd: vi.fn(() => '/'),
             feishuBridge: vi.fn((b: string) => (b === 'lark' ? lark : feishu)),
             restartFeishu: vi.fn(),
@@ -63,7 +63,7 @@ describe('feishu/weixin routes in go mode (B95)', () => {
     });
 
     it('answers env and the bridges', async () => {
-        expect((await post('feishu', { op: 'env' })).body).toEqual({ resourcesPath: '/Applications/Duruo.app/Contents/Resources', cwd: '/' });
+        expect((await post('feishu', { op: 'env' })).body).toEqual({ resourcesPath: '/Applications/Astra.app/Contents/Resources', cwd: '/' });
         expect((await post('feishu', { op: 'bridges' })).body).toEqual({ feishu: { bot: true, profileArgs: ['--profile', 'alma-feishu'] }, lark: { bot: false } });
         deps.feishuBridge.mockImplementation(() => null);
         expect((await post('feishu', { op: 'bridges' })).body).toEqual({ feishu: null, lark: null });

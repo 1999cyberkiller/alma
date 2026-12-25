@@ -16,22 +16,22 @@ own context and runs where its work is: an Alma chat, or a coding agent in a
 herdr chat here or on another of the user's computers. The user sees the
 threads as live cards under this conversation in Alma (Mac, iPhone, Android).
 
-Everything goes through `duruo lead` (`~/.local/bin/duruo lead` if `alma` is not
+Everything goes through `astra-app lead` (`~/.local/bin/astra-app lead` if `alma` is not
 found). The lead is the conversation the command runs in (`$ALMA_THREAD_ID`
 in Alma, `$HERDR_PANE_ID` / `$HC_TERMINAL_ID` in herdr).
 
 | Command | What it is for |
 |---|---|
-| `duruo lead start [--goal "…"]` | This conversation leads. |
-| `duruo lead spawn [--agent alma\|claude\|codex\|pi\|omp\|amp\|opencode\|devin\|agy\|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] "<title>" --file -` | Start a thread; the brief comes on stdin. Prints `#n` and its ref. |
-| `duruo lead wait [#n …] [--any] [--timeout 9m]` | Block until the threads stop; prints their last replies. |
-| `duruo lead send #n [--effort E] "<text>"` | A follow-up or a correction (`--effort` applies to idle Alma threads). |
-| `duruo lead read #n [--limit 40]` | The thread's conversation, when its last reply is not enough. |
-| `duruo lead status` | Every thread and its state. |
-| `duruo lead archive #n` | Hide a thread that is finished with. |
-| `duruo lead attach <ref>` | An existing conversation (`alma:<id>`, `herdr:<pane>`) joins this lead. |
-| `duruo lead handoff --to claude [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] "<what to do next>"` | Continue this conversation in another agent: it starts with a summary of this one. |
-| `duruo herdr computers --workspaces` | Every computer, this one too: online or not, and its workspaces — for `--computer` (or `--computer auto`). |
+| `astra-app lead start [--goal "…"]` | This conversation leads. |
+| `astra-app lead spawn [--agent alma\|claude\|codex\|pi\|omp\|amp\|opencode\|devin\|agy\|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] "<title>" --file -` | Start a thread; the brief comes on stdin. Prints `#n` and its ref. |
+| `astra-app lead wait [#n …] [--any] [--timeout 9m]` | Block until the threads stop; prints their last replies. |
+| `astra-app lead send #n [--effort E] "<text>"` | A follow-up or a correction (`--effort` applies to idle Alma threads). |
+| `astra-app lead read #n [--limit 40]` | The thread's conversation, when its last reply is not enough. |
+| `astra-app lead status` | Every thread and its state. |
+| `astra-app lead archive #n` | Hide a thread that is finished with. |
+| `astra-app lead attach <ref>` | An existing conversation (`alma:<id>`, `herdr:<pane>`) joins this lead. |
+| `astra-app lead handoff --to claude [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] "<what to do next>"` | Continue this conversation in another agent: it starts with a summary of this one. |
+| `astra-app herdr computers --workspaces` | Every computer, this one too: online or not, and its workspaces — for `--computer` (or `--computer auto`). |
 
 ## How to lead
 
@@ -43,7 +43,7 @@ in Alma, `$HERDR_PANE_ID` / `$HC_TERMINAL_ID` in herdr).
    Use a heredoc:
 
    ```bash
-   duruo lead spawn --agent codex --cwd ~/code/app "Fix the login race" --file - <<'EOF'
+   astra-app lead spawn --agent codex --cwd ~/code/app "Fix the login race" --file - <<'EOF'
    …the whole brief…
    EOF
    ```
@@ -55,7 +55,7 @@ in Alma, `$HERDR_PANE_ID` / `$HC_TERMINAL_ID` in herdr).
    $OutputEncoding = [Text.UTF8Encoding]::new($false)
    @'
    …the whole brief…
-   '@ | duruo lead spawn --agent codex "Fix the login race" --file -
+   '@ | astra-app lead spawn --agent codex "Fix the login race" --file -
    ```
 
    Coding work goes to a coding agent in an existing project workspace
@@ -65,7 +65,7 @@ in Alma, `$HERDR_PANE_ID` / `$HC_TERMINAL_ID` in herdr).
    Implicit creation of a new herdr workspace from `--cwd` is disabled by
    default; pass `--new-workspace` only when intentionally opening a
    brand-new project workspace. Work runs on the computer that has its
-   project: `duruo herdr computers --workspaces` shows each computer's
+   project: `astra-app herdr computers --workspaces` shows each computer's
    workspaces; pass `--computer <name>` when the project (or the machine the
    work needs: its GPU, its OS) is on another one, or `--computer auto` to let
    Alma pick it — it says why, and refuses rather than guess (tell the user
@@ -80,11 +80,11 @@ in Alma, `$HERDR_PANE_ID` / `$HC_TERMINAL_ID` in herdr).
    background, activity context, cross-session time clues, or parent thread
    title injected before its first turn.
 3. **Run independent pieces at once**, then wait for them. In an Alma chat
-   give Bash `timeout: 600000` for `duruo lead wait`; or end your turn —
+   give Bash `timeout: 600000` for `astra-app lead wait`; or end your turn —
    threads that stop are reported to you in a `<lead-report>` message.
 4. **Check, don't trust.** A report says what the thread ran and what that
-   showed. Read it against the brief (`duruo lead read #n` when it is thin);
-   send the thread back (`duruo lead send #n`) when the evidence is missing,
+   showed. Read it against the brief (`astra-app lead read #n` when it is thin);
+   send the thread back (`astra-app lead send #n`) when the evidence is missing,
    does not cover the brief, or does not hold up.
 5. **Tell the user in one digest** of all the threads, complete on its own,
    in place of your last one — not a message per thread. Group it by who has
@@ -103,8 +103,8 @@ piece one is already doing.
 
 ## Handing off
 
-`duruo lead handoff --to <agent>` ends this conversation's work here and
+`astra-app lead handoff --to <agent>` ends this conversation's work here and
 continues it elsewhere: the new conversation starts with a summary of this
-one and your note, and can read more with `duruo lead read <ref>`. Use it when
+one and your note, and can read more with `astra-app lead read <ref>`. Use it when
 the user asks, or when the rest of the work belongs in another agent or on
 another computer. Tell the user where it continues.

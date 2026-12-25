@@ -245,7 +245,7 @@ func cvMediaFile(url string) (string, error) {
 		return "", err
 	}
 	sum := sha1.Sum([]byte(url))
-	p := filepath.Join(dir, "duruo", "media", hex.EncodeToString(sum[:8])+path.Ext(url))
+	p := filepath.Join(dir, "astra-app", "media", hex.EncodeToString(sum[:8])+path.Ext(url))
 	cvMediaMu.Lock()
 	defer cvMediaMu.Unlock()
 	if fi, err := os.Stat(p); err == nil && fi.Size() > 0 {

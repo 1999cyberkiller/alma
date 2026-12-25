@@ -193,7 +193,7 @@ two', ?, ?),
 
 	// ---- alma vitals --------------------------------------------------------
 	home := ctSandboxHome(t, c)
-	cfgDir := filepath.Join(home, ".config", "duruo")
+	cfgDir := filepath.Join(home, ".config", "astra-app")
 	fatigueFile := filepath.Join(cfgDir, "fatigue.json")
 	baseFile := filepath.Join(cfgDir, "emotions", "base.md")
 	for _, f := range []string{fatigueFile, baseFile} {

@@ -453,7 +453,7 @@ func TestCommanderBrief(t *testing.T) {
 		&Squad{ID: "s", Name: "shop squad", Cwd: "/code/shop", Formation: "pincer", Orders: defaultOrders, Objectives: []Objective{{Cmd: "go test ./...", Dir: "server"}}},
 		[]commandUnit{{unit: cmd, slot: Slot{UnitID: "a"}}, {unit: eng, slot: Slot{UnitID: "b", Area: strp("server")}}},
 	)
-	for _, want := range []string{"Task: Add dark mode", `<legion-op id="op_1">`, "duruo legion spawn <callsign>", "duruo legion plan --file -", "Bravo — engineer, Codex · gpt-5, owns server", "`(cd server && go test ./...)`", "duruo legion debrief"} {
+	for _, want := range []string{"Task: Add dark mode", `<legion-op id="op_1">`, "astra-app legion spawn <callsign>", "astra-app legion plan --file -", "Bravo — engineer, Codex · gpt-5, owns server", "`(cd server && go test ./...)`", "astra-app legion debrief"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("brief lacks %q:\n%s", want, text)
 		}
@@ -868,7 +868,7 @@ func TestBattle(t *testing.T) {
 	if _, err := r.svc.Spawn(ctx, obj("op", opID, "callsign", "charlie", "text", "API types")); err != nil {
 		t.Fatal(err)
 	}
-	if got := jsonx.ToString(r.spawned[len(r.spawned)-1].Val("brief")); !strings.Contains(got, `duruo legion report "<one line>"`) {
+	if got := jsonx.ToString(r.spawned[len(r.spawned)-1].Val("brief")); !strings.Contains(got, `astra-app legion report "<one line>"`) {
 		t.Fatalf("spawn brief lacks direct report hint: %q", got)
 	}
 	// Member can report directly from its own ref without --op or callsign,

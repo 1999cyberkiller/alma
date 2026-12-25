@@ -71,8 +71,8 @@ alma skill update
 ## Create a Custom Skill
 
 ```bash
-mkdir -p ~/.config/duruo/skills/my-skill
-cat > ~/.config/duruo/skills/my-skill/SKILL.md << 'EOF'
+mkdir -p ~/.config/astra-app/skills/my-skill
+cat > ~/.config/astra-app/skills/my-skill/SKILL.md << 'EOF'
 ---
 name: my-skill
 description: What this skill does
@@ -89,7 +89,7 @@ EOF
 
 ## Tips
 
-- Skills from skills.sh are installed to `~/.agents/skills/` and symlinked to `~/.config/duruo/skills/`
+- Skills from skills.sh are installed to `~/.agents/skills/` and symlinked to `~/.config/astra-app/skills/`
 - Project-local skills can live in `.alma/skills/` or `.agents/skills/` within any project directory (`.alma/skills/` wins on a name clash)
 - After installing a skill, it's available in the next conversation turn
 - **Don't give up on the first failure** — search for skills, install them, and try again

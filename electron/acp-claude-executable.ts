@@ -190,7 +190,7 @@ export function npmCmdShimTarget(shimFile: string, content: string): string | nu
     return target ? path.join(path.dirname(shimFile), target) : null;
 }
 
-/** Paths that are Alma's own (app bundle, ~/.duruo), or another SDK's bundled binary — never the user's CLI. */
+/** Paths that are Alma's own (app bundle, ~/.astra-app), or another SDK's bundled binary — never the user's CLI. */
 function isNotUsersClaude(file: string): boolean {
     let real = file;
     try {
@@ -200,10 +200,10 @@ function isNotUsersClaude(file: string): boolean {
     }
     const norm = (p: string) => path.resolve(p).toLowerCase() + path.sep;
     const r = norm(real);
-    const owned = [path.join(os.homedir(), '.duruo')];
+    const owned = [path.join(os.homedir(), '.astra-app')];
     const resourcesPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
     if (resourcesPath) owned.push(resourcesPath);
-    // Both sides resolved: a home under a symlink (macOS /var is /private/var) still owns its ~/.duruo.
+    // Both sides resolved: a home under a symlink (macOS /var is /private/var) still owns its ~/.astra-app.
     const resolved = (dir: string) => {
         try {
             return realpathSync(dir);

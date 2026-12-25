@@ -61,7 +61,7 @@ func TestCtFeishuBrain(t *testing.T) {
 	}
 	t.Cleanup(func() { os.RemoveAll(state) })
 	os.WriteFile(filepath.Join(state, "profiles"), []byte(`[{"name":"alma-feishu","brand":"feishu","appId":"cli_feishu","active":true}]`), 0o644)
-	groupState := filepath.Join(home, ".config", "duruo", "groups", "feishu-state.json")
+	groupState := filepath.Join(home, ".config", "astra-app", "groups", "feishu-state.json")
 	os.Remove(groupState)
 	t.Cleanup(func() { os.Remove(groupState) })
 

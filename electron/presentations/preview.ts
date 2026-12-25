@@ -118,7 +118,7 @@ export async function renderPresentationPreview(
 ): Promise<PresentationPreviewResult> {
     const width = input.width ?? 1280;
     const height = input.height ?? 720;
-    const cacheRoot = input.cacheRoot ?? path.join(os.tmpdir(), 'duruo-presentation-preview-cache');
+    const cacheRoot = input.cacheRoot ?? path.join(os.tmpdir(), 'astra-app-presentation-preview-cache');
     input.signal?.throwIfAborted();
     if (input.slideIndex !== undefined && (!Number.isInteger(input.slideIndex) || input.slideIndex < 0)) {
         throw new Error('Presentation preview slideIndex must be a non-negative integer');

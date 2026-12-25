@@ -23,7 +23,7 @@ type TurnState struct {
 }
 
 // DefaultTurnDir is defaultAcpTurnDir.
-func DefaultTurnDir() string { return filepath.Join(os.TempDir(), "duruo-acp-turns") }
+func DefaultTurnDir() string { return filepath.Join(os.TempDir(), "astra-app-acp-turns") }
 
 // TurnFilePath is acpTurnFilePath: one file per session, its key hashed.
 func TurnFilePath(sessionKey, dir string) string {

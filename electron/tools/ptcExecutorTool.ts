@@ -151,7 +151,7 @@ function resolveAlmaBin(explicit?: string): string {
             /* ignore */
         }
     }
-    return 'duruo';
+    return 'astra-app';
 }
 
 /**

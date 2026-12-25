@@ -78,13 +78,13 @@ func DataDir() string {
 		return ""
 	}
 	if x := os.Getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "duruo")
+		return filepath.Join(x, "astra-app")
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "duruo")
+	return filepath.Join(home, ".config", "astra-app")
 }
 
 // Start attaches to a healthy backend or starts one, waiting until it

@@ -17,13 +17,13 @@ func TestFa6CLIWrapper(t *testing.T) {
 	bun := filepath.Join(bundle, "resources", "bun", "bun")
 
 	path, content, ok := fa6CLIWrapper(bundle, "/h", "", "linux", "")
-	if !ok || path != filepath.Join("/h", ".local", "bin", "duruo") || content != "#!/bin/bash\nexec \""+fa6ShellQuote(bun)+"\" \""+fa6ShellQuote(cli)+"\" \"$@\"\n" {
+	if !ok || path != filepath.Join("/h", ".local", "bin", "astra-app") || content != "#!/bin/bash\nexec \""+fa6ShellQuote(bun)+"\" \""+fa6ShellQuote(cli)+"\" \"$@\"\n" {
 		t.Errorf("posix: %q %q", path, content)
 	}
 	// cli-wrapper.ts posixCliWrapperContent('/m/bun', '/m/cli', '/a/Al"ma.AppImage')
 	want := "#!/bin/bash\n" +
 		"if [ ! -x \"/m/bun\" ]; then\n" +
-		"    echo \"duruo: Duruo is not running. Start it first: \\\"/a/Al\\\"ma.AppImage\\\"\" >&2\n" +
+		"    echo \"astra-app: Astra is not running. Start it first: \\\"/a/Al\\\"ma.AppImage\\\"\" >&2\n" +
 		"    echo \"      App flags go to the AppImage itself, e.g. \\\"/a/Al\\\"ma.AppImage\\\" --ozone-platform=x11\" >&2\n" +
 		"    exit 1\n" +
 		"fi\n" +
@@ -32,7 +32,7 @@ func TestFa6CLIWrapper(t *testing.T) {
 		t.Errorf("AppImage:\n%s\nwant\n%s", got, want)
 	}
 	path, content, _ = fa6CLIWrapper(bundle, "/h", `C:\L`, "windows", "")
-	if path != filepath.Join(`C:\L`, "Duruo", "bin", "duruo.cmd") || content != "@echo off\r\n\""+filepath.Join(bundle, "resources", "bun", "bun.exe")+"\" \""+cli+"\" %*\r\n" {
+	if path != filepath.Join(`C:\L`, "Astra", "bin", "astra-app.cmd") || content != "@echo off\r\n\""+filepath.Join(bundle, "resources", "bun", "bun.exe")+"\" \""+cli+"\" %*\r\n" {
 		t.Errorf("windows: %q %q", path, content)
 	}
 	if !fa6PathHas(`C:\a;c:\l\alma\bin\;D:\x`, `C:\L\Alma\bin`) || fa6PathHas(`C:\a`, `C:\L\Alma\bin`) {

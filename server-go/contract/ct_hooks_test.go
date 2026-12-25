@@ -38,7 +38,7 @@ func TestCtHooksConfig(t *testing.T) {
 	// route: GET /api/hooks
 	b := c.get("/api/hooks").Want(200).Obj()
 	assertShape(t, "hooks", b, obj{"config": obj{"hooks": "object"}, "configPath": "string"})
-	if !strings.HasSuffix(filepath.ToSlash(cfgPath), ".config/duruo/hooks.json") {
+	if !strings.HasSuffix(filepath.ToSlash(cfgPath), ".config/astra-app/hooks.json") {
 		t.Fatalf("configPath = %q", cfgPath)
 	}
 	// route: GET /api/hooks/path

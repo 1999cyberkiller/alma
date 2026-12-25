@@ -75,7 +75,7 @@ export function weixinThreadTitle(text: string, media?: Array<Pick<MediaAttachme
 function debugLog(msg: string, ...args: unknown[]) {
     const line = `${new Date().toISOString()} ${msg} ${args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')}\n`;
     try {
-        const logDir = path.join(os.tmpdir(), 'duruo-logs');
+        const logDir = path.join(os.tmpdir(), 'astra-app-logs');
         if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
         const date = new Date().toISOString().slice(0, 10);
         fs.appendFileSync(path.join(logDir, `weixin-bridge-${date}.log`), line);
@@ -305,7 +305,7 @@ export class WeixinBridge {
             logFile: '',
         };
         const date = new Date().toISOString().slice(0, 10);
-        return { ...botStatus, bridgeLogFile: path.join(os.tmpdir(), 'duruo-logs', `weixin-bridge-${date}.log`) };
+        return { ...botStatus, bridgeLogFile: path.join(os.tmpdir(), 'astra-app-logs', `weixin-bridge-${date}.log`) };
     }
 
     updateSettings(settings: WeixinSettings, port: number): void {

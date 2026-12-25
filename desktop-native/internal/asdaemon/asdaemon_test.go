@@ -159,12 +159,12 @@ func TestAsDaemonCommands(t *testing.T) {
 	if err := c.MonitorStop(ctx); err != nil {
 		t.Fatal(err)
 	}
-	fm, err := c.Frontmost(ctx, "app.duruo.desktop.native")
+	fm, err := c.Frontmost(ctx, "me.cyberkiller1999.astra.desk.native")
 	if err != nil || !fm.Found || fm.BundleIdentifier != "com.apple.Safari" || fm.WindowID == nil || *fm.WindowID != 42 ||
 		fm.WindowFrame == nil || fm.WindowFrame.Width != 800 || fm.ScaleFactor != 2 {
 		t.Fatalf("frontmost: %+v %v", fm, err)
 	}
-	if a := f.lastReq()["args"].(map[string]any); a["exclude_bundle_id"] != "app.duruo.desktop.native" {
+	if a := f.lastReq()["args"].(map[string]any); a["exclude_bundle_id"] != "me.cyberkiller1999.astra.desk.native" {
 		t.Fatalf("exclude: %v", a)
 	}
 	cap, err := c.Capture(ctx, CaptureArgs{Bundle: "com.apple.Safari", PID: 7, WindowID: &wid, OutDir: "/tmp/out"})
@@ -342,11 +342,11 @@ func TestDataDirPerPlatform(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"darwin", map[string]string{"HOME": "/h"}, filepath.Join("/h", "Library", "Application Support", "duruo")},
-		{"linux", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "duruo")},
-		{"linux", map[string]string{"HOME": "/h", "XDG_CONFIG_HOME": "/x"}, filepath.Join("/x", "duruo")},
-		{"freebsd", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "duruo")},
-		{"windows", map[string]string{"HOME": "/h", "APPDATA": "/ad"}, filepath.Join("/ad", "duruo")},
+		{"darwin", map[string]string{"HOME": "/h"}, filepath.Join("/h", "Library", "Application Support", "astra-app")},
+		{"linux", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "astra-app")},
+		{"linux", map[string]string{"HOME": "/h", "XDG_CONFIG_HOME": "/x"}, filepath.Join("/x", "astra-app")},
+		{"freebsd", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "astra-app")},
+		{"windows", map[string]string{"HOME": "/h", "APPDATA": "/ad"}, filepath.Join("/ad", "astra-app")},
 		{"linux", map[string]string{"HOME": "/h", "ALMA_DATA_DIR": "/d"}, "/d"},
 	}
 	for _, c := range cases {

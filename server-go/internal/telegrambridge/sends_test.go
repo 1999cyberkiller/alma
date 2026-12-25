@@ -92,7 +92,7 @@ func TestGoBotCallG13d(t *testing.T) {
 	}
 	// sendMessage's reply line and lastBotReplyTime.
 	day := time.Now().UTC().Format("2006-01-02")
-	data, err := os.ReadFile(filepath.Join(home, ".config", "duruo", "chats", "5_"+day+".log"))
+	data, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "chats", "5_"+day+".log"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +202,7 @@ func TestGroupSendsG13f(t *testing.T) {
 		t.Fatal("no lastBotReply")
 	}
 	day := time.Now().UTC().Format("2006-01-02")
-	data, err := os.ReadFile(filepath.Join(home, ".config", "duruo", "groups", "-7_"+day+".log"))
+	data, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "groups", "-7_"+day+".log"))
 	if err != nil {
 		t.Fatal(err)
 	}

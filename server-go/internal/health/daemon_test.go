@@ -38,7 +38,7 @@ func TestGetDaemonAndVersion(t *testing.T) {
 			Daemon:   true,
 			Version:  "0.4.2753",
 			DataDir:  t.TempDir(),
-			ExecPath: "/Applications/Duruo.app/Contents/Resources/alma-server/go/alma-server",
+			ExecPath: "/Applications/Astra.app/Contents/Resources/alma-server/go/alma-server",
 		}
 		w := httptest.NewRecorder()
 		if err := s.Get(w, httptest.NewRequest(http.MethodGet, "/api/health", nil), nil, false); err != nil {

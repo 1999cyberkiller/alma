@@ -163,7 +163,7 @@ describe('sendTask', () => {
         // Busy: says how to still show the user its card, not only "pick a free chat".
         await expect(sendTask(deps, { text: 'x', pane: 'w1:p1' })).rejects.toMatchObject({
             code: 'busy',
-            message: expect.stringContaining('`duruo herdr card --pane w1:p1`'),
+            message: expect.stringContaining('`astra-app herdr card --pane w1:p1`'),
         });
         await expect(sendTask(deps, { text: 'x', pane: 'w2:p2' })).rejects.toMatchObject({ code: 'no_agent' });
         await expect(sendTask(deps, { text: 'x', pane: 'w9:p1' })).rejects.toMatchObject({ code: 'not_found' });
@@ -199,7 +199,7 @@ describe('sendTask', () => {
         await expect(sendTask(deps, { text: 'add rss', cwd: '/Users/me/code/blog/', agent: 'codex' })).rejects.toMatchObject({
             code: 'not_found',
             message:
-                'no open herdr workspace matches "/Users/me/code/blog"; run `duruo herdr workspaces` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace',
+                'no open herdr workspace matches "/Users/me/code/blog"; run `astra-app herdr workspaces` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace',
         });
         expect(calls).toEqual([]);
         const r = await sendTask(deps, { text: 'add rss', cwd: '/Users/me/code/blog/', agent: 'codex', newWorkspace: true });
@@ -624,7 +624,7 @@ describe('Plan B: strict no-implicit-create & worktree/temp folding', () => {
                 {
                     code: 'not_found',
                     message:
-                        'no open herdr workspace matches "/Users/me/code/other-project"; run `duruo herdr workspaces` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace',
+                        'no open herdr workspace matches "/Users/me/code/other-project"; run `astra-app herdr workspaces` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace',
                 }
             );
             expect(calls.filter(c => c.method === 'workspace.create')).toHaveLength(0);
@@ -638,15 +638,15 @@ describe('Plan B: strict no-implicit-create & worktree/temp folding', () => {
         await expect(sendTask(deps, { text: 'go', workspace: 'ghost', cwd: '/Users/me/code/ghost' })).rejects.toMatchObject({
             code: 'not_found',
             message:
-                'no open herdr workspace matches "ghost"; run `duruo herdr workspaces` to see open workspaces, or pass --new-workspace to create a new workspace',
+                'no open herdr workspace matches "ghost"; run `astra-app herdr workspaces` to see open workspaces, or pass --new-workspace to create a new workspace',
         });
         expect(calls).toEqual([]);
 
         // Existing workspace + worktree cwd opens tab in existing workspace at worktree cwd.
-        const r = await sendTask(deps, { text: 'go', workspace: 'alma', cwd: '/Users/me/duruo/worktrees/alma/wt1' });
+        const r = await sendTask(deps, { text: 'go', workspace: 'alma', cwd: '/Users/me/astra-app/worktrees/alma/wt1' });
         expect(r.workspace_id).toBe('w2');
-        expect(r.cwd).toBe('/Users/me/duruo/worktrees/alma/wt1');
-        expect(calls[0]).toEqual({ method: 'tab.create', params: { workspace_id: 'w2', focus: false, cwd: '/Users/me/duruo/worktrees/alma/wt1' } });
+        expect(r.cwd).toBe('/Users/me/astra-app/worktrees/alma/wt1');
+        expect(calls[0]).toEqual({ method: 'tab.create', params: { workspace_id: 'w2', focus: false, cwd: '/Users/me/astra-app/worktrees/alma/wt1' } });
         expect(calls.filter(c => c.method === 'workspace.create')).toHaveLength(0);
     });
 });

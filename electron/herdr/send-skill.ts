@@ -1,6 +1,6 @@
 // The skill that tells an agent running in a herdr pane how to hand the
-// user a file: `duruo send file`, which the herdr chat in Alma (desktop and
-// phone) shows as a file card, and `duruo send widget`, an HTML page it
+// user a file: `astra-app send file`, which the herdr chat in Alma (desktop and
+// phone) shows as a file card, and `astra-app send widget`, an HTML page it
 // draws inline as Alma's own chat draws widgetRenderer. Without it agents
 // print a path, or mail the file. Alma writes it into each agent's skills
 // folder on this
@@ -11,12 +11,12 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-export const SEND_SKILL_NAME = 'duruo-send-file';
-export const MARKER = '<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->';
+export const SEND_SKILL_NAME = 'astra-app-send-file';
+export const MARKER = '<!-- astra-app-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->';
 
 export const SEND_SKILL = `---
 name: ${SEND_SKILL_NAME}
-description: "Send a file to the user in the Alma chat when you run inside a Herdr pane (HERDR_ENV, HERDR_PANE_ID or HC_TERMINAL_ID is set). Use it whenever the user asks you to send, share, give or show them a file, or when you made something for them to have: a PDF, document, spreadsheet, slide deck, image, archive, audio or video. The file shows in their chat as a card they can open, on their computer or their phone. Never email the file, upload it somewhere, or only print its path instead. Also use it to show the user something live in their chat (a chart, a diagram, a small interactive tool) with \`duruo send widget\`."
+description: "Send a file to the user in the Alma chat when you run inside a Herdr pane (HERDR_ENV, HERDR_PANE_ID or HC_TERMINAL_ID is set). Use it whenever the user asks you to send, share, give or show them a file, or when you made something for them to have: a PDF, document, spreadsheet, slide deck, image, archive, audio or video. The file shows in their chat as a card they can open, on their computer or their phone. Never email the file, upload it somewhere, or only print its path instead. Also use it to show the user something live in their chat (a chart, a diagram, a small interactive tool) with \`astra-app send widget\`."
 allowed-tools:
   - Bash
 ---
@@ -28,16 +28,16 @@ You run in a Herdr pane, and the user follows your conversation in Alma's
 chat, on this computer or on their phone. To hand them a file, run:
 
 \`\`\`bash
-duruo send file "/absolute/path/to/report.pdf" "optional caption"
+astra-app send file "/absolute/path/to/report.pdf" "optional caption"
 \`\`\`
 
 - Use the file's absolute path, quoted. Any file type works; pictures can
-  go with \`duruo send photo\`, which shows the picture itself.
+  go with \`astra-app send photo\`, which shows the picture itself.
 - Send each file with its own command. Afterwards, tell the user in a line
   what you sent; there is no need to repeat the path.
-- If \`alma\` is not found, run \`~/.local/bin/duruo\` instead.
+- If \`alma\` is not found, run \`~/.local/bin/astra-app\` instead.
 - Do not mail the file, upload it to a file host, or open it in Finder to
-  deliver it: \`duruo send file\` is how the user receives files here.
+  deliver it: \`astra-app send file\` is how the user receives files here.
 
 ## Show a live widget
 
@@ -45,7 +45,7 @@ When a picture explains it better than words (a chart, a diagram, a small
 calculator or simulation), write it as one HTML file and run:
 
 \`\`\`bash
-duruo send widget "/absolute/path/to/widget.html" "Title"
+astra-app send widget "/absolute/path/to/widget.html" "Title"
 \`\`\`
 
 - The chat draws the page inline, sized to its content and in the app's
@@ -86,10 +86,10 @@ export function installSendSkill(dirs = agentSkillDirs()): string[] {
 /**
  * Alma's swarm stays out of ~/.agents/skills. Antigravity (agy) reads that folder and has a /swarm of its own,
  * so with Alma's there too a /swarm ran one or the other (X: @blankrezzz). Claude Code, Codex, pi and omp have
- * it in their own folders. 'duruo-swarm' is SWARM_SKILL_NAME (electron/swarm/skill.ts).
+ * it in their own folders. 'astra-app-swarm' is SWARM_SKILL_NAME (electron/swarm/skill.ts).
  */
 export function skillStaysOut(name: string, dir: string): boolean {
-    return name === 'duruo-swarm' && path.basename(dir) === 'skills' && path.basename(path.dirname(dir)) === '.agents';
+    return name === 'astra-app-swarm' && path.basename(dir) === 'skills' && path.basename(path.dirname(dir)) === '.agents';
 }
 
 /**
@@ -206,7 +206,7 @@ export function agentSkillsOn(settings: unknown): boolean {
 }
 
 /** The skills Alma installs for coding agents, in Settings' order. */
-export const AGENT_SKILL_NAMES = ['duruo-send-file', 'duruo-swarm', 'duruo-lead', 'duruo-legion', 'duruo-computer-use'] as const;
+export const AGENT_SKILL_NAMES = ['astra-app-send-file', 'astra-app-swarm', 'astra-app-lead', 'astra-app-legion', 'astra-app-computer-use'] as const;
 
 /** Settings → General: the skills turned off one by one (general.agentSkillsOff, their names); not installed, and Alma's copies go (Discord: royce). */
 export function agentSkillsOff(settings: unknown): string[] {

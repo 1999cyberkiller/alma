@@ -327,7 +327,7 @@ export function grokSessionTitle(id: string, sessions = grokSessionsDir()): stri
 
 /** Where the copies are written. */
 export function grokCopiesDir(): string {
-    return path.join(os.tmpdir(), 'duruo-grok-history');
+    return path.join(os.tmpdir(), 'astra-app-grok-history');
 }
 
 /** Each session's files as last read, by copy: unchanged, nothing to read again. */

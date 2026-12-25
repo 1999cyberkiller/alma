@@ -1554,17 +1554,17 @@
    ]
   },
   {
-   "name": "the session alma-live.ts reported for a pid",
+   "name": "the session astra-app-live.ts reported for a pid",
    "files": {
     ".pi/agent/sessions/--w-proj--/2001-09-09T01-46-51-000Z_a1.jsonl": "{\"type\":\"session\"}\n",
     ".pi/agent/sessions/--w-proj--/2001-09-09T01-46-52-000Z_e1.jsonl": "{\"type\":\"session\"}\n",
-    ".cache/duruo/pi-sessions/100.json": "{\"pid\":100,\"sessionId\":\"e1\",\"terminalId\":\"t1\",\"at\":1000000015000}",
-    ".cache/duruo/pi-sessions/777.json": "{\"pid\":777,\"sessionId\":\"gone\",\"terminalId\":\"tx\",\"at\":999900000000}"
+    ".cache/astra-app/pi-sessions/100.json": "{\"pid\":100,\"sessionId\":\"e1\",\"terminalId\":\"t1\",\"at\":1000000015000}",
+    ".cache/astra-app/pi-sessions/777.json": "{\"pid\":777,\"sessionId\":\"gone\",\"terminalId\":\"tx\",\"at\":999900000000}"
    },
    "mtimes": {
     ".pi/agent/sessions/--w-proj--/2001-09-09T01-46-51-000Z_a1.jsonl": 1000000014,
     ".pi/agent/sessions/--w-proj--/2001-09-09T01-46-52-000Z_e1.jsonl": 1000000013,
-    ".cache/duruo/pi-sessions/777.json": 999900000
+    ".cache/astra-app/pi-sessions/777.json": 999900000
    },
    "steps": [
     {
@@ -1623,7 +1623,7 @@
     {
      "now": 1000000022000,
      "remove": [
-      ".cache/duruo/pi-sessions/100.json"
+      ".cache/astra-app/pi-sessions/100.json"
      ],
      "terminals": [
       {
@@ -1677,8 +1677,8 @@
     {
      "now": 1000000040000,
      "files": {
-      ".cache/duruo/pi-sessions/102.json": "{\"pid\":102,\"sessionId\":\"e1\",\"terminalId\":\"tOther\",\"at\":1000000039000}",
-      ".cache/duruo/pi-sessions/103.json": "{\"pid\":103,\"sessionId\":\"a1\",\"terminalId\":\"t3\",\"at\":999999000000}"
+      ".cache/astra-app/pi-sessions/102.json": "{\"pid\":102,\"sessionId\":\"e1\",\"terminalId\":\"tOther\",\"at\":1000000039000}",
+      ".cache/astra-app/pi-sessions/103.json": "{\"pid\":103,\"sessionId\":\"a1\",\"terminalId\":\"t3\",\"at\":999999000000}"
      },
      "ps": [
       [

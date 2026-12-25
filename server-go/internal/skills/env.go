@@ -70,7 +70,7 @@ func (s *Service) CleanupLegacyBundled(bundledDir string) {
 	if err != nil || home == "" {
 		return
 	}
-	personal := filepath.Join(home, ".config", "duruo", "skills")
+	personal := filepath.Join(home, ".config", "astra-app", "skills")
 	marker := filepath.Join(personal, migrationMarker)
 	if _, err := os.Stat(marker); err == nil {
 		return

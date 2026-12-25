@@ -106,7 +106,7 @@ export interface CardChat {
     agent: string;
 }
 
-/** One thing that happened to a card: `duruo board card` shows them, so its chat can find its way back. */
+/** One thing that happened to a card: `astra-app board card` shows them, so its chat can find its way back. */
 export interface CardEvent {
     at: string;
     /** created | moved | started | sent | attached | detached | archived | issue | error */
@@ -311,10 +311,10 @@ function mapProblem(board: Board, link: ProjectLink, project: RemoteProject): st
     const names = project.options.map(o => `"${o.name}"`).join(', ') || 'none';
     for (const c of PROJECT_COLUMNS) {
         const named = link.map?.[c];
-        if (named && !optionFor(project.options, c, link.map)) return `${what} has no option "${named}" for ${c} (it has ${names}): fix it with \`duruo board set ${board.id} --project-map ${c}=<option>\``;
+        if (named && !optionFor(project.options, c, link.map)) return `${what} has no option "${named}" for ${c} (it has ${names}): fix it with \`astra-app board set ${board.id} --project-map ${c}=<option>\``;
     }
     if (PROJECT_COLUMNS.some(c => optionFor(project.options, c, link.map))) return null;
-    return `no option of ${what} matches a column (it has ${names}): map them with \`duruo board set ${board.id} --project-map todo=<option>,doing=<option>,done=<option>\``;
+    return `no option of ${what} matches a column (it has ${names}): map them with \`astra-app board set ${board.id} --project-map todo=<option>,doing=<option>,done=<option>\``;
 }
 
 /** An issue's title and body as its card has them. */
@@ -444,7 +444,7 @@ const SIBLINGS_MAX = 15;
 
 /**
  * What a card's chat is told: the card as the person wrote it, then — apart, under BOARD_CONTEXT_MARKER —
- * which board and column it is on, the cards beside it, where it runs and the `duruo board` commands it may use.
+ * which board and column it is on, the cards beside it, where it runs and the `astra-app board` commands it may use.
  * `cards` is the board's cards (this one included); `column` is where the card stands once its chat starts.
  */
 export function cardPrompt(
@@ -458,7 +458,7 @@ export function cardPrompt(
     const lines = [
         'Added by Alma; the task is everything above the line.',
         `You are the chat of card ${card.id} ${q(card.title)} on the board ${q(board.name)} (${board.id}); when this chat started, the card stood in ${columnPlace(column)}.`,
-        `The card moves while you work — Alma moves it to Review when this chat stops, and the user moves cards too — so when asked where it is now, run \`duruo board card\` first and answer from that.`,
+        `The card moves while you work — Alma moves it to Review when this chat stops, and the user moves cards too — so when asked where it is now, run \`astra-app board card\` first and answer from that.`,
     ];
     const workspace = run.workspace ?? card.workspace ?? board.workspace;
     const cwd = run.cwd ?? card.cwd ?? board.cwd;
@@ -478,12 +478,12 @@ export function cardPrompt(
         }
     } else lines.push('No other open cards on this board.');
     lines.push(
-        'The board, through the `duruo board` CLI (run it in your shell; if `alma` is not found, `~/.local/bin/duruo`):',
-        `- \`duruo board card ${card.id}\` — this card: its board, column, chat and history (\`duruo board card\` alone works from this chat too)`,
-        `- \`duruo board show ${board.id}\` — the whole board`,
-        `- \`duruo board move ${card.id} review\` — when your work is done, move this card to Review (Alma also does it when this chat stops)`,
-        `- \`duruo board add ${board.id} "<title>" --body "<what to do, and what done means>"\` — split off a sub-task as its own card${board.parallel > 0 ? ' (auto-run is on: it may start at once in a chat of its own)' : ''}`,
-        '- `duruo board edit <card> --body "…"`, `duruo board send <card> "<more work>"` — other cards; leave Done to the user.'
+        'The board, through the `astra-app board` CLI (run it in your shell; if `alma` is not found, `~/.local/bin/astra-app`):',
+        `- \`astra-app board card ${card.id}\` — this card: its board, column, chat and history (\`astra-app board card\` alone works from this chat too)`,
+        `- \`astra-app board show ${board.id}\` — the whole board`,
+        `- \`astra-app board move ${card.id} review\` — when your work is done, move this card to Review (Alma also does it when this chat stops)`,
+        `- \`astra-app board add ${board.id} "<title>" --body "<what to do, and what done means>"\` — split off a sub-task as its own card${board.parallel > 0 ? ' (auto-run is on: it may start at once in a chat of its own)' : ''}`,
+        '- `astra-app board edit <card> --body "…"`, `astra-app board send <card> "<more work>"` — other cards; leave Done to the user.'
     );
     return `${taskText(card)}${BOARD_CONTEXT_MARKER} ${lines.join('\n')}`;
 }
@@ -491,7 +491,7 @@ export function cardPrompt(
 /** A follow-up for a card's live chat: the note, then one line of board context under the same marker. */
 export function sendText(card: Pick<Card, 'id' | 'title'>, board: Pick<Board, 'id' | 'name'> | undefined, note: string): string {
     const on = board ? ` on the board "${board.name}" (${board.id})` : '';
-    return `${note}${BOARD_CONTEXT_MARKER} Card ${card.id} "${card.title}"${on} is back in ${columnPlace('doing')}. \`duruo board card ${card.id}\` shows where it is now; \`duruo board move ${card.id} review\` when done.`;
+    return `${note}${BOARD_CONTEXT_MARKER} Card ${card.id} "${card.title}"${on} is back in ${columnPlace('doing')}. \`astra-app board card ${card.id}\` shows where it is now; \`astra-app board move ${card.id} review\` when done.`;
 }
 
 /** The title of the chat `gather` sends (herdr's tab). */
@@ -510,9 +510,9 @@ export function gatherPrompt(board: Pick<Board, 'id' | 'name'>, cards: { id: str
         'Alma has put each agent chat on the board as one card, in the column of its state (In progress: working, or waiting on the user; Review: stopped). Make each of these cards say what its chat is doing:',
         ...cards.map(c => `- ${c.id}  chat ${c.paneId} (${c.agent}, ${c.status})`),
         '',
-        'For each card: read its chat with `duruo herdr read --pane <chat> --lines 200`, then run',
-        '`duruo board edit <card> --title "<its task, 3-8 words>" --body "<2-4 short lines: what it is doing, where it stands, what it waits on>"`.',
-        'Write both in the language the user writes to that chat in. (If `alma` is not found, it is `~/.local/bin/duruo`.)',
+        'For each card: read its chat with `astra-app herdr read --pane <chat> --lines 200`, then run',
+        '`astra-app board edit <card> --title "<its task, 3-8 words>" --body "<2-4 short lines: what it is doing, where it stands, what it waits on>"`.',
+        'Write both in the language the user writes to that chat in. (If `alma` is not found, it is `~/.local/bin/astra-app`.)',
         '',
         'Only edit these cards: do not add, move or delete cards, and send nothing to the chats. Running this again edits the same cards. When done, answer with one line: how many cards you filled in.',
     ].join('\n');
@@ -633,7 +633,7 @@ export class BoardService {
         return this.cardView(this.findCard(id), this.panes());
     }
 
-    /** A card with its board: what `duruo board card` shows. */
+    /** A card with its board: what `astra-app board card` shows. */
     cardWithBoard(id: string): { card: CardView; board: BoardView } {
         this.syncProjects();
         const card = this.findCard(id);
@@ -659,15 +659,15 @@ export class BoardService {
         const b = boards.find(x => x.id === q) ?? boards.find(x => x.name.toLowerCase() === lower);
         if (!b) {
             // A card id where a board was asked for: say which command shows it (Discord: pseudoyu).
-            if (this.cards.some(c => c.id === q && this.shown(c))) throw new BoardError(404, 'not_found', `${q} is a card, not a board; run \`duruo board card ${q}\``);
-            throw new BoardError(404, 'not_found', `no board "${q}"; run \`duruo board\``);
+            if (this.cards.some(c => c.id === q && this.shown(c))) throw new BoardError(404, 'not_found', `${q} is a card, not a board; run \`astra-app board card ${q}\``);
+            throw new BoardError(404, 'not_found', `no board "${q}"; run \`astra-app board\``);
         }
         return b;
     }
 
     private findCard(id: string): Card {
         const c = this.cards.find(x => x.id === id.trim() && this.shown(x));
-        if (!c) throw new BoardError(404, 'not_found', `no card ${id}; run \`duruo board show <board>\``);
+        if (!c) throw new BoardError(404, 'not_found', `no card ${id}; run \`astra-app board show <board>\``);
         return c;
     }
 
@@ -1207,7 +1207,7 @@ export class BoardService {
 
     private followTask(card: Card, task: string): string {
         const board = this.boards.find(b => b.id === card.boardId);
-        return `${task}\n\n(Card ${card.id} on the board “${board?.name ?? card.boardId}”. It moves to Review by itself when the chat stops; when the work is done the way the user counts it, \`duruo board move ${card.id} done\`.)`;
+        return `${task}\n\n(Card ${card.id} on the board “${board?.name ?? card.boardId}”. It moves to Review by itself when the chat stops; when the work is done the way the user counts it, \`astra-app board move ${card.id} done\`.)`;
     }
 
     /** Opens the card's chat and sends it the card; returns the error that stopped it, if one did. */
@@ -1418,11 +1418,11 @@ export class BoardService {
         }
     }
 
-    /** Syncs a board's issues now (`duruo board sync`, a client's refresh): the board as it is after. */
+    /** Syncs a board's issues now (`astra-app board sync`, a client's refresh): the board as it is after. */
     async syncIssues(idOrName: string): Promise<BoardView> {
         this.syncProjects();
         const board = this.findBoard(idOrName);
-        if (!board.issues) throw new BoardError(400, 'bad_request', `board "${board.name}" does not sync issues; turn it on with \`duruo board set ${board.id} --issues on\``);
+        if (!board.issues) throw new BoardError(400, 'bad_request', `board "${board.name}" does not sync issues; turn it on with \`astra-app board set ${board.id} --issues on\``);
         await this.issueSync(board.id);
         return this.boardView(this.findBoard(board.id), this.panes());
     }
@@ -1692,11 +1692,11 @@ export class BoardService {
         }
     }
 
-    /** Syncs a board with its project now (`duruo board sync`, a client's refresh): the board as it is after. */
+    /** Syncs a board with its project now (`astra-app board sync`, a client's refresh): the board as it is after. */
     async syncWithProject(idOrName: string): Promise<BoardView> {
         this.syncProjects();
         const board = this.findBoard(idOrName);
-        if (!board.projectSync) throw new BoardError(400, 'bad_request', `board "${board.name}" does not sync with a project; link one with \`duruo board set ${board.id} --sync-project <number>\``);
+        if (!board.projectSync) throw new BoardError(400, 'bad_request', `board "${board.name}" does not sync with a project; link one with \`astra-app board set ${board.id} --sync-project <number>\``);
         await this.projectRun(board.id);
         // A card moved while it ran is sent by the run after.
         while (this.projectBusy.has(board.id)) await this.projectBusy.get(board.id);
@@ -1925,7 +1925,7 @@ export class BoardService {
         let card = this.findCard(id);
         const board = this.boards.find(b => b.id === card.boardId)!;
         const link = board.projectSync;
-        if (!link) throw new BoardError(400, 'bad_request', `board "${board.name}" does not sync with a project; link one with \`duruo board set ${board.id} --sync-project <number>\``);
+        if (!link) throw new BoardError(400, 'bad_request', `board "${board.name}" does not sync with a project; link one with \`astra-app board set ${board.id} --sync-project <number>\``);
         if (card.item) throw new BoardError(409, 'exists', `${card.id} is already in the project`);
         if (!card.issue && link.provider === 'gitea') {
             await this.createIssue(id);

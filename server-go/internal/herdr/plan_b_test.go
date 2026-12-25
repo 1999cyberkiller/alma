@@ -240,7 +240,7 @@ func TestPlanBRefusalsAndExplicitNewWorkspace(t *testing.T) {
 	// 4. Unmatched non-temp cwd WITHOUT new_workspace fails even when caller_workspace & caller_pane are set.
 	got := routetest.Obj(t, reg, "POST", "/api/herdr/task",
 		`{"cwd":"/Users/me/code/other-project","caller_workspace":"w2","caller_pane":"w2:p1","text":"go"}`, 200)
-	wantJSON(t, got, `{"error":{"code":"not_found","message":"no open herdr workspace matches \"/Users/me/code/other-project\"; run `+"`duruo herdr workspaces`"+` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace"}}`)
+	wantJSON(t, got, `{"error":{"code":"not_found","message":"no open herdr workspace matches \"/Users/me/code/other-project\"; run `+"`astra-app herdr workspaces`"+` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace"}}`)
 	if len(*wsCreates) != 0 || len(*tabCreates) != 0 {
 		t.Fatalf("must not create workspace or tab on unrelated project: ws=%v tab=%v", *wsCreates, *tabCreates)
 	}
@@ -248,7 +248,7 @@ func TestPlanBRefusalsAndExplicitNewWorkspace(t *testing.T) {
 	// 5. Unmatched --workspace + --cwd WITHOUT new_workspace fails with not_found and zero workspace.create.
 	got = routetest.Obj(t, reg, "POST", "/api/herdr/task",
 		`{"workspace":"ghost","cwd":"/Users/me/code/ghost","text":"go"}`, 200)
-	wantJSON(t, got, `{"error":{"code":"not_found","message":"no open herdr workspace matches \"ghost\"; run `+"`duruo herdr workspaces`"+` to see open workspaces, or pass --new-workspace to create a new workspace"}}`)
+	wantJSON(t, got, `{"error":{"code":"not_found","message":"no open herdr workspace matches \"ghost\"; run `+"`astra-app herdr workspaces`"+` to see open workspaces, or pass --new-workspace to create a new workspace"}}`)
 	if len(*wsCreates) != 0 || len(*tabCreates) != 0 {
 		t.Fatalf("must not create workspace on unmatched --workspace: ws=%v tab=%v", *wsCreates, *tabCreates)
 	}
@@ -268,11 +268,11 @@ func TestPlanBRefusalsAndExplicitNewWorkspace(t *testing.T) {
 
 	// 7. Existing --workspace + --cwd <worktree> opens tab in existing workspace at worktree cwd.
 	got = routetest.Obj(t, reg, "POST", "/api/herdr/task",
-		`{"workspace":"alma","cwd":"/Users/me/duruo/worktrees/alma/wt1","text":"go"}`, 200)
+		`{"workspace":"alma","cwd":"/Users/me/astra-app/worktrees/alma/wt1","text":"go"}`, 200)
 	if got.Val("error") != nil || len(*wsCreates) != 1 || len(*tabCreates) != 1 {
 		t.Fatalf("existing workspace + worktree cwd failed: got=%s ws=%v tabs=%v", js(got), *wsCreates, *tabCreates)
 	}
-	if !strings.Contains((*tabCreates)[0], `"workspace_id":"w2"`) || !strings.Contains((*tabCreates)[0], `"cwd":"/Users/me/duruo/worktrees/alma/wt1"`) {
+	if !strings.Contains((*tabCreates)[0], `"workspace_id":"w2"`) || !strings.Contains((*tabCreates)[0], `"cwd":"/Users/me/astra-app/worktrees/alma/wt1"`) {
 		t.Fatalf("unexpected tab.create: %s", (*tabCreates)[0])
 	}
 }

@@ -2,7 +2,7 @@ package server
 
 // G160: legion on Go. Node's LegionService (electron/legion) kept
 // legion.json, watched each operation's Lead children and ran the squad's
-// objectives, and every `duruo legion …` call went through it. Where leads
+// objectives, and every `astra-app legion …` call went through it. Where leads
 // are Go's (G159), legion is too (internal/legion): its routes are served
 // here and Node, started with ALMA_GO_LEGION=1, builds none.
 // ALMA_NODE_LEGION=1 leaves legion to Node.

@@ -45,7 +45,7 @@ var (
 
 func readOwnerInfo(home string) ownerInfo {
 	var info ownerInfo
-	b, err := os.ReadFile(filepath.Join(home, ".config", "duruo", "USER.md"))
+	b, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "USER.md"))
 	if err != nil {
 		return info
 	}
@@ -73,7 +73,7 @@ func utf16Len(s string) int { return len(utf16.Encode([]rune(s))) }
 // whose content names the sender's telegram_id, else one named after the
 // sender; only a profile under 500 UTF-16 units is injected.
 func senderProfile(home string, userID int64, text, username string) string {
-	dir := filepath.Join(home, ".config", "duruo", "people")
+	dir := filepath.Join(home, ".config", "astra-app", "people")
 	ents, err := os.ReadDir(dir)
 	if err != nil {
 		return ""

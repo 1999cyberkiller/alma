@@ -15,28 +15,28 @@ Send files directly to the current conversation. For channel chats, `ALMA_CHAT_I
 
 ```bash
 # Send a photo/image
-duruo send photo /path/to/image.jpg "optional caption"
+astra-app send photo /path/to/image.jpg "optional caption"
 
 # Force target chat explicitly
-duruo send photo --chat 12345 /path/to/image.jpg "optional caption"
+astra-app send photo --chat 12345 /path/to/image.jpg "optional caption"
 
 # Force target GUI thread explicitly
-duruo send photo --thread <threadId> /path/to/image.jpg "optional caption"
+astra-app send photo --thread <threadId> /path/to/image.jpg "optional caption"
 
 # Send a document/file
-duruo send file /path/to/document.pdf "optional caption"
+astra-app send file /path/to/document.pdf "optional caption"
 
 # Send audio/music
-duruo send audio /path/to/song.mp3 "optional caption"
+astra-app send audio /path/to/song.mp3 "optional caption"
 
 # Send a video
-duruo send video /path/to/video.mp4 "optional caption"
+astra-app send video /path/to/video.mp4 "optional caption"
 
 # Send a voice message (ogg format)
-duruo send voice /path/to/voice.ogg
+astra-app send voice /path/to/voice.ogg
 
 # GUI thread: say something in the user's own Alma voice (a voice capsule)
-duruo send voice --text "Morning! Your 9:30 moved to 10."
+astra-app send voice --text "Morning! Your 9:30 moved to 10."
 ```
 
 ## Type Aliases
@@ -57,10 +57,10 @@ duruo send voice --text "Morning! Your 9:30 moved to 10."
 ## GUI Thread Delivery
 
 - GUI threads support `photo`/`image` for inline images and `file`/`document`/`doc` for downloadable original files, including spreadsheets and unsupported preview formats.
-- `duruo send file` creates a file card on the current assistant turn without loading file bytes into the model context. In project handoff windows, the card downloads from the original host to the current computer.
+- `astra-app send file` creates a file card on the current assistant turn without loading file bytes into the model context. In project handoff windows, the card downloads from the original host to the current computer.
 - `voice` works in GUI threads too: it shows as a voice capsule (play button, waveform, duration) on the current reply, or as a message of its own outside a turn. Pass an audio file, or `--text "…"` to have it read out with the user's on-device voice (the words are shown with it).
-- `video` works in GUI threads too (.mp4, .m4v, .mov, .webm): the clip plays inline in the reply. Other video formats: convert to .mp4 first, or send the original with `duruo send file`.
-- `audio` player delivery is only supported for channel chat targets; in a GUI thread use `voice` or `duruo send file`.
+- `video` works in GUI threads too (.mp4, .m4v, .mov, .webm): the clip plays inline in the reply. Other video formats: convert to .mp4 first, or send the original with `astra-app send file`.
+- `audio` player delivery is only supported for channel chat targets; in a GUI thread use `voice` or `astra-app send file`.
 - A stale/finished turn may return an error; never claim delivery succeeded without the CLI's positive receipt or retry into an unrelated thread.
 
 ## Tips
@@ -75,7 +75,7 @@ duruo send voice --text "Morning! Your 9:30 moved to 10."
 
 When you generate an image, create a file, or produce any output the user should receive as a file:
 1. Generate/create the file
-2. Use `duruo send` to deliver it
+2. Use `astra-app send` to deliver it
 3. Mention what you sent in your text reply (but do NOT include the raw file path)
 
 Do NOT just paste file paths in your reply and expect them to be auto-sent. YOU must explicitly send files.

@@ -12,7 +12,7 @@ import (
 )
 
 // TestNativeBashPromotedBySteer verifies that a long foreground Bash command
-// — even one given an explicit timeout (like `duruo lead wait` with 600s) —
+// — even one given an explicit timeout (like `astra-app lead wait` with 600s) —
 // promotes to a background shell immediately when a steering message arrives,
 // without killing the command.
 func TestNativeBashPromotedBySteer(t *testing.T) {

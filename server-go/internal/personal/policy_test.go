@@ -45,8 +45,8 @@ func TestClassify(t *testing.T) {
 		tool, input, want string
 	}{
 		{"Bash", `{"command":"alma telegram send hi"}`, "send"},
-		{"Bash", `{"command":"duruo telegram send hi"}`, "send"},
-		{"Bash", `{"command":"duruo browser click 'Place order'"}`, "spend,browser"},
+		{"Bash", `{"command":"astra-app telegram send hi"}`, "send"},
+		{"Bash", `{"command":"astra-app browser click 'Place order'"}`, "spend,browser"},
 		{"Bash", `{"command":"alma browser click 'Place order'"}`, "spend,browser"},
 		{"Bash", `{"command":"alma browser open x"}`, "browser"},
 		{"Bash", `{"command":"ls"}`, ""},
@@ -79,11 +79,11 @@ func TestCodingCommandKind(t *testing.T) {
 		"sudo xcodebuild test":     "build",
 		"FOO=1 ./gradlew assemble": "build",
 		"gh pr create":             "release",
-		`duruo herdr new "then git commit and push"`: "",
-		"cat <<EOF\ngit push\nEOF\nls":               "",
-		"cat <<'X'\nbody\n X\ngo build ./...":        "build",
-		"git checkout -b feat":                       "git",
-		"echo $(git push)":                           "git",
+		`astra-app herdr new "then git commit and push"`: "",
+		"cat <<EOF\ngit push\nEOF\nls":                   "",
+		"cat <<'X'\nbody\n X\ngo build ./...":            "build",
+		"git checkout -b feat":                           "git",
+		"echo $(git push)":                               "git",
 	}
 	for in, want := range cases {
 		if got := CodingCommandKind(in); got != want {

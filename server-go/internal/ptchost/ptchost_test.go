@@ -133,10 +133,10 @@ func TestSession(t *testing.T) {
 	home, _ := os.UserHomeDir()
 	var p string
 	switch {
-	case fileExists(filepath.Join(home, "Library", "Application Support", "duruo", "ptc-stats.json")):
-		p = filepath.Join(home, "Library", "Application Support", "duruo", "ptc-stats.json")
-	case fileExists(filepath.Join(home, ".local", "share", "duruo", "ptc-stats.json")):
-		p = filepath.Join(home, ".local", "share", "duruo", "ptc-stats.json")
+	case fileExists(filepath.Join(home, "Library", "Application Support", "astra-app", "ptc-stats.json")):
+		p = filepath.Join(home, "Library", "Application Support", "astra-app", "ptc-stats.json")
+	case fileExists(filepath.Join(home, ".local", "share", "astra-app", "ptc-stats.json")):
+		p = filepath.Join(home, ".local", "share", "astra-app", "ptc-stats.json")
 	default:
 		p = filepath.Join(home, "AppData", "alma", "ptc-stats.json")
 	}

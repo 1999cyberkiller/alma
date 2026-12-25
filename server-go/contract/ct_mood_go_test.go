@@ -18,7 +18,7 @@ import (
 func TestMoodContextTurn(t *testing.T) {
 	c := newClient(t)
 	db := ctDB(t)
-	cfg := filepath.Join(ctSandboxHome(t, c), ".config", "duruo")
+	cfg := filepath.Join(ctSandboxHome(t, c), ".config", "astra-app")
 	tag := uniq("ct-mood")
 	now := time.Now()
 	upd := now.Add(-30*time.Minute).UTC().Format("2006-01-02T15:04:05.000Z")

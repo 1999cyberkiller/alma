@@ -79,7 +79,7 @@ exec /bin/sh "$2.sh"
 	session := regexp.MustCompile(`ptc-\d+-[0-9a-f]{12}`)
 	duration := regexp.MustCompile(`(\\*"durationMs\\*":)\d+`)
 	spill := regexp.MustCompile(`saved to [^ "\\]*run_script-(stdout|stderr)-[0-9a-f]{12}\.\w+`)
-	// The hard cap's note carries the overflow path (<sandbox>/.config/duruo/
+	// The hard cap's note carries the overflow path (<sandbox>/.config/astra-app/
 	// tool-overflow/…), so the big run's compacted counts move with the
 	// sandbox's length (mktemp -d: /var/folders/… on macOS, /tmp on Linux):
 	// they are written relative to it.

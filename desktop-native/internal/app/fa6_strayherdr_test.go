@@ -8,7 +8,7 @@ import (
 
 func TestFa6MoveStrayHerdrFiles(t *testing.T) {
 	root := t.TempDir()
-	// ~/.config/Alma and ~/.config/duruo on Linux; distinct names here, so
+	// ~/.config/Alma and ~/.config/astra-app on Linux; distinct names here, so
 	// a case-insensitive file system keeps them apart too.
 	from, to := filepath.Join(root, "mygo-userdata"), filepath.Join(root, "electron-userdata")
 	write := func(p, s string) {

@@ -10,7 +10,7 @@ import (
 // 0.4.954 herdr.RemoteHosts kept logs/herdr-remote.log and
 // herdr-remote-lan.json in mygo's PathUserData, which on Linux is
 // ~/.config/Alma, while native.log, mobile-relay.log and the server's data
-// live in Electron's userData, ~/.config/duruo: two log folders, and a
+// live in Electron's userData, ~/.config/astra-app: two log folders, and a
 // stale herdr-remote.log from the Electron days in the right one (Discord:
 // pseudoyu). On macOS and Windows the two are one folder and this does
 // nothing. The moved files replace the stale ones; the old logs folder

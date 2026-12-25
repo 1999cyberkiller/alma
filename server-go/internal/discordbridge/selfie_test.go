@@ -58,8 +58,8 @@ func TestSelfieOwner(t *testing.T) {
 	if isOwner("901") {
 		t.Error("an owner with no USER.md")
 	}
-	os.MkdirAll(filepath.Join(home, ".config", "duruo"), 0o755)
-	os.WriteFile(filepath.Join(home, ".config", "duruo", "USER.md"), []byte("---\nname: Owner\ndiscord_id: \"901\"\n---\n"), 0o644)
+	os.MkdirAll(filepath.Join(home, ".config", "astra-app"), 0o755)
+	os.WriteFile(filepath.Join(home, ".config", "astra-app", "USER.md"), []byte("---\nname: Owner\ndiscord_id: \"901\"\n---\n"), 0o644)
 	if !isOwner("901") || isOwner("902") || isOwner("") {
 		t.Error("isOwner")
 	}
@@ -80,8 +80,8 @@ func TestSelfieInbound(t *testing.T) {
 	t.Cleanup(rt.Close)
 	b.own = rt.NewOwned("t", discord.OwnHooks{})
 	home, _ := os.UserHomeDir()
-	os.MkdirAll(filepath.Join(home, ".config", "duruo"), 0o755)
-	os.WriteFile(filepath.Join(home, ".config", "duruo", "USER.md"), []byte("---\nname: Owner\ndiscord_id: \"901\"\n---\n"), 0o644)
+	os.MkdirAll(filepath.Join(home, ".config", "astra-app"), 0o755)
+	os.WriteFile(filepath.Join(home, ".config", "astra-app", "USER.md"), []byte("---\nname: Owner\ndiscord_id: \"901\"\n---\n"), 0o644)
 
 	dir := t.TempDir()
 	img := filepath.Join(dir, "selfie.png")

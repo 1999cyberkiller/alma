@@ -149,7 +149,7 @@ async function apiRaw(method, path) {
  * The herdr chat this command runs in, as Alma's herdr snapshot names it:
  * the old herdr's HERDR_PANE_ID, or Herdr.app's herdr-core terminal
  * (HC_TERMINAL_ID=t7 is pane hc:t7, as agy-session.ts reads it). Only the
- * first was read, so `duruo swarm` refused every Herdr.app chat
+ * first was read, so `astra-app swarm` refused every Herdr.app chat
  * (Discord: T_KMO).
  */
 function herdrChatPane(env = process.env) {
@@ -643,7 +643,7 @@ async function resolveHerdrGroup(hp, nameOrId, explicitId) {
 
 // ── Which computer: every computer's herdr workspaces, and the pick ──
 // The user's coding projects are open in herdr on this computer and on
-// their other computers (duruo herdr computers). An agent handing work over
+// their other computers (astra-app herdr computers). An agent handing work over
 // used to see only this computer's workspaces, so a project open only on the
 // home PC was opened here or not found. herdrFleet lists them all;
 // pickHerdrComputer chooses where a task goes (--computer auto) and says
@@ -841,7 +841,7 @@ function pickHerdrComputer(fleet, q) {
     const checked = comps.filter(c => c.online).map(fleetName);
     return {
         error: 'not_found',
-        reason: `no herdr workspace matches ${what} on ${checked.length ? checked.join(', ') : 'any computer'}${q.cwd ? ', and the folder is not on this computer' : ''}${downNote}. Run \`duruo herdr computers --workspaces\` and pass --computer <name> --workspace <w>, or ask the user which computer has the project`,
+        reason: `no herdr workspace matches ${what} on ${checked.length ? checked.join(', ') : 'any computer'}${q.cwd ? ', and the folder is not on this computer' : ''}${downNote}. Run \`astra-app herdr computers --workspaces\` and pass --computer <name> --workspace <w>, or ask the user which computer has the project`,
     };
 }
 
@@ -861,7 +861,7 @@ async function resolveAutoComputer(q, cmdLabel) {
 }
 
 /**
- * `duruo lead spawn|handoff --computer auto`: the computer that has the
+ * `astra-app lead spawn|handoff --computer auto`: the computer that has the
  * project, as {computer, workspace, cwd} for the lead's call (computer
  * undefined = this one). Any other --computer passes through.
  */
@@ -1014,7 +1014,7 @@ function pipedText(platform = process.platform) {
         console.error(
             "Error: the text on stdin lost its non-ASCII characters (they came as '?'): Windows PowerShell pipes ASCII by default.\n" +
                 'Make the pipe UTF-8 first, in the same command:\n' +
-                "$OutputEncoding = [Text.UTF8Encoding]::new($false)\n@'\n…\n'@ | duruo lead spawn \"<title>\" --file -\n" +
+                "$OutputEncoding = [Text.UTF8Encoding]::new($false)\n@'\n…\n'@ | astra-app lead spawn \"<title>\" --file -\n" +
                 '(or give the text as a quoted argument, which keeps it).',
         );
         process.exit(1);
@@ -1508,7 +1508,7 @@ Usage:
   alma thread switch <id>              Switch current chat to a different thread
 
   alma project list                    List projects (workspaces) with thread counts
-  alma project create <name> [--path <dir>]  Create a new project (path defaults to ~/DuruoProjects/<slug>)
+  alma project create <name> [--path <dir>]  Create a new project (path defaults to ~/AstraProjects/<slug>)
   alma project show <id>               Show project details (path, thread count, etc.)
   alma project delete <id>             Delete an empty project
   alma project current                 Show current thread's project (uses $ALMA_THREAD_ID)
@@ -1656,47 +1656,47 @@ Usage:
   alma activity digest [--lookback MIN] [--max-analyzed N]  Rich markdown digest with OCR excerpts (for AI use)
   alma activity report [date|today|yesterday] [--force] [--skeleton] [--json]  Thematic day-level work journal (PRs, people, decisions)
 
-  duruo herdr computers [--workspaces]  The user's other computers whose herdr can take work (add --computer <name> to any herdr command); --workspaces: every computer, this one too, online or not, with its workspaces
-  duruo herdr where <workspace|folder>  Which computer has the project, and why (what --computer auto on herdr new / lead spawn picks)
-  duruo herdr workspaces                herdr workspaces: id, label, folder, how many chats are free
-  duruo herdr chats [workspace]         Every chat (pane id, agent, status, what it was doing)
-  duruo herdr new --workspace W|--cwd D [--new-workspace] [--agent claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--model M] [--title T] [--group <name|id>|--no-group] [<task>]   Open a new coding chat and send it the task (no task: just open it); pass --new-workspace to create a new workspace when none matches --cwd; --model starts the agent on that model
-  duruo herdr send --pane P <task>      Continue a free chat with the task
-  duruo herdr group list|set|ungroup|rename|dissolve   Organize coding chats into collapsible sidebar groups
-  duruo herdr card --pane P             Print a chat's card line (Alma shows it as a card that opens the chat), busy or not; sends nothing
-  duruo herdr answer --pane P --option N [--text T] | --submit   Answer the choice waiting on a chat's screen
-  duruo herdr archive <pane>...         Archive chats (several at once): they close and stay in Past chats to open again
-  duruo herdr delete <pane>... [--session-record]   Delete chats: they close and Alma forgets them (--session-record: the agent's session record too)
-  duruo herdr close --pane P            Close a chat; and its workspace too when duruo herdr new opened it and no other chat is left there
-  duruo herdr follow --pane P <task> | --stop   Follow a chat until its task is done (personal agent), or stop following it
-  duruo herdr run --pane P "<cmd>" [--wait S]   Type a command into a pane's terminal and press Enter (a shell with no agent too)
-  duruo herdr keys --pane P <key>...    Press keys in a pane (ctrl+c, enter, escape, up, tab)
-  duruo herdr read --pane P [--lines N] A pane's screen; --lines: its last N lines instead (history too)
+  astra-app herdr computers [--workspaces]  The user's other computers whose herdr can take work (add --computer <name> to any herdr command); --workspaces: every computer, this one too, online or not, with its workspaces
+  astra-app herdr where <workspace|folder>  Which computer has the project, and why (what --computer auto on herdr new / lead spawn picks)
+  astra-app herdr workspaces                herdr workspaces: id, label, folder, how many chats are free
+  astra-app herdr chats [workspace]         Every chat (pane id, agent, status, what it was doing)
+  astra-app herdr new --workspace W|--cwd D [--new-workspace] [--agent claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--model M] [--title T] [--group <name|id>|--no-group] [<task>]   Open a new coding chat and send it the task (no task: just open it); pass --new-workspace to create a new workspace when none matches --cwd; --model starts the agent on that model
+  astra-app herdr send --pane P <task>      Continue a free chat with the task
+  astra-app herdr group list|set|ungroup|rename|dissolve   Organize coding chats into collapsible sidebar groups
+  astra-app herdr card --pane P             Print a chat's card line (Alma shows it as a card that opens the chat), busy or not; sends nothing
+  astra-app herdr answer --pane P --option N [--text T] | --submit   Answer the choice waiting on a chat's screen
+  astra-app herdr archive <pane>...         Archive chats (several at once): they close and stay in Past chats to open again
+  astra-app herdr delete <pane>... [--session-record]   Delete chats: they close and Alma forgets them (--session-record: the agent's session record too)
+  astra-app herdr close --pane P            Close a chat; and its workspace too when astra-app herdr new opened it and no other chat is left there
+  astra-app herdr follow --pane P <task> | --stop   Follow a chat until its task is done (personal agent), or stop following it
+  astra-app herdr run --pane P "<cmd>" [--wait S]   Type a command into a pane's terminal and press Enter (a shell with no agent too)
+  astra-app herdr keys --pane P <key>...    Press keys in a pane (ctrl+c, enter, escape, up, tab)
+  astra-app herdr read --pane P [--lines N] A pane's screen; --lines: its last N lines instead (history too)
       [--project NAME|ID]              Put the threads that look at its stops in this Alma project
       [--nudge-after MIN] [--max-nudges N]   Check on it after MIN minutes still (default 30, at least 5), at most N times (0: never)
 
-  duruo lead start|spawn|wait|send    Lead: this conversation directs threads (Alma chats, coding agents, other computers). See: duruo lead help
-  duruo lead handoff --to AGENT [--model M] [--effort E]   Continue this conversation in another agent or on another computer
-  duruo legion init|status|deploy|debrief   Legion: a standing roster of agents with ranks, squads per project; deploy one on a task. See: duruo legion help
-  duruo swarm add <name> --brief B      Swarm (inside a herdr chat): add a worker agent in its own chat; the first add makes you the coordinator. See: duruo swarm help
-  duruo swarm post|read|wait|status     Talk on the swarm's board (@name wakes a member), read it, wait for a post, list members
-  duruo board                           Boards: coding tasks as cards, each run in its own herdr chat (counts per column)
-  duruo board new <name> [--workspace W|--cwd D] [--agent A] [--model M] [--parallel N] [--follow] [--project] [--issues] [--issue-label L] [--sync-project P]   A new board; it runs its To-do cards by itself, N at a time (default 5, 0 = only by hand); --model: the model its chats' agent starts on; --project: kept in the project's .alma/boards.json too, to share through git; --issues: its folder's GitHub/Gitea issues (only those labelled L) come in as cards
-  duruo board show <board> [--json]     Its cards by column: To do, In progress, Review, Done (a card id: that card)
-  duruo board card [<card>] [--json]    One card in full: its board, column, chat, history (no id: the card this herdr chat works on)
-  duruo board add <board> <title> [--body B] [--agent A] [--model M] [--attach FILE]… [--run]   Add a card to To do (--attach: images/files its chat gets by path; --run: start it now)
-  duruo board move <card> <todo|doing|review|done> [--index N]   Move a card; into doing starts its chat
-  duruo board run <card> [--pane P]     Start a card now (a new chat, or continue free chat P)
-  duruo board send <card> <text>        Send a card's chat more work; the card goes back to In progress
-  duruo board edit <card> [--title T] [--body B] [--workspace W] [--cwd D] [--agent A] [--model M] [--attach FILE]… [--detach ID]…
-  duruo board rm <card> | duruo board delete <board>
-  duruo board set <board> [--name N] [--workspace W] [--cwd D] [--agent A] [--model M] [--parallel N] [--follow on|off] [--project on|off] [--pause "14:00-18:00, 20:00-02:00"|off] [--issues on|off] [--issue-label L|off] [--close-issues on|off]   --pause: hours (local) auto-run starts no card, e.g. a provider's peak; --issues: the folder's GitHub/Gitea issues come in as To do cards (through your gh / gt / tea), a card reaching Done closes its issue
-  duruo board sync <board>              Sync a board's issues and project now (it also syncs every 3 minutes)
-  duruo board gather <board>            Put every agent chat no card holds on the board (by its state), and send a chat to write what each is doing; again later adds no duplicates
-  duruo board issue <card>              Open a GitHub/Gitea issue from a card, and link the two
-  duruo board projects <board> [--owner O]   The GitHub Projects / Gitea project boards of the board's repo owner (or O)
-  duruo board set <board> --sync-project <number|owner/number|owner/repo/number|URL|off> [--project-field F] [--project-map todo=X,doing=Y,review=Z,done=W|off]   Sync the board with a GitHub Project (gh needs \`gh auth refresh -s project\`) or a Gitea 28+ project board (gt): items come in as cards by their Status, a card moved here moves its item, and the later move wins
-  duruo board item <card>               Add a card to the board's project: as its issue, or as a draft (Gitea: issues only)
+  astra-app lead start|spawn|wait|send    Lead: this conversation directs threads (Alma chats, coding agents, other computers). See: astra-app lead help
+  astra-app lead handoff --to AGENT [--model M] [--effort E]   Continue this conversation in another agent or on another computer
+  astra-app legion init|status|deploy|debrief   Legion: a standing roster of agents with ranks, squads per project; deploy one on a task. See: astra-app legion help
+  astra-app swarm add <name> --brief B      Swarm (inside a herdr chat): add a worker agent in its own chat; the first add makes you the coordinator. See: astra-app swarm help
+  astra-app swarm post|read|wait|status     Talk on the swarm's board (@name wakes a member), read it, wait for a post, list members
+  astra-app board                           Boards: coding tasks as cards, each run in its own herdr chat (counts per column)
+  astra-app board new <name> [--workspace W|--cwd D] [--agent A] [--model M] [--parallel N] [--follow] [--project] [--issues] [--issue-label L] [--sync-project P]   A new board; it runs its To-do cards by itself, N at a time (default 5, 0 = only by hand); --model: the model its chats' agent starts on; --project: kept in the project's .alma/boards.json too, to share through git; --issues: its folder's GitHub/Gitea issues (only those labelled L) come in as cards
+  astra-app board show <board> [--json]     Its cards by column: To do, In progress, Review, Done (a card id: that card)
+  astra-app board card [<card>] [--json]    One card in full: its board, column, chat, history (no id: the card this herdr chat works on)
+  astra-app board add <board> <title> [--body B] [--agent A] [--model M] [--attach FILE]… [--run]   Add a card to To do (--attach: images/files its chat gets by path; --run: start it now)
+  astra-app board move <card> <todo|doing|review|done> [--index N]   Move a card; into doing starts its chat
+  astra-app board run <card> [--pane P]     Start a card now (a new chat, or continue free chat P)
+  astra-app board send <card> <text>        Send a card's chat more work; the card goes back to In progress
+  astra-app board edit <card> [--title T] [--body B] [--workspace W] [--cwd D] [--agent A] [--model M] [--attach FILE]… [--detach ID]…
+  astra-app board rm <card> | astra-app board delete <board>
+  astra-app board set <board> [--name N] [--workspace W] [--cwd D] [--agent A] [--model M] [--parallel N] [--follow on|off] [--project on|off] [--pause "14:00-18:00, 20:00-02:00"|off] [--issues on|off] [--issue-label L|off] [--close-issues on|off]   --pause: hours (local) auto-run starts no card, e.g. a provider's peak; --issues: the folder's GitHub/Gitea issues come in as To do cards (through your gh / gt / tea), a card reaching Done closes its issue
+  astra-app board sync <board>              Sync a board's issues and project now (it also syncs every 3 minutes)
+  astra-app board gather <board>            Put every agent chat no card holds on the board (by its state), and send a chat to write what each is doing; again later adds no duplicates
+  astra-app board issue <card>              Open a GitHub/Gitea issue from a card, and link the two
+  astra-app board projects <board> [--owner O]   The GitHub Projects / Gitea project boards of the board's repo owner (or O)
+  astra-app board set <board> --sync-project <number|owner/number|owner/repo/number|URL|off> [--project-field F] [--project-map todo=X,doing=Y,review=Z,done=W|off]   Sync the board with a GitHub Project (gh needs \`gh auth refresh -s project\`) or a Gitea 28+ project board (gt): items come in as cards by their Status, a card moved here moves its item, and the later move wins
+  astra-app board item <card>               Add a card to the board's project: as its issue, or as a draft (Gitea: issues only)
   alma personal                        Personal agent: main conversation, today's spend, waiting approvals
   alma personal dispatch [--title T] [--model provider:model] [--effort e] <task>   Hand a big job to its own work thread (on that model; the default model is left as it is); its conclusion comes back here
   alma personal send <id> [--effort E] <message>   Add to, change or ask a job already handed off (it takes it at once, or picks the job up again)
@@ -1780,8 +1780,8 @@ Usage:
     --no-shadow                         Skip the window drop shadow
     -o, --output <path>                 Write PNG to this path (default: temp file)
 
-  duruo cu <subcommand>                  macOS desktop automation (AX-based, no cursor movement)
-  duruo cu help                          Show computer-use help
+  astra-app cu <subcommand>                  macOS desktop automation (AX-based, no cursor movement)
+  astra-app cu help                          Show computer-use help
 
   alma calendar [events] [options]      Query calendar events (macOS only)
   alma calendar add [options]           Create a calendar event
@@ -1825,9 +1825,9 @@ Usage:
   alma terminal <exec|read|write|list|create|kill>   The terminal panel's sessions (alias: term)
   alma preview <start|stop|status|detect>   Live preview server for the workspace
 
-  duruo send <photo|file|audio|video|voice> [--chat <id> | --thread <id>] <path> [caption]   Send a file to a chat or thread
-  duruo send widget "/absolute/path/widget.html" [title]   In a herdr pane: a live page drawn in the user's Alma chat
-  duruo send text [--platform weixin|telegram|discord|feishu|lark|dingtalk] [--chat <id>] "<text>"   Send text as is to a channel chat (--file <path|-> for a file or stdin)
+  astra-app send <photo|file|audio|video|voice> [--chat <id> | --thread <id>] <path> [caption]   Send a file to a chat or thread
+  astra-app send widget "/absolute/path/widget.html" [title]   In a herdr pane: a live page drawn in the user's Alma chat
+  astra-app send text [--platform weixin|telegram|discord|feishu|lark|dingtalk] [--chat <id>] "<text>"   Send text as is to a channel chat (--file <path|-> for a file or stdin)
   alma chat <list|history|search>      Telegram chats Alma is in
   alma group <list|history|search|send|send-photo> ...   Telegram group chats
   alma discord <servers|list|history|send|send-photo|send-file|dm|sticker|delete> ...   Discord channels
@@ -2039,8 +2039,8 @@ Environment:
 
     // ── Daemon (background launchd / systemd service) ───────
     if (cmd === 'daemon') {
-        const LAUNCHD_LABEL = 'app.duruo.desktop.server';
-        const SYSTEMD_UNIT = 'duruo-server.service';
+        const LAUNCHD_LABEL = 'me.cyberkiller1999.astra.desk.server';
+        const SYSTEMD_UNIT = 'astra-app-server.service';
         const DEFAULT_PORT = 24001;
         const SECRET_ENV_KEYS = new Set([
             'ALMA_SAFE_STORAGE_KEY',
@@ -2076,9 +2076,9 @@ Environment:
             if (process.env.ALMA_DATA_DIR && process.env.ALMA_DATA_DIR.trim()) {
                 return process.env.ALMA_DATA_DIR.trim();
             }
-            if (plat === 'darwin') return _path.join(homeDir, 'Library', 'Application Support', 'duruo');
-            if (plat === 'win32') return _path.join(process.env.APPDATA || _path.join(homeDir, 'AppData', 'Roaming'), 'duruo');
-            return _path.join(process.env.XDG_CONFIG_HOME?.trim() || _path.join(homeDir, '.config'), 'duruo');
+            if (plat === 'darwin') return _path.join(homeDir, 'Library', 'Application Support', 'astra-app');
+            if (plat === 'win32') return _path.join(process.env.APPDATA || _path.join(homeDir, 'AppData', 'Roaming'), 'astra-app');
+            return _path.join(process.env.XDG_CONFIG_HOME?.trim() || _path.join(homeDir, '.config'), 'astra-app');
         };
 
         const daemonConfigPath = () => {
@@ -2211,7 +2211,7 @@ Environment:
                     if (m && m[1].trim()) return xmlUnescape(m[1].trim());
                 } catch { /* ignore */ }
             }
-            return 'app.duruo.desktop';
+            return 'me.cyberkiller1999.astra.desk';
         };
 
         const resolveBundleLaunch = bundleDir => {
@@ -2278,12 +2278,12 @@ Environment:
             }
             if (plat === 'darwin') {
                 candidates.push(
-                    '/Applications/Duruo.app/Contents/Resources/alma-server',
-                    _path.join(homeDir, 'Applications', 'Duruo.app', 'Contents', 'Resources', 'alma-server'),
+                    '/Applications/Astra.app/Contents/Resources/alma-server',
+                    _path.join(homeDir, 'Applications', 'Astra.app', 'Contents', 'Resources', 'alma-server'),
                 );
             } else if (plat === 'linux') {
                 candidates.push(
-                    '/opt/duruo/alma-server',
+                    '/opt/astra-app/alma-server',
                     '/usr/lib/alma/alma-server',
                     '/usr/local/lib/alma/alma-server',
                 );
@@ -4271,11 +4271,11 @@ Environment:
             // Search through archived thread markdown files
             const settings = await api('GET', '/api/settings');
             // Fallback = the server's userData/workspaces/default, per platform
-            // (Linux: ~/.config/duruo, not a macOS folder; alma-releases#122).
+            // (Linux: ~/.config/astra-app, not a macOS folder; alma-releases#122).
             const dataDir = process.env.ALMA_DATA_DIR
-                || (process.platform === 'darwin' ? _path.join(_os.homedir(), 'Library', 'Application Support', 'duruo')
-                    : process.platform === 'win32' ? _path.join(process.env.APPDATA || _path.join(_os.homedir(), 'AppData', 'Roaming'), 'duruo')
-                        : _path.join(process.env.XDG_CONFIG_HOME || _path.join(_os.homedir(), '.config'), 'duruo'));
+                || (process.platform === 'darwin' ? _path.join(_os.homedir(), 'Library', 'Application Support', 'astra-app')
+                    : process.platform === 'win32' ? _path.join(process.env.APPDATA || _path.join(_os.homedir(), 'AppData', 'Roaming'), 'astra-app')
+                        : _path.join(process.env.XDG_CONFIG_HOME || _path.join(_os.homedir(), '.config'), 'astra-app'));
             const workspacePath = settings?.workspace?.path || _path.join(dataDir, 'workspaces', 'default');
             const threadsDir = _path.join(workspacePath, 'threads');
             if (!_fs.existsSync(threadsDir)) {
@@ -4352,7 +4352,7 @@ Environment:
 
     // ── Image Generate ──────────────────────────────────────
     if (cmd === 'selfie') {
-        const selfieDir = _path.join(_os.homedir(), '.config', 'duruo', 'selfies');
+        const selfieDir = _path.join(_os.homedir(), '.config', 'astra-app', 'selfies');
         _fs.mkdirSync(selfieDir, { recursive: true });
         const sub = args[1] || 'list';
 
@@ -4596,7 +4596,7 @@ Environment:
             } catch (err) {
                 if (err.message?.includes('ECONNREFUSED') || err.stderr?.includes('ECONNREFUSED') || err.stderr?.includes('Connection refused')) {
                     console.error('❌ Local image server not running. Start it with:');
-                    console.error('   cd ~/.config/duruo/z-image-turbo && nohup python3 server_realvis.py > /tmp/z-image-turbo.log 2>&1 &');
+                    console.error('   cd ~/.config/astra-app/z-image-turbo && nohup python3 server_realvis.py > /tmp/z-image-turbo.log 2>&1 &');
                 } else {
                     console.error('❌ Local generation failed:', err.stderr || err.message);
                 }
@@ -4615,7 +4615,7 @@ Environment:
     // private LAN host and ssh into it).
     if (cmd === 'sing') {
         const sub = args[1];
-        const configDir = _path.join(_os.homedir(), '.config', 'duruo');
+        const configDir = _path.join(_os.homedir(), '.config', 'astra-app');
         const musicConfigPath = _path.join(configDir, 'music.json');
         const piapiConfigPath = _path.join(configDir, 'piapi.json');
         const readJson = file => {
@@ -4714,7 +4714,7 @@ Environment:
                 process.exit(1);
             }
 
-            const outputDir = _path.join(_os.homedir(), '.config', 'duruo', 'music');
+            const outputDir = _path.join(_os.homedir(), '.config', 'astra-app', 'music');
             _fs.mkdirSync(outputDir, { recursive: true });
             const outputFile = _path.join(outputDir, `song_${Date.now()}.mp3`);
             const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -5306,10 +5306,10 @@ Environment:
     // ── Soul ──────────────────────────────────────────────
     if (cmd === 'soul') {
         // SOUL.md is global (in app data dir), not per-workspace. A bot's turn
-        // means the bot's own, at ~/.config/duruo/bots/<id>/SOUL.md: a trait it
+        // means the bot's own, at ~/.config/astra-app/bots/<id>/SOUL.md: a trait it
         // grew used to land in Alma's.
         const soulBot = process.env.ALMA_BOT_ID && process.env.ALMA_BOT_ID !== 'alma' && /^[\w-]+$/.test(process.env.ALMA_BOT_ID) ? process.env.ALMA_BOT_ID : '';
-        const almaDataDir = _path.join(_os.homedir(), '.config', 'duruo', ...(soulBot ? ['bots', soulBot] : []));
+        const almaDataDir = _path.join(_os.homedir(), '.config', 'astra-app', ...(soulBot ? ['bots', soulBot] : []));
         const soulPath = _path.join(almaDataDir, 'SOUL.md');
         const sub = args[1];
         if (!sub || sub === 'show') {
@@ -5374,7 +5374,7 @@ Environment:
 
     // ── User Profile ──────────────────────────────────────────
     if (cmd === 'user') {
-        const almaDataDir = _path.join(_os.homedir(), '.config', 'duruo');
+        const almaDataDir = _path.join(_os.homedir(), '.config', 'astra-app');
         const userPath = _path.join(almaDataDir, 'USER.md');
         const sub = args[1];
         if (!sub || sub === 'show') {
@@ -5528,7 +5528,7 @@ Environment:
             console.error('Error: content must be a full SKILL.md with --- frontmatter containing name and description');
             process.exit(1);
         }
-        const dir = path.join(os.homedir(), '.config', 'duruo', 'skills', name);
+        const dir = path.join(os.homedir(), '.config', 'astra-app', 'skills', name);
         if (fs.existsSync(path.join(dir, 'SKILL.md'))) {
             console.error(`Error: skill "${name}" already exists at ${dir}`);
             process.exit(1);
@@ -5550,7 +5550,7 @@ Environment:
         const { execSync } = await import('child_process');
         const os = await import('os');
         const path = await import('path');
-        const skillsDir = path.join(_os.homedir(), '.config', 'duruo', 'skills');
+        const skillsDir = path.join(_os.homedir(), '.config', 'astra-app', 'skills');
 
         // If source looks like owner/repo@skill (skills.sh format), use skills CLI
         if (source.includes('@') || source.match(/^[\w-]+\/[\w-]+$/)) {
@@ -5609,7 +5609,7 @@ Environment:
         const os = await import('os');
         const path = await import('path');
         const fs = await import('fs');
-        const skillPath = path.join(_os.homedir(), '.config', 'duruo', 'skills', args[2]);
+        const skillPath = path.join(_os.homedir(), '.config', 'astra-app', 'skills', args[2]);
         if (fs.existsSync(skillPath)) {
             fs.rmSync(skillPath, { recursive: true });
             console.log(`✅ Uninstalled: ${args[2]}`);
@@ -5753,7 +5753,7 @@ Environment:
                         .toLowerCase()
                         .replace(/[^a-z0-9]+/g, '-')
                         .replace(/^-+|-+$/g, '') || 'project';
-                projectPath = _path.join(_os.homedir(), 'DuruoProjects', slug);
+                projectPath = _path.join(_os.homedir(), 'AstraProjects', slug);
             }
             try {
                 _fs.mkdirSync(projectPath, { recursive: true });
@@ -7748,7 +7748,7 @@ Environment:
             rest.splice(i, 1);
             return true;
         };
-        const usage = `Usage: duruo legion <command>
+        const usage = `Usage: astra-app legion <command>
   init [--template standard|light|assault] [--cwd DIR | --project ID] [--name N]
                                      one click: read the project, make a default squad (veterans first, recruits for the rest)
   retemplate --template T [--squad S]   a fresh scaffold, another template
@@ -7788,7 +7788,7 @@ The commander, during an operation (this conversation's; --op ID for another):
   bases [--json]                     this computer and the paired ones: load, toolchains, free slots
 Agents: alma, claude, codex, pi, omp, agy (both pi and omp launch coding sessions in Herdr).
 Bases: pass "local" (or "here"/"this") for this computer — do not pass your local hostname;
-       "auto" picks by load/toolchain; or pass a paired remote computer's id/label from \`duruo legion bases\`.
+       "auto" picks by load/toolchain; or pass a paired remote computer's id/label from \`astra-app legion bases\`.
 Without --squad: the squad for this folder, or the only one.`;
         if (!sub || sub === 'help' || sub === '--help' || sub === '-h') {
             console.log(usage);
@@ -7828,7 +7828,7 @@ Without --squad: the squad for this folder, or the only one.`;
         const ROLE = { cmd: 'commander', eng: 'engineer', rev: 'reviewer', sco: 'scout' };
         const unitLine = u => `${cap(u.callsign).padEnd(10)} ${(ROLE[u.role] || u.role).padEnd(10)} ${(AG[u.agent] || u.agent)}${u.model ? ` · ${u.model}` : ''}${u.computer ? ` on ${u.computer.label}` : ''} — ${u.rankName}, ${u.stats.wins}/${u.stats.ops} won`;
         const squadOut = s => {
-            const lines = [`${s.name}  (${s.id})  ${s.cwd}`, `formation: ${s.formation}${s.scaffold ? ` · fresh scaffold (${s.scaffold.template}; \`duruo legion undo\` takes it back)` : ''}`];
+            const lines = [`${s.name}  (${s.id})  ${s.cwd}`, `formation: ${s.formation}${s.scaffold ? ` · fresh scaffold (${s.scaffold.template}; \`astra-app legion undo\` takes it back)` : ''}`];
             for (const x of s.slots) if (x.unit) lines.push(`  ${unitLine(x.unit)}${x.area ? `  [${x.area}]` : ''}${x.recruit ? '  new' : ''}`);
             const o = s.orders;
             const baseDisp = o.base === 'here' ? 'local' : o.base || 'auto';
@@ -7862,7 +7862,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'squads') {
             const o = await call('GET', '/api/legion/squads');
             if (json) console.log(JSON.stringify(o, null, 2));
-            else console.log(o.squads.length ? o.squads.map(squadOut).join('\n\n') : 'No squads. `duruo legion init` makes one for this project.');
+            else console.log(o.squads.length ? o.squads.map(squadOut).join('\n\n') : 'No squads. `astra-app legion init` makes one for this project.');
             return;
         }
         if (sub === 'status') {
@@ -7873,7 +7873,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'roster') {
             const o = await call('GET', '/api/legion/roster');
             if (json) console.log(JSON.stringify(o, null, 2));
-            else console.log(o.units.length ? o.units.map(unitLine).join('\n') : 'The roster is empty. `duruo legion init` recruits a squad.');
+            else console.log(o.units.length ? o.units.map(unitLine).join('\n') : 'The roster is empty. `astra-app legion init` recruits a squad.');
             return;
         }
         if (sub === 'deploy') {
@@ -7881,11 +7881,11 @@ Without --squad: the squad for this folder, or the only one.`;
             const squad = squadFlag();
             const task = rest.join(' ').trim();
             if (!task) {
-                console.error('Usage: duruo legion deploy [--squad S] [--new] "<task>"');
+                console.error('Usage: astra-app legion deploy [--squad S] [--new] "<task>"');
                 process.exit(1);
             }
             if (!fresh && !self) {
-                console.error('Error: run `duruo legion deploy` in an Alma chat or a herdr chat (that conversation commands), or pass --new.');
+                console.error('Error: run `astra-app legion deploy` in an Alma chat or a herdr chat (that conversation commands), or pass --new.');
                 process.exit(1);
             }
             const o = await call('POST', '/api/legion/deploy', { squad, cwd: here(), task, ...(fresh ? {} : { lead: self, self: true }) });
@@ -7920,7 +7920,7 @@ Without --squad: the squad for this folder, or the only one.`;
             if (exact) return exact;
             const partial = bases.filter(b => b.label && b.label.toLowerCase().includes(low));
             if (partial.length === 1) return partial[0];
-            console.error(`Error: no base matches "${qStr}"; pass "local" for this computer, or an id/label from \`duruo legion bases\`.`);
+            console.error(`Error: no base matches "${qStr}"; pass "local" for this computer, or an id/label from \`astra-app legion bases\`.`);
             process.exit(1);
         };
         const resolveUnitComputer = async raw => {
@@ -7957,7 +7957,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'unit') {
             const unit = rest.shift();
             if (!unit) {
-                console.error('Usage: duruo legion unit <callsign> [--agent A] [--model M] [--role R] [--base local|none|ID|LABEL] [--note "<text>"]…');
+                console.error('Usage: astra-app legion unit <callsign> [--agent A] [--model M] [--role R] [--base local|none|ID|LABEL] [--note "<text>"]…');
                 process.exit(1);
             }
             const notes = flags('--note');
@@ -8059,11 +8059,11 @@ Without --squad: the squad for this folder, or the only one.`;
             const r = opRef();
             const text = textArg().trim();
             if (!callsign || !text) {
-                console.error('Usage: duruo legion spawn <callsign> "<its piece>" [--title T] [--file F|-]');
+                console.error('Usage: astra-app legion spawn <callsign> "<its piece>" [--title T] [--file F|-]');
                 process.exit(1);
             }
             const o = await call('POST', '/api/legion/spawn', { ...r, callsign, text, title });
-            console.log(json ? JSON.stringify(o, null, 2) : `${cap(o.callsign)} started as #${o.n} (${o.ref}). Send it more with \`duruo lead send #${o.n} "<text>"\`.`);
+            console.log(json ? JSON.stringify(o, null, 2) : `${cap(o.callsign)} started as #${o.n} (${o.ref}). Send it more with \`astra-app lead send #${o.n} "<text>"\`.`);
             return;
         }
         if (sub === 'scout') {
@@ -8081,7 +8081,7 @@ Without --squad: the squad for this folder, or the only one.`;
             else if (planJson !== undefined) raw = planJson.trim();
             else raw = textArg().trim();
             if (!raw) {
-                console.error('Usage: duruo legion plan (--file <path|-> | --plan-json \'<json>\' | --plan-b64 <base64>)');
+                console.error('Usage: astra-app legion plan (--file <path|-> | --plan-json \'<json>\' | --plan-b64 <base64>)');
                 process.exit(1);
             }
             const v = await call('POST', '/api/legion/plan', { ...r, plan: raw });
@@ -8094,7 +8094,7 @@ Without --squad: the squad for this folder, or the only one.`;
                     const baseTag = m.agent === 'alma' ? '' : ` @${m.base || 'local'}`;
                     console.log(`  ${cap(m.callsign).padEnd(10)} round ${m.round}${baseTag}${m.area ? `  [${m.area}]` : ''}`);
                 }
-                console.log(v.wait ? 'The user is reviewing the briefing. Wait for their go (it comes as a message); start nobody meanwhile.' : 'Start round 1: `duruo legion round`.');
+                console.log(v.wait ? 'The user is reviewing the briefing. Wait for their go (it comes as a message); start nobody meanwhile.' : 'Start round 1: `astra-app legion round`.');
             }
             return;
         }
@@ -8104,7 +8104,7 @@ Without --squad: the squad for this folder, or the only one.`;
             else {
                 console.log(`Round ${o.round}: ${o.title}`);
                 for (const t of o.tasks) console.log(`  ${cap(t.callsign)} — ${t.what}${t.area ? ` (${t.area})` : ''}`);
-                console.log('Start each with `duruo legion spawn <callsign> "<its piece>"`.');
+                console.log('Start each with `astra-app legion spawn <callsign> "<its piece>"`.');
             }
             return;
         }
@@ -8136,7 +8136,7 @@ Without --squad: the squad for this folder, or the only one.`;
             let r = opRef0();
             if (task !== undefined) {
                 if (!self) {
-                    console.error('Error: run `duruo legion go --task` in an Alma chat or a herdr chat (that conversation commands).');
+                    console.error('Error: run `astra-app legion go --task` in an Alma chat or a herdr chat (that conversation commands).');
                     process.exit(1);
                 }
                 const o = await call('POST', '/api/legion/deploy', { squad, cwd: here(), task, lead: self, self: true });
@@ -8152,7 +8152,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 const e = v.op.estimate;
                 console.log(`Plan filed: ${v.op.rounds.length} rounds, ${v.op.conflicts.length} conflicts${e ? `; about ${e.minutes} min, $${e.cost.toFixed(2)}` : ''}.`);
                 if (v.wait) {
-                    console.log('The user is reviewing the briefing. Wait for their go (it comes as a message), then run `duruo legion go` again; start nobody meanwhile.');
+                    console.log('The user is reviewing the briefing. Wait for their go (it comes as a message), then run `astra-app legion go` again; start nobody meanwhile.');
                     return;
                 }
             }
@@ -8175,11 +8175,11 @@ Without --squad: the squad for this folder, or the only one.`;
             console.log('');
             console.log(watchOut(v));
             if (failed) {
-                console.log(`\n${failed} not started: fix what it says and start them with \`duruo legion spawn <callsign> "<its piece>"\`.`);
+                console.log(`\n${failed} not started: fix what it says and start them with \`astra-app legion spawn <callsign> "<its piece>"\`.`);
                 process.exit(2);
             }
-            if (o.round < (v.op.rounds?.length ?? 0)) console.log('\nWhen this round is in, `duruo legion go` starts the next one.');
-            else console.log('\nThis is the last round. When the work is in, `duruo legion debrief`.');
+            if (o.round < (v.op.rounds?.length ?? 0)) console.log('\nWhen this round is in, `astra-app legion go` starts the next one.');
+            else console.log('\nThis is the last round. When the work is in, `astra-app legion debrief`.');
             return;
         }
         if (sub === 'take') {
@@ -8241,7 +8241,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'import') {
             const file = rest[0];
             if (!file) {
-                console.error('Usage: duruo legion import <unit.json|->');
+                console.error('Usage: astra-app legion import <unit.json|->');
                 process.exit(1);
             }
             const raw = JSON.parse(file === '-' ? _fs.readFileSync(0, 'utf8') : _fs.readFileSync(file, 'utf8'));
@@ -8282,7 +8282,7 @@ Without --squad: the squad for this folder, or the only one.`;
             rest.splice(i, 1);
             return true;
         };
-        const usage = `Usage: duruo lead <command> (in an Alma chat or a herdr chat; this conversation is the lead)
+        const usage = `Usage: astra-app lead <command> (in an Alma chat or a herdr chat; this conversation is the lead)
   start [--goal "<text>"]                         this conversation leads threads (Alma chats: lead mode on)
   stop                                            lead mode off (its threads stay listed)
   goal "<text>"                                   set the goal
@@ -8315,7 +8315,7 @@ Without --squad: the squad for this folder, or the only one.`;
         const lead = flag('--lead') || self;
         const needLead = () => {
             if (!lead) {
-                console.error('Error: run `duruo lead` in an Alma chat or a herdr chat, or pass --lead <ref>.');
+                console.error('Error: run `astra-app lead` in an Alma chat or a herdr chat, or pass --lead <ref>.');
                 process.exit(1);
             }
             return lead;
@@ -8428,10 +8428,10 @@ Without --squad: the squad for this folder, or the only one.`;
             const title = rest.shift();
             const brief = file ?? rest.join(' ');
             if (!title || !brief.trim()) {
-                console.error('Usage: duruo lead spawn [--agent A] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] "<title>" ("<brief>" | --file <path|->)');
+                console.error('Usage: astra-app lead spawn [--agent A] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] "<title>" ("<brief>" | --file <path|->)');
                 process.exit(1);
             }
-            const placed = await leadAutoComputer(computer, workspace, cwd, 'duruo lead spawn');
+            const placed = await leadAutoComputer(computer, workspace, cwd, 'astra-app lead spawn');
             const c = await call('POST', '/api/lead/spawn', { lead: needLead(), agent, computer: placed.computer, cwd: placed.cwd ? _path.resolve(placed.cwd) : undefined, workspace: placed.workspace, ...(newWorkspace ? { newWorkspace: true } : {}), projectId, model, effort, ...(isolated ? { isolated: true } : {}), title, brief });
             console.log(`Started #${c.n} ${c.title} — ${label(c)}${c.isolated ? ' [isolated]' : ''} (${c.ref})`);
             return;
@@ -8441,7 +8441,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const child = rest.shift();
             const text = bodyText() ?? rest.join(' ');
             if (!child || !text.trim()) {
-                console.error('Usage: duruo lead send <thread> [--effort off|low|medium|high|xhigh|max|ultra|persistent] ("<text>" | --file <path|->)');
+                console.error('Usage: astra-app lead send <thread> [--effort off|low|medium|high|xhigh|max|ultra|persistent] ("<text>" | --file <path|->)');
                 process.exit(1);
             }
             const o = await call('POST', '/api/lead/send', { lead, child, text, ...(effort ? { effort } : {}) });
@@ -8483,7 +8483,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 return;
             }
             console.log(`${o.lead.title}${o.lead.active ? ' (lead mode)' : ''}${o.lead.goal ? `\nGoal: ${o.lead.goal}` : ''}`);
-            if (!o.children.length) console.log('No threads yet (duruo lead spawn).');
+            if (!o.children.length) console.log('No threads yet (astra-app lead spawn).');
             for (const c of o.children) {
                 console.log(line(c));
                 for (const t of asked(c)) console.log(`  ${t}`);
@@ -8493,7 +8493,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'read') {
             const child = rest.shift();
             if (!child) {
-                console.error('Usage: duruo lead read <thread> [--limit 20]');
+                console.error('Usage: astra-app lead read <thread> [--limit 20]');
                 process.exit(1);
             }
             const limit = flag('--limit');
@@ -8514,7 +8514,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'handoff') {
             const from = flag('--from') || self;
             if (!from) {
-                console.error('Error: run `duruo lead handoff` in the conversation to hand off, or pass --from <ref>.');
+                console.error('Error: run `astra-app lead handoff` in the conversation to hand off, or pass --from <ref>.');
                 process.exit(1);
             }
             const agent = flag('--to') || 'alma';
@@ -8525,7 +8525,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const model = flag('--model');
             const effort = flag('--effort') ?? flag('--reasoning-effort');
             const note = bodyText() ?? rest.join(' ');
-            const placed = await leadAutoComputer(computer, workspace, cwd, 'duruo lead handoff');
+            const placed = await leadAutoComputer(computer, workspace, cwd, 'astra-app lead handoff');
             const o = await call('POST', '/api/lead/handoff', {
                 from,
                 to: {
@@ -8549,7 +8549,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 console.log(`${l.title}${l.active ? ' (lead mode)' : ''} — ${l.counts.total} threads, ${l.counts.working} working, ${l.counts.needs_you} need you  (${l.ref})`);
             return;
         }
-        console.error(`Unknown: duruo lead ${sub}\n\n${usage}`);
+        console.error(`Unknown: astra-app lead ${sub}\n\n${usage}`);
         process.exit(1);
     }
 
@@ -8576,7 +8576,7 @@ Without --squad: the squad for this folder, or the only one.`;
             return true;
         };
         const pane = herdrChatPane();
-        const usage = `Usage: duruo swarm <command> (run inside a herdr chat)
+        const usage = `Usage: astra-app swarm <command> (run inside a herdr chat)
   add <name> --brief "<everything it needs>" [--n K | --task "…" …] [--agent claude|codex|pi] [--model M]
              [--workspace inherit|share|branch] [--channel C …] [--cwd DIR] [--title "…"]
   post "<text with @name>" [--channel C]
@@ -8593,7 +8593,7 @@ Without --squad: the squad for this folder, or the only one.`;
             return;
         }
         if (!pane) {
-            console.error('Error: `duruo swarm` runs inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set).');
+            console.error('Error: `astra-app swarm` runs inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set).');
             process.exit(1);
         }
         const call = async (method, p, body) => {
@@ -8653,7 +8653,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const channel = flag('--channel');
             const t = text();
             if (!t) {
-                console.error('Usage: duruo swarm post "@name <text>" [--channel C]');
+                console.error('Usage: astra-app swarm post "@name <text>" [--channel C]');
                 process.exit(1);
             }
             const { post } = await call('POST', '/api/herdr/swarm/post', { text: t, channel });
@@ -8880,20 +8880,20 @@ Without --squad: the squad for this folder, or the only one.`;
                 process.exit(1);
             }
         };
-        // A card id given to show: that card, as 'duruo board card' shows it (unless a board has that name).
+        // A card id given to show: that card, as 'astra-app board card' shows it (unless a board has that name).
         if (sub === 'show' && /^c_[a-z0-9]{6}$/.test(rest.join(' ').trim())) {
             const q = rest.join(' ').trim();
             const r = await fetch(`${BASE_URL}/api/boards/${encodeURIComponent(q)}`).catch(() => null);
             if (r && r.status === 404) sub = 'card';
         }
         if (!sub || sub === 'ls' || sub === 'list') {
-            noOtherOptions('Usage: duruo board [--json]');
+            noOtherOptions('Usage: astra-app board [--json]');
             const { boards } = await call('GET', '/api/boards');
             if (asJson) {
                 console.log(JSON.stringify({ boards }, null, 2));
                 return;
             }
-            if (!boards.length) console.log('No boards yet. Make one: duruo board new "<name>" --workspace <herdr workspace> (or --cwd <folder>)');
+            if (!boards.length) console.log('No boards yet. Make one: astra-app board new "<name>" --workspace <herdr workspace> (or --cwd <folder>)');
             for (const b of boards) console.log(boardLine(b));
             return;
         }
@@ -8905,7 +8905,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const body = { ...placeOpts(), follow: has('--follow') || undefined, project: has('--project') || undefined, parallel: parallel !== undefined ? Number(parallel) : undefined, name: rest.join(' ').trim() };
             if (issues) body.issues = issuesBody('on', issueLabel, undefined);
             if (!body.name) {
-                console.error('Usage: duruo board new "<name>" [--workspace W | --cwd DIR] [--agent claude|codex|pi|agy] [--model M] [--parallel N] [--follow] [--project] [--issues] [--issue-label L] [--sync-project P] [--project-field F] [--project-map todo=X,…]');
+                console.error('Usage: astra-app board new "<name>" [--workspace W | --cwd DIR] [--agent claude|codex|pi|agy] [--model M] [--parallel N] [--follow] [--project] [--issues] [--issue-label L] [--sync-project P] [--project-field F] [--project-map todo=X,…]');
                 process.exit(1);
             }
             let { board } = await call('POST', '/api/boards', body);
@@ -8914,10 +8914,10 @@ Without --squad: the squad for this folder, or the only one.`;
             return;
         }
         if (sub === 'show') {
-            noOtherOptions('Usage: duruo board show <board id or name> [--json]');
+            noOtherOptions('Usage: astra-app board show <board id or name> [--json]');
             const q = rest.join(' ').trim();
             if (!q) {
-                console.error('Usage: duruo board show <board id or name> [--json]');
+                console.error('Usage: astra-app board show <board id or name> [--json]');
                 process.exit(1);
             }
             const { board, cards } = await call('GET', `/api/boards/${enc(q)}`);
@@ -8939,11 +8939,11 @@ Without --squad: the squad for this folder, or the only one.`;
         }
         if (sub === 'card') {
             // A card in full. With no id, inside a herdr chat: the card this chat works on.
-            noOtherOptions('Usage: duruo board card [<card>] [--json]');
+            noOtherOptions('Usage: astra-app board card [<card>] [--json]');
             const q = rest.join(' ').trim();
             const pane = herdrChatPane();
             if (!q && !pane) {
-                console.error('Usage: duruo board card <card>   (or, inside a card\'s herdr chat, duruo board card)');
+                console.error('Usage: astra-app board card <card>   (or, inside a card\'s herdr chat, astra-app board card)');
                 process.exit(1);
             }
             const o = q ? await call('GET', `/api/boards/cards/${enc(q)}`) : await call('GET', `/api/boards/by-pane/${enc(pane)}`);
@@ -8952,7 +8952,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 return;
             }
             if (!o.card) {
-                console.log(`This chat (herdr pane ${pane}) works on no board card. \`duruo board\` lists the boards.`);
+                console.log(`This chat (herdr pane ${pane}) works on no board card. \`astra-app board\` lists the boards.`);
                 return;
             }
             const c = o.card;
@@ -8985,7 +8985,7 @@ Without --squad: the squad for this folder, or the only one.`;
                     for (const col of ['todo', 'doing', 'review']) for (const x of others.filter(y => y.column === col)) console.log(`  ${COL[col].padEnd(11)} ${x.id}  ${x.title}${chatLine(x)}`);
                 }
             }
-            console.log(`\nMove it: duruo board move ${c.id} review   ·   split off a sub-task: duruo board add ${c.boardId} "<title>" --body "…"`);
+            console.log(`\nMove it: astra-app board move ${c.id} review   ·   split off a sub-task: astra-app board add ${c.boardId} "<title>" --body "…"`);
             return;
         }
         if (sub === 'add') {
@@ -8996,7 +8996,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const [boardQ, ...words] = rest;
             const title = words.join(' ').trim();
             if (!boardQ || !title) {
-                console.error('Usage: duruo board add <board> "<title>" [--body "<what to do, and what done means>"] [--agent A] [--model M] [--attach <file>]… [--run]');
+                console.error('Usage: astra-app board add <board> "<title>" [--body "<what to do, and what done means>"] [--agent A] [--model M] [--attach <file>]… [--run]');
                 process.exit(1);
             }
             const attach = files.length ? await upload(files) : undefined;
@@ -9009,7 +9009,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const index = flag('--index');
             const [card, column] = rest;
             if (!card || !COL[column]) {
-                console.error('Usage: duruo board move <card> <todo|doing|review|done> [--index N]');
+                console.error('Usage: astra-app board move <card> <todo|doing|review|done> [--index N]');
                 process.exit(1);
             }
             const o = await call('PATCH', `/api/boards/cards/${enc(card)}`, { column, index: index !== undefined ? Number(index) : undefined });
@@ -9020,7 +9020,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const pane = flag('--pane') ?? flag('-p');
             const card = rest[0];
             if (!card) {
-                console.error('Usage: duruo board run <card> [--pane <free chat to continue>]');
+                console.error('Usage: astra-app board run <card> [--pane <free chat to continue>]');
                 process.exit(1);
             }
             const o = await call('POST', `/api/boards/cards/${enc(card)}/run`, { pane });
@@ -9031,7 +9031,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const [card, ...words] = rest;
             const text = words.join(' ').trim();
             if (!card || !text) {
-                console.error('Usage: duruo board send <card> "<more work for its chat>"');
+                console.error('Usage: astra-app board send <card> "<more work for its chat>"');
                 process.exit(1);
             }
             const o = await call('POST', `/api/boards/cards/${enc(card)}/send`, { text });
@@ -9046,7 +9046,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const opts = placeOpts();
             const card = rest[0];
             if (!card) {
-                console.error('Usage: duruo board edit <card> [--title T] [--body B] [--workspace W] [--cwd DIR] [--agent A] [--model M] [--attach <file>]… [--detach <file id>]…');
+                console.error('Usage: astra-app board edit <card> [--title T] [--body B] [--workspace W] [--cwd DIR] [--agent A] [--model M] [--attach <file>]… [--detach <file id>]…');
                 process.exit(1);
             }
             const attach = files.length ? await upload(files) : undefined;
@@ -9058,7 +9058,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'rm' || sub === 'remove') {
             const card = rest[0];
             if (!card) {
-                console.error('Usage: duruo board rm <card>');
+                console.error('Usage: astra-app board rm <card>');
                 process.exit(1);
             }
             await call('DELETE', `/api/boards/cards/${enc(card)}`);
@@ -9068,7 +9068,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'sync') {
             const q = rest.join(' ').trim();
             if (!q) {
-                console.error('Usage: duruo board sync <board>');
+                console.error('Usage: astra-app board sync <board>');
                 process.exit(1);
             }
             let { board } = await call('GET', `/api/boards/${enc(q)}`);
@@ -9083,7 +9083,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'gather') {
             const q = rest.join(' ').trim();
             if (!q) {
-                console.error('Usage: duruo board gather <board>');
+                console.error('Usage: astra-app board gather <board>');
                 process.exit(1);
             }
             const o = await call('POST', `/api/boards/${enc(q)}/gather`, {});
@@ -9098,7 +9098,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'issue') {
             const card = rest.join(' ').trim();
             if (!card) {
-                console.error('Usage: duruo board issue <card>');
+                console.error('Usage: astra-app board issue <card>');
                 process.exit(1);
             }
             const { card: c } = await call('POST', `/api/boards/cards/${enc(card)}/issue`, {});
@@ -9108,7 +9108,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'item') {
             const card = rest.join(' ').trim();
             if (!card) {
-                console.error('Usage: duruo board item <card>');
+                console.error('Usage: astra-app board item <card>');
                 process.exit(1);
             }
             const { card: c } = await call('POST', `/api/boards/cards/${enc(card)}/item`, {});
@@ -9119,7 +9119,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const owner = flag('--owner');
             const q = rest.join(' ').trim();
             if (!q) {
-                console.error('Usage: duruo board projects <board> [--owner O]');
+                console.error('Usage: astra-app board projects <board> [--owner O]');
                 process.exit(1);
             }
             const { projects } = await call('GET', `/api/boards/${enc(q)}/projects${owner ? `?owner=${enc(owner)}` : ''}`);
@@ -9140,7 +9140,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const opts = placeOpts();
             const q = rest.join(' ').trim();
             if (!q) {
-                console.error('Usage: duruo board set <board> [--name N] [--workspace W] [--cwd DIR] [--agent A] [--model M] [--parallel N] [--follow on|off] [--project on|off] [--pause "14:00-18:00, 20:00-02:00"|off] [--issues on|off] [--issue-label L|off] [--close-issues on|off] [--sync-project P|off] [--project-field F|off] [--project-map todo=X,doing=Y,review=Z,done=W|off]');
+                console.error('Usage: astra-app board set <board> [--name N] [--workspace W] [--cwd DIR] [--agent A] [--model M] [--parallel N] [--follow on|off] [--project on|off] [--pause "14:00-18:00, 20:00-02:00"|off] [--issues on|off] [--issue-label L|off] [--close-issues on|off] [--sync-project P|off] [--project-field F|off] [--project-map todo=X,doing=Y,review=Z,done=W|off]');
                 process.exit(1);
             }
             const body = { ...opts, name, parallel: parallel !== undefined ? Number(parallel) : undefined };
@@ -9157,14 +9157,14 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'delete') {
             const q = rest.join(' ').trim();
             if (!q) {
-                console.error('Usage: duruo board delete <board>');
+                console.error('Usage: astra-app board delete <board>');
                 process.exit(1);
             }
             await call('DELETE', `/api/boards/${enc(q)}`);
             console.log(`✅ Deleted the board "${q}" and its cards (their herdr chats stay open)`);
             return;
         }
-        console.error(`Unknown: duruo board ${sub}. Try: duruo board | new | show | card | add | move | run | send | edit | rm | set | sync | issue | item | projects | delete`);
+        console.error(`Unknown: astra-app board ${sub}. Try: astra-app board | new | show | card | add | move | run | send | edit | rm | set | sync | issue | item | projects | delete`);
         process.exit(1);
     }
 
@@ -9179,7 +9179,7 @@ Without --squad: the squad for this folder, or the only one.`;
             rest.splice(i, 2);
             return v;
         };
-        // Strip a leading "herdr:" ref prefix (as `duruo legion status`/`spawn` print) so pane ids work directly (Discord: jym).
+        // Strip a leading "herdr:" ref prefix (as `astra-app legion status`/`spawn` print) so pane ids work directly (Discord: jym).
         const normPane = p => (typeof p === 'string' && p.startsWith('herdr:') ? p.slice(6) : p);
         const home = process.env.HOME || '';
         const short = p => (p && home && p.startsWith(home) ? '~' + p.slice(home.length) : p || '');
@@ -9213,7 +9213,7 @@ Without --squad: the squad for this folder, or the only one.`;
             }
             if (!o.computers.length) console.log("No other computers. Add one in Alma's agents sidebar (Add Computer).");
             for (const c of o.computers) console.log(`${c.id}  "${c.label}"  ${c.state === 'ready' ? 'connected' : c.state === 'error' ? 'unreachable' : 'not connected yet'}`);
-            if (o.computers.length) console.log('Their workspaces, and this computer\'s: duruo herdr computers --workspaces');
+            if (o.computers.length) console.log('Their workspaces, and this computer\'s: astra-app herdr computers --workspaces');
             return;
         }
         // Which computer a project is on: the one `--computer auto` would use, and why.
@@ -9222,7 +9222,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const cwd = flag('--cwd');
             const q = { workspace: workspace ?? (cwd ? undefined : rest.join(' ').trim() || undefined), cwd };
             if (!q.workspace && !q.cwd) {
-                console.error('Usage: duruo herdr where (<workspace> | --workspace <name> | --cwd <folder>)');
+                console.error('Usage: astra-app herdr where (<workspace> | --workspace <name> | --cwd <folder>)');
                 process.exit(1);
             }
             const pick = pickHerdrComputer(await herdrFleet(), q);
@@ -9238,16 +9238,16 @@ Without --squad: the squad for this folder, or the only one.`;
         }
         let hp = '/api/herdr';
         let computer = null;
-        // --computer auto: the computer that has the project open (duruo herdr where).
+        // --computer auto: the computer that has the project open (astra-app herdr where).
         if (computerQuery !== undefined && computerQuery.trim().toLowerCase() === 'auto') {
             if (sub !== 'new') {
-                console.error(`Error: --computer auto is for duruo herdr new (it picks by the project); a chat's own commands need its computer: --computer <name> (bad_request)`);
+                console.error(`Error: --computer auto is for astra-app herdr new (it picks by the project); a chat's own commands need its computer: --computer <name> (bad_request)`);
                 process.exit(1);
             }
             const wsIdx = rest.findIndex(a => a === '--workspace' || a === '-w');
             const cwdIdx = rest.indexOf('--cwd');
             const q = { workspace: wsIdx >= 0 ? rest[wsIdx + 1] : undefined, cwd: cwdIdx >= 0 ? rest[cwdIdx + 1] : undefined };
-            const pick = await resolveAutoComputer(q, 'duruo herdr new');
+            const pick = await resolveAutoComputer(q, 'astra-app herdr new');
             if (pick.computer) {
                 computer = pick.computer;
                 hp = `/api/herdr/computers/${computer.id}`;
@@ -9262,7 +9262,7 @@ Without --squad: the squad for this folder, or the only one.`;
             }
         } else if (computerQuery !== undefined) {
             if (!computerQuery.trim()) {
-                console.error('Usage: --computer <name|id>   (see duruo herdr computers)');
+                console.error('Usage: --computer <name|id>   (see astra-app herdr computers)');
                 process.exit(1);
             }
             if (sub === 'follow') {
@@ -9280,7 +9280,7 @@ Without --squad: the squad for this folder, or the only one.`;
             computer =
                 o.computers.find(c => c.id === q) ?? o.computers.find(c => c.label.toLowerCase() === lower) ?? (partial.length === 1 ? partial[0] : null);
             if (!computer) {
-                console.error(`Error: no computer matches "${q}"; run duruo herdr computers (not_found)`);
+                console.error(`Error: no computer matches "${q}"; run astra-app herdr computers (not_found)`);
                 process.exit(1);
             }
             hp = `/api/herdr/computers/${computer.id}`;
@@ -9301,7 +9301,7 @@ Without --squad: the squad for this folder, or the only one.`;
                     /* older server without /groups */
                 }
             }
-            if (!workspaces.length) console.log('No herdr workspaces. Open one with: duruo herdr new --cwd <folder> --new-workspace "<task>"');
+            if (!workspaces.length) console.log('No herdr workspaces. Open one with: astra-app herdr new --cwd <folder> --new-workspace "<task>"');
             for (const w of workspaces) {
                 if (only && w.workspace_id !== only && w.label.toLowerCase() !== only.toLowerCase()) continue;
                 const agents = w.chats.filter(c => c.agent);
@@ -9326,7 +9326,7 @@ Without --squad: the squad for this folder, or the only one.`;
         }
         if (sub === 'group' || sub === 'groups') {
             const action = rest.shift();
-            const usage = `Usage: duruo herdr group <command> [--computer <name>]
+            const usage = `Usage: astra-app herdr group <command> [--computer <name>]
   list [--json]                                  List coding chat groups
   set <name> [--id <id>] [--pane <p>...] [--tab <t>...]  Group chats (default: current herdr chat)
   ungroup [--pane <p>...] [--tab <t>...]         Remove chats from their group (default: current herdr chat)
@@ -9394,7 +9394,7 @@ Without --squad: the squad for this folder, or the only one.`;
                     if (cur) panes.push(cur);
                 }
                 if (!name || (!panes.length && !tabs.length)) {
-                    console.error('Usage: duruo herdr group set <name> [--id <id>] [--pane <p>...] [--tab <t>...] [--computer <name>]');
+                    console.error('Usage: astra-app herdr group set <name> [--id <id>] [--pane <p>...] [--tab <t>...] [--computer <name>]');
                     process.exit(1);
                 }
                 const group = await resolveHerdrGroup(hp, name, explicitId);
@@ -9428,7 +9428,7 @@ Without --squad: the squad for this folder, or the only one.`;
                     if (cur) panes.push(cur);
                 }
                 if (!panes.length && !tabs.length) {
-                    console.error('Usage: duruo herdr group ungroup [--pane <p>...] [--tab <t>...] [--computer <name>]');
+                    console.error('Usage: astra-app herdr group ungroup [--pane <p>...] [--tab <t>...] [--computer <name>]');
                     process.exit(1);
                 }
                 if (tabs.length) {
@@ -9453,7 +9453,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 const id = rest.shift();
                 const name = cleanThreadGroupName(rest.join(' '));
                 if (!id || !name) {
-                    console.error('Usage: duruo herdr group rename <group-id> <new-name> [--computer <name>]');
+                    console.error('Usage: astra-app herdr group rename <group-id> <new-name> [--computer <name>]');
                     process.exit(1);
                 }
                 const o = await api('PUT', `${hp}/groups`, { rename: { id, name } });
@@ -9467,7 +9467,7 @@ Without --squad: the squad for this folder, or the only one.`;
             if (action === 'dissolve') {
                 const id = rest.shift();
                 if (!id) {
-                    console.error('Usage: duruo herdr group dissolve <group-id> [--computer <name>]');
+                    console.error('Usage: astra-app herdr group dissolve <group-id> [--computer <name>]');
                     process.exit(1);
                 }
                 const o = await api('PUT', `${hp}/groups`, { dissolve: id });
@@ -9511,15 +9511,15 @@ Without --squad: the squad for this folder, or the only one.`;
             };
             body.text = rest.join(' ').trim();
             if (sub === 'send' && !body.pane) {
-                console.error('Usage: duruo herdr send --pane <pane id> "<task>"   (continue a free chat)');
+                console.error('Usage: astra-app herdr send --pane <pane id> "<task>"   (continue a free chat)');
                 process.exit(1);
             }
             if (sub === 'new' && (body.pane || (!body.workspace && !body.cwd))) {
-                console.error('Usage: duruo herdr new (--workspace <id|label|folder> | --cwd <folder>) [--new-workspace] [--agent claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--model M] [--title T] ["<task>"]');
+                console.error('Usage: astra-app herdr new (--workspace <id|label|folder> | --cwd <folder>) [--new-workspace] [--agent claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--model M] [--title T] ["<task>"]');
                 process.exit(1);
             }
             if (sub === 'send' && body.args) {
-                console.error('--model is for duruo herdr new: a chat that is already open keeps its model (switch it there with /model).');
+                console.error('--model is for astra-app herdr new: a chat that is already open keeps its model (switch it there with /model).');
                 process.exit(1);
             }
             // `new` with no task just opens the workspace/chat, its agent waiting.
@@ -9533,7 +9533,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 // can still go to the user. Older Alma on another computer says nothing of it.
                 let message = o.error.message;
                 if ((o.error.code === 'busy' || o.error.code === 'agent_blocked') && body.pane) {
-                    const card = `duruo herdr card --pane ${body.pane}`;
+                    const card = `astra-app herdr card --pane ${body.pane}`;
                     const full = computer ? `${card} --computer ${computer.id}` : card;
                     message = message.includes(card) ? message.replace(card, full) : `${message}. To only show the user where it is, run \`${full}\``;
                 }
@@ -9567,7 +9567,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'card' || sub === 'show') {
             const pane = normPane(flag('--pane') ?? flag('-p') ?? rest.find(a => !a.startsWith('-')));
             if (!pane) {
-                console.error('Usage: duruo herdr card --pane <pane id>   (print the chat\'s card line, for the user to tap; nothing is sent to it)');
+                console.error('Usage: astra-app herdr card --pane <pane id>   (print the chat\'s card line, for the user to tap; nothing is sent to it)');
                 process.exit(1);
             }
             const o = await api('GET', `${hp}/workspaces`);
@@ -9583,7 +9583,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 const where = computer ? ` on "${computer.label}"` : ' on this computer';
                 const other = computer ? '' : ' (or the id is from another computer: add --computer <name>)';
                 console.error(
-                    `Error: no herdr chat ${pane}${where}: it was closed${other}, so it has no card to show. Tell the user in words that this chat is closed, not its pane id; \`duruo herdr chats\`${computer ? ` --computer ${computer.id}` : ''} lists the chats that are open (not_found)`
+                    `Error: no herdr chat ${pane}${where}: it was closed${other}, so it has no card to show. Tell the user in words that this chat is closed, not its pane id; \`astra-app herdr chats\`${computer ? ` --computer ${computer.id}` : ''} lists the chats that are open (not_found)`
                 );
                 process.exit(1);
             }
@@ -9612,7 +9612,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const text = flag('--text');
             const submit = rest.includes('--submit');
             if (!pane || (!option && !submit)) {
-                console.error('Usage: duruo herdr answer --pane <pane id> (--option <n> [--text "<words>"] | --submit)   (answer the choice on its screen)');
+                console.error('Usage: astra-app herdr answer --pane <pane id> (--option <n> [--text "<words>"] | --submit)   (answer the choice on its screen)');
                 process.exit(1);
             }
             const o = await api('POST', `${hp}/answer`, { pane, option: option ? Number(option) : undefined, text, submit });
@@ -9651,8 +9651,8 @@ Without --squad: the squad for this folder, or the only one.`;
             if (!ids.length) {
                 console.error(
                     sub === 'archive'
-                        ? 'Usage: duruo herdr archive <pane>... (or --pane P, repeated; pane ids from duruo herdr chats)   Archive chats: they close and stay in Past chats to open again'
-                        : 'Usage: duruo herdr delete <pane>... [--session-record]   Delete chats: they close and Alma forgets them; --session-record deletes the agent\'s own session record too'
+                        ? 'Usage: astra-app herdr archive <pane>... (or --pane P, repeated; pane ids from astra-app herdr chats)   Archive chats: they close and stay in Past chats to open again'
+                        : 'Usage: astra-app herdr delete <pane>... [--session-record]   Delete chats: they close and Alma forgets them; --session-record deletes the agent\'s own session record too'
                 );
                 process.exit(1);
             }
@@ -9687,7 +9687,7 @@ Without --squad: the squad for this folder, or the only one.`;
         if (sub === 'close') {
             const pane = normPane(flag('--pane') ?? flag('-p'));
             if (!pane) {
-                console.error('Usage: duruo herdr close --pane <pane id>   (close the chat; and its workspace, when duruo herdr new opened it and nothing else is left there)');
+                console.error('Usage: astra-app herdr close --pane <pane id>   (close the chat; and its workspace, when astra-app herdr new opened it and nothing else is left there)');
                 process.exit(1);
             }
             const o = await api('POST', `${hp}/close`, { pane });
@@ -9701,7 +9701,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 console.log(
                     o.kept === 'other_chats'
                         ? `The workspace "${o.workspace}" stays open: other chats are still in it.`
-                        : `The workspace "${o.workspace}" stays open: duruo herdr new didn't open it.`
+                        : `The workspace "${o.workspace}" stays open: astra-app herdr new didn't open it.`
                 );
             }
             return;
@@ -9714,7 +9714,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const stop = rest.includes('--stop');
             const task = rest.filter(x => x !== '--stop').join(' ').trim();
             if (!pane || (!stop && !task)) {
-                console.error('Usage: duruo herdr follow --pane <pane id> "<what it is doing, and what done means>" | --stop');
+                console.error('Usage: astra-app herdr follow --pane <pane id> "<what it is doing, and what done means>" | --stop');
                 process.exit(1);
             }
             if (!stop && !process.env.ALMA_THREAD_ID) {
@@ -9738,13 +9738,13 @@ Without --squad: the squad for this folder, or the only one.`;
             return;
         }
         // A file into a pane's folder, on the pane's computer (`--computer`, or
-        // herdr's own other machines): the counterpart of `duruo send file`.
+        // herdr's own other machines): the counterpart of `astra-app send file`.
         if (sub === 'put') {
             const pane = normPane(flag('--pane') ?? flag('-p'));
             const to = flag('--to');
             const file = rest.join(' ').trim();
             if (!pane || !file) {
-                console.error("Usage: duruo herdr put --pane <pane id> <file> [--to <folder>]   (into the pane's folder, or --to: absolute, ~/..., or from the pane's folder)");
+                console.error("Usage: astra-app herdr put --pane <pane id> <file> [--to <folder>]   (into the pane's folder, or --to: absolute, ~/..., or from the pane's folder)");
                 process.exit(1);
             }
             const fs = _fs;
@@ -9806,7 +9806,7 @@ Without --squad: the squad for this folder, or the only one.`;
         }
         // A pane's terminal itself — a shell with no agent in it as well as a chat:
         // type a command (`run`), press keys (`keys`), read its screen (`read`).
-        // Idle sleep (sleep.ts): `duruo herdr sleep` shows when idle chats are put
+        // Idle sleep (sleep.ts): `astra-app herdr sleep` shows when idle chats are put
         // to sleep, `sleep off` / `sleep <minutes>` sets it for every chat, task
         // chats included; --pane puts one to sleep now, `wake --pane` starts its
         // agent again (Discord: ylorn).
@@ -9822,7 +9822,7 @@ Without --squad: the squad for this folder, or the only one.`;
             };
             if (sub === 'wake' || pane) {
                 if (!pane) {
-                    console.error('Usage: duruo herdr wake --pane <pane id>   (start a sleeping chat\'s agent again, same session)');
+                    console.error('Usage: astra-app herdr wake --pane <pane id>   (start a sleeping chat\'s agent again, same session)');
                     process.exit(1);
                 }
                 fail(await api('POST', `${hp}/${sub}`, { pane }));
@@ -9833,8 +9833,8 @@ Without --squad: the squad for this folder, or the only one.`;
                 if (!st?.sleep_enabled && !st?.reap_enabled) return console.log('Idle chats are never put to sleep.');
                 const parts = [];
                 if (st.sleep_enabled) parts.push(`idle chats sleep after ${st.sleep_minutes} min`);
-                if (st.reap_enabled) parts.push(`chats opened with duruo herdr new (not followed) after ${st.reap_minutes} min`);
-                console.log(`${parts.join('; ')}. A sleeping chat keeps its tab and session; the next send, run or keys wakes it. Change: duruo herdr sleep <minutes> | off`);
+                if (st.reap_enabled) parts.push(`chats opened with astra-app herdr new (not followed) after ${st.reap_minutes} min`);
+                console.log(`${parts.join('; ')}. A sleeping chat keeps its tab and session; the next send, run or keys wakes it. Change: astra-app herdr sleep <minutes> | off`);
             };
             const arg = rest.join(' ').trim().toLowerCase();
             if (!arg) {
@@ -9846,7 +9846,7 @@ Without --squad: the squad for this folder, or the only one.`;
             else {
                 const m = Math.round(Number(arg.replace(/\s*(m|min|mins|minutes)$/, '')));
                 if (!Number.isFinite(m) || m < 5 || m > 1440) {
-                    console.error('Usage: duruo herdr sleep [<minutes 5–1440> | off]   (no argument: show it)  ·  duruo herdr sleep --pane <id>  ·  duruo herdr wake --pane <id>');
+                    console.error('Usage: astra-app herdr sleep [<minutes 5–1440> | off]   (no argument: show it)  ·  astra-app herdr sleep --pane <id>  ·  astra-app herdr wake --pane <id>');
                     process.exit(1);
                 }
                 change = { sleep_enabled: true, sleep_minutes: m, reap_enabled: true, reap_minutes: m };
@@ -9861,9 +9861,9 @@ Without --squad: the squad for this folder, or the only one.`;
             const noEnter = rest.includes('--no-enter');
             const words = rest.filter(x => x !== '--no-enter');
             const usage = {
-                run: 'Usage: duruo herdr run --pane <pane id> "<command>" [--no-enter] [--wait <seconds>]   (type into the pane\'s terminal, then Enter)',
-                keys: 'Usage: duruo herdr keys --pane <pane id> <key>...   (e.g. ctrl+c, enter, escape, up, tab)',
-                read: 'Usage: duruo herdr read --pane <pane id> [--lines <n>]   (its screen; --lines: its last n lines, history too)',
+                run: 'Usage: astra-app herdr run --pane <pane id> "<command>" [--no-enter] [--wait <seconds>]   (type into the pane\'s terminal, then Enter)',
+                keys: 'Usage: astra-app herdr keys --pane <pane id> <key>...   (e.g. ctrl+c, enter, escape, up, tab)',
+                read: 'Usage: astra-app herdr read --pane <pane id> [--lines <n>]   (its screen; --lines: its last n lines, history too)',
             }[sub];
             const text = words.join(' ');
             if (!pane || (sub === 'run' && !text.trim()) || (sub === 'keys' && !words.length)) {
@@ -9885,7 +9885,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 const r = await apiTry(`${hp}/sleeping`, 3000);
                 return r.ok && Array.isArray(r.body?.panes) && r.body.panes.some(p => p?.pane_id === pane);
             };
-            const sleepNote = `[asleep] Alma quit this chat's agent after it sat idle; its tab and session are kept. The next duruo herdr send, run or keys starts it again in the same session (no need to resume it by hand). Idle time or off: duruo herdr sleep`;
+            const sleepNote = `[asleep] Alma quit this chat's agent after it sat idle; its tab and session are kept. The next astra-app herdr send, run or keys starts it again in the same session (no need to resume it by hand). Idle time or off: astra-app herdr sleep`;
             const read = async () => {
                 if (await asleep()) console.log(sleepNote);
                 // --lines N: the pane's last N lines, screen and history together, as
@@ -9913,10 +9913,10 @@ Without --squad: the squad for this folder, or the only one.`;
             if (secs) {
                 await new Promise(r => setTimeout(r, secs * 1000));
                 await read();
-            } else console.log(`Its output: duruo herdr read --pane ${pane}${computer ? ` --computer ${computer.id}` : ''}`);
+            } else console.log(`Its output: astra-app herdr read --pane ${pane}${computer ? ` --computer ${computer.id}` : ''}`);
             return;
         }
-        console.error(`Unknown: duruo herdr ${sub}. Try: duruo herdr computers [--workspaces] | where | workspaces | chats [workspace] | new | send | group | card | answer | close | follow | run | keys | read | put | sleep | wake  (--computer <name> runs it on another computer; --computer auto on new picks the one with the project)`);
+        console.error(`Unknown: astra-app herdr ${sub}. Try: astra-app herdr computers [--workspaces] | where | workspaces | chats [workspace] | new | send | group | card | answer | close | follow | run | keys | read | put | sleep | wake  (--computer <name> runs it on another computer; --computer auto on new picks the one with the project)`);
         process.exit(1);
     }
 
@@ -11636,7 +11636,7 @@ Without --squad: the squad for this folder, or the only one.`;
     if (cmd === 'chat') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const chatLogDir = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'chats');
+        const chatLogDir = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'chats');
         const subcmd = args[1];
 
         if (subcmd === 'list') {
@@ -12062,7 +12062,7 @@ Without --squad: the squad for this folder, or the only one.`;
         const fs = await import('fs');
         const os = await import('os');
         const pathMod = await import('path');
-        const logDir = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'groups');
+        const logDir = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'groups');
 
         const subcmd = args[1]; // list | history | search
 
@@ -12364,7 +12364,7 @@ Without --squad: the squad for this folder, or the only one.`;
         }
 
         if (subcmd === 'participation') {
-            const settingsPath = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'group-settings.json');
+            const settingsPath = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'group-settings.json');
             const action = args[2]; // show | set | reset
 
             // Load current settings
@@ -12449,7 +12449,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 console.log('  set <chatId> "rules text"  — Replace all rules');
                 console.log('  add <chatId> "new rule"    — Append a rule');
                 console.log('  clear <chatId>   — Remove all rules');
-                console.log('\nRules file: ~/.config/duruo/groups/<chatId>.rules.md');
+                console.log('\nRules file: ~/.config/astra-app/groups/<chatId>.rules.md');
                 return;
             }
 
@@ -12458,7 +12458,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 process.exit(1);
             }
 
-            const rulesPath = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'groups', `${chatId}.rules.md`);
+            const rulesPath = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'groups', `${chatId}.rules.md`);
 
             if (action === 'show') {
                 if (fs.existsSync(rulesPath)) {
@@ -12475,7 +12475,7 @@ Without --squad: the squad for this folder, or the only one.`;
                     console.error('Error: rules text required');
                     process.exit(1);
                 }
-                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'groups');
+                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'groups');
                 if (!fs.existsSync(groupsDir)) fs.mkdirSync(groupsDir, { recursive: true });
                 fs.writeFileSync(rulesPath, text + '\n');
                 console.log(`✅ Rules set for group ${chatId}`);
@@ -12488,7 +12488,7 @@ Without --squad: the squad for this folder, or the only one.`;
                     console.error('Error: rule text required');
                     process.exit(1);
                 }
-                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'groups');
+                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'groups');
                 if (!fs.existsSync(groupsDir)) fs.mkdirSync(groupsDir, { recursive: true });
                 const existing = fs.existsSync(rulesPath) ? fs.readFileSync(rulesPath, 'utf-8') : '';
                 fs.writeFileSync(rulesPath, existing + `- ${text}\n`);
@@ -12518,7 +12518,7 @@ Without --squad: the squad for this folder, or the only one.`;
     if (cmd === 'emotion') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const emotionDir = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'emotions');
+        const emotionDir = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'emotions');
         if (!fs.existsSync(emotionDir)) fs.mkdirSync(emotionDir, { recursive: true });
         const basePath = pathMod.default.join(emotionDir, 'base.md');
         const contextDir = pathMod.default.join(emotionDir, 'context');
@@ -12643,7 +12643,7 @@ Without --squad: the squad for this folder, or the only one.`;
         const pathMod = await import('path');
         const fsMod = await import('fs');
         const osMod = await import('os');
-        const ignoreFile = pathMod.default.join(osMod.default.homedir(), '.config', 'duruo', 'ignore.json');
+        const ignoreFile = pathMod.default.join(osMod.default.homedir(), '.config', 'astra-app', 'ignore.json');
 
         const loadIgnoreList = () => {
             try {
@@ -12771,8 +12771,8 @@ Without --squad: the squad for this folder, or the only one.`;
         // (Discord: smithereens — a WeChat notice had to go through a cron
         // job, which the model rewrote).
         const usage = () => {
-            console.error('Usage: duruo send text [--platform weixin|telegram|discord|feishu|lark|dingtalk] [--chat <chatId>] "<text>"');
-            console.error('       duruo send text [--platform p] [--chat <chatId>] --file <path|->   (the text from a file, or stdin)');
+            console.error('Usage: astra-app send text [--platform weixin|telegram|discord|feishu|lark|dingtalk] [--chat <chatId>] "<text>"');
+            console.error('       astra-app send text [--platform p] [--chat <chatId>] --file <path|->   (the text from a file, or stdin)');
             console.error('--chat defaults to ALMA_CHAT_ID (set when a channel message started this turn). For WeChat it is the user id (…@im.wechat).');
             console.error('--platform defaults to the platform the chat id is linked to; a …@im.wechat id is WeChat.');
             process.exit(1);
@@ -12875,14 +12875,14 @@ Without --squad: the squad for this folder, or the only one.`;
         const isVoice = (subcmd || '').toLowerCase() === 'voice';
 
         if (voiceText !== undefined && !isVoice) {
-            console.error('❌ --text only goes with `duruo send voice`.');
+            console.error('❌ --text only goes with `astra-app send voice`.');
             process.exit(1);
         }
         if (!subcmd || (!actualFilePath && !(isVoice && voiceText))) {
-            console.error('Usage: duruo send <photo|file|audio|video|voice|widget> [--chat <chatId> | --thread <threadId>] <filePath> [caption]');
-            console.error('       duruo send widget "/absolute/path/widget.html" [title]   (a live page in the herdr chat)');
-            console.error('       duruo send text [--platform weixin|telegram|discord|feishu|lark|dingtalk] [--chat <chatId>] "<text>"   (the text as is)');
-            console.error('       duruo send voice [--thread <threadId>] --text "words to say"   (read out with your voice, GUI threads)');
+            console.error('Usage: astra-app send <photo|file|audio|video|voice|widget> [--chat <chatId> | --thread <threadId>] <filePath> [caption]');
+            console.error('       astra-app send widget "/absolute/path/widget.html" [title]   (a live page in the herdr chat)');
+            console.error('       astra-app send text [--platform weixin|telegram|discord|feishu|lark|dingtalk] [--chat <chatId>] "<text>"   (the text as is)');
+            console.error('       astra-app send voice [--thread <threadId>] --text "words to say"   (read out with your voice, GUI threads)');
             console.error('Reads ALMA_CHAT_ID / ALMA_THREAD_ID from environment (set automatically by Alma during tool execution).');
             process.exit(1);
         }
@@ -12894,7 +12894,7 @@ Without --squad: the squad for this folder, or the only one.`;
             const fs = await import('fs');
             const _path = await import('path');
             if (!actualFilePath || voiceText !== undefined) {
-                console.error('Usage: duruo send file "/absolute/path" [caption]');
+                console.error('Usage: astra-app send file "/absolute/path" [caption]');
                 process.exit(1);
             }
             const abs = _path.resolve(actualFilePath);
@@ -12910,7 +12910,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 process.exit(1);
             }
             if (!_path.isAbsolute(actualFilePath)) {
-                console.error(`❌ Use the file's absolute path: duruo send ${subcmd} "${abs}"`);
+                console.error(`❌ Use the file's absolute path: astra-app send ${subcmd} "${abs}"`);
                 process.exit(1);
             }
             if (subcmd.toLowerCase() === 'widget') {
@@ -12933,7 +12933,7 @@ Without --squad: the squad for this folder, or the only one.`;
             return;
         }
         if ((subcmd || '').toLowerCase() === 'widget') {
-            console.error('❌ `duruo send widget` works in a Herdr pane. In an Alma chat, draw it with the widgetRenderer tool.');
+            console.error('❌ `astra-app send widget` works in a Herdr pane. In an Alma chat, draw it with the widgetRenderer tool.');
             process.exit(1);
         }
         if (!targetMode) {
@@ -12958,7 +12958,7 @@ Without --squad: the squad for this folder, or the only one.`;
         // 🔒 Block sending files from selfie album to non-owner chats
         const _pathMod = await import('path');
         const resolvedPath = _pathMod.resolve(actualFilePath || '.');
-        const selfieAlbumDir = _pathMod.join(process.env.HOME || '', '.config', 'duruo', 'selfies');
+        const selfieAlbumDir = _pathMod.join(process.env.HOME || '', '.config', 'astra-app', 'selfies');
         if (targetMode === 'chat' && resolvedPath.startsWith(selfieAlbumDir)) {
             // Allow sending to owner only — check settings for ownerId
             let isOwner = false;
@@ -13001,7 +13001,7 @@ Without --squad: the squad for this folder, or the only one.`;
         const threadVideo = targetMode === 'thread' && endpoint === 'send-video';
         if (targetMode === 'thread' && !threadVideo && endpoint !== 'send-photo' && endpoint !== 'send-document' && endpoint !== 'send-voice') {
             console.error(
-                `❌ \`${subcmd}\` is not supported for GUI thread delivery yet. Use \`duruo send file\` to deliver the original file, or target an external chat with --chat <chatId>.`
+                `❌ \`${subcmd}\` is not supported for GUI thread delivery yet. Use \`astra-app send file\` to deliver the original file, or target an external chat with --chat <chatId>.`
             );
             process.exit(1);
         }
@@ -13140,7 +13140,7 @@ Without --squad: the squad for this folder, or the only one.`;
             if (!setName) {
                 // List known sticker sets from index
                 const fs = await import('fs');
-                const indexPath = _path.join(_os.homedir(), '.config', 'duruo', 'stickers', 'index.json');
+                const indexPath = _path.join(_os.homedir(), '.config', 'astra-app', 'stickers', 'index.json');
                 if (fs.existsSync(indexPath)) {
                     const index = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
                     const sets = Object.keys(index);
@@ -13173,7 +13173,7 @@ Without --squad: the squad for this folder, or the only one.`;
             console.log(`Sticker set: ${result.result.name} (${result.result.title}) — ${stickers.length} stickers`);
             // Save to index
             const fs = await import('fs');
-            const stickerDir = _path.join(_os.homedir(), '.config', 'duruo', 'stickers');
+            const stickerDir = _path.join(_os.homedir(), '.config', 'astra-app', 'stickers');
             if (!fs.existsSync(stickerDir)) fs.mkdirSync(stickerDir, { recursive: true });
             const indexPath = _path.join(stickerDir, 'index.json');
             let index = {};
@@ -13202,7 +13202,7 @@ Without --squad: the squad for this folder, or the only one.`;
                 process.exit(1);
             }
             const fs = await import('fs');
-            const indexPath = _path.join(_os.homedir(), '.config', 'duruo', 'stickers', 'index.json');
+            const indexPath = _path.join(_os.homedir(), '.config', 'astra-app', 'stickers', 'index.json');
             if (!fs.existsSync(indexPath)) {
                 console.log('No sticker index. Use `alma msg sticker-search <set_name>` first.');
                 return;
@@ -13263,13 +13263,13 @@ Without --squad: the squad for this folder, or the only one.`;
         const fs = await import('fs');
         const pathMod = await import('path');
         // A bot keeps its own people profiles next to its SOUL.md
-        // (~/.config/duruo/bots/<id>/people), never in the default agent's.
+        // (~/.config/astra-app/bots/<id>/people), never in the default agent's.
         const peopleBot = process.env.ALMA_BOT_ID && process.env.ALMA_BOT_ID !== 'alma' && /^[\w-]+$/.test(process.env.ALMA_BOT_ID) ? process.env.ALMA_BOT_ID : '';
         const profileDir =
             process.env.ALMA_PEOPLE_DIR ||
             (peopleBot
-                ? pathMod.default.join(_os.homedir(), '.config', 'duruo', 'bots', peopleBot, 'people')
-                : pathMod.default.join(_os.homedir(), '.config', 'duruo', 'people'));
+                ? pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'bots', peopleBot, 'people')
+                : pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'people'));
         if (!fs.existsSync(profileDir)) fs.mkdirSync(profileDir, { recursive: true });
 
         const subcmd = args[1]; // list | show | set | delete
@@ -13459,7 +13459,7 @@ Examples:
 
     if (cmd === 'tts') {
         const fs = await import('fs');
-        const ttsDir = _path.join(_os.homedir(), '.config', 'duruo', 'tts');
+        const ttsDir = _path.join(_os.homedir(), '.config', 'astra-app', 'tts');
         const modelsDir = _path.join(ttsDir, 'models');
 
         // alma tts auto [off|inbound|always|smart] — get/set TTS auto mode
@@ -13635,7 +13635,7 @@ Examples:
     }
 
     if (cmd === 'fatigue' || cmd === 'sleep' || cmd === 'wake' || cmd === 'rest') {
-        const fatiguePath = _path.join(_os.homedir(), '.config', 'duruo', 'fatigue.json');
+        const fatiguePath = _path.join(_os.homedir(), '.config', 'astra-app', 'fatigue.json');
         const fs = await import('fs');
 
         const loadState = () => {
@@ -13715,7 +13715,7 @@ Examples:
     if (cmd === 'tasks') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const tasksFile = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'tasks.json');
+        const tasksFile = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'tasks.json');
 
         const loadTasks = () => {
             try {
@@ -13870,7 +13870,7 @@ Examples:
     if (cmd === 'travel') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const travelDir = pathMod.default.join(_os.homedir(), '.config', 'duruo', 'travels');
+        const travelDir = pathMod.default.join(_os.homedir(), '.config', 'astra-app', 'travels');
         const statusFile = pathMod.default.join(travelDir, 'status.json');
         const historyFile = pathMod.default.join(travelDir, 'history.json');
 
@@ -14965,45 +14965,45 @@ Options:
         const asJson = hasFlag('json');
 
         if (!subcmd || subcmd === 'help') {
-            console.log(`duruo cu — macOS desktop automation (Codex-compatible verb set)
+            console.log(`astra-app cu — macOS desktop automation (Codex-compatible verb set)
 
 DISCOVERY
-  duruo cu status                      Helper bundle + daemon status
-  duruo cu doctor                      Ping daemon + report permissions
-  duruo cu grant                       Trigger AX permission dialog
-  duruo cu list_apps [--days=14]       Running + recently-used apps (w/ freq)
-  duruo cu apps [--json]               Running apps only (legacy)
-  duruo cu windows <bundle|pid>        List AX windows of an app
+  astra-app cu status                      Helper bundle + daemon status
+  astra-app cu doctor                      Ping daemon + report permissions
+  astra-app cu grant                       Trigger AX permission dialog
+  astra-app cu list_apps [--days=14]       Running + recently-used apps (w/ freq)
+  astra-app cu apps [--json]               Running apps only (legacy)
+  astra-app cu windows <bundle|pid>        List AX windows of an app
 
 STATE (call once per turn)
-  duruo cu get_app_state <bundle|pid> [--window=ID] [--depth=N] [--no-shot]
+  astra-app cu get_app_state <bundle|pid> [--window=ID] [--depth=N] [--no-shot]
                                       AX tree + window screenshot combined
-  duruo cu snap <bundle|pid> [--window=ID] [--depth=N] [--all]
+  astra-app cu snap <bundle|pid> [--window=ID] [--depth=N] [--all]
                                       AX tree only (legacy)
 
 ACTIONS
-  duruo cu click <ref> [--strategy=auto|physical|ax] [--button=left|right|middle]
+  astra-app cu click <ref> [--strategy=auto|physical|ax] [--button=left|right|middle]
                 [--clicks=N]
-  duruo cu click --pixel <x> <y> [--pid=N] [--button=left|right|middle] [--clicks=N]
-  duruo cu perform_secondary_action <ref>
-  duruo cu perform_secondary_action --pixel <x> <y> [--pid=N]
-  duruo cu drag <x1> <y1> <x2> <y2> [--pid=N] [--button=left|right|middle]
-  duruo cu type <ref> <text> [--append]          AX-scoped text replacement
-  duruo cu type_text <text> [--pid=N]            CGEvent keystroke input
-  duruo cu press <ref> <key>                     Enter|Escape|Space|Increment|Decrement|ShowMenu
-  duruo cu press_key <combo> [--pid=N]           xdotool syntax: cmd+s, ctrl+shift+t, Return… (exit 1 not sent, 3 menu item disabled)
-  duruo cu set_value <ref> <value>               Direct AXValue set (sliders, inputs)
-  duruo cu scroll <ref> <up|down|left|right> [--pages=N]
+  astra-app cu click --pixel <x> <y> [--pid=N] [--button=left|right|middle] [--clicks=N]
+  astra-app cu perform_secondary_action <ref>
+  astra-app cu perform_secondary_action --pixel <x> <y> [--pid=N]
+  astra-app cu drag <x1> <y1> <x2> <y2> [--pid=N] [--button=left|right|middle]
+  astra-app cu type <ref> <text> [--append]          AX-scoped text replacement
+  astra-app cu type_text <text> [--pid=N]            CGEvent keystroke input
+  astra-app cu press <ref> <key>                     Enter|Escape|Space|Increment|Decrement|ShowMenu
+  astra-app cu press_key <combo> [--pid=N]           xdotool syntax: cmd+s, ctrl+shift+t, Return… (exit 1 not sent, 3 menu item disabled)
+  astra-app cu set_value <ref> <value>               Direct AXValue set (sliders, inputs)
+  astra-app cu scroll <ref> <up|down|left|right> [--pages=N]
 
 OTHER
-  duruo cu raise <bundle|pid> [--window=ID]
-  duruo cu shot <bundle|pid> [--window=ID] [--out=PATH] [--max-width=N]
-  duruo cu lens <on|off|toggle>
-  duruo cu shutdown
+  astra-app cu raise <bundle|pid> [--window=ID]
+  astra-app cu shot <bundle|pid> [--window=ID] [--out=PATH] [--max-width=N]
+  astra-app cu lens <on|off|toggle>
+  astra-app cu shutdown
 
 Action flags: --no-cursor hides the lens for one action.
 
-Hint: start every turn with \`duruo cu get_app_state <bundle>\` — refs become
+Hint: start every turn with \`astra-app cu get_app_state <bundle>\` — refs become
 stale across turns, so the screenshot is your visual anchor.
 `);
             return;
@@ -15030,7 +15030,7 @@ stale across turns, so the screenshot is your visual anchor.
             console.log(`accessibility:       ${perms.accessibility ? 'granted' : 'NOT granted'}`);
             console.log(`screen recording:    ${perms.screen_recording ? 'granted' : 'NOT granted'}`);
             if (!perms.accessibility) {
-                console.log('\nRun `duruo cu grant`, then grant "Alma Computer Use" in');
+                console.log('\nRun `astra-app cu grant`, then grant "Alma Computer Use" in');
                 console.log('System Settings → Privacy & Security → Accessibility.');
             }
             return;
@@ -15039,7 +15039,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'grant') {
             const data = await api('POST', '/api/computer-use/grant');
             if (data.accessibility) console.log('Accessibility already granted.');
-            else console.log('Requested Accessibility permission. Approve the dialog, then `duruo cu doctor`.');
+            else console.log('Requested Accessibility permission. Approve the dialog, then `astra-app cu doctor`.');
             return;
         }
 
@@ -15059,7 +15059,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'launch_app' || subcmd === 'launch') {
             const bundle = args[2];
             if (!bundle) {
-                console.error('Usage: duruo cu launch_app <bundle> [--activates]');
+                console.error('Usage: astra-app cu launch_app <bundle> [--activates]');
                 process.exit(1);
             }
             const body = { bundle, activates: hasFlag('activates') };
@@ -15089,7 +15089,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'windows') {
             const target = parseTarget(args[2]);
             if (!target.bundle && !target.pid) {
-                console.error('Usage: duruo cu windows <bundle|pid>');
+                console.error('Usage: astra-app cu windows <bundle|pid>');
                 process.exit(1);
             }
             const data = await api('POST', '/api/computer-use/windows', target);
@@ -15108,7 +15108,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'get_app_state') {
             const target = parseTarget(args[2]);
             if (!target.bundle && !target.pid) {
-                console.error('Usage: duruo cu get_app_state <bundle|pid> [--window=ID] [--depth=N] [--no-shot] [--shot-out=PATH] [--shot-max-width=N]');
+                console.error('Usage: astra-app cu get_app_state <bundle|pid> [--window=ID] [--depth=N] [--no-shot] [--shot-out=PATH] [--shot-max-width=N]');
                 process.exit(1);
             }
             const body = { ...target };
@@ -15152,7 +15152,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'snap') {
             const target = parseTarget(args[2]);
             if (!target.bundle && !target.pid) {
-                console.error('Usage: duruo cu snap <bundle|pid> [--window=ID] [--depth=N] [--all]');
+                console.error('Usage: astra-app cu snap <bundle|pid> [--window=ID] [--depth=N] [--all]');
                 process.exit(1);
             }
             const body = { ...target };
@@ -15197,14 +15197,14 @@ stale across turns, so the screenshot is your visual anchor.
 
         if (subcmd === 'click') {
             // Two forms:
-            //   duruo cu click <ref> [--strategy=...] [--button=...] [--clicks=N]
-            //   duruo cu click --pixel <x> <y> [--pid=N] [--button=...] [--clicks=N]
+            //   astra-app cu click <ref> [--strategy=...] [--button=...] [--clicks=N]
+            //   astra-app cu click --pixel <x> <y> [--pid=N] [--button=...] [--clicks=N]
             if (hasFlag('pixel')) {
                 const xi = args.indexOf('--pixel');
                 const x = parseFloat(args[xi + 1]);
                 const y = parseFloat(args[xi + 2]);
                 if (!Number.isFinite(x) || !Number.isFinite(y)) {
-                    console.error('Usage: duruo cu click --pixel <x> <y> [--pid=N] [--button=...] [--clicks=N]');
+                    console.error('Usage: astra-app cu click --pixel <x> <y> [--pid=N] [--button=...] [--clicks=N]');
                     process.exit(1);
                 }
                 const body = { x, y, button: buttonArg, click_count: clickCountArg, show_cursor: showCursor };
@@ -15216,7 +15216,7 @@ stale across turns, so the screenshot is your visual anchor.
             }
             const ref = args[2];
             if (!ref) {
-                console.error('Usage: duruo cu click <ref> | --pixel <x> <y>');
+                console.error('Usage: astra-app cu click <ref> | --pixel <x> <y>');
                 process.exit(1);
             }
             const strategy = flag('strategy') || 'auto';
@@ -15232,7 +15232,7 @@ stale across turns, so the screenshot is your visual anchor.
                 const x = parseFloat(args[xi + 1]);
                 const y = parseFloat(args[xi + 2]);
                 if (!Number.isFinite(x) || !Number.isFinite(y)) {
-                    console.error('Usage: duruo cu perform_secondary_action --pixel <x> <y> [--pid=N]');
+                    console.error('Usage: astra-app cu perform_secondary_action --pixel <x> <y> [--pid=N]');
                     process.exit(1);
                 }
                 const body = { x, y, show_cursor: showCursor };
@@ -15244,7 +15244,7 @@ stale across turns, so the screenshot is your visual anchor.
             }
             const ref = args[2];
             if (!ref) {
-                console.error('Usage: duruo cu perform_secondary_action <ref> | --pixel <x> <y>');
+                console.error('Usage: astra-app cu perform_secondary_action <ref> | --pixel <x> <y>');
                 process.exit(1);
             }
             await api('POST', '/api/computer-use/perform_secondary_action', { ref, show_cursor: showCursor });
@@ -15258,7 +15258,7 @@ stale across turns, so the screenshot is your visual anchor.
             const x2 = parseFloat(args[4]);
             const y2 = parseFloat(args[5]);
             if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2)) {
-                console.error('Usage: duruo cu drag <x1> <y1> <x2> <y2> [--pid=N] [--button=...]');
+                console.error('Usage: astra-app cu drag <x1> <y1> <x2> <y2> [--pid=N] [--button=...]');
                 process.exit(1);
             }
             const body = { start_x: x1, start_y: y1, end_x: x2, end_y: y2, button: buttonArg, show_cursor: showCursor };
@@ -15272,7 +15272,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'type_text') {
             const text = args[2];
             if (text === undefined) {
-                console.error('Usage: duruo cu type_text <text> [--pid=N] [--bundle=ID] [--ref=eN] [--input-method=auto|physical|unicode|ax]');
+                console.error('Usage: astra-app cu type_text <text> [--pid=N] [--bundle=ID] [--ref=eN] [--input-method=auto|physical|unicode|ax]');
                 process.exit(1);
             }
             const body = { text };
@@ -15292,7 +15292,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'press_key') {
             const combo = args[2];
             if (!combo) {
-                console.error('Usage: duruo cu press_key <combo> [--pid=N]  e.g. cmd+s, ctrl+shift+t, Return');
+                console.error('Usage: astra-app cu press_key <combo> [--pid=N]  e.g. cmd+s, ctrl+shift+t, Return');
                 process.exit(1);
             }
             const body = { key: combo };
@@ -15326,7 +15326,7 @@ stale across turns, so the screenshot is your visual anchor.
             const ref = args[2];
             const raw = args[3];
             if (!ref || raw === undefined) {
-                console.error('Usage: duruo cu set_value <ref> <value>');
+                console.error('Usage: astra-app cu set_value <ref> <value>');
                 process.exit(1);
             }
             // Coerce number / bool / fallback to string.
@@ -15344,7 +15344,7 @@ stale across turns, so the screenshot is your visual anchor.
             const ref = args[2];
             const text = args[3];
             if (!ref || text === undefined) {
-                console.error('Usage: duruo cu type <ref> <text> [--append] [--no-cursor]');
+                console.error('Usage: astra-app cu type <ref> <text> [--append] [--no-cursor]');
                 process.exit(1);
             }
             const replace = !hasFlag('append');
@@ -15357,7 +15357,7 @@ stale across turns, so the screenshot is your visual anchor.
             const ref = args[2];
             const key = args[3];
             if (!ref || !key) {
-                console.error('Usage: duruo cu press <ref> <key> [--no-cursor]');
+                console.error('Usage: astra-app cu press <ref> <key> [--no-cursor]');
                 process.exit(1);
             }
             const data = await api('POST', '/api/computer-use/press', { ref, key, show_cursor: showCursor });
@@ -15369,7 +15369,7 @@ stale across turns, so the screenshot is your visual anchor.
             const ref = args[2];
             const direction = args[3];
             if (!ref || !direction) {
-                console.error('Usage: duruo cu scroll <ref> <up|down|left|right> [--pages=N] [--no-cursor]');
+                console.error('Usage: astra-app cu scroll <ref> <up|down|left|right> [--pages=N] [--no-cursor]');
                 process.exit(1);
             }
             const pages = parseInt(flag('pages') || '1', 10);
@@ -15385,7 +15385,7 @@ stale across turns, so the screenshot is your visual anchor.
             else if (mode === 'off' || mode === 'false' || mode === '0') enabled = false;
             else if (mode === 'toggle' || mode === undefined) enabled = undefined;
             else {
-                console.error('Usage: duruo cu lens <on|off|toggle>');
+                console.error('Usage: astra-app cu lens <on|off|toggle>');
                 process.exit(1);
             }
             // Toggle: read current state, flip.
@@ -15401,7 +15401,7 @@ stale across turns, so the screenshot is your visual anchor.
         if (subcmd === 'raise') {
             const target = parseTarget(args[2]);
             if (!target.bundle && !target.pid) {
-                console.error('Usage: duruo cu raise <bundle|pid> [--window=ID]');
+                console.error('Usage: astra-app cu raise <bundle|pid> [--window=ID]');
                 process.exit(1);
             }
             const body = { ...target };
@@ -15431,13 +15431,13 @@ stale across turns, so the screenshot is your visual anchor.
             return;
         }
 
-        console.error(`Unknown cu subcommand: ${subcmd}. Run 'duruo cu help' for usage.`);
+        console.error(`Unknown cu subcommand: ${subcmd}. Run 'astra-app cu help' for usage.`);
         process.exit(1);
     }
 
     // ───────────────────── mission ─────────────────────
     if (cmd === 'mission') {
-        const missionsDir = _path.join(_os.homedir(), '.config', 'duruo', 'missions');
+        const missionsDir = _path.join(_os.homedir(), '.config', 'astra-app', 'missions');
         const missionsFile = _path.join(missionsDir, 'missions.json');
         if (!_fs.existsSync(missionsDir)) _fs.mkdirSync(missionsDir, { recursive: true });
 
@@ -15633,7 +15633,7 @@ stale across turns, so the screenshot is your visual anchor.
 
     // ───────────────────── comms ─────────────────────
     if (cmd === 'comms') {
-        const commsDir = _path.join(_os.homedir(), '.config', 'duruo', 'missions', 'comms');
+        const commsDir = _path.join(_os.homedir(), '.config', 'astra-app', 'missions', 'comms');
         const dmDir = _path.join(commsDir, 'dm');
         if (!_fs.existsSync(commsDir)) _fs.mkdirSync(commsDir, { recursive: true });
         if (!_fs.existsSync(dmDir)) _fs.mkdirSync(dmDir, { recursive: true });
@@ -15719,7 +15719,7 @@ stale across turns, so the screenshot is your visual anchor.
                 console.error('Usage: alma comms broadcast "message"');
                 process.exit(1);
             }
-            const missionsFile = _path.join(_os.homedir(), '.config', 'duruo', 'missions', 'missions.json');
+            const missionsFile = _path.join(_os.homedir(), '.config', 'astra-app', 'missions', 'missions.json');
             let missions = [];
             try {
                 missions = JSON.parse(_fs.readFileSync(missionsFile, 'utf-8'));

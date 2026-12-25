@@ -33,7 +33,7 @@ describe('Read on an overflow archive', () => {
         const content = Array.from({ length: 300 }, (_, i) => `line ${i + 1} of the fetched README`).join('\n');
         const spill = spillOverflow({ toolName: 'WebFetch', fieldKey: 'markdown', content });
         expect(spill).not.toBeNull();
-        expect(path.dirname(spill!.path)).toBe(path.join(os.homedir(), '.config', 'duruo', 'tool-overflow'));
+        expect(path.dirname(spill!.path)).toBe(path.join(os.homedir(), '.config', 'astra-app', 'tool-overflow'));
 
         const execute = readTool.execute!;
         const result = (await runWithWorkspace(

@@ -63,7 +63,7 @@ func TestG308Homes(t *testing.T) {
 	t.Setenv("ALMA_NODE_WIN_MOOD", "")
 	now := time.Date(2026, 11, 10, 10, 0, 0, 0, time.Local)
 	put := func(root, rel, s string) {
-		p := filepath.Join(root, ".config", "duruo", rel)
+		p := filepath.Join(root, ".config", "astra-app", rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
 		}

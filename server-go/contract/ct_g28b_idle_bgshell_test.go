@@ -33,7 +33,7 @@ func TestCtG28bIdleBgShell(t *testing.T) {
 	g21NoNode(t, logPath, "boot")
 	// The seeded cut-off subagents leave run-status to Node (as in
 	// TestCtG27IdleThreadSend): they wait aside.
-	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "duruo", "tasks", "tasks.json")
+	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "astra-app", "tasks", "tasks.json")
 	if err := os.Rename(tasksFile, tasksFile+".ct-g28b"); err == nil {
 		t.Cleanup(func() { os.Rename(tasksFile+".ct-g28b", tasksFile) })
 	}

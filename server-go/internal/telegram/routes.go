@@ -290,7 +290,7 @@ func detectTelegramUsers(w http.ResponseWriter, r *http.Request, _ []byte, _ boo
 	if err != nil {
 		return httpx.ErrDefer
 	}
-	users, err := detectUsers(filepath.Join(home, ".config", "duruo"))
+	users, err := detectUsers(filepath.Join(home, ".config", "astra-app"))
 	if err != nil {
 		return httpx.ErrDefer
 	}

@@ -5,12 +5,12 @@ Bundle id: `com.apple.iWork.Numbers`.
 ## Editing cells
 
 - **Append / edit**: one click on the cell to focus.
-- **Replace**: three clicks on the cell (`duruo cu click <ref> --clicks=3`).
+- **Replace**: three clicks on the cell (`astra-app cu click <ref> --clicks=3`).
 
 For value entry, dispatch the click and the keyboard write in parallel:
 ```bash
-duruo cu click <ref> --clicks=3        # select + clear
-duruo cu type_text "42" --pid <pid>    # enter the new value
+astra-app cu click <ref> --clicks=3        # select + clear
+astra-app cu type_text "42" --pid <pid>    # enter the new value
 ```
 
 ## Batch entry

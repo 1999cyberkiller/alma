@@ -32,13 +32,13 @@ func c3NewUpdater(c *nupdate.Config) *nupdate.Updater {
 	return &nupdate.Updater{Config: c, Client: c3UpdClient(), CacheDir: c3UpdCacheDir(), NotesBesideFeed: true, NotesURL: nupdate.ReleasesURL, NotesFeedURL: nupdate.ReleasesAtomURL, Language: i18n.Language}
 }
 
-// c3UpdCacheDir is {cache}/duruo-native-updater (Electron: {cache}/alma-updater).
+// c3UpdCacheDir is {cache}/astra-app-native-updater (Electron: {cache}/astra-app-updater).
 func c3UpdCacheDir() string {
 	d, err := os.UserCacheDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "duruo-native-updater")
+	return filepath.Join(d, "astra-app-native-updater")
 }
 
 // c3UpdProxy is the updater's proxy for a request.

@@ -12,8 +12,8 @@ import (
 	"github.com/yetone/alma/server-go/internal/herdr"
 )
 
-// TestCtHerdrSkillsBoot (herdr P1): the boot's duruo-send-file and
-// duruo-swarm installs (registerHerdrRoutes). In node mode it records what
+// TestCtHerdrSkillsBoot (herdr P1): the boot's astra-app-send-file and
+// astra-app-swarm installs (registerHerdrRoutes). In node mode it records what
 // Node writes into the seeded agents' folders against Go's texts; a fresh
 // lazy go server writes the same with Node left down. Run alone:
 //

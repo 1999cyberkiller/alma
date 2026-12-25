@@ -94,7 +94,7 @@ func n1MsgSigExtra(m *api.Message) string {
 	if msgMeta(m, "turnEndReason", &endReason) && n1NonAnswerTurnEnds[endReason] {
 		extra += "|end:" + endReason
 	}
-	// A file `duruo send file` delivers lands in metadata.endResources
+	// A file `astra-app send file` delivers lands in metadata.endResources
 	// alone (message_updated, the parts unchanged): its card re-derives
 	// (Discord: sukkk).
 	var res []json.RawMessage

@@ -49,7 +49,7 @@ func (p *packer) fa6Include(win map[string]any, identifier string) error {
 }
 
 // fa6NSIS is the include: z1's macros when takeover is on, the Explorer
-// "Open with Duruo" context menu registration, and the hooks.
+// "Open with Astra" context menu registration, and the hooks.
 func fa6NSIS(takeover bool, identifier string) string {
 	var b strings.Builder
 	b.WriteString("; Written by almapack (cmd/almapack/fa6_win.go).\n")
@@ -74,7 +74,7 @@ func fa6NSIS(takeover bool, identifier string) string {
 !macro customUnInstall
   ; The Alma Screen service (Settings > Remote Access > Unlock from phone):
   ; it runs from Program Files, so removing it asks for an administrator.
-  ReadRegStr $R0 HKLM "SYSTEM\CurrentControlSet\Services\DuruoScreen" "ImagePath"
+  ReadRegStr $R0 HKLM "SYSTEM\CurrentControlSet\Services\AstraScreen" "ImagePath"
   ${If} $R0 != ""
   ${AndIf} ${FileExists} "$INSTDIR\alma-screen.exe"
     ExecShellWait "runas" "$INSTDIR\alma-screen.exe" "uninstall" SW_HIDE
@@ -87,29 +87,29 @@ func fa6NSIS(takeover bool, identifier string) string {
 	return b.String()
 }
 
-// fa6OpenWithNSIS registers per-user Explorer "Open with Duruo" context menu
+// fa6OpenWithNSIS registers per-user Explorer "Open with Astra" context menu
 // entries (folders, folder background, files, and Open With Applications) on
 // install and removes them cleanly on uninstall.
 const fa6OpenWithNSIS = `
 !macro fa6OpenWithInstall
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithDuruo" "" "Open with Duruo"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithDuruo" "Icon" '"$INSTDIR\Duruo.exe",0'
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithDuruo\command" "" '"$INSTDIR\Duruo.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo" "" "Open with Duruo"
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo" "Icon" '"$INSTDIR\Duruo.exe",0'
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo\command" "" '"$INSTDIR\Duruo.exe" "%V"'
-  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithDuruo" "" "Open with Duruo"
-  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithDuruo" "Icon" '"$INSTDIR\Duruo.exe",0'
-  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithDuruo\command" "" '"$INSTDIR\Duruo.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Applications\Duruo.exe\shell\open\command" "" '"$INSTDIR\Duruo.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAstra" "" "Open with Astra"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAstra" "Icon" '"$INSTDIR\Astra.exe",0'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAstra\command" "" '"$INSTDIR\Astra.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra" "" "Open with Astra"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra" "Icon" '"$INSTDIR\Astra.exe",0'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra\command" "" '"$INSTDIR\Astra.exe" "%V"'
+  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAstra" "" "Open with Astra"
+  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAstra" "Icon" '"$INSTDIR\Astra.exe",0'
+  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAstra\command" "" '"$INSTDIR\Astra.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Applications\Astra.exe\shell\open\command" "" '"$INSTDIR\Astra.exe" "%1"'
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
 !macro fa6OpenWithUnInstall
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithDuruo"
-  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithDuruo"
-  DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithDuruo"
-  DeleteRegKey HKCU "Software\Classes\Applications\Duruo.exe"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithAstra"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithAstra"
+  DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithAstra"
+  DeleteRegKey HKCU "Software\Classes\Applications\Astra.exe"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 `
@@ -161,7 +161,7 @@ func fa6MachineNSISFor(guid, product string) string {
 //
 // fa6MachineInstall, in the install section, after a cleanup: the user's
 // taskbar pin (Electron's uninstaller leaves it, pointing at the removed
-// exe) and the desktop shortcut go to $INSTDIR\Duruo.exe.
+// exe) and the desktop shortcut go to $INSTDIR\Astra.exe.
 const fa6MachineNSIS = `
 Var fa6Machine
 Var fa6MachineDesktop
@@ -249,11 +249,11 @@ Var fa6MachineDesktop
 !macro fa6MachineInstall
   ${If} $fa6Machine == "1"
     SetOutPath "$INSTDIR"
-    ${If} ${FileExists} "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Duruo.lnk"
-      CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Duruo.lnk" "$INSTDIR\Duruo.exe"
+    ${If} ${FileExists} "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Astra.lnk"
+      CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Astra.lnk" "$INSTDIR\Astra.exe"
     ${EndIf}
     ${If} $fa6MachineDesktop == "1"
-      CreateShortCut "$DESKTOP\Duruo.lnk" "$INSTDIR\Duruo.exe"
+      CreateShortCut "$DESKTOP\Astra.lnk" "$INSTDIR\Astra.exe"
     ${EndIf}
   ${EndIf}
 !macroend

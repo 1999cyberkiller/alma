@@ -102,7 +102,7 @@ func Channel(source string) (ChannelParts, error) {
 	if err != nil || home == "" {
 		return ChannelParts{}, errChannelNode
 	}
-	dir := filepath.Join(home, ".config", "duruo", "groups")
+	dir := filepath.Join(home, ".config", "astra-app", "groups")
 	dynamic, err := discordChannels(dir)
 	if err != nil {
 		return ChannelParts{}, err

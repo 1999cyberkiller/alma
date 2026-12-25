@@ -10,7 +10,7 @@ import (
 
 // The `alma` command (origin main.ts installCliWrapper, cli-wrapper.ts):
 // on every start the packaged app writes a wrapper that runs the bundled
-// bun with resources/cli/alma, ~/.local/bin/duruo on macOS and Linux,
+// bun with resources/cli/alma, ~/.local/bin/astra-app on macOS and Linux,
 // %LOCALAPPDATA%\Alma\bin\alma.cmd (and that folder on the user's PATH) on
 // Windows. After the switch from Electron it is rewritten to point at the
 // native bundle; Electron's pointed into the removed app.
@@ -51,7 +51,7 @@ func Fa6InstallCLI() {
 		return
 	}
 	_ = os.Chmod(path, 0o755) // an existing file keeps its mode on write
-	log.Printf("cli: installed the duruo command at %s", path)
+	log.Printf("cli: installed the astra-app command at %s", path)
 }
 
 // fa6CLIWrapper is the wrapper's path and content for the bundle at
@@ -64,10 +64,10 @@ func fa6CLIWrapper(bundle, home, localAppData, goos, appImage string) (path, con
 	}
 	if goos == "windows" {
 		bun := filepath.Join(res, "bun", "bun.exe")
-		return filepath.Join(localAppData, "Duruo", "bin", "duruo.cmd"), "@echo off\r\n\"" + bun + "\" \"" + cli + "\" %*\r\n", true
+		return filepath.Join(localAppData, "Astra", "bin", "astra-app.cmd"), "@echo off\r\n\"" + bun + "\" \"" + cli + "\" %*\r\n", true
 	}
 	bun := filepath.Join(res, "bun", "bun")
-	return filepath.Join(home, ".local", "bin", "duruo"), fa6PosixWrapper(bun, cli, appImage), true
+	return filepath.Join(home, ".local", "bin", "astra-app"), fa6PosixWrapper(bun, cli, appImage), true
 }
 
 // fa6PosixWrapper is cli-wrapper.ts posixCliWrapperContent: an AppImage
@@ -82,7 +82,7 @@ func fa6PosixWrapper(bun, cli, appImage string) string {
 	return strings.Join([]string{
 		"#!/bin/bash",
 		"if [ ! -x \"" + fa6ShellQuote(bun) + "\" ]; then",
-		"    echo \"duruo: Duruo is not running. Start it first: \\\"" + img + "\\\"\" >&2",
+		"    echo \"astra-app: Astra is not running. Start it first: \\\"" + img + "\\\"\" >&2",
 		"    echo \"      App flags go to the AppImage itself, e.g. \\\"" + img + "\\\" --ozone-platform=x11\" >&2",
 		"    exit 1",
 		"fi",

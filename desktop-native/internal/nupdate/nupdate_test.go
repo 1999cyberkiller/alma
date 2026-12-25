@@ -22,14 +22,14 @@ import (
 // A feed as electron-builder publishes it for the Electron app.
 const electronFeed = `version: 0.4.382
 files:
-  - url: duruo-0.4.382-mac-arm64.zip
+  - url: astra-app-0.4.382-mac-arm64.zip
     sha512: 3k0x0eX0qG6VbqDPl9zZr4Zq1Rd1vQ1lH7m2Yb3d7A9i0x8u3W3oVb1Gw8aQm9mJXy5zq0pQx1Ff9gE7m4m1Ow==
     size: 182736451
-  - url: duruo-0.4.382-mac-arm64.dmg
+  - url: astra-app-0.4.382-mac-arm64.dmg
     sha512: Xx7A0bq1D0cS7l2bq0QfN2v1oC0t8wq0dYQ8K9b5e0c4zq3o4m9rT7Wn3p8aR5b0vT5fF8gY4o9pL2kQ1x0mVw==
     size: 190123456
     blockMapSize: 201234
-path: duruo-0.4.382-mac-arm64.zip
+path: astra-app-0.4.382-mac-arm64.zip
 sha512: 3k0x0eX0qG6VbqDPl9zZr4Zq1Rd1vQ1lH7m2Yb3d7A9i0x8u3W3oVb1Gw8aQm9mJXy5zq0pQx1Ff9gE7m4m1Ow==
 releaseDate: '2026-10-30T08:12:44.123Z'
 releaseNotes: |
@@ -44,7 +44,7 @@ func TestParseElectronFeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.Version != "0.4.382" || f.Product != "" || len(f.Files) != 2 || f.Files[0].Size != 182736451 || f.Path != "duruo-0.4.382-mac-arm64.zip" {
+	if f.Version != "0.4.382" || f.Product != "" || len(f.Files) != 2 || f.Files[0].Size != 182736451 || f.Path != "astra-app-0.4.382-mac-arm64.zip" {
 		t.Fatalf("parsed %+v", f)
 	}
 	if f.ReleaseDate != "2026-10-30T08:12:44.123Z" {
@@ -83,11 +83,11 @@ func TestCompare(t *testing.T) {
 
 func TestNames(t *testing.T) {
 	for _, c := range []struct{ goos, goarch, feed, zip string }{
-		{"darwin", "arm64", "latest-mac.yml", "duruo-1.0.0-mac-arm64.zip"},
-		{"darwin", "amd64", "latest-mac.yml", "duruo-1.0.0-mac-x64.zip"},
-		{"windows", "amd64", "latest.yml", "duruo-1.0.0-win-x64.zip"},
-		{"linux", "amd64", "latest-linux.yml", "duruo-1.0.0-linux-x64.zip"},
-		{"linux", "arm64", "latest-linux-arm64.yml", "duruo-1.0.0-linux-arm64.zip"},
+		{"darwin", "arm64", "latest-mac.yml", "astra-app-1.0.0-mac-arm64.zip"},
+		{"darwin", "amd64", "latest-mac.yml", "astra-app-1.0.0-mac-x64.zip"},
+		{"windows", "amd64", "latest.yml", "astra-app-1.0.0-win-x64.zip"},
+		{"linux", "amd64", "latest-linux.yml", "astra-app-1.0.0-linux-x64.zip"},
+		{"linux", "arm64", "latest-linux-arm64.yml", "astra-app-1.0.0-linux-arm64.zip"},
 	} {
 		if got := FeedName(DefaultChannel, c.goos, c.goarch); got != c.feed {
 			t.Errorf("FeedName(%s/%s) = %s", c.goos, c.goarch, got)
@@ -99,14 +99,14 @@ func TestNames(t *testing.T) {
 	// The installers keep electron-builder's names, so Electron's
 	// updaters pick them from the same feed (z1_latest.go).
 	for _, c := range []struct{ goos, goarch, ext, want string }{
-		{"darwin", "arm64", "dmg", "duruo-1.0.0-mac-arm64.dmg"},
-		{"windows", "amd64", "exe", "duruo-1.0.0-win-x64.exe"},
-		{"linux", "amd64", "AppImage", "duruo-1.0.0-linux-x86_64.AppImage"},
-		{"linux", "amd64", "deb", "duruo-1.0.0-linux-amd64.deb"},
-		{"linux", "amd64", "rpm", "duruo-1.0.0-linux-x86_64.rpm"},
-		{"linux", "arm64", "AppImage", "duruo-1.0.0-linux-arm64.AppImage"},
-		{"linux", "arm64", "deb", "duruo-1.0.0-linux-arm64.deb"},
-		{"linux", "arm64", "rpm", "duruo-1.0.0-linux-aarch64.rpm"},
+		{"darwin", "arm64", "dmg", "astra-app-1.0.0-mac-arm64.dmg"},
+		{"windows", "amd64", "exe", "astra-app-1.0.0-win-x64.exe"},
+		{"linux", "amd64", "AppImage", "astra-app-1.0.0-linux-x86_64.AppImage"},
+		{"linux", "amd64", "deb", "astra-app-1.0.0-linux-amd64.deb"},
+		{"linux", "amd64", "rpm", "astra-app-1.0.0-linux-x86_64.rpm"},
+		{"linux", "arm64", "AppImage", "astra-app-1.0.0-linux-arm64.AppImage"},
+		{"linux", "arm64", "deb", "astra-app-1.0.0-linux-arm64.deb"},
+		{"linux", "arm64", "rpm", "astra-app-1.0.0-linux-aarch64.rpm"},
 	} {
 		if got := ArtifactName("1.0.0", c.goos, c.goarch, c.ext); got != c.want {
 			t.Errorf("ArtifactName(%s/%s %s) = %s", c.goos, c.goarch, c.ext, got)
@@ -122,7 +122,7 @@ func TestLoadConfig(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(res, ConfigFile), []byte(ConfigText("https://example.test/feeds/", "native-beta")), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(t.TempDir(), "Duruo.app", "Contents", "MacOS", "Alma")
+	exe := filepath.Join(t.TempDir(), "Astra.app", "Contents", "MacOS", "Alma")
 	if runtime.GOOS != "darwin" {
 		exe = filepath.Join(t.TempDir(), "Alma", "alma")
 	}
@@ -152,12 +152,12 @@ func TestLoadConfig(t *testing.T) {
 func fakeApp(t *testing.T, dir, version string) (string, string) {
 	t.Helper()
 	if runtime.GOOS == "darwin" {
-		app := filepath.Join(dir, "Duruo.app")
+		app := filepath.Join(dir, "Astra.app")
 		must(t, os.MkdirAll(filepath.Join(app, "Contents", "MacOS"), 0o755))
 		plist := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>app.duruo.desktop.native.test</string>
+<key>CFBundleIdentifier</key><string>me.cyberkiller1999.astra.desk.native.test</string>
 <key>CFBundleExecutable</key><string>Alma</string>
 <key>CFBundleShortVersionString</key><string>%s</string>
 </dict></plist>
@@ -414,7 +414,7 @@ func TestCheckRefusesElectronFeed(t *testing.T) {
 	target, exe := fakeApp(t, t.TempDir(), "1.0.0")
 	ff := newFakeFeed(t, "9.9.9", "", []byte("x"), []byte("x"))
 	u := &Updater{Config: testConfig(ff, target, exe, "1.0.0")}
-	if _, err := u.Check(context.Background()); err == nil || !strings.Contains(err.Error(), "not a duruo-native feed") {
+	if _, err := u.Check(context.Background()); err == nil || !strings.Contains(err.Error(), "not a astra-app-native feed") {
 		t.Fatalf("feed without the product marker: %v", err)
 	}
 }
@@ -448,9 +448,9 @@ func TestUnzipRefusesEscape(t *testing.T) {
 
 func TestPickFile(t *testing.T) {
 	f := &Feed{Files: []File{
-		{URL: "duruo-1.0.0-mac-x64.zip", SHA512: "a"},
-		{URL: "duruo-1.0.0-mac-arm64.dmg", SHA512: "b"},
-		{URL: "duruo-1.0.0-mac-arm64.zip", SHA512: "c"},
+		{URL: "astra-app-1.0.0-mac-x64.zip", SHA512: "a"},
+		{URL: "astra-app-1.0.0-mac-arm64.dmg", SHA512: "b"},
+		{URL: "astra-app-1.0.0-mac-arm64.zip", SHA512: "c"},
 	}}
 	if got, ok := PickFile(f, "darwin", "arm64"); !ok || got.SHA512 != "c" {
 		t.Fatalf("arm64: %+v", got)
@@ -480,7 +480,7 @@ func TestUpdateArchRosetta(t *testing.T) {
 			t.Errorf("UpdateArch(%s, %s, %v) = %s, want %s", tc.goos, tc.goarch, tc.translated, got, tc.want)
 		}
 	}
-	if ArtifactName("1.2.3", "darwin", UpdateArch("darwin", "amd64", true), "zip") != "duruo-1.2.3-mac-arm64.zip" {
+	if ArtifactName("1.2.3", "darwin", UpdateArch("darwin", "amd64", true), "zip") != "astra-app-1.2.3-mac-arm64.zip" {
 		t.Errorf("artifact: %s", ArtifactName("1.2.3", "darwin", UpdateArch("darwin", "amd64", true), "zip"))
 	}
 }

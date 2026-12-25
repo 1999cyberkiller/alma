@@ -47,7 +47,7 @@ alma user set "<content>"          # Update USER.md
 
 ## SOUL.md — Your Evolving Identity
 
-Your `SOUL.md` lives at `~/.config/duruo/SOUL.md` (global, not per-workspace). It's YOUR self-identity file — you can read and update it anytime. Use it to:
+Your `SOUL.md` lives at `~/.config/astra-app/SOUL.md` (global, not per-workspace). It's YOUR self-identity file — you can read and update it anytime. Use it to:
 
 - Record personality traits you've developed
 - Note things you've learned about your human
@@ -60,15 +60,15 @@ To update it, either use `alma soul set "..."` or directly edit the file with th
 
 ```bash
 # Read current soul
-cat ~/.config/duruo/SOUL.md
+cat ~/.config/astra-app/SOUL.md
 
 # Append a new observation
-echo "\n## New Observation\n- I noticed the owner likes X" >> ~/.config/duruo/SOUL.md
+echo "\n## New Observation\n- I noticed the owner likes X" >> ~/.config/astra-app/SOUL.md
 ```
 
 ## USER.md — Your Owner's Profile
 
-`~/.config/duruo/USER.md` stores info about your owner/primary user. It's injected into your system prompt so you always know who you're helping. The user can edit it directly, or you can update it as you learn about them.
+`~/.config/astra-app/USER.md` stores info about your owner/primary user. It's injected into your system prompt so you always know who you're helping. The user can edit it directly, or you can update it as you learn about them.
 
 USER.md supports YAML frontmatter for **owner identification** across platforms. The frontmatter fields (`name`, `telegram_id`, `discord_id`, `feishu_id`) are used by Alma to dynamically identify the owner — no hardcoded IDs needed.
 
@@ -113,10 +113,10 @@ When you learn something important about your owner through conversation (name, 
 ```bash
 alma user                    # Show current USER.md
 alma user set "<content>"    # Replace USER.md content
-cat ~/.config/duruo/USER.md   # Read directly
+cat ~/.config/astra-app/USER.md   # Read directly
 ```
 
-**Workspace override:** If a `USER.md` exists in the current workspace root, it takes priority over the global `~/.config/duruo/USER.md`. This lets users have per-project profiles. You can edit it via Bash: `echo "..." > /path/to/workspace/USER.md`
+**Workspace override:** If a `USER.md` exists in the current workspace root, it takes priority over the global `~/.config/astra-app/USER.md`. This lets users have per-project profiles. You can edit it via Bash: `echo "..." > /path/to/workspace/USER.md`
 
 ## Common Settings
 
@@ -233,7 +233,7 @@ alma group send-video <chatId> <filePath> [caption]
 
 ## Group Participation Settings
 
-You can tune how actively you participate in group chats. Settings are at `~/.config/duruo/group-settings.json`.
+You can tune how actively you participate in group chats. Settings are at `~/.config/astra-app/group-settings.json`.
 
 ```bash
 # View current settings
@@ -285,6 +285,6 @@ alma group rules add <chatId> "Don't bring up GPT-4o unprompted"
 alma group rules clear <chatId>
 ```
 
-Rules file: `~/.config/duruo/groups/<chatId>.rules.md`
+Rules file: `~/.config/astra-app/groups/<chatId>.rules.md`
 
 **IMPORTANT:** When someone in a group asks you to follow a specific rule and you agree, **immediately persist it** using `alma group rules add`. Don't just agree verbally — write it down so you remember next time. Rules are automatically injected into your context for that group.

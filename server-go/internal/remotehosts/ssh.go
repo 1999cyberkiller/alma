@@ -46,12 +46,12 @@ func sshBin() string {
 }
 
 // controlSocketDir is controlSocketDir(): ssh-cm under ALMA_USER_DATA_DIR or
-// ~/.config/duruo, created 0700 (an unusable dir is left for ssh to report).
+// ~/.config/astra-app, created 0700 (an unusable dir is left for ssh to report).
 func controlSocketDir() string {
 	base := os.Getenv("ALMA_USER_DATA_DIR")
 	if base == "" {
 		home, _ := os.UserHomeDir()
-		base = filepath.Join(home, ".config", "duruo")
+		base = filepath.Join(home, ".config", "astra-app")
 	}
 	dir := filepath.Join(base, "ssh-cm")
 	_ = os.MkdirAll(dir, 0o700)

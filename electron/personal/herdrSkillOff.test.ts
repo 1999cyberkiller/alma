@@ -63,7 +63,7 @@ describe('herdr skill turned off (Discord: tangcuyu)', () => {
         agent.setMainThread('main');
         // No hand-off rules in the prompt, no "goes to herdr" refusal of the work.
         const context = agent.contextFor('main', undefined) ?? '';
-        expect(context).not.toMatch(/duruo herdr new|Coding work always goes to herdr/);
+        expect(context).not.toMatch(/astra-app herdr new|Coding work always goes to herdr/);
         expect(context).toMatch(/do it yourself/);
         expect(await agent.gate('Bash', { command: 'git commit -am "fix"' }, { threadId: 'main', source: undefined })).toBeNull();
 

@@ -38,7 +38,7 @@ const (
 )
 
 // CUSocketPath is defaultSocketPath(): base is userData (macOS:
-// ~/Library/Application Support/duruo), the socket named after the helper.
+// ~/Library/Application Support/astra-app), the socket named after the helper.
 func CUSocketPath(userData, helper string) string {
 	if helper == "" {
 		return filepath.Join(userData, "computer-use.sock")

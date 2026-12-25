@@ -48,7 +48,9 @@ export const FIRST_CHECK_MS = 60_000;
 export const INSTALL_TICK_MS = 15_000;
 export const CRON_MARGIN_MS = 2 * 60_000;
 export const HEALTHY_AFTER_MS = 30_000;
-export const DEFAULT_RELEASES_URL = 'https://api.github.com/repos/yetone/alma-releases/releases/latest';
+// None: Astra publishes no server releases, and Alma's would replace it with
+// Alma. The updater runs only with ALMA_SERVER_UPDATE_URL set.
+export const DEFAULT_RELEASES_URL = '';
 
 export type AutoMode = 'install' | 'download' | 'off';
 
@@ -595,6 +597,7 @@ export function startSelfUpdater(options: {
 }): SelfUpdater | null {
     if (instance) return instance;
     const arch = process.arch === 'x64' || process.arch === 'arm64' ? process.arch : null;
+    if (!process.env.ALMA_SERVER_UPDATE_URL && !DEFAULT_RELEASES_URL) return null;
     if (!launch.versionsDir || process.platform !== 'linux' || !arch || !parseVersion(options.current)) return null;
     instance = new SelfUpdater({
         current: options.current,

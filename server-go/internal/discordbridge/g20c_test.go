@@ -269,7 +269,7 @@ func TestTurnInputInGo(t *testing.T) {
 	if strings.Contains(eph, "PROFILING MINDSET") {
 		t.Error("a DM got the group's profiling prompt")
 	}
-	prof, err := os.ReadFile(filepath.Join(home, ".config", "duruo", "people", "zed.md"))
+	prof, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "people", "zed.md"))
 	if err != nil || string(prof) != "---\ndiscord_id: \"u1\"\ndiscord_username: \"zed\"\n---\nDiscord user. First seen in Discord chat." {
 		t.Fatalf("profile %q %v", prof, err)
 	}
@@ -281,7 +281,7 @@ func TestTurnInputInGo(t *testing.T) {
 	if str(fp.Val("url")) != "data:text/plain;base64,ZmlsZSBib2R5" || str(fp.Val("filename")) != "a.txt" {
 		t.Fatalf("file part %s", jsonx.MarshalString(fp))
 	}
-	avatar := filepath.Join(home, ".config", "duruo", "people", "zed.avatar.discord.jpg")
+	avatar := filepath.Join(home, ".config", "astra-app", "people", "zed.avatar.discord.jpg")
 	for i := 0; i < 100; i++ {
 		if b, err := os.ReadFile(avatar); err == nil && string(b) == "JPEG" {
 			break

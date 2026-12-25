@@ -1,6 +1,6 @@
 // Package worktrunk serves GET /api/worktrunk/status and POST
 // /api/worktrunk/install (B59): electron/worktrunkRuntime.ts detection
-// (~/.duruo/bin, then PATH, then the usual install paths; `wt --version`)
+// (~/.astra-app/bin, then PATH, then the usual install paths; `wt --version`)
 // and the managed install from the GitHub release. All the state that
 // matters is on disk, so Node's own detection (worktree creation with
 // worktrunk, still in Node) sees what Go installs.
@@ -98,7 +98,7 @@ func (rt *Runtime) binName() string {
 	return "wt"
 }
 
-func (rt *Runtime) binDir() string { return filepath.Join(rt.home(), ".duruo", "bin") }
+func (rt *Runtime) binDir() string { return filepath.Join(rt.home(), ".astra-app", "bin") }
 
 // exists is fs.existsSync (a directory counts).
 func exists(p string) bool {

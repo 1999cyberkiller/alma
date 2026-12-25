@@ -1,11 +1,11 @@
 {
-  "name": "Duruo",
-  "identifier": "app.duruo.desktop.native",
+  "name": "Astra",
+  "identifier": "me.cyberkiller1999.astra.desk.native",
   "version": "0.1.0",
   "out": "build",
   "macos": {
     "infoPlist": {
-      "NSMicrophoneUsageDescription": "Duruo needs access to the microphone for speech-to-text transcription using Whisper.",
+      "NSMicrophoneUsageDescription": "Astra needs access to the microphone for speech-to-text transcription using Whisper.",
       "CFBundleDocumentTypes": [
         {
           "CFBundleTypeName": "Folder",

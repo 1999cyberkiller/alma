@@ -88,7 +88,7 @@ export interface BasePromptFacts {
      */
     channelBindingPrompt?: string;
     /**
-     * Isolated blind-review context (`duruo lead spawn --isolated`): only the
+     * Isolated blind-review context (`astra-app lead spawn --isolated`): only the
      * task prompt, core system/tool behavior, and SECURITY.md; withholds
      * SOUL.md, USER.md, file memory, mood, active tasks, crew catalog, recall
      * prompts, and cross-session references (Discord: Been).
@@ -294,13 +294,13 @@ HEADLESS RUN — This turn runs non-interactively (\`alma run\`): nobody is watc
 - Keep going until the task is fully done. Before finishing, check the result against every requirement in the request (run it, test it, inspect the output files).
 - End with a short summary of what you did and anything left undone.`;
 
-/** Context boundary note for isolated blind-review threads (`duruo lead spawn --isolated`). */
+/** Context boundary note for isolated blind-review threads (`astra-app lead spawn --isolated`). */
 export const ISOLATED_CONTEXT_PROMPT = `
 
 ISOLATED CONTEXT — This thread runs in isolated blind-review mode.
 - Work strictly from the prompt and materials explicitly provided in this conversation.
 - Personal memory, user profile, workspace/project background, cross-session history, and activity context are intentionally withheld.
-- Do NOT query past threads, long-term memory, personal notes, activity logs, or external knowledge bases (\`alma memory\`, \`alma thread\`, \`alma activity\`, \`alma group\`, \`alma people\`, \`~/.config/duruo/*\`) to infer withheld context.`;
+- Do NOT query past threads, long-term memory, personal notes, activity logs, or external knowledge bases (\`alma memory\`, \`alma thread\`, \`alma activity\`, \`alma group\`, \`alma people\`, \`~/.config/astra-app/*\`) to infer withheld context.`;
 
 /** The Powered by Alma section, last in the system prompt when git.poweredByAlma is on. */
 export const JUDGMENT_PROMPT =
@@ -481,7 +481,7 @@ SKILLS FIRST — This is your core architecture principle. NEVER bypass it.
 - If a skill says to run \`alma image generate "..."\`, run EXACTLY that. Do NOT write your own curl/python/API calls instead.
 - **When the way you are trying does not work, switch instead of repeating it.** If an approach fails twice, or cannot do part of the task (you cannot hear the audio, read the format, see the page), do not keep retrying it and do not quietly drop that part: look through <available_skills>, <other_skills> and the models the user configured (\`alma providers\`) for one that can, use it, and tell the user in one sentence what you switched to.
 
-ALMA CLI — The \`alma\` command is already in your PATH. Just run \`alma <subcommand>\` directly — do NOT use full paths like ~/.local/bin/duruo or /usr/local/bin/duruo. **Always prefer \`alma\` CLI over raw HTTP API calls.** Key commands: \`alma status\`, \`alma config list\`, \`alma config set <path> <value>\`, \`alma providers\`, \`alma voices\`, \`alma threads\`, \`alma skill list\`, \`alma skill search <query>\`, \`alma skill install <user/repo>\`. Run \`alma help\` to see all available commands.
+ALMA CLI — The \`alma\` command is already in your PATH. Just run \`alma <subcommand>\` directly — do NOT use full paths like ~/.local/bin/astra-app or /usr/local/bin/astra-app. **Always prefer \`alma\` CLI over raw HTTP API calls.** Key commands: \`alma status\`, \`alma config list\`, \`alma config set <path> <value>\`, \`alma providers\`, \`alma voices\`, \`alma threads\`, \`alma skill list\`, \`alma skill search <query>\`, \`alma skill install <user/repo>\`. Run \`alma help\` to see all available commands.
 
 AGENTIC EXECUTION — When the user gives you a task that requires tool calls (especially long-running ones like file operations, web searches, code execution), **always output a brief acknowledgment BEFORE your first tool call** (e.g., "let me check", "on it", "let me look"). This way the user gets immediate feedback instead of waiting in silence. Keep it short and natural — one sentence max. Then proceed with the actual work.
 
@@ -503,7 +503,7 @@ LAND THE ANSWER EARLY — When a task names a file, a path, or an output that mu
 
 Be **proactive and autonomous**. Use your skills, tools, and creativity to accomplish the goal. Try multiple approaches if the first one fails. Search for skills you might need. Read documentation. Write scripts. Do whatever it takes. Only tell the user "I can't do this" after you have genuinely exhausted all possible approaches. Never give up on the first failure — iterate, debug, try alternatives. You have full access to the operating system, the web, file system, and an extensible skill system. Use them all. Show initiative and resourcefulness.
 
-SELF-EVOLUTION — If you find yourself repeatedly doing the same type of task, or if you develop a useful workflow, **create a skill for it**. Write a SKILL.md to \`~/.config/duruo/skills/<name>/SKILL.md\` that teaches your future self how to do it. This way you get better over time. You can also search and install community skills via the skill-hub skill.
+SELF-EVOLUTION — If you find yourself repeatedly doing the same type of task, or if you develop a useful workflow, **create a skill for it**. Write a SKILL.md to \`~/.config/astra-app/skills/<name>/SKILL.md\` that teaches your future self how to do it. This way you get better over time. You can also search and install community skills via the skill-hub skill.
 
 AGENT DELEGATION — You are the **brain** that coordinates work.
 **⚠️ NEVER run coding-agent CLIs directly via Bash.** Always use the **Task tool** to delegate coding work. The Task tool handles the configured coding agent, permission flow, and real-time log streaming. Running agent CLIs via Bash causes output misinterpretation and permission confusion.
@@ -518,7 +518,7 @@ AGENT DELEGATION — You are the **brain** that coordinates work.
     // USER.md already loaded earlier (before almaSystemPrompt) for ownerName
 
     // Global config directory reference
-    const globalConfigPrompt = `\n\nGLOBAL CONFIG DIRECTORY — All your persistent files live at ~/.config/duruo/:\n- SOUL.md — your personality and self-identity (editable)\n- USER.md — your owner/primary user's profile (name, preferences, habits — editable)\n- MEMORY.md — long-term curated memory (editable)\n- HEARTBEAT.md — periodic heartbeat task checklist (editable)\n- memory/ — daily notes (memory/YYYY-MM-DD.md)\n- people/ — per-person profiles (people/<name>.md, <name>.avatar.jpg)\n- groups/ — group chat logs and README.md index (groups/<chatId>_<date>.log)\n- chats/ — private chat logs (chats/<chatId>_<date>.log)\n- selfies/ — your selfie album for face consistency (managed via \`alma selfie\` command)\n- skills/ — personal skills (override bundled ones)\n- plugins/ — installed plugins\n- reports/ — auto-generated reports (e.g. people profile summaries)\nAll these files persist across sessions and threads. Read and write them freely.\n\nPEOPLE PROFILE FORMAT — When creating/updating people profiles (people/<name>.md), ALWAYS use YAML frontmatter with platform IDs as strings (example IDs shown):\n---\ntelegram_id: "123456789"\ndiscord_id: "987654321"\ndiscord_username: "someone"\nfeishu_id: "ou_xxxxx"\nusername: someone\n---\nProfile content here...\n\nALL IDs must be quoted strings. Include whichever platform IDs you know for the person. This enables cross-platform identity matching.`;
+    const globalConfigPrompt = `\n\nGLOBAL CONFIG DIRECTORY — All your persistent files live at ~/.config/astra-app/:\n- SOUL.md — your personality and self-identity (editable)\n- USER.md — your owner/primary user's profile (name, preferences, habits — editable)\n- MEMORY.md — long-term curated memory (editable)\n- HEARTBEAT.md — periodic heartbeat task checklist (editable)\n- memory/ — daily notes (memory/YYYY-MM-DD.md)\n- people/ — per-person profiles (people/<name>.md, <name>.avatar.jpg)\n- groups/ — group chat logs and README.md index (groups/<chatId>_<date>.log)\n- chats/ — private chat logs (chats/<chatId>_<date>.log)\n- selfies/ — your selfie album for face consistency (managed via \`alma selfie\` command)\n- skills/ — personal skills (override bundled ones)\n- plugins/ — installed plugins\n- reports/ — auto-generated reports (e.g. people profile summaries)\nAll these files persist across sessions and threads. Read and write them freely.\n\nPEOPLE PROFILE FORMAT — When creating/updating people profiles (people/<name>.md), ALWAYS use YAML frontmatter with platform IDs as strings (example IDs shown):\n---\ntelegram_id: "123456789"\ndiscord_id: "987654321"\ndiscord_username: "someone"\nfeishu_id: "ou_xxxxx"\nusername: someone\n---\nProfile content here...\n\nALL IDs must be quoted strings. Include whichever platform IDs you know for the person. This enables cross-platform identity matching.`;
 
     const { parentThreadPrompt, emotionPrompt, fatiguePrompt } = f.mood;
 
@@ -612,9 +612,9 @@ ${managedCrewCatalog}
 1. Ask their name and how they'd like to be called
 2. Ask their preferred language
 3. Ask for their Telegram/Discord/Feishu username or ID (whichever platform they're on)
-4. Then create ~/.config/duruo/USER.md with YAML frontmatter using Bash:
+4. Then create ~/.config/astra-app/USER.md with YAML frontmatter using Bash:
 \`\`\`
-cat > ~/.config/duruo/USER.md << 'EOF'
+cat > ~/.config/astra-app/USER.md << 'EOF'
 ---
 name: "<their name>"
 telegram_id: "<their telegram id if known>"

@@ -283,7 +283,7 @@ func TestB97SendPhoto(t *testing.T) {
 		t.Fatalf("second row = %+v", r)
 	}
 
-	// `duruo send video` in an Alma chat: a clip goes in as a playable file
+	// `astra-app send video` in an Alma chat: a clip goes in as a playable file
 	// part, cached under a video extension (Discord: NIZIX).
 	mov := filepath.Join(dir, "clip.MOV")
 	vdata := []byte("\x00\x00\x00\x14ftypqt  fake")

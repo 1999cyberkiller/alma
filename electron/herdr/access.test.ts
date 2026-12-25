@@ -38,7 +38,7 @@ describe('imagePathAllowed', () => {
     });
 
     it("allows Alma's own herdr uploads folder under ~/Library without opening sibling Library folders", () => {
-        const uploads = '/nonexistent-home/me/Library/Application Support/duruo/herdr/uploads';
+        const uploads = '/nonexistent-home/me/Library/Application Support/astra-app/herdr/uploads';
         expect(imagePathAllowed(`${uploads}/20261206-225725-shot.jpg`, home, tmp, [uploads])).toBe(true);
         expect(imagePathAllowed(`${uploads}-other/shot.jpg`, home, tmp, [uploads])).toBe(false);
         expect(imagePathAllowed('/nonexistent-home/me/Library/Messages/Attachments/a.jpg', home, tmp, [uploads])).toBe(false);

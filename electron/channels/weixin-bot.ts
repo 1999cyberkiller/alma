@@ -147,7 +147,7 @@ const QR_STATUS_TIMEOUT_MS = 45_000;
 function debugLog(msg: string, ...args: unknown[]) {
     const line = `${new Date().toISOString()} ${msg} ${args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')}\n`;
     try {
-        const logDir = path.join(os.tmpdir(), 'duruo-logs');
+        const logDir = path.join(os.tmpdir(), 'astra-app-logs');
         if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
         const date = new Date().toISOString().slice(0, 10);
         fs.appendFileSync(path.join(logDir, `weixin-bot-${date}.log`), line);
@@ -169,7 +169,7 @@ function stateDir(): string {
     try {
         return path.join(app.getPath('userData'), 'weixin-state');
     } catch {
-        return path.join(os.homedir(), '.config', 'duruo', 'weixin-state');
+        return path.join(os.homedir(), '.config', 'astra-app', 'weixin-state');
     }
 }
 
@@ -1275,7 +1275,7 @@ export class WeixinBot {
             loggedIn: this.isUserLoggedIn() && !this.tokenStale,
             startedAt: this.startedAt,
             lastEventTime: this.lastEventTime,
-            logFile: path.join(os.tmpdir(), 'duruo-logs', `weixin-bot-${date}.log`),
+            logFile: path.join(os.tmpdir(), 'astra-app-logs', `weixin-bot-${date}.log`),
         };
     }
 

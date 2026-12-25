@@ -115,7 +115,7 @@ func TestPaneReadersSessionTitleMissRetry(t *testing.T) {
 	sess.Set("value", ompID)
 	pane.Set("agent_session", sess)
 
-	// Session known from alma-live.ts before .jsonl exists on disk.
+	// Session known from astra-app-live.ts before .jsonl exists on disk.
 	if got := readers.SessionTitle("p-omp-new", pane, ompID); got != "" {
 		t.Fatalf("before jsonl: %q", got)
 	}

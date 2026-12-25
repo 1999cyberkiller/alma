@@ -58,7 +58,7 @@ func DBCandidates() []string {
 // Never routed: Alma's own banners (already about the main conversation) and
 // system plumbing (Wi-Fi, Bluetooth, Screen Time…).
 var alwaysSkipped = []*regexp.Regexp{
-	regexp.MustCompile(`^app\.duruo\.desktop`),
+	regexp.MustCompile(`^me\.cyberkiller1999\.astra\.desk`),
 	regexp.MustCompile(`^com\.github\.electron$`),
 	regexp.MustCompile(`^_system_center_:`),
 	regexp.MustCompile(`^com\.apple\.(screentime|wifi|bluetooth|btusernotifications|controlcenter|tccd|timezoneupdates|replaykit|cmio|universalcontrol)`),

@@ -12,6 +12,6 @@ func z1ElectronLoginItem() bool {
 		return false
 	}
 	defer k.Close()
-	_, _, err = k.GetStringValue("app.duruo.desktop")
+	_, _, err = k.GetStringValue("me.cyberkiller1999.astra.desk")
 	return err == nil
 }

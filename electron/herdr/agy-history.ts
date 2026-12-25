@@ -222,7 +222,7 @@ export function agyHistoryLines(db: string, before = Infinity): Buffer {
 
 /** Where copies of agy conversations with no transcript of their own are written. */
 export function agyCopiesDir(): string {
-    return path.join(os.tmpdir(), 'duruo-agy-history');
+    return path.join(os.tmpdir(), 'astra-app-agy-history');
 }
 
 /** Whether `transcript` is such a copy (`agyHistoryCopy`), not agy's own file. */

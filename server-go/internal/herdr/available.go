@@ -14,7 +14,7 @@ import (
 // Availability is herdrAvailable (electron/herdr/index.ts) worked out in
 // Go: coding work can go to herdr here when herdr or Herdr Core answers on
 // one of its sockets (hub.isOnline), or Herdr Core's binary is installed
-// (`duruo herdr` starts it). Node's third input, a core that failed to start
+// (`astra-app herdr` starts it). Node's third input, a core that failed to start
 // last time (setup.state().error), is Node's process state; Go has none, so
 // an installed binary counts as available.
 type Availability struct {

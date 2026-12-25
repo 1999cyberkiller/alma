@@ -89,12 +89,12 @@ func TestSkillExtractHelpers(t *testing.T) {
 	if got := jsReplaceFirst("a {x} b {x}", "{x}", "$$-$&-$`-$'-$1"); got != "a $-{x}-a - b {x}-$1 b {x}" {
 		t.Errorf("jsReplaceFirst: %q", got)
 	}
-	dir := filepath.FromSlash("/h/.config/duruo/skills")
+	dir := filepath.FromSlash("/h/.config/astra-app/skills")
 	for _, c := range []struct{ name, want string }{
 		{"pdf", dir + string(filepath.Separator) + "pdf"},
 		{"pdf/", dir + string(filepath.Separator) + "pdf" + string(filepath.Separator)},
 		{"", dir},
-		{"../x", filepath.FromSlash("/h/.config/duruo/x")},
+		{"../x", filepath.FromSlash("/h/.config/astra-app/x")},
 	} {
 		if got := nodeJoin(dir, c.name); got != c.want {
 			t.Errorf("nodeJoin(%q) = %q, want %q", c.name, got, c.want)

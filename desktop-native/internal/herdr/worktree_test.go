@@ -143,7 +143,7 @@ func TestNewAgentTabSteps(t *testing.T) {
 		// As /ws/herdr would bring them, while the call waits.
 		s.apply(map[string]any{"type": "worktree_progress", "id": "someone-else", "step": "repo", "detail": "x"})
 		s.apply(map[string]any{"type": "worktree_progress", "id": id, "step": "fetch", "detail": "origin"})
-		s.apply(map[string]any{"type": "worktree_progress", "id": id, "step": "dir", "detail": "~/duruo/worktrees/app/calm-fox"})
+		s.apply(map[string]any{"type": "worktree_progress", "id": id, "step": "dir", "detail": "~/astra-app/worktrees/app/calm-fox"})
 		_ = json.NewEncoder(w).Encode(map[string]any{"result": map[string]any{"root_pane": map[string]any{"pane_id": "p1"}}})
 	})
 	srv := httptest.NewServer(mux)

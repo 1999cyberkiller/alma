@@ -314,13 +314,13 @@ func (a *App) wsAutoCleanupWorktrees() bool {
 
 // wsWorktreesDirPath is where this computer's worktrees go, the auto
 // worktrees of chats and herdr's (electron/worktrees-dir.ts,
-// server-go/internal/worktreedir); unset is ~/duruo/worktrees (X:
+// server-go/internal/worktreedir); unset is ~/astra-app/worktrees (X:
 // @lingran7031, whose C drive filled up on Windows).
 const wsWorktreesDirPath = "general.worktreesDir"
 
 // wsChatsDirPath is where chats without a project keep their files, a
 // folder a day (server-go/internal/threadshttp SessionRoot); unset is
-// ~/Documents/Alma. Until now only `alma config set` changed it (Discord:
+// ~/Documents/Astra. Until now only `alma config set` changed it (Discord:
 // aLezy).
 const wsChatsDirPath = "general.sessionWorkspaceRoot"
 
@@ -328,8 +328,8 @@ var wsAdvancedAnchors = map[string]bool{"settings-workspace-worktrees-dir": true
 
 // wsAdvancedRows is Advanced: where this computer's folders go.
 func (a *App) wsAdvancedRows(c *ui.Context, p *theme.Palette) {
-	a.wsDirRow(c, p, "chats-dir", i18n.T("workspace.chatsDir", "Chat folder"), wsChatsDirPath, "Documents", "Alma")
-	a.wsDirRow(c, p, "worktrees-dir", i18n.T("workspace.worktreesDir", "Worktree folder"), wsWorktreesDirPath, "duruo", "worktrees")
+	a.wsDirRow(c, p, "chats-dir", i18n.T("workspace.chatsDir", "Chat folder"), wsChatsDirPath, "Documents", "Astra")
+	a.wsDirRow(c, p, "worktrees-dir", i18n.T("workspace.worktreesDir", "Worktree folder"), wsWorktreesDirPath, "astra-app", "worktrees")
 }
 
 // wsDirRow is one folder: a path field whose placeholder is the default

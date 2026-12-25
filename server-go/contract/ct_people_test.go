@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// People are markdown files under ~/.config/duruo/people/<name>.md with a
+// People are markdown files under ~/.config/astra-app/people/<name>.md with a
 // quoted YAML-ish frontmatter, plus optional <name>.avatar*.jpg files.
 
 func ctPerson(t *testing.T, c *ctClient) string {

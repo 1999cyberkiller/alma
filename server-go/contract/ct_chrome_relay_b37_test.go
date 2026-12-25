@@ -87,10 +87,10 @@ func TestCtChromeRelayB37(t *testing.T) {
 	// These bodies carry the sandbox and the token, so their ETag changes
 	// from run to run.
 	noEtag := func(res *ctResp) *ctResp { res.Header.Del("Etag"); return res }
-	// chromeExtensionDir: ~/duruo/chrome-extension on macOS and Windows,
+	// chromeExtensionDir: ~/astra-app/chrome-extension on macOS and Windows,
 	// Alma's data dir on Linux (no legacy copy in this sandbox). A body that
 	// carries it is as long as the sandbox path, so its length is masked.
-	extDir := filepath.Join(sandbox, "duruo", "chrome-extension")
+	extDir := filepath.Join(sandbox, "astra-app", "chrome-extension")
 	if runtime.GOOS != "darwin" && runtime.GOOS != "windows" {
 		extDir = filepath.Join(os.Getenv("ALMA_CT_DATA"), "chrome-extension")
 	}

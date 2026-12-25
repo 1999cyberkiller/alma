@@ -159,7 +159,7 @@ func TestDetectedTextAndVoiceKillSwitch(t *testing.T) {
 
 func TestRecentGroupImages(t *testing.T) {
 	home := t.TempDir()
-	dir := filepath.Join(home, ".config", "duruo", "groups", "media")
+	dir := filepath.Join(home, ".config", "astra-app", "groups", "media")
 	if got := recentGroupImages(home, -7, 60_000, 1e12); got != nil {
 		t.Fatalf("no dir: %v", got)
 	}
@@ -405,7 +405,7 @@ func TestMediaDocumentErrorsAndHTTPStatus(t *testing.T) {
 	if err := b.mediaJob(parseObj(t, `{"token":"1:tok","isGroup":false,"msg":{"chat":{"id":42,"type":"private"},"from":{"id":42,"first_name":"A"},"message_id":13,"document":{"file_id":"http-404","file_name":"broken.pdf"}}}`)); err != nil {
 		t.Fatalf("http-404: %v", err)
 	}
-	mediaDir := filepath.Join(home, ".config", "duruo", "chats", "media")
+	mediaDir := filepath.Join(home, ".config", "astra-app", "chats", "media")
 	entries, _ := os.ReadDir(mediaDir)
 	for _, e := range entries {
 		if strings.Contains(e.Name(), "broken.pdf") {

@@ -34,11 +34,11 @@ export function getRtkDbPath(): string {
     const platform = process.platform;
     let dataDir: string;
     if (platform === 'darwin') {
-        dataDir = path.join(os.homedir(), 'Library', 'Application Support', 'duruo');
+        dataDir = path.join(os.homedir(), 'Library', 'Application Support', 'astra-app');
     } else if (platform === 'win32') {
-        dataDir = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'duruo');
+        dataDir = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'astra-app');
     } else {
-        dataDir = path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'duruo');
+        dataDir = path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'astra-app');
     }
     return path.join(dataDir, 'rtk-tracking.db');
 }

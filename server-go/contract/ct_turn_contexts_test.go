@@ -42,7 +42,7 @@ func TestCtTurnContexts(t *testing.T) {
 	placedInGo := func() int { return strings.Count(b24Log(t), "turn contexts placed in Go") }
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	cfg := filepath.Join(home, ".config", "duruo")
+	cfg := filepath.Join(home, ".config", "astra-app")
 	tag := uniq("ct-tctx")
 	today := time.Now().Format("2006-01-02")
 	ctPut(t, filepath.Join(cfg, "MEMORY.md"), "memory v1 "+tag)

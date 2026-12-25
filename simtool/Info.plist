@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>app.duruo.desktop.simtool</string>
+    <string>me.cyberkiller1999.astra.desk.simtool</string>
     <key>CFBundleExecutable</key>
     <string>SimTool</string>
     <key>CFBundleName</key>

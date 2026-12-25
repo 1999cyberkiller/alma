@@ -3,7 +3,7 @@
  *
  * Reads the same two systems the prompt does: the fatigue service
  * (tiredness from messages and the time of day) and the base emotion
- * that `alma emotion set-base` writes to ~/.config/duruo/emotions/base.md.
+ * that `alma emotion set-base` writes to ~/.config/astra-app/emotions/base.md.
  */
 
 import * as fs from 'fs';
@@ -28,7 +28,7 @@ const BASE_EMOTION_MAX_AGE = 6 * 60 * 60 * 1000;
 function readBaseEmotion(): { mood: string | null; energy: number; valence: number; updated: string | null } {
     const fallback = { mood: null, energy: 7, valence: 7, updated: null };
     try {
-        const file = path.join(os.homedir(), '.config', 'duruo', 'emotions', 'base.md');
+        const file = path.join(os.homedir(), '.config', 'astra-app', 'emotions', 'base.md');
         if (!fs.existsSync(file)) return fallback;
         const m = fs.readFileSync(file, 'utf-8').match(/^---\n([\s\S]*?)\n---/);
         if (!m) return fallback;

@@ -7,7 +7,7 @@ import (
 	"github.com/yetone/alma/desktop-native/internal/herdr"
 )
 
-// bot@telestargate: a lead started on a Mac mini (`duruo lead spawn` in one
+// bot@telestargate: a lead started on a Mac mini (`astra-app lead spawn` in one
 // of its own herdr chats) is only in the Mac mini's leads.json. Its refs
 // there are herdr:<pane>; a Mac viewing the Mac mini reads them from the
 // Mac mini's GET /api/lead/all and nests them under the lead's row, as

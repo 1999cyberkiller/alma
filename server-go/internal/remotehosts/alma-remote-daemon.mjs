@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // alma-remote-daemon — Alma's remote workspace helper.
 //
-// Uploaded to ~/.cache/duruo/ on the remote host over the existing SSH channel and
+// Uploaded to ~/.cache/astra-app/ on the remote host over the existing SSH channel and
 // run as `node alma-remote-daemon.mjs --stdio`. Speaks newline-delimited JSON-RPC
 // on stdin/stdout: {id, method, params} -> {id, result} | {id, error:{code,message}}.
 // Dependency-free on purpose: the only remote requirement is a Node.js (>=16) or

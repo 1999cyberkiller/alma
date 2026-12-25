@@ -33,9 +33,9 @@ func TestCloseChat(t *testing.T) {
 	f.online, f.why = false, "socket gone"
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/close", `{"pane":"p1"}`, 502), `{"error":{"code":"herdr_unavailable","message":"socket gone"}}`)
 	f.online, f.snap = true, closeSnap()
-	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/close", `{"pane":"p9"}`, 200), "{\"error\":{\"code\":\"not_found\",\"message\":\"no herdr chat p9; run `duruo herdr chats`\"}}")
+	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/close", `{"pane":"p9"}`, 200), "{\"error\":{\"code\":\"not_found\",\"message\":\"no herdr chat p9; run `astra-app herdr chats`\"}}")
 
-	// Not opened by `duruo herdr new`: the tab closes, the workspace stays.
+	// Not opened by `astra-app herdr new`: the tab closes, the workspace stays.
 	f.log, f.args = nil, nil
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/close", `{"pane":" p1 "}`, 200),
 		`{"ok":true,"pane_id":"p1","workspace_id":"w1","workspace":"Alma","closed_workspace":false,"kept":"not_opened_by_new"}`)

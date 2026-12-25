@@ -40,7 +40,7 @@ var z1ElectronUserData = func() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "duruo")
+	return filepath.Join(d, "astra-app")
 }
 
 // z1NativeUserData is mygo's PathUserData (UserConfigDir/Alma): the same
@@ -59,7 +59,7 @@ var z1MarkerPath = func() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "duruo-native", "electron-imported")
+	return filepath.Join(d, "astra-app-native", "electron-imported")
 }
 
 // z1LSMaxValue skips values larger than this (caches, drafts of whole
@@ -426,7 +426,7 @@ func z1WriteIfAbsent(p string, b []byte) {
 }
 
 // z1RemoveUpdaterCache deletes electron-updater's download cache
-// (updaterCacheDirName "alma-updater"), which held the native installer
+// (updaterCacheDirName "astra-app-updater"), which held the native installer
 // that replaced Electron, and Squirrel.Mac's staging directory.
 func z1RemoveUpdaterCache() {
 	var dirs []string
@@ -434,16 +434,16 @@ func z1RemoveUpdaterCache() {
 	case "darwin":
 		if home, err := os.UserHomeDir(); err == nil {
 			dirs = append(dirs,
-				filepath.Join(home, "Library", "Caches", "alma-updater"),
-				filepath.Join(home, "Library", "Caches", "app.duruo.desktop.ShipIt"))
+				filepath.Join(home, "Library", "Caches", "astra-app-updater"),
+				filepath.Join(home, "Library", "Caches", "me.cyberkiller1999.astra.desk.ShipIt"))
 		}
 	case "windows":
 		if d := os.Getenv("LOCALAPPDATA"); d != "" {
-			dirs = append(dirs, filepath.Join(d, "alma-updater"))
+			dirs = append(dirs, filepath.Join(d, "astra-app-updater"))
 		}
 	default:
 		if d, err := os.UserCacheDir(); err == nil {
-			dirs = append(dirs, filepath.Join(d, "alma-updater"))
+			dirs = append(dirs, filepath.Join(d, "astra-app-updater"))
 		}
 	}
 	for _, d := range dirs {
@@ -453,7 +453,7 @@ func z1RemoveUpdaterCache() {
 
 // Z1AfterReady carries over Electron's open-at-login entry, once the app
 // is ready: on Windows Electron's Run value has the same name (the
-// AppUserModelId app.duruo.desktop, mygo's identifier) but no mygo login
+// AppUserModelId me.cyberkiller1999.astra.desk, mygo's identifier) but no mygo login
 // argument, so the setting would read as off.
 func Z1AfterReady() {
 	if z1ElectronLoginItem() && !mygo.App.OpenAtLogin() {

@@ -291,7 +291,7 @@ describe('sleeping chats shared by every server on the herdr', () => {
     });
 
     it('lives outside any data folder', () => {
-        expect(herdrSharedDir('/Users/me')).toBe('/Users/me/.local/state/duruo/herdr');
+        expect(herdrSharedDir('/Users/me')).toBe('/Users/me/.local/state/astra-app/herdr');
     });
 });
 

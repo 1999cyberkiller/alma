@@ -49,7 +49,7 @@ func mapProblem(b *Board, l ProjectLink, p *RemoteProject) string {
 	}
 	for _, c := range ProjectColumns {
 		if named := l.Map[c]; named != "" && OptionFor(p.Options, c, l.Map) == nil {
-			return what + ` has no option "` + named + `" for ` + c + " (it has " + names + "): fix it with `duruo board set " + b.ID + " --project-map " + c + "=<option>`"
+			return what + ` has no option "` + named + `" for ` + c + " (it has " + names + "): fix it with `astra-app board set " + b.ID + " --project-map " + c + "=<option>`"
 		}
 	}
 	for _, c := range ProjectColumns {
@@ -57,11 +57,11 @@ func mapProblem(b *Board, l ProjectLink, p *RemoteProject) string {
 			return ""
 		}
 	}
-	return "no option of " + what + " matches a column (it has " + names + "): map them with `duruo board set " + b.ID + " --project-map todo=<option>,doing=<option>,done=<option>`"
+	return "no option of " + what + " matches a column (it has " + names + "): map them with `astra-app board set " + b.ID + " --project-map todo=<option>,doing=<option>,done=<option>`"
 }
 
 func noProject(b *Board) *Error {
-	return bad(`board "` + b.Name + "\" does not sync with a project; link one with `duruo board set " + b.ID + " --sync-project <number>`")
+	return bad(`board "` + b.Name + "\" does not sync with a project; link one with `astra-app board set " + b.ID + " --sync-project <number>`")
 }
 
 // applyProjectSync links a board to a project ({ owner, number, repo,
@@ -264,7 +264,7 @@ func (s *Service) projectsDue() {
 	}
 }
 
-// SyncWithProject syncs a board with its project now (`duruo board sync`, a
+// SyncWithProject syncs a board with its project now (`astra-app board sync`, a
 // client's refresh): the board as it is after.
 func (s *Service) SyncWithProject(idOrName string) (*jsonx.Object, error) {
 	s.lock()

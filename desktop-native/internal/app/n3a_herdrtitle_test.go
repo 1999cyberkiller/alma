@@ -33,10 +33,10 @@ func TestN3aHerdrTitleSaysOnItOnlyWhileWorking(t *testing.T) {
 	}
 }
 
-// A chat opened with `duruo herdr new --title "…" "<long task>"`: its tab
+// A chat opened with `astra-app herdr new --title "…" "<long task>"`: its tab
 // carries the title, while the turn was named after the first line of the
 // task, the `<pasted_content id="bb30">` tag it came wrapped in. The card read
-// `<pasted content id="bb30"`; it is headed by the tab's name, as `duruo herdr
+// `<pasted content id="bb30"`; it is headed by the tab's name, as `astra-app herdr
 // chats` lists it, and a placeholder turn falls through to the agent.
 func TestN3aHerdrTitleTakesTheTabNameOverAPastePlaceholder(t *testing.T) {
 	st := &herdr.State{Snapshot: herdr.Snapshot{Tabs: []herdr.Tab{

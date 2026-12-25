@@ -112,7 +112,7 @@ func (a *App) rcLocalCopy(p string) (string, error) { return a.sideLocalCopy(a.r
 
 func (a *App) sideLocalCopy(sd rcSide, p string) (string, error) {
 	sum := sha256.Sum256([]byte(sd.host + "\x00" + p))
-	dir := filepath.Join(os.TempDir(), "duruo-remote", hex.EncodeToString(sum[:8]))
+	dir := filepath.Join(os.TempDir(), "astra-app-remote", hex.EncodeToString(sum[:8]))
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", err
 	}

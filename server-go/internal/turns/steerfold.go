@@ -155,7 +155,7 @@ const steerSkippedToolOutput = "Tool execution was skipped because the user sent
 // deferToolCallsForSteer returns StreamTextOptions.DeferToolCalls for standard
 // (non-ACP) turns: if a steering message is already queued when the model
 // finishes streaming tool calls, skip launching them so the steer is folded
-// immediately instead of blocking behind a long tool call (e.g. duruo lead wait).
+// immediately instead of blocking behind a long tool call (e.g. astra-app lead wait).
 func (t *turn) deferToolCallsForSteer(isACP bool) func(string) (bool, any) {
 	if isACP {
 		return nil

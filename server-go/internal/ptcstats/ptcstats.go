@@ -58,19 +58,19 @@ func statsPath() (string, bool) {
 	var dir string
 	switch runtime.GOOS {
 	case "darwin":
-		dir = filepath.Join(home, "Library", "Application Support", "duruo")
+		dir = filepath.Join(home, "Library", "Application Support", "astra-app")
 	case "windows":
 		a := os.Getenv("APPDATA")
 		if a == "" {
 			a = filepath.Join(home, "AppData", "Roaming")
 		}
-		dir = filepath.Join(a, "duruo")
+		dir = filepath.Join(a, "astra-app")
 	default:
 		x := os.Getenv("XDG_DATA_HOME")
 		if x == "" {
 			x = filepath.Join(home, ".local", "share")
 		}
-		dir = filepath.Join(x, "duruo")
+		dir = filepath.Join(x, "astra-app")
 	}
 	return filepath.Join(dir, "ptc-stats.json"), true
 }

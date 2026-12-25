@@ -325,7 +325,7 @@ class MCPClientManager extends EventEmitter {
 
     constructor() {
         super();
-        this.configPath = path.join(app.getPath('home'), '.config', 'duruo', 'mcp.json');
+        this.configPath = path.join(app.getPath('home'), '.config', 'astra-app', 'mcp.json');
     }
 
     // go-bridge(mcp): when the Go server (server-go/internal/mcpclient) owns

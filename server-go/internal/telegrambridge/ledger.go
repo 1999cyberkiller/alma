@@ -13,7 +13,7 @@ import (
 
 // The group ledger: TelegramBot's groupHistory, lastBotReplyTime and
 // ownerUsername (telegram-bot.ts), and the file they persist to,
-// ~/.config/duruo/groups/state.json. For a bot whose brain is Go's it lives
+// ~/.config/astra-app/groups/state.json. For a bot whose brain is Go's it lives
 // here, the file's only writer; Node's TelegramBot keeps no copy and reads
 // and writes through {op:'group-history', call, ...} on Path (ServeNode):
 //
@@ -58,7 +58,7 @@ func statePath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "duruo", "groups", "state.json")
+	return filepath.Join(home, ".config", "astra-app", "groups", "state.json")
 }
 
 func newLedger(path string, logf func(string, ...any)) *ledger {

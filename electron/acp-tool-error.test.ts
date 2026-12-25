@@ -55,12 +55,12 @@ describe('acpToolErrorText', () => {
 
 describe('withReadableToolError', () => {
     it('gives the provider one text block it can read; the rest is kept', () => {
-        const notification = { sessionId: 's', update: failed({ rawOutput: { formatted_output: 'bad', exit_code: 1 }, title: 'duruo herdr follow' }) };
+        const notification = { sessionId: 's', update: failed({ rawOutput: { formatted_output: 'bad', exit_code: 1 }, title: 'astra-app herdr follow' }) };
         const out = withReadableToolError(notification);
         expect(out.update).toMatchObject({
             toolCallId: 'call_1',
             status: 'failed',
-            title: 'duruo herdr follow',
+            title: 'astra-app herdr follow',
             rawOutput: [{ type: 'content', content: { type: 'text', text: 'bad\n(exit code 1)' } }],
         });
         // The original is untouched (Alma's own tool-result bookkeeping reads it).

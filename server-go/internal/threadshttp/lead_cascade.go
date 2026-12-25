@@ -280,7 +280,7 @@ func LinkLeadParentTx(tx dbtx, childThreadID, leadThreadID string) (*jsonx.Objec
 }
 
 // LeadArchivePatch is lead-status-cascade.ts leadArchivePatch: the metadata
-// patch that makes an Alma chat follow `duruo lead archive` (Discord:
+// patch that makes an Alma chat follow `astra-app lead archive` (Discord:
 // bastijr). Archiving a child in the lead panel archives the chat itself at
 // once, generating or not, so the panel never shows "working · [archived]"
 // over a chat left in the active list; bringing it back restores only what

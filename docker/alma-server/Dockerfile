@@ -28,7 +28,7 @@ RUN test -n "$VERSION" || { echo "--build-arg VERSION=<x.y.z> is required" >&2; 
  && alma-server --version
 
 # Everything the server keeps — threads, settings, provider keys
-# (~/.local/share/duruo) and the agents' own config in ~ — lives in the home
+# (~/.local/share/astra-app) and the agents' own config in ~ — lives in the home
 # directory, which is the one volume to keep.
 RUN useradd --create-home --uid 1000 --shell /bin/bash alma
 USER alma

@@ -37,7 +37,7 @@ async function runCli(args: string[], env: Record<string, string>) {
 }
 
 function makeFakeBundle(root: string): string {
-    const bundle = path.join(root, 'Duruo.app', 'Contents', 'Resources', 'alma-server');
+    const bundle = path.join(root, 'Astra.app', 'Contents', 'Resources', 'alma-server');
     fs.mkdirSync(path.join(bundle, 'go'), { recursive: true });
     fs.mkdirSync(path.join(bundle, 'runtime'), { recursive: true });
     fs.mkdirSync(path.join(bundle, 'lib'), { recursive: true });
@@ -47,8 +47,8 @@ function makeFakeBundle(root: string): string {
     fs.writeFileSync(path.join(bundle, 'lib', 'server.mjs'), '// alma-version: 0.4.2752\n');
     fs.writeFileSync(path.join(bundle, 'VERSION'), 'alma-server 0.4.2752\n');
     fs.writeFileSync(
-        path.join(root, 'Duruo.app', 'Contents', 'Info.plist'),
-        '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>app.duruo.desktop</string></dict></plist>'
+        path.join(root, 'Astra.app', 'Contents', 'Info.plist'),
+        '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>me.cyberkiller1999.astra.desk</string></dict></plist>'
     );
     return bundle;
 }
@@ -84,13 +84,13 @@ describe('alma daemon CLI', () => {
             }
         );
         expect(res.code).toBe(0);
-        expect(res.stdout).toContain('<string>app.duruo.desktop.server</string>');
+        expect(res.stdout).toContain('<string>me.cyberkiller1999.astra.desk.server</string>');
         expect(res.stdout).toContain(`<string>${path.join(bundle, 'go', 'alma-server')}</string>`);
         expect(res.stdout).toContain('<string>--daemon</string>');
         expect(res.stdout).toContain('<string>24567</string>');
         expect(res.stdout).toContain('data &amp; logs');
         expect(res.stdout).toContain('<key>ALMA_VERSION</key>\n\t\t<string>0.4.2752</string>');
-        expect(res.stdout).toContain('<key>ALMA_KEYCHAIN_SERVICE</key>\n\t\t<string>app.duruo.desktop</string>');
+        expect(res.stdout).toContain('<key>ALMA_KEYCHAIN_SERVICE</key>\n\t\t<string>me.cyberkiller1999.astra.desk</string>');
         expect(res.stdout).not.toContain('SUPER_SECRET_NEVER_WRITE');
         expect(res.stdout).not.toContain('ALMA_SAFE_STORAGE_KEY');
     });
@@ -170,7 +170,7 @@ describe('alma daemon CLI', () => {
             expect(beforeJson.health.daemon).toBe(true);
 
             // Write plist into temp HOME LaunchAgents and verify parsed status
-            const plistPath = path.join(home, 'Library', 'LaunchAgents', 'app.duruo.desktop.server.plist');
+            const plistPath = path.join(home, 'Library', 'LaunchAgents', 'me.cyberkiller1999.astra.desk.server.plist');
             fs.mkdirSync(path.dirname(plistPath), { recursive: true });
             fs.writeFileSync(plistPath, dry.stdout);
 

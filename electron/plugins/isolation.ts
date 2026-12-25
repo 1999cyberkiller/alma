@@ -1,5 +1,5 @@
 /**
- * `duruo lead spawn --isolated` makes a blind-review thread: nothing from
+ * `astra-app lead spawn --isolated` makes a blind-review thread: nothing from
  * memory, the user's background or other threads goes into it, and nothing
  * from it may come out into what later agents see. Alma's own context
  * assembly honors that (server.ts `isolatedRun`), but a plugin heard every

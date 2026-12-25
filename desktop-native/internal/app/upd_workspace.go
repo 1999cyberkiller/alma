@@ -273,7 +273,10 @@ func updParseProcStatPPID(stat string) int {
 
 func updLooksLikeAlma(fields ...string) bool {
 	for _, f := range fields {
-		if strings.Contains(strings.ToLower(f), "duruo") {
+		// The window class (the program or the bundle id) or the bare title;
+		// "astra" inside a longer title may be any folder's name.
+		f = strings.ToLower(f)
+		if f == "astra" || strings.Contains(f, "astra-app") || strings.Contains(f, "cyberkiller1999.astra") {
 			return true
 		}
 	}

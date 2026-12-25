@@ -119,11 +119,11 @@ func (s *Server) goBashBlockFor(ctx context.Context, db *sql.DB, threadID string
 }
 
 // bashScratchDir is almaScratchDir(): ALMA_USER_DATA_DIR (else
-// ~/.config/duruo)/scratch, made when missing; os.tmpdir() when it can't be.
+// ~/.config/astra-app)/scratch, made when missing; os.tmpdir() when it can't be.
 func bashScratchDir(e *orderedEnv, home string) string {
 	base := e.get("ALMA_USER_DATA_DIR")
 	if base == "" {
-		base = filepath.Join(home, ".config", "duruo")
+		base = filepath.Join(home, ".config", "astra-app")
 	}
 	dir := filepath.Join(base, "scratch")
 	if os.MkdirAll(dir, 0o777) == nil {
@@ -182,9 +182,9 @@ func (s *Server) bashCliDir(resources, dirname, scratch string) string {
 	key := rt + "\x00" + source + "\x00" + dir
 	bashCliMu.Lock()
 	defer bashCliMu.Unlock()
-	// `duruo` is the installed command's name, `alma` the one the skills use.
+	// `astra-app` is the installed command's name, `alma` the one the skills use.
 	var files, cmdFiles []string
-	for _, name := range []string{"alma", "duruo"} {
+	for _, name := range []string{"alma", "astra-app"} {
 		files = append(files, filepath.Join(dir, name))
 		if runtime.GOOS == "windows" {
 			cmdFiles = append(cmdFiles, filepath.Join(dir, name+".cmd"))
@@ -375,13 +375,13 @@ func bashRtk(ctx context.Context, db *sql.DB, e *orderedEnv, home, resources, di
 	bin := filepath.Join(dir, "rtk")
 	dataDir := ""
 	if runtime.GOOS == "darwin" {
-		dataDir = filepath.Join(home, "Library", "Application Support", "duruo")
+		dataDir = filepath.Join(home, "Library", "Application Support", "astra-app")
 	} else {
 		base := e.get("XDG_DATA_HOME")
 		if base == "" {
 			base = filepath.Join(home, ".local", "share")
 		}
-		dataDir = filepath.Join(base, "duruo")
+		dataDir = filepath.Join(base, "astra-app")
 	}
 	return &nodebridge.TurnNativeRtk{Prefix: shellQuoteSingle(bin) + " ", DBPath: filepath.Join(dataDir, "rtk-tracking.db"), Binary: bin}
 }

@@ -21,7 +21,7 @@ import (
 // its lines as long as a busy Mac's are (medians 1–6 KB; about 40% of the
 // bytes in lines over 200 KB, screenshots as base64): prompts, thinking,
 // calls and their results (text twice, as Claude Code writes it), files
-// sent with `duruo send`, background jobs and their notices.
+// sent with `astra-app send`, background jobs and their notices.
 func synthBusy(tb testing.TB, file string, size int64, seed int64) (sent []string, prompts int) {
 	tb.Helper()
 	f, err := os.Create(file)
@@ -85,7 +85,7 @@ func synthBusy(tb testing.TB, file string, size int64, seed int64) (sent []strin
 		case k%97 == 13:
 			p := fmt.Sprintf("/work/out/shot-%d.png", k)
 			sent = append(sent, p)
-			use(id, "Bash", `{"command":"cd /work \u0026\u0026 duruo send photo `+p+` 'done'","description":"Send"}`)
+			use(id, "Bash", `{"command":"cd /work \u0026\u0026 astra-app send photo `+p+` 'done'","description":"Send"}`)
 			result(id, "sent")
 		case k%89 == 7:
 			use(id, "Bash", fmt.Sprintf(`{"command":"go test ./... # %d","run_in_background":true}`, k))

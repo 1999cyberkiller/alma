@@ -568,7 +568,7 @@ func (p *packer) stage() error {
 	cfg := map[string]any{
 		"name":       appName,
 		"slug":       appSlug,
-		"identifier": envOr("ALMA_NATIVE_IDENTIFIER", "app.duruo.desktop"),
+		"identifier": envOr("ALMA_NATIVE_IDENTIFIER", "me.cyberkiller1999.astra.desk"),
 		"version":    p.version,
 		"main":       "github.com/yetone/alma/desktop-native",
 		"icon":       filepath.Join(p.wt, "resources", "icon.png"),

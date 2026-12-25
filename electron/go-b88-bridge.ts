@@ -83,7 +83,7 @@ export function registerB88GoBridge(
                 const w = asRecord(b.watch);
                 const keys = ['paneId', 'threadId', 'task', 'workspace', 'workspaceId', 'agent'] as const;
                 if (!keys.every(k => typeof w[k] === 'string')) return bad();
-                // followOptions' (`duruo herdr follow --nudge-after/--max-nudges/--project`), when given.
+                // followOptions' (`astra-app herdr follow --nudge-after/--max-nudges/--project`), when given.
                 const opts: { nudgeMs?: number; maxNudges?: number; projectId?: string } = {};
                 for (const k of ['nudgeMs', 'maxNudges'] as const) {
                     if (w[k] === undefined) continue;

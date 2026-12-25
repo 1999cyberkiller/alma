@@ -47,12 +47,12 @@ var (
 	healthEvery  = healthCheckInterval
 	killGrace    = 3 * time.Second
 	whisperURL   = "https://api.openai.com/v1/audio/transcriptions"
-	selfieBinary = "/usr/local/bin/duruo"
+	selfieBinary = "/usr/local/bin/astra-app"
 	selfieWait   = 180 * time.Second
 )
 
 // logDir is os.tmpdir()/alma-logs.
-func logDir() string { return filepath.Join(os.TempDir(), "duruo-logs") }
+func logDir() string { return filepath.Join(os.TempDir(), "astra-app-logs") }
 
 // fileLog is feishu-bot.ts's fileLog: `${ISO} ${msg} ${args…}\n` appended
 // to the day's log (and the server log).
@@ -1038,7 +1038,7 @@ func mediaDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".config", "duruo", "groups", "media"), nil
+	return filepath.Join(home, ".config", "astra-app", "groups", "media"), nil
 }
 
 // download is downloadMessageResource: the message's resource through

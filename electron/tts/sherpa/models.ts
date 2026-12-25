@@ -6,7 +6,7 @@
  *   - MeloTTS (vits, zh_en) for Chinese / mixed text   -> lang "zh"
  *   - Kokoro (en) for pure-English text                -> lang "en"
  *
- * Models download to `~/.config/duruo/tts/sherpa/` on first use.
+ * Models download to `~/.config/astra-app/tts/sherpa/` on first use.
  */
 
 import * as fs from 'fs';
@@ -65,7 +65,7 @@ export interface KokoroPaths {
 }
 
 function ttsRoot(): string {
-    return path.join(os.homedir(), '.config', 'duruo', 'tts', 'sherpa');
+    return path.join(os.homedir(), '.config', 'astra-app', 'tts', 'sherpa');
 }
 
 export function defaultMeloPaths(): MeloPaths {

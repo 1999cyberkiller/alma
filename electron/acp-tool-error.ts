@@ -6,7 +6,7 @@
  * reads an ARRAY of `{type:'content', content:{type:'text'}}` blocks. codex-acp
  * sends `rawOutput: {formatted_output, exit_code}` (an object: "not iterable",
  * the update is lost) or nothing it can read (empty → "Unknown tool error"),
- * so a failing `duruo herdr follow` showed "Unknown tool error" instead of the
+ * so a failing `astra-app herdr follow` showed "Unknown tool error" instead of the
  * stderr that said why (Discord: jplay0647).
  *
  * Before a failed update reaches the provider, its rawOutput is replaced by

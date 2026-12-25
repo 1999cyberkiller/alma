@@ -8,7 +8,7 @@ import { wslGuestFolder } from './files';
 /**
  * Herdr chats in a git worktree of their own: a new tab or workspace asked
  * for with `worktree: true` gets a fresh branch checked out under
- * ~/duruo/worktrees/<repo>/<name> (as Alma's own chats do, server.ts), and
+ * ~/astra-app/worktrees/<repo>/<name> (as Alma's own chats do, server.ts), and
  * opens there. herdr's worktree.create isn't in Herdr Core, which takes the
  * new workspaces when it runs, so git is run here, on the computer the
  * workspace is on: this one, a WSL distro of it, or another machine of hc.
@@ -182,7 +182,7 @@ elif [ -n "$base" ]; then
   start=$base
 fi
 printf 'STEP\\tbase\\t%s\\n' "$start"
-dir="\${ALMA_WORKTREES_DIR:-$HOME/duruo/worktrees}/$repo"
+dir="\${ALMA_WORKTREES_DIR:-$HOME/astra-app/worktrees}/$repo"
 for name in "$@"; do
   [ -e "$dir/$name" ] && continue
   git show-ref --verify --quiet "refs/heads/$name" && continue

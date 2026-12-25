@@ -82,7 +82,7 @@ func hslOpts(s api.HerdrSleep) []selOpt {
 
 // hslChange is the PUT body for a chosen value: Off stops idle chats'
 // sleep and task chats' quitting both; a time turns both on, and task
-// chats (opened by duruo herdr new) wait it too. They kept their own 10
+// chats (opened by astra-app herdr new) wait it too. They kept their own 10
 // minutes before, so a task chat waiting hours on a script still slept
 // after 10 whatever time was picked here (Discord: ylorn).
 func hslChange(v string) map[string]any {

@@ -24,9 +24,9 @@ import (
 
 const (
 	// LaunchdLabel is the macOS LaunchAgent label and plist basename.
-	LaunchdLabel = "app.duruo.desktop.server"
+	LaunchdLabel = "me.cyberkiller1999.astra.desk.server"
 	// SystemdUnitName is the Linux systemd user unit filename.
-	SystemdUnitName = "duruo-server.service"
+	SystemdUnitName = "astra-app-server.service"
 	// DefaultPort is the default Alma API port.
 	DefaultPort = 24001
 )
@@ -120,17 +120,17 @@ func defaultDataDirFor(goos, home string, getenv func(string) string) string {
 	}
 	switch goos {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "duruo")
+		return filepath.Join(home, "Library", "Application Support", "astra-app")
 	case "windows":
 		if a := getenv("APPDATA"); a != "" {
-			return filepath.Join(a, "duruo")
+			return filepath.Join(a, "astra-app")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "duruo")
+		return filepath.Join(home, "AppData", "Roaming", "astra-app")
 	default:
 		if x := getenv("XDG_CONFIG_HOME"); x != "" {
-			return filepath.Join(x, "duruo")
+			return filepath.Join(x, "astra-app")
 		}
-		return filepath.Join(home, ".config", "duruo")
+		return filepath.Join(home, ".config", "astra-app")
 	}
 }
 
@@ -664,7 +664,7 @@ func writeFileAtomic(path string, content []byte, perm os.FileMode) error {
 	return nil
 }
 
-// parseLaunchctlPrint parses `launchctl print gui/<uid>/app.duruo.desktop.server` output.
+// parseLaunchctlPrint parses `launchctl print gui/<uid>/me.cyberkiller1999.astra.desk.server` output.
 func parseLaunchctlPrint(out string) (loaded, running bool, pid int) {
 	if strings.TrimSpace(out) == "" {
 		return false, false, 0

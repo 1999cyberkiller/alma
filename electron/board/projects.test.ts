@@ -427,7 +427,7 @@ describe('a board synced with a GitHub project', () => {
         expect(cards(svc, id)[0]).toMatchObject({ column: 'review', item: { id: item } });
         svc.updateBoard(id, { projectSync: { map: { done: 'Shipped' } } });
         await svc.syncWithProject(id);
-        expect(svc.get(id).board.projectSyncError).toBe(`field "Status" has no option "Shipped" for done (it has "Todo", "In Progress", "Done"): fix it with \`duruo board set ${id} --project-map done=<option>\``);
+        expect(svc.get(id).board.projectSyncError).toBe(`field "Status" has no option "Shipped" for done (it has "Todo", "In Progress", "Done"): fix it with \`astra-app board set ${id} --project-map done=<option>\``);
         svc.updateBoard(id, { projectSync: { map: null } });
         await svc.syncWithProject(id);
         expect(svc.get(id).board.projectSyncError).toBeUndefined();

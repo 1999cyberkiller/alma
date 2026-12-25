@@ -404,7 +404,7 @@ func TestG162Boards(t *testing.T) {
 	// A card id given as a board points at the card command (Discord: pseudoyu).
 	c, _ := r.add(id, "title", "A")
 	_, err = r.svc.Get(str(c, "id"))
-	wantErr(t, err, regexp.QuoteMeta(str(c, "id")+" is a card, not a board; run `duruo board card "+str(c, "id")+"`"))
+	wantErr(t, err, regexp.QuoteMeta(str(c, "id")+" is a card, not a board; run `astra-app board card "+str(c, "id")+"`"))
 }
 
 func TestG162CardOrder(t *testing.T) {
@@ -769,7 +769,7 @@ func TestG162Send(t *testing.T) {
 	eq(t, str(chat, "paneId"), "w1:p2")
 	last = r.herdr.last()
 	eq(t, userPart(str(last, "text")), "T\n\nAnd docs.")
-	if !strings.Contains(str(last, "text"), "duruo board move "+id+" review") {
+	if !strings.Contains(str(last, "text"), "astra-app board move "+id+" review") {
 		t.Fatal(str(last, "text"))
 	}
 	_, err := r.svc.SendCard(id, in("text", "  "), From{})
@@ -835,7 +835,7 @@ func TestG162Follow(t *testing.T) {
 	c1, _ := r.add(b, "title", "T", "column", "doing")
 	s := r.herdr.starts()[0]
 	eq(t, str(s, "thread_id"), "main-thread")
-	if !strings.Contains(str(s, "followTask"), "duruo board move "+str(c1, "id")+" done") {
+	if !strings.Contains(str(s, "followTask"), "astra-app board move "+str(c1, "id")+" done") {
 		t.Fatal(str(s, "followTask"))
 	}
 	if _, err := r.svc.AddCard(context.Background(), b, in("title", "U", "column", "doing"), From{ThreadID: "run-thread"}); err != nil {
@@ -949,15 +949,15 @@ func TestG162Prompt(t *testing.T) {
 		"card " + id + ` "测试一下这个卡片"`,
 		`the board "Naive AI" (` + b + ")",
 		"stood in In progress (doing), column 2 of 4 (To do → In progress → Review → Done)",
-		"when asked where it is now, run `duruo board card` first",
+		"when asked where it is now, run `astra-app board card` first",
 		"workspace naive-ai, folder /code/naive, agent claude",
 		"To do: " + str(waiting, "id") + ` "Write the docs"`,
 		"In progress: " + str(busy, "id") + ` "Port the API"`,
 		"Review: " + str(review, "id") + ` "Fix the login"`,
-		"duruo board card " + id,
-		"duruo board show " + b,
-		"duruo board move " + id + " review",
-		"duruo board add " + b + ` "<title>"`,
+		"astra-app board card " + id,
+		"astra-app board show " + b,
+		"astra-app board move " + id + " review",
+		"astra-app board add " + b + ` "<title>"`,
 	} {
 		if !strings.Contains(ctx, want) {
 			t.Fatalf("missing %q in %s", want, ctx)
@@ -1139,7 +1139,7 @@ func TestG162Routes(t *testing.T) {
 	if code, body, _ := do("POST", "/api/boards", js, []byte(`{"name":`)); code != 400 || !strings.Contains(body, `"bad_json"`) {
 		t.Fatal(code, body)
 	}
-	if code, body, _ := do("GET", "/api/boards/nope", "", nil); code != 404 || body != "{\"error\":{\"code\":\"not_found\",\"message\":\"no board \\\"nope\\\"; run `duruo board`\"}}" {
+	if code, body, _ := do("GET", "/api/boards/nope", "", nil); code != 404 || body != "{\"error\":{\"code\":\"not_found\",\"message\":\"no board \\\"nope\\\"; run `astra-app board`\"}}" {
 		t.Fatal(code, body)
 	}
 	if code, body, _ := do("GET", "/api/boards", "", nil); code != 200 || !strings.HasPrefix(body, `{"boards":[{"id":"`+b) {

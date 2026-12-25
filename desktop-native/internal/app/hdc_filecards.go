@@ -2,7 +2,7 @@ package app
 
 // The files an agent hands over in its reply — the PDF it exported, the
 // sheet it filled in — show under the reply as cards that open them, as
-// a file `duruo send file` sends shows in Alma's own chat. Source files a
+// a file `astra-app send file` sends shows in Alma's own chat. Source files a
 // reply cites stay links in its text.
 
 import (
@@ -212,10 +212,10 @@ func (a *App) hdcFileCard(c *ui.Context, p *theme.Palette, abs string) {
 		})
 }
 
-// ---- duruo send ----
+// ---- astra-app send ----
 
 // hdcSentFiles is the files a finished shell call sent the user with
-// `duruo send file|photo|widget …` (electron/herdr/send-skill.ts teaches
+// `astra-app send file|photo|widget …` (electron/herdr/send-skill.ts teaches
 // agents in herdr panes to): absolute paths, in order.
 func hdcSentFiles(t *herdr.ToolCall) []string {
 	var out []string
@@ -225,7 +225,7 @@ func hdcSentFiles(t *herdr.ToolCall) []string {
 	return out
 }
 
-// hdcSent is one file an `duruo send` gave the user; a widget's is a page
+// hdcSent is one file an `astra-app send` gave the user; a widget's is a page
 // the chat draws (hdc_widget.go), titled by the words after its path.
 type hdcSent struct {
 	path   string
@@ -235,7 +235,7 @@ type hdcSent struct {
 }
 
 // hdcSentCalls is what a finished shell call sent, in order: the lines
-// `duruo send` printed when it has them, the command line otherwise.
+// `astra-app send` printed when it has them, the command line otherwise.
 //
 // The CLI's own "✅ Sent <path> to the user: …" lines come first: a
 // command naming the file through "$F", $(pwd)/…, cd and a relative path,
@@ -268,10 +268,10 @@ func hdcSentCalls(t *herdr.ToolCall) []hdcSent {
 	return fromCmd
 }
 
-// hdcSentLine is the line `duruo send` prints in a herdr pane (bin/alma).
+// hdcSentLine is the line `astra-app send` prints in a herdr pane (bin/alma).
 var hdcSentLine = regexp.MustCompile(`(?m)^✅ Sent (.+) to the user: (their Alma chat draws it as a live widget|it shows in their Alma chat as a file they can open)\.\s*$`)
 
-// hdcSentOutput is what a call's output says `duruo send` sent.
+// hdcSentOutput is what a call's output says `astra-app send` sent.
 func hdcSentOutput(out string) []hdcSent {
 	if !strings.Contains(out, "to the user: ") {
 		return nil
@@ -300,7 +300,7 @@ func hdcSentCmd(t *herdr.ToolCall) []hdcSent {
 	var out []hdcSent
 	for i := 0; i+2 < len(words); i++ {
 		w := words[i]
-		if name := w[strings.LastIndex(w, "/")+1:]; (name != "alma" && name != "duruo") || words[i+1] != "send" {
+		if name := w[strings.LastIndex(w, "/")+1:]; (name != "alma" && name != "astra-app") || words[i+1] != "send" {
 			continue
 		}
 		if i > 0 { // a command, not a word of another's

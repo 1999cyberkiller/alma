@@ -178,15 +178,15 @@ describe('a task handed to herdr or a dispatched run', () => {
 
     it('names every attachment by its absolute path (several images, text in between)', () => {
         const task = appendAttachmentPaths('修一下审批卡片太高的问题', [
-            a('/Users/me/Library/Application Support/duruo/attachments/aa/photo-1.jpg', { width: 1100, height: 1600, filename: 'photo-1.jpg' }),
-            a('/Users/me/Library/Application Support/duruo/attachments/bb/photo-2.png', { mediaType: 'image/png' }),
-            a('/Users/me/Library/Application Support/duruo/attachments/cc/clip.mp4', { mediaType: 'video/mp4' }),
+            a('/Users/me/Library/Application Support/astra-app/attachments/aa/photo-1.jpg', { width: 1100, height: 1600, filename: 'photo-1.jpg' }),
+            a('/Users/me/Library/Application Support/astra-app/attachments/bb/photo-2.png', { mediaType: 'image/png' }),
+            a('/Users/me/Library/Application Support/astra-app/attachments/cc/clip.mp4', { mediaType: 'video/mp4' }),
         ]);
         expect(task).toContain(
-            '附图：/Users/me/Library/Application Support/duruo/attachments/aa/photo-1.jpg（image/jpeg, 1100x1600, 188 KB，原名 photo-1.jpg）'
+            '附图：/Users/me/Library/Application Support/astra-app/attachments/aa/photo-1.jpg（image/jpeg, 1100x1600, 188 KB，原名 photo-1.jpg）'
         );
-        expect(task).toContain('附图：/Users/me/Library/Application Support/duruo/attachments/bb/photo-2.png');
-        expect(task).toContain('视频：/Users/me/Library/Application Support/duruo/attachments/cc/clip.mp4');
+        expect(task).toContain('附图：/Users/me/Library/Application Support/astra-app/attachments/bb/photo-2.png');
+        expect(task).toContain('视频：/Users/me/Library/Application Support/astra-app/attachments/cc/clip.mp4');
         expect(task.startsWith('修一下审批卡片太高的问题\n\n')).toBe(true);
     });
 
@@ -225,6 +225,6 @@ describe('a task handed to herdr or a dispatched run', () => {
     });
 
     it('a note the model saw says to carry the path', () => {
-        expect(attachmentPathNote(a('/abs/p.jpg'))).toContain('duruo herdr new/send, alma personal dispatch');
+        expect(attachmentPathNote(a('/abs/p.jpg'))).toContain('astra-app herdr new/send, alma personal dispatch');
     });
 });

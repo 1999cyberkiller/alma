@@ -34,7 +34,7 @@ type Options struct {
 	// restart a stale background daemon after an app update.
 	AppVersion string
 	// KeychainService is the OS credential-store service name (e.g.
-	// app.duruo.desktop) written into refreshed daemon definitions.
+	// me.cyberkiller1999.astra.desk) written into refreshed daemon definitions.
 	KeychainService string
 }
 

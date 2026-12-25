@@ -28,8 +28,8 @@ export function getRunningCliDirectory(): string | null {
         const directory = path.join(almaScratchDir(), `cli-${process.pid}`);
         fs.mkdirSync(directory, { recursive: true });
         const wrappers = runningCliWrappers(packaged ? bundledRuntime : process.execPath, source, !packaged);
-        // `duruo` is the installed command's name, `alma` the one the skills use.
-        for (const name of ['alma', 'duruo']) {
+        // `astra-app` is the installed command's name, `alma` the one the skills use.
+        for (const name of ['alma', 'astra-app']) {
             fs.writeFileSync(path.join(directory, name), wrappers.posix, { mode: 0o700 });
             if (process.platform === 'win32') fs.writeFileSync(path.join(directory, `${name}.cmd`), wrappers.windows);
         }
@@ -124,7 +124,7 @@ export function getEnhancedEnv(extra?: Record<string, string>): NodeJS.ProcessEn
 
     // Directories where alma CLI might live
     const almaDirs = isWin
-        ? [path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Duruo', 'bin')]
+        ? [path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Astra', 'bin')]
         : [
               path.join(os.homedir(), '.local', 'bin'), // installed wrapper
               '/usr/local/bin', // symlink (common on macOS)
@@ -176,7 +176,7 @@ export function getEnhancedEnv(extra?: Record<string, string>): NodeJS.ProcessEn
  * directory and their workspace.
  */
 export function almaScratchDir(): string {
-    const base = process.env.ALMA_USER_DATA_DIR || path.join(os.homedir(), '.config', 'duruo');
+    const base = process.env.ALMA_USER_DATA_DIR || path.join(os.homedir(), '.config', 'astra-app');
     const dir = path.join(base, 'scratch');
     try {
         fs.mkdirSync(dir, { recursive: true });

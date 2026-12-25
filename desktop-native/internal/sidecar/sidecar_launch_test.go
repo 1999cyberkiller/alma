@@ -149,7 +149,7 @@ func TestResolveBundle(t *testing.T) {
 
 func TestBundleDir(t *testing.T) {
 	if runtime.GOOS == "darwin" {
-		if got := BundleDir("/Applications/Duruo.app/Contents/MacOS/Duruo"); got != "/Applications/Duruo.app/Contents/Resources/alma-server" {
+		if got := BundleDir("/Applications/Astra.app/Contents/MacOS/Astra"); got != "/Applications/Astra.app/Contents/Resources/alma-server" {
 			t.Fatal(got)
 		}
 		return
@@ -196,7 +196,7 @@ func TestStartWithoutAttach(t *testing.T) {
 }
 
 func TestCommandStripsBundleIdentifier(t *testing.T) {
-	t.Setenv("__CFBundleIdentifier", "app.duruo.desktop")
+	t.Setenv("__CFBundleIdentifier", "me.cyberkiller1999.astra.desk")
 	cmd := command(&Launch{Name: "node", Args: []string{"server.mjs"}, Env: []string{"EXTRA=1"}}, 24001, Options{})
 	for _, kv := range cmd.Env {
 		if strings.HasPrefix(kv, "__CFBundleIdentifier=") {

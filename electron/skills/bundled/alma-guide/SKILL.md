@@ -83,7 +83,7 @@ Order of trust when answering:
 Alma supports persistent, long-lived sessions talking to each other (not only
 one-shot in-thread subagents via `Task`):
 
-- **Lead mode** (`/lead`, `duruo lead`, bundled `lead` skill) — turns any Alma
+- **Lead mode** (`/lead`, `astra-app lead`, bundled `lead` skill) — turns any Alma
   chat or Herdr chat into a coordinator that orchestrates persistent child
   threads (`alma`, `claude`, `codex`, `pi`, `omp`, `amp`, `opencode`, `devin`, `agy`, `grok`, including on other paired
   computers with `--computer`). Right-click the New Chat button › **New lead**,
@@ -91,18 +91,18 @@ one-shot in-thread subagents via `Task`):
   `attach` existing threads, `send` follow-ups, `read` full transcripts, `wait`,
   and `archive` finished threads; each child keeps its own long-term context,
   appears indented under the lead in the sidebar, and automatically reports back
-  when it stops (`<lead-report>`). Use **Hand off…** (or `duruo lead handoff`) to
+  when it stops (`<lead-report>`). Use **Hand off…** (or `astra-app lead handoff`) to
   continue a conversation in another agent or on another computer with a summary
   and link to the full transcript.
 - **Direct thread messaging** (`alma thread`, bundled `thread-management`
   skill) — any Alma thread can talk to other Alma threads via `alma thread spawn`,
   `alma thread send <id> "…"`, `alma thread wait <id>...`, `alma thread messages
   <id>`, and `alma thread notify <id> "…"`.
-- **Swarm** (`/swarm`, `duruo swarm`, bundled `swarm` skill) — for Herdr coding
+- **Swarm** (`/swarm`, `astra-app swarm`, bundled `swarm` skill) — for Herdr coding
   agent chats: multiple workers collaborate on a shared message board with
   channels, `@name` wake-ups, dynamic `add` / `kill` / `model` switching, and
   stall monitoring, watched live in Alma's Swarm panel.
-- **Boards** (`duruo board`, bundled `board` skill) — a kanban board (`To do`,
+- **Boards** (`astra-app board`, bundled `board` skill) — a kanban board (`To do`,
   `In progress`, `Review`, `Done`) where each card runs in its own Herdr chat.
 
 ### Settings (Cmd/Ctrl+,)

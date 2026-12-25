@@ -102,12 +102,12 @@ func TestG247HistoryFilesInGo(t *testing.T) {
 		t.Fatal("PrepareTurnFile")
 	}
 	picPath := f.Path
-	wantNote := `[Attachment saved: "pic.jpg" (image/png, 3x2, 1 KB) from the user is at ` + picPath + `. Open it with Read when you can see images; when you hand this work to another agent (duruo herdr new/send, alma personal dispatch), put this path in the task.]`
+	wantNote := `[Attachment saved: "pic.jpg" (image/png, 3x2, 1 KB) from the user is at ` + picPath + `. Open it with Read when you can see images; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]`
 	if u[2].Type != "text" || u[2].Text != wantNote {
 		t.Errorf("path note:\n got %q\nwant %q", u[2].Text, wantNote)
 	}
 	if !strings.HasPrefix(u[3].Text, `[Attachment "clip.mp4" (video/mp4, 3 KB) was uploaded by the user and saved to: `+att) ||
-		!strings.HasSuffix(u[3].Text, "\nRead or process it from that path with your tools; when you hand this work to another agent (duruo herdr new/send, alma personal dispatch), put this path in the task.]") {
+		!strings.HasSuffix(u[3].Text, "\nRead or process it from that path with your tools; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]") {
 		t.Errorf("saved note: %q", u[3].Text)
 	}
 	if _, err := os.Stat(picPath); err != nil {

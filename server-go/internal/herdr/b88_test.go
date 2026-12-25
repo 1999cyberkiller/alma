@@ -255,7 +255,7 @@ func TestB88Follow(t *testing.T) {
 		`{"error":{"code":"not_followed","message":"only the personal agent's conversations follow herdr chats (this is t9)"}}`)
 	f.follower["t9"] = "main"
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/follow", `{"pane":"p1","task":"  ","thread_id":"t9"}`, 400), `{"error":{"code":"bad_request","message":"say what the chat is doing and what done means"}}`)
-	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/follow", `{"pane":"p7","task":"x","thread_id":"t9"}`, 200), `{"error":{"code":"pane_not_found","message":"no chat p7; see duruo herdr chats"}}`)
+	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/follow", `{"pane":"p7","task":"x","thread_id":"t9"}`, 200), `{"error":{"code":"pane_not_found","message":"no chat p7; see astra-app herdr chats"}}`)
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/follow", `{"pane":" p1 ","task":" fix it ","thread_id":"t9"}`, 200), `{"ok":true,"followed":true}`)
 	if a := f.argsOf("watch"); js(a) != `{"watch":{"paneId":"p1","threadId":"main","task":"fix it","workspace":"Alma","workspaceId":"w1","agent":"claude"}}` {
 		t.Fatal(js(a))
@@ -289,7 +289,7 @@ func TestB88Answer(t *testing.T) {
 		t.Fatal(sent)
 	}
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/answer", `{"pane":"p1","option":1}`, 200),
-		`{"error":{"code":"no_prompt","message":"no choice is waiting on p1's screen; to answer what it asked in its reply, use duruo herdr send"}}`)
+		`{"error":{"code":"no_prompt","message":"no choice is waiting on p1's screen; to answer what it asked in its reply, use astra-app herdr send"}}`)
 	wantDefer(t, reg, "POST", "/api/herdr/answer", `{"pane":"p1","option":1.5}`)
 	screen = permScreen
 	f.fail["call pane.read"] = dialErr
@@ -313,7 +313,7 @@ func TestB88Task(t *testing.T) {
 	f.calls["agent.prompt"] = func(p *jsonx.Object) (any, *jsonx.Object) { prompted = js(p); return map[string]any{}, nil }
 	reg, _ := hubReg(f)
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/task", `{"agent":"gemini"}`, 400), `{"error":{"code":"bad_request","message":"agent is claude, codex, pi, omp, amp, opencode, devin, agy or grok"}}`)
-	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/task", `{"pane":"p2","text":"go"}`, 200), `{"error":{"code":"busy","message":"p2 is in the middle of a turn, so it can't take a task now. To only show the user where it is, run `+"`duruo herdr card --pane p2`"+` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one"}}`)
+	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/task", `{"pane":"p2","text":"go"}`, 200), `{"error":{"code":"busy","message":"p2 is in the middle of a turn, so it can't take a task now. To only show the user where it is, run `+"`astra-app herdr card --pane p2`"+` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one"}}`)
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/task", `{"pane":"p1","text":"  "}`, 200), `{"error":{"code":"bad_request","message":"the task is empty"}}`)
 	f.attach = jsonx.NewObject()
 	f.attach.Set("has", true)

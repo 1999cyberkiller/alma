@@ -3,7 +3,7 @@ package server
 // Leads and legion live where Node kept them: app.getPath('userData')
 // (server.ts: <userData>/leads/leads.json, <userData>/legion/legion.json),
 // the folder chat_threads.db is in. G159/G160 put them under
-// ~/.config/duruo instead, so on every system an update showed no leads and
+// ~/.config/astra-app instead, so on every system an update showed no leads and
 // no squads (Discord: Harry, Windows: %APPDATA%\alma\leads). What was made
 // in that folder since is merged back once (adoptConfigStore).
 
@@ -39,7 +39,7 @@ func (s *Server) legionFile() string {
 	return filepath.Join(userDataDir(s.cfg.DataDir, "legion"), "legion.json")
 }
 
-// adoptConfigStore merges what G159/G160 wrote at ~/.config/duruo/<name>/
+// adoptConfigStore merges what G159/G160 wrote at ~/.config/astra-app/<name>/
 // <file> into the store at want, then renames that file aside (.moved) so
 // it is merged once. Nothing happens when they are the same file.
 func adoptConfigStore(want, name string, merge func(into, from *jsonx.Object)) {
@@ -47,7 +47,7 @@ func adoptConfigStore(want, name string, merge func(into, from *jsonx.Object)) {
 	if err != nil || os.Getenv("ALMA_USER_DATA_DIR") != "" {
 		return
 	}
-	old := filepath.Join(home, ".config", "duruo", name, filepath.Base(want))
+	old := filepath.Join(home, ".config", "astra-app", name, filepath.Base(want))
 	adoptStore(old, want, merge)
 }
 

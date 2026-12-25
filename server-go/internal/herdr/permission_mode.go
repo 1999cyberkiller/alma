@@ -18,7 +18,7 @@ const (
 	PermissionModeBypass = "bypass"
 
 	// PiPermissionLabel is the herdr-core terminal label recording a pi pane's
-	// per-session permission tier ("ask" or "bypass"), readable by alma-live.ts
+	// per-session permission tier ("ask" or "bypass"), readable by astra-app-live.ts
 	// over HC_TERMINAL_SOCKET even across remote machines and despite pi
 	// rewriting process.title.
 	PiPermissionLabel = "alma.permission_mode"
@@ -792,7 +792,7 @@ func ApplyPermissionMode(agent string, flags []string, mode string) []string {
 
 var piPermUnsafeRe = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 
-// PiPermissionsDir returns ~/.cache/duruo/pi-permissions.
+// PiPermissionsDir returns ~/.cache/astra-app/pi-permissions.
 func PiPermissionsDir(home string) string {
 	if home == "" {
 		home, _ = os.UserHomeDir()
@@ -800,7 +800,7 @@ func PiPermissionsDir(home string) string {
 	if home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".cache", "duruo", "pi-permissions")
+	return filepath.Join(home, ".cache", "astra-app", "pi-permissions")
 }
 
 func piPermissionKey(paneOrTerminalID string) string {
@@ -816,7 +816,7 @@ func piPermissionKey(paneOrTerminalID string) string {
 }
 
 // WritePiPermissionMode persists a local pi pane's permission tier in
-// ~/.cache/duruo/pi-permissions/<id>.json so alma-live.ts enforces it without
+// ~/.cache/astra-app/pi-permissions/<id>.json so astra-app-live.ts enforces it without
 // passing non-standard CLI flags to pi.
 func WritePiPermissionMode(home, paneOrTerminalID, mode string) {
 	mode = ParsePermissionMode(mode)
@@ -838,7 +838,7 @@ func WritePiPermissionMode(home, paneOrTerminalID, mode string) {
 }
 
 // ReadPiPermissionMode reads the persisted per-pane permission tier for a local
-// pi pane from ~/.cache/duruo/pi-permissions/<id>.json, returning "" if absent.
+// pi pane from ~/.cache/astra-app/pi-permissions/<id>.json, returning "" if absent.
 func ReadPiPermissionMode(home, paneOrTerminalID string) string {
 	key := piPermissionKey(paneOrTerminalID)
 	dir := PiPermissionsDir(home)

@@ -127,7 +127,7 @@ func TestC5TurnStartCompaction(t *testing.T) {
 		if !found {
 			t.Fatalf("no %s request", label)
 		}
-		dir := filepath.Join(home, ".config", "duruo", "compaction-archive", tid)
+		dir := filepath.Join(home, ".config", "astra-app", "compaction-archive", tid)
 		files, _ := filepath.Glob(filepath.Join(dir, "*.md"))
 		sort.Strings(files)
 		for i, f := range files {

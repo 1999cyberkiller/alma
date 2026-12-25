@@ -1,7 +1,7 @@
 // Package vitals is the Go port of GET /api/alma/vitals
 // (electron/services/vitalsService.ts over fatigueService.ts): Alma's
-// fatigue from ~/.config/duruo/fatigue.json and the time of day, plus the
-// base emotion in ~/.config/duruo/emotions/base.md.
+// fatigue from ~/.config/astra-app/fatigue.json and the time of day, plus the
+// base emotion in ~/.config/astra-app/emotions/base.md.
 //
 // Both files are written by the CLI routes and turns in Node; the read is
 // pure except for fatigueService's auto-wake, which rewrites fatigue.json
@@ -113,7 +113,7 @@ func fatigueStatus(home string, now time.Time) (fatigue, error) {
 	h := now.Hour()
 	fat, lastMsg := 0.0, nowMs
 	manualSleep, manualWake := false, false
-	text, ok, err := readText(filepath.Join(home, ".config", "duruo", "fatigue.json"))
+	text, ok, err := readText(filepath.Join(home, ".config", "astra-app", "fatigue.json"))
 	if err != nil {
 		return fatigue{}, err
 	}
@@ -245,7 +245,7 @@ func baseEmotion(home string, now time.Time) (*jsonx.Object, error) {
 		o.Set("updated", nil)
 		return o
 	}
-	text, ok, err := readText(filepath.Join(home, ".config", "duruo", "emotions", "base.md"))
+	text, ok, err := readText(filepath.Join(home, ".config", "astra-app", "emotions", "base.md"))
 	if err != nil {
 		return nil, err
 	}

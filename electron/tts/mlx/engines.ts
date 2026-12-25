@@ -6,7 +6,7 @@
  *   cosyvoice2  CosyVoice2-0.5B (8-bit MLX), zero-shot from a bundled clip.
  *   cosyvoice3  Fun-CosyVoice3-0.5B (8-bit MLX), same clip.
  *   qwen3       Qwen3-TTS 1.7B CustomVoice in the older "local TTS" venv
- *               (~/.config/duruo/tts/.venv); only offered where it is installed.
+ *               (~/.config/astra-app/tts/.venv); only offered where it is installed.
  *
  * The MLX engines run only on Apple Silicon macOS.
  */
@@ -98,7 +98,7 @@ export function preferredEngine(setting: unknown, platform: string = process.pla
 // ── Disk layout ───────────────────────────────────────────────────────────────
 
 export function ttsRoot(): string {
-    return path.join(os.homedir(), '.config', 'duruo', 'tts');
+    return path.join(os.homedir(), '.config', 'astra-app', 'tts');
 }
 
 /** Shared by cosyvoice2 and cosyvoice3: one venv, one HF cache. */

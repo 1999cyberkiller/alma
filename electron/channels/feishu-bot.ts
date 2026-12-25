@@ -104,7 +104,7 @@ interface GroupMessage {
 function fileLog(logName: string, msg: string, ...args: unknown[]) {
     const line = `${new Date().toISOString()} ${msg} ${args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')}\n`;
     try {
-        const logDir = path.join(os.tmpdir(), 'duruo-logs');
+        const logDir = path.join(os.tmpdir(), 'astra-app-logs');
         if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
         const date = new Date().toISOString().slice(0, 10);
         const logFile = path.join(logDir, `${logName}-${date}.log`);
@@ -237,7 +237,7 @@ export class FeishuBot {
         this.manager = getLarkCliManager(this.brand);
         this.logName = this.brand === 'lark' ? 'lark-bot' : 'feishu-bot';
         this.logTag = this.brand === 'lark' ? '[LarkBot]' : '[FeishuBot]';
-        this.stateFile = path.join(os.homedir(), '.config', 'duruo', 'groups', `${this.brand}-state.json`);
+        this.stateFile = path.join(os.homedir(), '.config', 'astra-app', 'groups', `${this.brand}-state.json`);
         this.onMessage = opts.onMessage;
         this.onCommand = opts.onCommand;
         this.goLedger = opts.goLedger;
@@ -610,7 +610,7 @@ export class FeishuBot {
     /** Download a message resource (image/file/audio) to the media dir via lark-cli. */
     private async downloadMessageResource(fileKey: string, messageId: string | undefined, type: 'image' | 'file', ext: string): Promise<string | null> {
         try {
-            const mediaDir = path.join(os.homedir(), '.config', 'duruo', 'groups', 'media');
+            const mediaDir = path.join(os.homedir(), '.config', 'astra-app', 'groups', 'media');
             if (!fs.existsSync(mediaDir)) fs.mkdirSync(mediaDir, { recursive: true });
             const fileName = `${this.brand}_${Date.now()}_${fileKey}.${ext}`;
             const localPath = path.join(mediaDir, fileName);
@@ -1278,7 +1278,7 @@ export class FeishuBot {
         blocked: FeishuBlocked[];
     } {
         const date = new Date().toISOString().slice(0, 10);
-        const logFile = path.join(os.tmpdir(), 'duruo-logs', `${this.logName}-${date}.log`);
+        const logFile = path.join(os.tmpdir(), 'astra-app-logs', `${this.logName}-${date}.log`);
         return {
             running: this.running,
             startedAt: this.startedAt,

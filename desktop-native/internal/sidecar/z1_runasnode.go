@@ -10,7 +10,7 @@ import (
 
 // Electron Alma registered helpers that run its own executable as Node:
 // ELECTRON_RUN_AS_NODE=1 Alma <Resources>/cli/alma-computer-use-mcp.mjs is
-// the computer-use MCP server's entry in ~/.config/duruo/mcp.json. After the
+// the computer-use MCP server's entry in ~/.config/astra-app/mcp.json. After the
 // update the native executable sits at that path: without this, it started
 // a second app (and a second server on the same data) for every such
 // command. Z1RunAsNode runs the command with the bundled Node instead, the

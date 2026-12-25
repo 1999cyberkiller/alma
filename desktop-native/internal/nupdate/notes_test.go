@@ -31,12 +31,12 @@ func TestCheckShowsNotesSinceInstalledVersion(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 	mux.HandleFunc("/latest-mac.yml", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("version: 0.4.880\nproduct: duruo-native\nfiles:\n  - url: duruo-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  ## 0.4.880\n\n  - feed\n"))
+		w.Write([]byte("version: 0.4.880\nproduct: astra-app-native\nfiles:\n  - url: astra-app-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  ## 0.4.880\n\n  - feed\n"))
 	})
 	releases := `[{"tag_name":"v0.4.879","body":"## 0.4.879\n\n- b"},{"tag_name":"v0.4.878","body":"- a"}]`
 	mux.HandleFunc("/releases", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(releases)) })
 
-	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "duruo-native", Version: "0.4.877", GOOS: "darwin", GOARCH: "arm64"}
+	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "astra-app-native", Version: "0.4.877", GOOS: "darwin", GOARCH: "arm64"}
 	u := &Updater{Config: cfg, NotesURL: srv.URL + "/releases"}
 	up, err := u.Check(context.Background())
 	if err != nil {
@@ -87,7 +87,7 @@ func TestNotesFallBackToAtomThenCache(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 	mux.HandleFunc("/latest-mac.yml", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("version: 0.4.880\nproduct: duruo-native\nfiles:\n  - url: duruo-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  - feed\n"))
+		w.Write([]byte("version: 0.4.880\nproduct: astra-app-native\nfiles:\n  - url: astra-app-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  - feed\n"))
 	})
 	mux.HandleFunc("/releases", func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "rate limit exceeded", http.StatusForbidden)
@@ -101,7 +101,7 @@ func TestNotesFallBackToAtomThenCache(t *testing.T) {
 		w.Write([]byte(testAtom))
 	})
 
-	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "duruo-native", Version: "0.4.878", GOOS: "darwin", GOARCH: "arm64"}
+	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "astra-app-native", Version: "0.4.878", GOOS: "darwin", GOARCH: "arm64"}
 	u := &Updater{Config: cfg, NotesURL: srv.URL + "/releases", NotesFeedURL: srv.URL + "/releases.atom", CacheDir: t.TempDir()}
 	up, err := u.Check(context.Background())
 	if err != nil {
@@ -248,7 +248,7 @@ func TestCheckShowsNotesInTheUILanguage(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 	mux.HandleFunc("/latest-mac.yml", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("version: 0.4.880\nproduct: duruo-native\nfiles:\n  - url: duruo-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  ## Features\n  - feed\n"))
+		w.Write([]byte("version: 0.4.880\nproduct: astra-app-native\nfiles:\n  - url: astra-app-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  ## Features\n  - feed\n"))
 	})
 	body, _ := json.Marshal(localizedBody)
 	mux.HandleFunc("/releases", func(w http.ResponseWriter, r *http.Request) {
@@ -257,7 +257,7 @@ func TestCheckShowsNotesInTheUILanguage(t *testing.T) {
 	mux.HandleFunc("/releases.atom", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(localizedAtom)) })
 
 	lang := "zh"
-	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "duruo-native", Version: "0.4.879", GOOS: "darwin", GOARCH: "arm64"}
+	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "astra-app-native", Version: "0.4.879", GOOS: "darwin", GOARCH: "arm64"}
 	u := &Updater{Config: cfg, NotesURL: srv.URL + "/releases", NotesFeedURL: srv.URL + "/releases.atom", Language: func() string { return lang }}
 	for _, tc := range []struct{ url, lang, want string }{
 		{"/releases", "zh", "新增**更新计划**。"},

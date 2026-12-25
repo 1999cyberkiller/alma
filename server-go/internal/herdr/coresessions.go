@@ -261,7 +261,7 @@ func (s *CoreSessions) piPidOf(t *jsonx.Object, agent string) (float64, []string
 // shell, a shim and a launcher, each starting the next.
 const piReporterDepth = 6
 
-// piReporter is the process that said which session it is in (alma-live.ts)
+// piReporter is the process that said which session it is in (astra-app-live.ts)
 // for the pi seen as pid in a terminal; 0 for none. It is pid itself, but a
 // pi started through a shim (`pi.exe` of bun or scoop on Windows, a version
 // manager's) is a process below it: the shim is what runs in front and is
@@ -330,7 +330,7 @@ func (s *CoreSessions) sessionOf(t *jsonx.Object, agent string) *jsonx.Object {
 		}
 	}
 	if herdrtranscript.IsPiAgent(agent) && machine == "" {
-		// The session alma-live.ts wrote for this foreground pi/omp pid.
+		// The session astra-app-live.ts wrote for this foreground pi/omp pid.
 		p, _, _ := s.piPidOf(t, agent)
 		if ext := s.piPidSession(t, p); ext != nil {
 			return agentSession("pi", "id", ext.SessionID)
@@ -371,7 +371,7 @@ func (s *CoreSessions) piPidSession(t *jsonx.Object, pid float64) *herdrtranscri
 	return session
 }
 
-// piExtSession is piExtSession: the session alma-live.ts reported for a pi/omp
+// piExtSession is piExtSession: the session astra-app-live.ts reported for a pi/omp
 // terminal's foreground pid; "" for none.
 func (s *CoreSessions) piExtSession(t *jsonx.Object, agent string, pid float64) string {
 	if !herdrtranscript.IsPiAgent(agent) || pid == 0 {
@@ -704,7 +704,7 @@ func (s *CoreSessions) FindSessions(terminals []*jsonx.Object) {
 			for _, f := range machine.CodexFind(codexPanes(theirs), held(mineAll)) {
 				found = append(found, foundLabel{f.PaneID, "codex:id:" + f.SessionID, FoundBy, true})
 			}
-			// A pi's or omp's, from that machine's session files (and alma-live.ts when present).
+			// A pi's or omp's, from that machine's session files (and astra-app-live.ts when present).
 			remote := make([]RemotePiPane, len(theirs))
 			for i, p := range theirs {
 				remote[i] = p.remote()
@@ -724,7 +724,7 @@ func (s *CoreSessions) FindSessions(terminals []*jsonx.Object) {
 	}
 
 	now := s.now()
-	// A pi's label is only Alma's guess unless alma-live.ts reported it for
+	// A pi's label is only Alma's guess unless astra-app-live.ts reported it for
 	// the foreground pid, so unverified labels are looked at again.
 	var piPanes []*sessPane
 	for _, p := range panes {
@@ -1340,7 +1340,7 @@ func (s *CoreSessions) FindSessions(terminals []*jsonx.Object) {
 	}
 }
 
-// extFound adds the label alma-live.ts's session for a pi/omp pane makes, when
+// extFound adds the label astra-app-live.ts's session for a pi/omp pane makes, when
 // the pane doesn't have it yet.
 func (s *CoreSessions) extFound(found []foundLabel, p *sessPane) []foundLabel {
 	value := p.kind() + ":id:" + p.ext

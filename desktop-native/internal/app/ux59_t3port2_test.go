@@ -53,7 +53,7 @@ func t3p2App(t *testing.T) *App {
 	w := a.cmpWs()
 	w.list = []api.CmpWorkspace{{ID: "w1", Name: "alma", Path: "/Users/me/src/alma"}}
 	w.byID["wt1"] = &api.CmpWorkspace{ID: "wt1", Name: "alma (fix-login-redirect)",
-		Path: "/Users/me/.duruo/worktrees/alma/alma-fix-login-redirect", IsWorktree: true}
+		Path: "/Users/me/.astra-app/worktrees/alma/alma-fix-login-redirect", IsWorktree: true}
 	w.at = time.Now()
 	return a
 }
@@ -64,8 +64,8 @@ func TestT3P2WorktreeChip(t *testing.T) {
 		name string
 		icon *ui.SVG
 	}{
-		{api.CmpWorkspace{Name: "alma (feat-x)", Path: "/home/me/.duruo/worktrees/alma/alma-feat-x", IsWorktree: true}, "alma-feat-x", luGitBranch},
-		{api.CmpWorkspace{Name: "alma (feat-x)", Path: "/home/me/.duruo/worktrees/alma/alma-feat-x/", IsWorktree: true}, "alma-feat-x", luGitBranch},
+		{api.CmpWorkspace{Name: "alma (feat-x)", Path: "/home/me/.astra-app/worktrees/alma/alma-feat-x", IsWorktree: true}, "alma-feat-x", luGitBranch},
+		{api.CmpWorkspace{Name: "alma (feat-x)", Path: "/home/me/.astra-app/worktrees/alma/alma-feat-x/", IsWorktree: true}, "alma-feat-x", luGitBranch},
 		{api.CmpWorkspace{Name: "app (y)", Path: `C:\Users\me\worktrees\feature-y`, IsWorktree: true}, "feature-y", luGitBranch},
 		{api.CmpWorkspace{Name: "alma", Path: "/home/me/src/alma"}, "alma", luFolder},
 		{api.CmpWorkspace{Name: "alma (z)", Path: "", IsWorktree: true}, "alma (z)", luFolder},

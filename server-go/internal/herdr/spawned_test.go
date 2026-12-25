@@ -9,7 +9,7 @@ import (
 )
 
 // psiKENT's report: Claude Code processes Alma started for tasks stayed up
-// after the tasks were done (98 of them). A chat `duruo herdr new` opens
+// after the tasks were done (98 of them). A chat `astra-app herdr new` opens
 // with a task is written down, so Node's sleep sweep quits its agent soon
 // after the task is over; a chat opened empty (for the user) and one only
 // continued are not.

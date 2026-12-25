@@ -17,9 +17,9 @@ import os from 'node:os';
 
 function getDataDir(): string {
     const platform = process.platform;
-    if (platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support', 'duruo');
-    if (platform === 'win32') return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'duruo');
-    return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'duruo');
+    if (platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support', 'astra-app');
+    if (platform === 'win32') return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'astra-app');
+    return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'astra-app');
 }
 
 const STATS_PATH = path.join(getDataDir(), 'ptc-stats.json');

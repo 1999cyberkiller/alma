@@ -407,7 +407,7 @@ func (a *App) brIabHandle(r api.BrIabRequest) (int, any) {
 	if body == nil {
 		body = map[string]any{}
 	}
-	if s, out, ok := hcHandle(r.Op, body); ok { // hc_computers.go: duruo herdr --computer
+	if s, out, ok := hcHandle(r.Op, body); ok { // hc_computers.go: astra-app herdr --computer
 		return s, out
 	}
 	ws := brIabStr(body, "workspace")

@@ -19,8 +19,8 @@ func TestG308WinHomes(t *testing.T) {
 	t.Setenv("USERPROFILE", prof)
 	t.Setenv("HOME", home)
 	t.Setenv("ALMA_NODE_WIN_MOOD", "")
-	put(t, filepath.Join(prof, ".config", "duruo", "emotions", "base.md"), "---\nmood: sad\nenergy: 2\nvalence: 3\n---\nrainy day\n")
-	put(t, filepath.Join(home, ".config", "duruo", "fatigue.json"), `{"fatigue":80,"lastMessageTime":`+jsNum(float64(now.UnixMilli()-10*60000))+`}`)
+	put(t, filepath.Join(prof, ".config", "astra-app", "emotions", "base.md"), "---\nmood: sad\nenergy: 2\nvalence: 3\n---\nrainy day\n")
+	put(t, filepath.Join(home, ".config", "astra-app", "fatigue.json"), `{"fatigue":80,"lastMessageTime":`+jsNum(float64(now.UnixMilli()-10*60000))+`}`)
 	c, err := b.Load("p")
 	if err != nil {
 		t.Fatal(err)

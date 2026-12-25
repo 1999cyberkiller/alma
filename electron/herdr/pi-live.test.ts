@@ -96,7 +96,7 @@ describe('pi live extension', () => {
         process.env.HC_TERMINAL_ID = 't19c';
         process.env.HC_TERMINAL_SOCKET = sockPath;
         try {
-            const file = path.join(h, 'alma-live-omp.mjs');
+            const file = path.join(h, 'astra-app-live-omp.mjs');
             fs.writeFileSync(file, PI_LIVE_EXTENSION);
             const mod = await import(/* @vite-ignore */ `${pathToFileURL(file).href}?t=${Date.now()}`);
             const on = new Map<string, (event: unknown, ctx: unknown) => unknown>();
@@ -203,7 +203,7 @@ describe('pi live extension', () => {
         delete process.env.HC_TERMINAL_ID;
         Object.assign(process.env, env);
         try {
-            const file = path.join(h, 'alma-live.mjs');
+            const file = path.join(h, 'astra-app-live.mjs');
             fs.writeFileSync(file, PI_LIVE_EXTENSION);
             const mod = await import(/* @vite-ignore */ `${pathToFileURL(file).href}?t=${Date.now()}`);
             const on = new Map<string, (event: unknown, ctx: unknown) => void>();
@@ -257,7 +257,7 @@ describe('pi live extension', () => {
         process.env.HC_TERMINAL_ID = 't8y';
         process.env.HC_TERMINAL_SOCKET = sockPath;
         try {
-            const file = path.join(h, 'alma-live-bind.mjs');
+            const file = path.join(h, 'astra-app-live-bind.mjs');
             fs.writeFileSync(file, PI_LIVE_EXTENSION);
             const mod = await import(/* @vite-ignore */ `${pathToFileURL(file).href}?t=${Date.now()}`);
             const on = new Map<string, (event: unknown, ctx: unknown) => void>();
@@ -388,7 +388,7 @@ describe('pi live extension', () => {
         process.env.HC_TERMINAL_ID = 'tperm1';
         process.env.HC_TERMINAL_SOCKET = sockPath;
         try {
-            const file = path.join(h, 'alma-live-perm.mjs');
+            const file = path.join(h, 'astra-app-live-perm.mjs');
             fs.writeFileSync(file, PI_LIVE_EXTENSION);
             const mod = await import(/* @vite-ignore */ `${pathToFileURL(file).href}?t=${Date.now()}`);
             const on = new Map<string, (event: unknown, ctx: unknown) => Promise<unknown> | unknown>();
@@ -431,7 +431,7 @@ describe('pi live extension', () => {
             expect(await toolCall({ toolName: 'bash', input: { command: 'echo ok' } }, ctx)).toBeUndefined();
             expect(prompts).toHaveLength(3);
 
-            const permFile = path.join(h, '.cache', 'duruo', 'pi-permissions', 'tperm1.json');
+            const permFile = path.join(h, '.cache', 'astra-app', 'pi-permissions', 'tperm1.json');
             expect(JSON.parse(fs.readFileSync(permFile, 'utf8')).mode).toBe('bypass');
             await new Promise(r => setTimeout(r, 80));
             expect(rpcCalls).toContainEqual(

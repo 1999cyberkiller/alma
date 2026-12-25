@@ -237,7 +237,7 @@ func NpmCmdShimTarget(shimFile, content string) string {
 
 var agentSDKPathRE = regexp.MustCompile(`(?i)[\\/]@anthropic-ai[\\/]claude-agent-sdk[^\\/]*[\\/]`)
 
-// isNotUsersClaude: Alma's own copies (app bundle, ~/.duruo) or another
+// isNotUsersClaude: Alma's own copies (app bundle, ~/.astra-app) or another
 // SDK's bundled binary.
 func (h Host) isNotUsersClaude(file string) bool {
 	real := file
@@ -252,13 +252,13 @@ func (h Host) isNotUsersClaude(file string) bool {
 		return strings.ToLower(a) + string(filepath.Separator)
 	}
 	r := norm(real)
-	owned := []string{filepath.Join(h.Home, ".duruo")}
+	owned := []string{filepath.Join(h.Home, ".astra-app")}
 	if h.ResourcesPath != "" {
 		owned = append(owned, h.ResourcesPath)
 	}
 	for _, d := range owned {
 		// Both sides resolved: a home under a symlink (macOS /var is
-		// /private/var) still owns its ~/.duruo.
+		// /private/var) still owns its ~/.astra-app.
 		rd := d
 		if x, err := filepath.EvalSymlinks(d); err == nil {
 			rd = x

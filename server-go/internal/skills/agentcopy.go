@@ -27,14 +27,14 @@ import (
 )
 
 // agentSkip are the built-in skills Settings → General already gives the
-// agents as duruo-send-file, duruo-lead, duruo-legion and duruo-computer-use
+// agents as astra-app-send-file, astra-app-lead, astra-app-legion and astra-app-computer-use
 // (their agent versions), so they get no check here.
 var agentSkip = map[string]bool{"send-file": true, "lead": true, "legion": true, "computer-use": true}
 
 // AgentMarker is herdr.Marker (send-skill.ts MARKER): a copy without it is
 // the user's own. herdr imports this package, so it is spelt out here;
 // herdr's TestAgentCopyMirrorsHerdr keeps the two the same.
-const AgentMarker = "<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->"
+const AgentMarker = "<!-- astra-app-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->"
 
 // AgentSkillDirs is herdr.AgentSkillDirs: the skills folders of the coding
 // agents installed here (their own folder exists).

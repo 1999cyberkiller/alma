@@ -3,7 +3,7 @@
  * conversation, squads of them bound to a project, and operations — a squad
  * deployed on a task. An operation is a lead (electron/lead): the commander
  * is the lead conversation and starts every other member with
- * `duruo lead spawn`; legion adds who to start, the orders, the objectives a
+ * `astra-app lead spawn`; legion adds who to start, the orders, the objectives a
  * debrief runs, and the record (ranks) that carries over.
  */
 import { spawn as spawnProc, execFile } from 'child_process';
@@ -1194,18 +1194,18 @@ export class LegionService {
         const op = this.commanding(b);
         const m = this.member(op, b.callsign);
         const text = this.bodyText(b);
-        if (!this.host.leadSpawn) throw new LegionError(503, 'use duruo lead spawn on this computer');
+        if (!this.host.leadSpawn) throw new LegionError(503, 'use astra-app lead spawn on this computer');
         if (m.state === 'withdrawn') throw new LegionError(409, `${titleCase(m.callsign)} was withdrawn by the user`);
         if (op.paused) throw new LegionError(409, 'the user paused the squad; wait for resume');
-        if (op.phase === 'briefing' && m.role !== 'sco') throw new LegionError(409, 'the briefing is not confirmed yet: file the plan (duruo legion plan) and wait for the user’s go');
+        if (op.phase === 'briefing' && m.role !== 'sco') throw new LegionError(409, 'the briefing is not confirmed yet: file the plan (astra-app legion plan) and wait for the user’s go');
         if (m.ref && ['starting', 'working', 'needs_you'].includes(m.state))
-            throw new LegionError(409, `${titleCase(m.callsign)} is already at work as #${m.n}; send it more with duruo lead send #${m.n}`);
+            throw new LegionError(409, `${titleCase(m.callsign)} is already at work as #${m.n}; send it more with astra-app lead send #${m.n}`);
         const s = this.store.squads.find(x => x.id === op.squadId);
         const u = this.unit(m.unitId);
         const what = (str(b.title) ?? text.split('\n')[0]).slice(0, 120);
         const title = `${titleCase(m.callsign)}: ${what}`;
         const extra = u ? carried(u) : '';
-        const reportHint = 'Report notable progress directly to the battle panel from this session: `duruo legion report "<one line>"` (optional: `--dir <folder> --progress 0..1`).';
+        const reportHint = 'Report notable progress directly to the battle panel from this session: `astra-app legion report "<one line>"` (optional: `--dir <folder> --progress 0..1`).';
         const brief = `${extra ? `${text}\n\n${extra}` : text}\n\n${reportHint}`;
         const child = await this.host.leadSpawn({
             lead: op.lead,
@@ -1306,7 +1306,7 @@ export class LegionService {
         if (cur > 0 && rounds[cur - 1] && !rounds[cur - 1].endedAt) rounds[cur - 1].endedAt = now;
         if (cur >= rounds.length) {
             this.save();
-            throw new LegionError(409, rounds.length ? 'that was the last round: debrief (duruo legion debrief)' : 'no plan yet (duruo legion plan)');
+            throw new LegionError(409, rounds.length ? 'that was the last round: debrief (astra-app legion debrief)' : 'no plan yet (astra-app legion plan)');
         }
         op.round = cur + 1;
         const r = rounds[cur];
@@ -1458,7 +1458,7 @@ export class LegionService {
         op.scoutOnly = false;
         this.feed(op, 'go', undefined, '');
         const orders = (op.conflicts ?? []).map(c => `- ${conflictOrder(c)}`);
-        this.tell(op, ['GO: the user confirmed the briefing. Start round 1 (`duruo legion round`).', ...(orders.length ? ['Conflicts:', ...orders] : [])].join('\n'));
+        this.tell(op, ['GO: the user confirmed the briefing. Start round 1 (`astra-app legion round`).', ...(orders.length ? ['Conflicts:', ...orders] : [])].join('\n'));
         this.save();
         return this.opView(op);
     }
@@ -1493,7 +1493,7 @@ export class LegionService {
                 op.budgetAsked = false;
                 this.setPaused(op, false, true);
             } else if (answer === 'end') {
-                this.tell(op, 'The user ends the operation over budget: stop every member and run `duruo legion debrief --end "over budget"`.');
+                this.tell(op, 'The user ends the operation over budget: stop every member and run `astra-app legion debrief --end "over budget"`.');
             }
         } else if (a.kind === 'rework' && m) {
             if (answer === 'withdraw') this.withdrawMember(op, m);
@@ -1541,11 +1541,11 @@ export class LegionService {
             for (const r of op.board?.regions ?? []) if (r.owner === m.callsign) r.owner = n.callsign;
             for (const r of op.rounds ?? []) for (const t of r.tasks) if (t.callsign === m.callsign) t.callsign = n.callsign;
             this.feed(op, 'swap', n.callsign, '', { for: m.callsign });
-            this.tell(op, `The user swapped ${titleCase(m.callsign)} for ${titleCase(n.callsign)} (${AGENT_LABELS[n.agent]}${n.model ? ` · ${n.model}` : ''}). ${titleCase(m.callsign)} is out; start ${titleCase(n.callsign)} on its part with \`duruo legion spawn ${n.callsign}\`, telling it what ${titleCase(m.callsign)} left.`);
+            this.tell(op, `The user swapped ${titleCase(m.callsign)} for ${titleCase(n.callsign)} (${AGENT_LABELS[n.agent]}${n.model ? ` · ${n.model}` : ''}). ${titleCase(m.callsign)} is out; start ${titleCase(n.callsign)} on its part with \`astra-app legion spawn ${n.callsign}\`, telling it what ${titleCase(m.callsign)} left.`);
         } else if (model) {
             m.model = model.slice(0, 80);
             this.feed(op, 'swap', m.callsign, '', { model: m.model });
-            this.tell(op, `The user moved ${titleCase(m.callsign)} to model ${m.model}. ${m.ref ? `Its next start (\`duruo legion spawn ${m.callsign}\`) uses it; let its current thread finish first.` : ''}`.trim());
+            this.tell(op, `The user moved ${titleCase(m.callsign)} to model ${m.model}. ${m.ref ? `Its next start (\`astra-app legion spawn ${m.callsign}\`) uses it; let its current thread finish first.` : ''}`.trim());
         } else throw new LegionError(400, 'unit or model required');
         this.save();
         return this.opView(op);
@@ -1572,7 +1572,7 @@ export class LegionService {
         n.round = op.round || m.round;
         op.members!.push(n);
         this.feed(op, 'reinforce', n.callsign, '', { for: m.callsign });
-        this.tell(op, `Reinforcement: the user sent ${titleCase(n.callsign)} (${AGENT_LABELS[n.agent]}) to help ${titleCase(m.callsign)}${m.area ? ` in ${m.area}` : ''}. Split what is left of its part and start ${titleCase(n.callsign)} with \`duruo legion spawn ${n.callsign}\`.`);
+        this.tell(op, `Reinforcement: the user sent ${titleCase(n.callsign)} (${AGENT_LABELS[n.agent]}) to help ${titleCase(m.callsign)}${m.area ? ` in ${m.area}` : ''}. Split what is left of its part and start ${titleCase(n.callsign)} with \`astra-app legion spawn ${n.callsign}\`.`);
         this.save();
         return this.opView(op);
     }
@@ -1642,7 +1642,7 @@ export class LegionService {
             op,
             kind === 'merge'
                 ? `The user asks you to land the squad's work${branches.length ? ` (${branches.join(', ')})` : ''}: rebase each onto main, run the objectives, merge, and remove the worktrees.`
-                : 'The user asks for a retrospective: in five lines or fewer, what went well, what was sent back and why, and what each member should do differently next time. Record each lesson with `duruo legion lesson <callsign> "<text>" --op ' + op.id + '`.'
+                : 'The user asks for a retrospective: in five lines or fewer, what went well, what was sent back and why, and what each member should do differently next time. Record each lesson with `astra-app legion lesson <callsign> "<text>" --op ' + op.id + '`.'
         );
         return { ok: true };
     }

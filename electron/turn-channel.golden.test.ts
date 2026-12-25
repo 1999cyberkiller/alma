@@ -17,7 +17,7 @@ import { turnChannel } from './turn-channel';
 const GOLDEN = path.join(__dirname, '..', 'server-go', 'internal', 'turnprompt', 'testdata', 'channel-golden.json');
 
 interface Fixture {
-    /** Files under ~/.config/duruo/groups, contents as hex. */
+    /** Files under ~/.config/astra-app/groups, contents as hex. */
     files?: Record<string, string>;
     /** Directories under it; [''] makes only the groups directory. */
     dirs?: string[];
@@ -52,7 +52,7 @@ const CASES: { source: string; fixture: Fixture }[] = [
 
 function build(fx: Fixture): string {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'turn-channel-'));
-    const groups = path.join(home, '.config', 'duruo', 'groups');
+    const groups = path.join(home, '.config', 'astra-app', 'groups');
     for (const d of fx.dirs ?? []) fs.mkdirSync(path.join(groups, d), { recursive: true });
     for (const [name, h] of Object.entries(fx.files ?? {})) {
         fs.mkdirSync(groups, { recursive: true });

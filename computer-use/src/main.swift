@@ -66,7 +66,7 @@ case "daemon":
     }
 
 case "version", "--version", "-v":
-    print("duruo-computer-use 0.1.0")
+    print("astra-app-computer-use 0.1.0")
 
 case "help", "--help", "-h":
     printUsage()
@@ -97,5 +97,5 @@ func printUsage() {
 
 func defaultSocketPath() -> String {
     let home = FileManager.default.homeDirectoryForCurrentUser.path
-    return "\(home)/Library/Application Support/Alma/computer-use.sock"
+    return "\(home)/Library/Application Support/astra-app/computer-use.sock"
 }

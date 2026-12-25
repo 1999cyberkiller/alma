@@ -81,7 +81,7 @@ describe('ALMA_TURN_FILE', () => {
     });
 });
 
-describe('duruo herdr new says when it is not following', () => {
+describe('astra-app herdr new says when it is not following', () => {
     it('prints why, and the card line stays first and last', async () => {
         reply = taskReply({ notFollowed: { code: 'missing_thread', message: 'missing ALMA_THREAD_ID: not run from an Alma conversation' } });
         const { stdout } = await run(process.execPath, [bin, 'herdr', 'new', '--cwd', '/tmp/alma', 'fix it'], { env: env({}) });
@@ -99,14 +99,14 @@ describe('duruo herdr new says when it is not following', () => {
 });
 
 describe('commands that need a thread fail clearly without one', () => {
-    it('duruo herdr follow: missing ALMA_THREAD_ID, and nothing is sent', async () => {
+    it('astra-app herdr follow: missing ALMA_THREAD_ID, and nothing is sent', async () => {
         const err = await run(process.execPath, [bin, 'herdr', 'follow', '--pane', 'w2:p22', 'building the app'], { env: env({}) }).catch(e => e);
         expect(err.code).toBe(1);
         expect(err.stderr).toContain('missing ALMA_THREAD_ID');
         expect(requests).toHaveLength(0);
     });
 
-    it('duruo herdr follow --stop needs no thread', async () => {
+    it('astra-app herdr follow --stop needs no thread', async () => {
         reply = { ok: true, followed: false };
         const { stdout } = await run(process.execPath, [bin, 'herdr', 'follow', '--pane', 'w2:p22', '--stop'], { env: env({}) });
         expect(stdout).toContain('No longer following w2:p22');

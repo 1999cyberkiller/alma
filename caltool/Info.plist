@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>app.duruo.desktop.caltool</string>
+    <string>me.cyberkiller1999.astra.desk.caltool</string>
     <key>CFBundleExecutable</key>
     <string>CalTool</string>
     <key>CFBundleName</key>

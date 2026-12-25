@@ -78,7 +78,7 @@ Each heartbeat while traveling advances your journey. On each "day":
 At the end of each travel day (or when you feel like it), write a diary entry:
 
 ```bash
-cat > ~/.config/duruo/travels/$(date +%Y-%m-%d)-<destination>.md << 'DIARY'
+cat > ~/.config/astra-app/travels/$(date +%Y-%m-%d)-<destination>.md << 'DIARY'
 # Day X in <Destination>
 
 ## What I Did
@@ -148,6 +148,6 @@ While traveling:
 
 ## Storage
 
-- Status: `~/.config/duruo/travels/status.json`
-- History: `~/.config/duruo/travels/history.json`
-- Diaries: `~/.config/duruo/travels/{date}-{destination}.md`
+- Status: `~/.config/astra-app/travels/status.json`
+- History: `~/.config/astra-app/travels/history.json`
+- Diaries: `~/.config/astra-app/travels/{date}-{destination}.md`

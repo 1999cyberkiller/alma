@@ -441,7 +441,7 @@ let cachedBinaryPath: string | null = null;
 let compilingPromise: Promise<string | null> | null = null;
 
 function probeBinaryPath(): string {
-    return path.join(os.homedir(), '.duruo', 'cache', 'focused-window-probe', 'probe');
+    return path.join(os.homedir(), '.astra-app', 'cache', 'focused-window-probe', 'probe');
 }
 
 async function ensureProbeBinary(): Promise<string | null> {

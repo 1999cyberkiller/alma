@@ -731,8 +731,8 @@ func TestCoreEnvWindows(t *testing.T) {
 
 // The bundled runtime leaves the PATH on macOS too; a dev server is left alone.
 func TestCoreEnvMac(t *testing.T) {
-	env := []string{"ALMA_NATIVE_BUNDLE=1", "PATH=/Applications/Duruo.app/Contents/Resources/runtime:/opt/homebrew/bin:/usr/bin"}
-	if got := envGet(CoreEnv(env, "darwin", "/Applications/Duruo.app/Contents/Resources/runtime/alma-server"), "PATH"); got != "/opt/homebrew/bin:/usr/bin" {
+	env := []string{"ALMA_NATIVE_BUNDLE=1", "PATH=/Applications/Astra.app/Contents/Resources/runtime:/opt/homebrew/bin:/usr/bin"}
+	if got := envGet(CoreEnv(env, "darwin", "/Applications/Astra.app/Contents/Resources/runtime/alma-server"), "PATH"); got != "/opt/homebrew/bin:/usr/bin" {
 		t.Errorf("PATH = %q", got)
 	}
 	dev := []string{"PATH=/usr/local/bin:/usr/bin"}

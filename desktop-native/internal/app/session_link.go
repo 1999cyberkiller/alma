@@ -14,7 +14,7 @@ import (
 )
 
 // sessionLink is a conversation's link.
-func sessionLink(id string) string { return duruoScheme + "://thread/" + a1EncodeSegment(id) }
+func sessionLink(id string) string { return astraScheme + "://thread/" + a1EncodeSegment(id) }
 
 // sessionLinkParse reads alma://thread/<id> or
 // alma://thread/<id>/message/<slot>: the conversation and the message.

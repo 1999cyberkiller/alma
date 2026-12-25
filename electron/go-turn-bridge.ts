@@ -131,7 +131,7 @@ export interface GoTurnHost {
     genSetAcked?(turn: TurnContext): Promise<void>;
     /** B28: Go's steering queue (`site`: take / turn end) against Node's; logs and returns the verdict. */
     steerMirrorCompare?(site: string, threadId: string, goIds: string[]): boolean;
-    /** Out-of-band parts queued for the in-flight assistant row (`duruo send photo`). */
+    /** Out-of-band parts queued for the in-flight assistant row (`astra-app send photo`). */
     injectedParts?(attempt: TurnAttempt): unknown[];
     /**
      * Whether the thread's turn waits on its user now (an approval card
@@ -1905,7 +1905,7 @@ export class GoTurnBridge {
 
     /**
      * go-bridge(turns): native_bash.go — what Go's native Bash cannot do alone.
-     * `gate`, `stream` and `end` (the parts the command queued, e.g. `duruo send
+     * `gate`, `stream` and `end` (the parts the command queued, e.g. `astra-app send
      * photo`) belong to a turn; the rest outlive it.
      */
     async bash(body: unknown): Promise<BridgeResponse> {

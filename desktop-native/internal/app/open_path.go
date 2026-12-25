@@ -1,7 +1,7 @@
 package app
 
 // Opening a local folder or single file directly in Alma (Discord: Lifesign):
-// via OS "Open with Duruo" right-click context menus (Finder / Explorer / Linux
+// via OS "Open with Astra" right-click context menus (Finder / Explorer / Linux
 // file managers), dropping onto the Alma icon, CLI positional path args, or
 // alma://open?path=... deep links.
 //
@@ -41,7 +41,7 @@ var (
 )
 
 // openPathFixWinDriveQuote repairs a Windows Explorer quirk where a registry
-// command `"$INSTDIR\Duruo.exe" "%V"` on a drive root expands to `"C:\"` and
+// command `"$INSTDIR\Astra.exe" "%V"` on a drive root expands to `"C:\"` and
 // CommandLineToArgvW parses `\"` as a literal quote, yielding `C:"`.
 func openPathFixWinDriveQuote(p, goos string) string {
 	if goos == "windows" && len(p) == 3 && openPathASCIIAlpha(p[0]) && p[1] == ':' && p[2] == '"' {

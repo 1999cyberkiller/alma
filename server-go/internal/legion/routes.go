@@ -58,7 +58,7 @@ func (s *Service) Register(r *router.Registry, group string) {
 	post("/api/legion/unit/dismiss", ok, plain(s.Dismiss))
 	post("/api/legion/deploy", made, withCtx(s.Deploy))
 	post("/api/legion/debrief", ok, withCtx(s.Debrief))
-	// The battle: the commander's commands (duruo legion …).
+	// The battle: the commander's commands (astra-app legion …).
 	post("/api/legion/spawn", made, withCtx(s.Spawn))
 	post("/api/legion/scout", ok, plain(s.Scouted))
 	post("/api/legion/plan", ok, plain(s.Plan))

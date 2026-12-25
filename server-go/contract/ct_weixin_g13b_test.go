@@ -232,7 +232,7 @@ func TestCtWeixinG13b(t *testing.T) {
 			case "logFile", "bridgeLogFile":
 				s := fmt.Sprint(v)
 				if s != "" {
-					s = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`).ReplaceAllString(filepath.Base(s), "<date>") + " in tmp/alma-logs:" + fmt.Sprint(filepath.Dir(s) == filepath.Join(os.TempDir(), "duruo-logs") || strings.HasSuffix(filepath.Dir(s), "/alma-logs"))
+					s = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`).ReplaceAllString(filepath.Base(s), "<date>") + " in tmp/alma-logs:" + fmt.Sprint(filepath.Dir(s) == filepath.Join(os.TempDir(), "astra-app-logs") || strings.HasSuffix(filepath.Dir(s), "/alma-logs"))
 				}
 				out[k] = s
 			default:

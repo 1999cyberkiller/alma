@@ -30,7 +30,7 @@ import (
 )
 
 // Platform is the channel's name in channel_mappings, cron delivery and
-// `duruo send`.
+// `astra-app send`.
 const Platform = "dingtalk"
 
 const (
@@ -778,7 +778,7 @@ func Ephemeral(chatID string, group bool, groupName string) string {
 	return e + ". DingTalk is just the communication channel; you live on the user's computer with full access to it." +
 		" Your text reply is sent back to this chat automatically as DingTalk Markdown (headings, bold, lists, links and code work; tables do not) — do not send it yourself." +
 		" Any absolute path of an existing image or document in your reply is sent as an attachment." +
-		" To send something to this chat at another time, use `duruo send text --platform dingtalk --chat " + chatID + " \"<text>\"` or `duruo send photo|file --chat " + chatID + " <path>`." +
+		" To send something to this chat at another time, use `astra-app send text --platform dingtalk --chat " + chatID + " \"<text>\"` or `astra-app send photo|file --chat " + chatID + " <path>`." +
 		" Keep replies concise — this is chat. ALWAYS reply in the language the user writes in.]"
 }
 

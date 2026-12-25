@@ -5,13 +5,13 @@ import { parseReleaseFeed, summarize, verifyLocalArtifacts, verifyRemoteArtifact
 // releaseNotes block scalar whose lines start with '- ' as well.
 const MAC_FEED = `version: 0.4.231
 files:
-  - url: duruo-0.4.231-mac-arm64.zip
+  - url: astra-app-0.4.231-mac-arm64.zip
     sha512: unuNeKgKSXfbCKFGlfAtw/gvdvrk7eMHzhRDEHZi9CNrWPUYFT2vLU8LQ/5R6B8AabYl3iU3O2Xik+zWOCRd8w==
     size: 489081672
-  - url: duruo-0.4.231-mac-arm64.dmg
+  - url: astra-app-0.4.231-mac-arm64.dmg
     sha512: ZpPiWoulu/HaMr7i/o6wfopD9ezA6K64q4mNs4ALICej9baQq6PotXQ2SUuEYm3I4aeRctTZ/wAmYRBuVxxeyg==
     size: 508681255
-path: duruo-0.4.231-mac-arm64.zip
+path: astra-app-0.4.231-mac-arm64.zip
 sha512: unuNeKgKSXfbCKFGlfAtw/gvdvrk7eMHzhRDEHZi9CNrWPUYFT2vLU8LQ/5R6B8AabYl3iU3O2Xik+zWOCRd8w==
 releaseDate: '2026-10-28T23:10:45.210Z'
 
@@ -28,8 +28,8 @@ describe('parseReleaseFeed', () => {
         const feed = parseReleaseFeed(MAC_FEED);
         expect(feed.version).toBe('0.4.231');
         expect(feed.artifacts).toEqual([
-            { url: 'duruo-0.4.231-mac-arm64.zip', size: 489081672 },
-            { url: 'duruo-0.4.231-mac-arm64.dmg', size: 508681255 },
+            { url: 'astra-app-0.4.231-mac-arm64.zip', size: 489081672 },
+            { url: 'astra-app-0.4.231-mac-arm64.dmg', size: 508681255 },
         ]);
     });
 

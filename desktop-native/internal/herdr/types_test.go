@@ -331,7 +331,7 @@ func TestSnoozedExcludedFromAttentionAndAlerts(t *testing.T) {
 	}
 }
 
-// A turn named after a paste placeholder (`duruo herdr new` wraps a long task
+// A turn named after a paste placeholder (`astra-app herdr new` wraps a long task
 // in `<pasted_content id="…">`) is no title: the conversation is named by the
 // next thing down, and a snapshot drops it as it comes in.
 func TestPastePlaceholderTitlesFallThrough(t *testing.T) {

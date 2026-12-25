@@ -577,7 +577,7 @@ func TestServeNode(t *testing.T) {
 
 func TestExtensionDir(t *testing.T) {
 	home, data := t.TempDir(), t.TempDir()
-	legacy := filepath.Join(home, "duruo", "chrome-extension")
+	legacy := filepath.Join(home, "astra-app", "chrome-extension")
 	for _, goos := range []string{"darwin", "windows"} {
 		if got := extensionDir(goos, home, data); got != legacy {
 			t.Fatal(goos, got)

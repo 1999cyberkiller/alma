@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>app.duruo.desktop.haptictool</string>
+    <string>me.cyberkiller1999.astra.desk.haptictool</string>
     <key>CFBundleExecutable</key>
     <string>HapticTool</string>
     <key>CFBundleName</key>

@@ -456,7 +456,7 @@ func (r *Recorder) captureTmpDir() string {
 	return filepath.Join(r.cfg.outputDir, ".capture-tmp")
 }
 func (r *Recorder) cacheDir() string {
-	return filepath.Join(r.opt.Home, ".duruo", "cache", "activity-recorder")
+	return filepath.Join(r.opt.Home, ".astra-app", "cache", "activity-recorder")
 }
 
 // platform is process.platform.

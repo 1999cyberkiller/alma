@@ -166,7 +166,7 @@ func (s *Server) appWillQuitIdle(w http.ResponseWriter, r *http.Request, b []byt
 	if home == "" {
 		return httpx.ErrDefer
 	}
-	if hooksWillQuit(filepath.Join(home, ".config", "duruo", "hooks.json")) {
+	if hooksWillQuit(filepath.Join(home, ".config", "astra-app", "hooks.json")) {
 		return httpx.ErrDefer
 	}
 	o := jsonx.NewRecord(2)

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { HerdrService } from './index';
 
-// A new workspace (the personal agent's `duruo herdr new --cwd`, the apps'
+// A new workspace (the personal agent's `astra-app herdr new --cwd`, the apps'
 // New workspace) goes to Herdr Core whenever it runs, even with the old
 // herdr still up: that one is being moved out of, and every workspace
 // opened there splits a project in two.

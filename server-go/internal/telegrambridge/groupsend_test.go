@@ -57,7 +57,7 @@ func (r *formRec) take() ([]string, [][]formPart) {
 	return c, f
 }
 
-// G40: the group routes' and `duruo send`'s sends with the bot Go owns.
+// G40: the group routes' and `astra-app send`'s sends with the bot Go owns.
 func TestG40GroupSends(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -136,7 +136,7 @@ func TestG40GroupSends(t *testing.T) {
 	if l := last(); l != " [msg:88] hi" {
 		t.Fatalf("history %q", history())
 	}
-	logs0, _ := filepath.Glob(filepath.Join(home, ".config", "duruo", "chats", "-100_*.log"))
+	logs0, _ := filepath.Glob(filepath.Join(home, ".config", "astra-app", "chats", "-100_*.log"))
 	if len(logs0) != 1 {
 		t.Fatalf("chat logs %v", logs0)
 	}
@@ -210,7 +210,7 @@ func TestG40GroupSends(t *testing.T) {
 	rec.take()
 	form.take()
 
-	// `duruo send`: text, audio as an OGG/Opus voice (raw when ffmpeg fails), a DM's photo.
+	// `astra-app send`: text, audio as an OGG/Opus voice (raw when ffmpeg fails), a DM's photo.
 	out, ok := s.ChatSend(ctx, body(`{"platform":"telegram","kind":"text","chatId":-100,"text":"hey"}`))
 	if !ok || jsonx.MarshalString(out) != `{"sent":true,"messageId":77}` {
 		t.Fatalf("text %v %s", ok, jsonx.MarshalString(out))

@@ -809,7 +809,7 @@ func CodexScreenShowsNewSession(screen string) bool {
 // sleepNoticeMark and sleepNoticeEnd open and close sleepNoticeText.
 const (
 	sleepNoticeMark = "[Alma] Asleep:"
-	sleepNoticeEnd  = "duruo herdr sleep'"
+	sleepNoticeEnd  = "astra-app herdr sleep'"
 )
 
 // ScreenShowsAsleep is whether screen ends at Alma's sleep notice: the

@@ -260,7 +260,7 @@ func UpdateThread(ctx context.Context, db *sql.DB, threadID, key, value string) 
 	return err
 }
 
-// ChatLog appends one line to ~/.config/duruo/groups/<prefix>_<channel>_<date>.log:
+// ChatLog appends one line to ~/.config/astra-app/groups/<prefix>_<channel>_<date>.log:
 // the bridges' appendChatLog (UTC date and clock, as toISOString). botTag
 // is the bot's own tag ("[Alma]" for Feishu, "[Alma (BOT)]" for Discord).
 // Errors are swallowed, as Node's catch does.
@@ -269,7 +269,7 @@ func ChatLog(prefix, channelID, from, text string, isBot bool, botTag string, at
 	if err != nil {
 		return
 	}
-	dir := filepath.Join(home, ".config", "duruo", "groups")
+	dir := filepath.Join(home, ".config", "astra-app", "groups")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return
 	}

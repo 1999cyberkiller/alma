@@ -69,7 +69,7 @@ func TestPrepareImageRow(t *testing.T) {
 func TestPrepareImageRowWindowsReadPath(t *testing.T) {
 	r := &Runner{DataDir: t.TempDir(), PublicPort: 24001}
 	b64 := base64.StdEncoding.EncodeToString(riPNG)
-	fp := `C:\\Users\\u\\AppData\\Roaming\\duruo\\attachments\\2026-12-12\\pic.png`
+	fp := `C:\\Users\\u\\AppData\\Roaming\\astra-app\\attachments\\2026-12-12\\pic.png`
 	in := `{"id":"m","role":"assistant","parts":[` +
 		`{"type":"reasoning","text":"look","state":"done"},` +
 		`{"type":"tool-Read","toolCallId":"c","state":"output-available","input":{"file_path":"` + fp + `"},"output":{"is_image":true,"image_base64":"` + b64 + `","mime_type":"image/png","content":"Image"}},` +
@@ -80,7 +80,7 @@ func TestPrepareImageRowWindowsReadPath(t *testing.T) {
 	}
 	want := "pic.png"
 	if runtime.GOOS != "windows" {
-		want = `C:\Users\u\AppData\Roaming\duruo\attachments\2026-12-12\pic.png` // path.posix.basename
+		want = `C:\Users\u\AppData\Roaming\astra-app\attachments\2026-12-12\pic.png` // path.posix.basename
 	}
 	if len(row.items) != 1 || *row.items[0].filename != want {
 		t.Fatalf("gallery items %+v", row.items)

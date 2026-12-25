@@ -26,7 +26,7 @@ func testHomeEnv(home string) []string {
 
 func writeTestHooksJSON(t *testing.T, home, body string) string {
 	t.Helper()
-	p := filepath.Join(home, ".config", "duruo", "hooks.json")
+	p := filepath.Join(home, ".config", "astra-app", "hooks.json")
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}

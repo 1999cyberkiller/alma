@@ -1,6 +1,6 @@
 /**
  * The turn's parent-thread, emotion and fatigue prompts: the thread it was
- * forked from, the base and per-chat emotions in ~/.config/duruo/emotions
+ * forked from, the base and per-chat emotions in ~/.config/astra-app/emotions
  * (decayed by age) and fatigueService's state. prepareTurnRequest puts the
  * first into the system prompt and the others into the dynamic context.
  *
@@ -96,7 +96,7 @@ export async function loadMoodContextInNode(threadId: string): Promise<MoodConte
             return { ...emotion, valence: decayedValence };
         };
 
-        const emotionDir = path.join(os.homedir(), '.config', 'duruo', 'emotions');
+        const emotionDir = path.join(os.homedir(), '.config', 'astra-app', 'emotions');
         const basePath = path.join(emotionDir, 'base.md');
         const BASE_EMOTION_MAX_AGE = 6 * 60 * 60 * 1000; // 6 hours
         const CONTEXT_EMOTION_MAX_AGE = 2 * 60 * 60 * 1000; // 2 hours

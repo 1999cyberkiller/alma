@@ -12,7 +12,7 @@ import (
 
 // The group ledger (G20c): DiscordBot's groupHistory and lastBotReplyTime
 // (discord-bot.ts) and the file they persist to,
-// ~/.config/duruo/groups/discord-state.json. For a bot whose brain is Go's
+// ~/.config/astra-app/groups/discord-state.json. For a bot whose brain is Go's
 // it lives here, one per Service, the file's only writer; Node's
 // DiscordBot keeps no copy and reads and writes through
 // {op:'ledger', id, call, ...} on Path, its calls chained so a read sees
@@ -54,7 +54,7 @@ func statePath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "duruo", "groups", "discord-state.json")
+	return filepath.Join(home, ".config", "astra-app", "groups", "discord-state.json")
 }
 
 func newLedger(path string, logf func(string, ...any)) *ledger {

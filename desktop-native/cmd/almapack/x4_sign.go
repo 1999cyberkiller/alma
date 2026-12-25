@@ -277,7 +277,7 @@ func (p *packer) x4PrintSignPlan() {
 			id = "<ALMA_MAC_SIGN_IDENTITY: unset>"
 		}
 		ent := filepath.Join(p.wt, "packaging", "entitlements.mac.plist")
-		app = filepath.Join(app, "Duruo.app")
+		app = filepath.Join(app, "Astra.app")
 		add("security find-identity -v -p codesigning   # must list %q", id)
 		add("codesign --force --sign %q --options runtime --timestamp --entitlements %s <each Mach-O file and code bundle in Alma.app/Contents/Resources, innermost first>", id, ent)
 		add("codesign --force --deep --sign %q --options runtime --timestamp --entitlements %s %s", id, ent, app)
@@ -305,7 +305,7 @@ func (p *packer) x4PrintSignPlan() {
 		if firstEnv("WIN_CSC_KEY_PASSWORD", "CSC_KEY_PASSWORD") != "" {
 			password = "<redacted>"
 		}
-		files := []string{p.fa6SignPlan(), filepath.Join(app, "Duruo.exe")} // fa6_win.go: the bundled Node first
+		files := []string{p.fa6SignPlan(), filepath.Join(app, "Astra.exe")} // fa6_win.go: the bundled Node first
 		if p.installer {
 			files = append(files, "<the uninstaller, as makensis writes it>", "<the NSIS installer>")
 		}

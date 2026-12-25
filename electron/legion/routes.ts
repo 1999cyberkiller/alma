@@ -36,7 +36,7 @@ export function registerLegionRoutes(app: Application, legion: LegionService): v
     route('post', '/api/legion/unit/dismiss', req => legion.dismiss(body(req)));
     route('post', '/api/legion/deploy', req => legion.deploy(body(req)), 201);
     route('post', '/api/legion/debrief', req => legion.debrief(body(req)));
-    // The battle: the commander's commands (duruo legion …).
+    // The battle: the commander's commands (astra-app legion …).
     route('post', '/api/legion/spawn', req => legion.spawn(body(req)), 201);
     route('post', '/api/legion/scout', req => legion.scouted(body(req)));
     route('post', '/api/legion/plan', req => legion.plan(body(req)));

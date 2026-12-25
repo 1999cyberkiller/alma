@@ -135,16 +135,16 @@ describe('PROVISION_RUNTIME', () => {
         const urls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : [];
         return { code, urls };
     }
-    const privateNode = () => path.join(home, '.cache/duruo/node/bin/node');
+    const privateNode = () => path.join(home, '.cache/astra-app/node/bin/node');
 
-    it('installs Node 22 into ~/.cache/duruo/node, where FIND_RUNTIME finds it (Discord: Lifesign)', () => {
+    it('installs Node 22 into ~/.cache/astra-app/node, where FIND_RUNTIME finds it (Discord: Lifesign)', () => {
         const { code, urls } = provision({ 'v22.12.0': true });
         expect(code).toBe(0);
         expect(urls).toEqual(['https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-x64.tar.gz']);
         expect(fs.existsSync(privateNode())).toBe(true);
         // A node of the machine's own (a CI runner's Homebrew one) still wins over the private copy.
         expect(systemNode ? SYSTEM_CANDIDATES : [privateNode()]).toContain(findRuntime());
-        expect(fs.readdirSync(path.join(home, '.cache/duruo')).filter(f => f.startsWith('node.tmp'))).toEqual([]);
+        expect(fs.readdirSync(path.join(home, '.cache/astra-app')).filter(f => f.startsWith('node.tmp'))).toEqual([]);
     });
 
     it('falls back to npmmirror when nodejs.org is unreachable', () => {
@@ -163,7 +163,7 @@ describe('PROVISION_RUNTIME', () => {
     it('leaves nothing behind when no copy runs (musl)', () => {
         const { code } = provision({ 'v22.12.0': false, 'v16.20.2': false });
         expect(code).toBe(97);
-        expect(fs.readdirSync(path.join(home, '.cache/duruo'))).toEqual([]);
+        expect(fs.readdirSync(path.join(home, '.cache/astra-app'))).toEqual([]);
     });
 
     it('does nothing on an architecture Node does not ship', () => {

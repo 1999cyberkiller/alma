@@ -90,7 +90,7 @@ describe.runIf(process.platform === 'darwin')('runAppleScript', () => {
 
 describe('helperEnv', () => {
     it("drops Alma's bundle id so LaunchServices does not register helpers as Alma", () => {
-        process.env.__CFBundleIdentifier = 'app.duruo.desktop';
+        process.env.__CFBundleIdentifier = 'me.cyberkiller1999.astra.desk';
         try {
             expect(helperEnv().__CFBundleIdentifier).toBeUndefined();
             expect(helperEnv().PATH).toBe(process.env.PATH);

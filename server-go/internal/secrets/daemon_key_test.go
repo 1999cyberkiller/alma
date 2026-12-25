@@ -20,19 +20,19 @@ func testKeyBase64() string {
 
 func TestDaemonKeyServicesOrderAndDedup(t *testing.T) {
 	got := DaemonKeyServices("")
-	want := []string{"app.duruo.desktop", "app.duruo.desktop.native", "Duruo"}
+	want := []string{"me.cyberkiller1999.astra.desk", "me.cyberkiller1999.astra.desk.native", "Astra"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("DaemonKeyServices(\"\") = %v, want %v", got, want)
 	}
 
 	got = DaemonKeyServices("com.custom.alma")
-	want = []string{"com.custom.alma", "app.duruo.desktop", "app.duruo.desktop.native", "Duruo"}
+	want = []string{"com.custom.alma", "me.cyberkiller1999.astra.desk", "me.cyberkiller1999.astra.desk.native", "Astra"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("DaemonKeyServices(custom) = %v, want %v", got, want)
 	}
 
-	got = DaemonKeyServices("app.duruo.desktop")
-	want = []string{"app.duruo.desktop", "app.duruo.desktop.native", "Duruo"}
+	got = DaemonKeyServices("me.cyberkiller1999.astra.desk")
+	want = []string{"me.cyberkiller1999.astra.desk", "me.cyberkiller1999.astra.desk.native", "Astra"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("DaemonKeyServices(dup) = %v, want %v", got, want)
 	}
@@ -55,21 +55,21 @@ func TestLoadDaemonKeyWithMockProvider(t *testing.T) {
 				t.Errorf("account = %q, want %q", account, DaemonKeyAccount)
 			}
 			probed = append(probed, service)
-			if service == "app.duruo.desktop.test" {
+			if service == "me.cyberkiller1999.astra.desk.test" {
 				return "  " + wantKey + "\n", nil
 			}
 			return "", ErrDaemonKeyNotFound
 		}
 		daemonKeyFallback = func(string) (string, error) { return "", ErrDaemonKeyNotFound }
 
-		got, src, err := LoadDaemonKey(context.Background(), "app.duruo.desktop.test", "")
+		got, src, err := LoadDaemonKey(context.Background(), "me.cyberkiller1999.astra.desk.test", "")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got != wantKey || src != "app.duruo.desktop.test" {
-			t.Fatalf("got (%q, %q), want (%q, app.duruo.desktop.test)", got, src, wantKey)
+		if got != wantKey || src != "me.cyberkiller1999.astra.desk.test" {
+			t.Fatalf("got (%q, %q), want (%q, me.cyberkiller1999.astra.desk.test)", got, src, wantKey)
 		}
-		if !slices.Equal(probed, []string{"app.duruo.desktop.test"}) {
+		if !slices.Equal(probed, []string{"me.cyberkiller1999.astra.desk.test"}) {
 			t.Fatalf("probed = %v, want only explicit service", probed)
 		}
 	})
@@ -79,9 +79,9 @@ func TestLoadDaemonKeyWithMockProvider(t *testing.T) {
 		daemonKeyLookup = func(_ context.Context, service, _ string) (string, error) {
 			probed = append(probed, service)
 			switch service {
-			case "app.duruo.desktop":
+			case "me.cyberkiller1999.astra.desk":
 				return "not-32-bytes", nil
-			case "app.duruo.desktop.native":
+			case "me.cyberkiller1999.astra.desk.native":
 				return wantKey, nil
 			default:
 				return "", ErrDaemonKeyNotFound
@@ -93,10 +93,10 @@ func TestLoadDaemonKeyWithMockProvider(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got != wantKey || src != "app.duruo.desktop.native" {
-			t.Fatalf("got (%q, %q), want (%q, app.duruo.desktop.native)", got, src, wantKey)
+		if got != wantKey || src != "me.cyberkiller1999.astra.desk.native" {
+			t.Fatalf("got (%q, %q), want (%q, me.cyberkiller1999.astra.desk.native)", got, src, wantKey)
 		}
-		if !slices.Equal(probed, []string{"app.duruo.desktop", "app.duruo.desktop.native"}) {
+		if !slices.Equal(probed, []string{"me.cyberkiller1999.astra.desk", "me.cyberkiller1999.astra.desk.native"}) {
 			t.Fatalf("probed = %v", probed)
 		}
 	})

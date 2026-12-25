@@ -257,7 +257,7 @@ type subagentBridge struct {
 }
 
 // TurnBash: the gate and the output stream run in executeAgent's context;
-// a subagent's 'end' has nothing to collect (`duruo send photo` queues its
+// a subagent's 'end' has nothing to collect (`astra-app send photo` queues its
 // parts on the parent's message, which the parent's turn picks up).
 func (b *subagentBridge) TurnBash(ctx context.Context, req nodebridge.TurnBashRequest) (*nodebridge.TurnBashResponse, error) {
 	switch req.Op {

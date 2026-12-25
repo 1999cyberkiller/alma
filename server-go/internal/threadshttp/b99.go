@@ -1,6 +1,6 @@
 package threadshttp
 
-// B99: POST /api/threads/:threadId/send-voice — `duruo send voice` into a
+// B99: POST /api/threads/:threadId/send-voice — `astra-app send voice` into a
 // GUI thread (server.ts sendThreadVoice): an audio file stored as a voice
 // capsule (attachments.StoreVoiceNote), on a message of its own.
 //

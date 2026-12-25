@@ -62,7 +62,7 @@ func ctTaskLog(t *testing.T, rec *jsjson.Object) []string {
 func TestCtTaskRun(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "duruo", "tasks")
+	dir := filepath.Join(home, ".config", "astra-app", "tasks")
 	llm := ctLLM(t)
 	model := b5Provider(t, c, llm, "openai", nil, nil)
 
@@ -254,7 +254,7 @@ func TestCtTaskRun(t *testing.T) {
 func TestCtTaskRunCoder(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "duruo", "tasks")
+	dir := filepath.Join(home, ".config", "astra-app", "tasks")
 	llm := ctLLM(t)
 	model := b5Provider(t, c, llm, "openai", nil, nil)
 

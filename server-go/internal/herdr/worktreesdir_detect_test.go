@@ -9,7 +9,7 @@ import (
 )
 
 // A pane in the Worktree folder setting's folder (or $ALMA_WORKTREES_DIR)
-// is a worktree, as in ~/duruo/worktrees (X: @lingran7031).
+// is a worktree, as in ~/astra-app/worktrees (X: @lingran7031).
 func TestCustomWorktreesDirIsManaged(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("posix paths")
@@ -30,7 +30,7 @@ func TestCustomWorktreesDirIsManaged(t *testing.T) {
 	terms := []*jsonx.Object{parse(`{"cwd":"` + wt + `"}`)}
 
 	// The default is still one; the custom folder isn't yet.
-	if !isManagedWorktreePath("/Users/me/duruo/worktrees/proj/a-b") || isManagedWorktreePath(wt) || isTempOrWorktreeDir(wt, false) {
+	if !isManagedWorktreePath("/Users/me/astra-app/worktrees/proj/a-b") || isManagedWorktreePath(wt) || isTempOrWorktreeDir(wt, false) {
 		t.Fatal("before the setting")
 	}
 	if f, _ := resolveSpaceFolder(space, terms, "/Users/me"); f != wt {

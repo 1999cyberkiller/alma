@@ -30,7 +30,7 @@ import (
 func TestCtG3bTaskFinish(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "duruo", "tasks")
+	dir := filepath.Join(home, ".config", "astra-app", "tasks")
 	llm := ctLLM(t)
 	model := b5Provider(t, c, llm, "openai", nil, nil)
 	providerID, _, _ := strings.Cut(model, ":")

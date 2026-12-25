@@ -173,7 +173,7 @@ func TestBuildAcpEnv(t *testing.T) {
 	os.MkdirAll(filepath.Join(h.Home, ".bun", "bin"), 0o755)
 	tok, none := "tok", (*string)(nil)
 	got := h.BuildAcpEnv("npx", map[string]*string{"ANTHROPIC_AUTH_TOKEN": &tok, "OPENAI_API_KEY": none}, []string{"-y", "acp-extension-claude"})
-	cache := filepath.Join(h.Home, ".duruo", "npm-cache")
+	cache := filepath.Join(h.Home, ".astra-app", "npm-cache")
 	var dirs []string
 	for _, d := range h.acpExtraPathDirs() {
 		if fileExists(d) {

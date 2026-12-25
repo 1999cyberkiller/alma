@@ -1855,7 +1855,7 @@ export class ChromeRelayManager {
     }
 
     private getStablePath(): string {
-        // ~/duruo/chrome-extension on macOS/Windows; Alma's data dir on Linux,
+        // ~/astra-app/chrome-extension on macOS/Windows; Alma's data dir on Linux,
         // not a folder in $HOME (alma-releases#122). See appDirs.ts.
         return chromeExtensionDir(process.platform, os.homedir(), () => app.getPath('userData'), existsSync);
     }

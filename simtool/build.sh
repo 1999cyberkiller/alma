@@ -28,6 +28,6 @@ rm "$MACOS_DIR/SimTool-arm64" "$MACOS_DIR/SimTool-x86_64"
 chmod +x "$MACOS_DIR/SimTool"
 
 # Ad-hoc; electron-builder re-signs during packaging.
-codesign --force --sign - --identifier app.duruo.desktop.simtool "$APP_DIR"
+codesign --force --sign - --identifier me.cyberkiller1999.astra.desk.simtool "$APP_DIR"
 
 echo "Done: $APP_DIR ($(lipo -info "$MACOS_DIR/SimTool"))"

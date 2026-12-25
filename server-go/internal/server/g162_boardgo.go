@@ -2,7 +2,7 @@ package server
 
 // G162: boards on Go. Node's BoardService (electron/board) started each
 // card's herdr chat, followed it to Review and ran the board's To do, so
-// a board with a card In progress kept Node awake and every `duruo board …`
+// a board with a card In progress kept Node awake and every `astra-app board …`
 // call went through it. Where herdr is Go's (G136), the board service is
 // too (internal/board): its routes are served here, it follows its chats
 // on the herdr runtime, and Node, started with ALMA_GO_BOARDS=1, builds

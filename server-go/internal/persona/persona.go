@@ -154,7 +154,7 @@ func Load(req Request) (*Context, error) {
 	if err != nil || (req.WorkspacePath != "" && !filepath.IsAbs(req.WorkspacePath)) {
 		return nil, errNode // Node's home, or a path Node resolves against its own cwd
 	}
-	cfg := filepath.Join(home, ".config", "duruo")
+	cfg := filepath.Join(home, ".config", "astra-app")
 	c := &Context{}
 	owner, err := c.loadUser(cfg, req.WorkspacePath)
 	if err != nil {
@@ -273,7 +273,7 @@ func (c *Context) loadSecurity(cfg string) {
 }
 
 // botFileMemoryText is fileMemoryText for a bot: its memory is its own
-// folder, not the default agent's ~/.config/duruo.
+// folder, not the default agent's ~/.config/astra-app.
 const botFileMemoryText = "\n\nFILE-BASED MEMORY — Your own persistent memory across sessions, kept apart from the default Alma agent's. Read these to remember context. Write to ${dir}/memory/${today}.md for today's notes, and update ${dir}/MEMORY.md for long-term memories.\n\n${parts}"
 
 // dailyMax is dailyNotes.ts DAILY_NOTE_MAX_CHARS.

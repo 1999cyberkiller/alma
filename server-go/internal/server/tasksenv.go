@@ -30,7 +30,7 @@ func tasksChildEnv(env []string, port int) []string {
 }
 
 // tasksStoreDir is where Go writes taskManager's records
-// (~/.config/duruo/tasks); empty under ALMA_NODE_TASK_STORE=1.
+// (~/.config/astra-app/tasks); empty under ALMA_NODE_TASK_STORE=1.
 func tasksStoreDir() string {
 	if os.Getenv("ALMA_NODE_TASK_STORE") == "1" {
 		return ""
@@ -39,7 +39,7 @@ func tasksStoreDir() string {
 	if err != nil || home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".config", "duruo", "tasks")
+	return filepath.Join(home, ".config", "astra-app", "tasks")
 }
 
 // agentTasks is listTasks() without messages: Go's copy once Node's

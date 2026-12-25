@@ -18,7 +18,7 @@ describe('android boot map and LAN firewall ops (B96)', () => {
         const app = express();
         app.use(express.json());
         registerB96GoBridge(app, req => req.headers['x-alma-go-secret'] === 's3cret', {
-            execPath: 'C:\\Alma\\Duruo.exe',
+            execPath: 'C:\\Alma\\Astra.exe',
             lanDirect: () =>
                 lan && {
                     firewallTarget: () => (lan!.port === null ? null : { port: lan!.port, instance: lan!.instance }),
@@ -89,7 +89,7 @@ describe('android boot map and LAN firewall ops (B96)', () => {
         lan = { instance: 3, port: null, stored: [] };
         expect(await post('lan-firewall', { op: 'state' })).toEqual({ running: false });
         lan.port = 23017;
-        expect(await post('lan-firewall', { op: 'state' })).toEqual({ running: true, port: 23017, instance: 3, execPath: 'C:\\Alma\\Duruo.exe' });
+        expect(await post('lan-firewall', { op: 'state' })).toEqual({ running: true, port: 23017, instance: 3, execPath: 'C:\\Alma\\Astra.exe' });
         expect(await post('lan-firewall', { op: 'set', instance: 3, found: 'windows' })).toEqual({ stored: true });
         expect(await post('lan-firewall', { op: 'set', instance: 3, found: null })).toEqual({ stored: true });
         expect(await post('lan-firewall', { op: 'set', instance: 2, found: 'windows' })).toEqual({ stored: false });
@@ -105,9 +105,9 @@ describe('android boot map and LAN firewall ops (B96)', () => {
 describe('Windows Firewall scripts golden (B96)', () => {
     const golden = path.join(__dirname, '..', 'server-go', 'internal', 'mobilerelay', 'testdata', 'lan_firewall_scripts.golden');
     const cases: Array<[string, number]> = [
-        ['C:\\Program Files\\Alma\\Duruo.exe', 23017],
-        ["C:\\Users\\O'Brien\\Alma's ''x''\\Duruo.exe", 1],
-        ['C:\\用户\\Alma 😀\\Duruo.exe', 65535],
+        ['C:\\Program Files\\Alma\\Astra.exe', 23017],
+        ["C:\\Users\\O'Brien\\Alma's ''x''\\Astra.exe", 1],
+        ['C:\\用户\\Alma 😀\\Astra.exe', 65535],
         ['', 0],
     ];
     const lines = cases.map(([exe, port]) =>

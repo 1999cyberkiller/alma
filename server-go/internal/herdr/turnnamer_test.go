@@ -285,7 +285,7 @@ func TestTurnNamerActivity(t *testing.T) {
 
 func TestTurnNamerKeepsTopicAcrossFollowUpNudges(t *testing.T) {
 	r := newTNRig(t, true, nil)
-	r.pane("p1", "s1", tnUser("u1", "\"/Users/me/Library/Application Support/duruo/herdr/uploads/a.png\" 修复自动命名规则"), tnAgent("a1", "排查中"))
+	r.pane("p1", "s1", tnUser("u1", "\"/Users/me/Library/Application Support/astra-app/herdr/uploads/a.png\" 修复自动命名规则"), tnAgent("a1", "排查中"))
 	r.n.NameNewPanes(tnSnap("p1:pi:s1"))
 	r.runTimers()
 	if len(r.asked) != 1 || r.asked[0] != "User: 修复自动命名规则\n\nAgent: 排查中" {
@@ -298,7 +298,7 @@ func TestTurnNamerKeepsTopicAcrossFollowUpNudges(t *testing.T) {
 
 	// User replies "请继续" / "继续": TurnNamer traces back to u1 and reuses its cached title without calling the model again.
 	r.pane("p1", "s1",
-		tnUser("u1", "\"/Users/me/Library/Application Support/duruo/herdr/uploads/a.png\" 修复自动命名规则"),
+		tnUser("u1", "\"/Users/me/Library/Application Support/astra-app/herdr/uploads/a.png\" 修复自动命名规则"),
 		tnAgent("a1", "排查中"),
 		tnUser("u2", "请继续"),
 		tnUser("u3", "继续"),

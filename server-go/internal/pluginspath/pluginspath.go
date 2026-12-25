@@ -1,6 +1,6 @@
 // Package pluginspath is the Go port of GET /api/plugins-path
 // (getPluginsPath in electron/server.ts): pluginManager's global plugins
-// directory, ALMA_PLUGINS_DIR or ~/.config/duruo/plugins. Node does not
+// directory, ALMA_PLUGINS_DIR or ~/.config/astra-app/plugins. Node does not
 // create it here, so neither does Go.
 package pluginspath
 
@@ -30,7 +30,7 @@ func Dir() (string, bool) {
 		if err != nil || home == "" {
 			return "", false
 		}
-		p = filepath.Join(home, ".config", "duruo", "plugins")
+		p = filepath.Join(home, ".config", "astra-app", "plugins")
 	}
 	return p, true
 }

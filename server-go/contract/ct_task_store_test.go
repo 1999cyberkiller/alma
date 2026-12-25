@@ -14,13 +14,13 @@ import (
 	"github.com/yetone/alma/server-go/internal/mockllm"
 )
 
-// go-bridge(tasks): a Task call's record lands in ~/.config/duruo/tasks —
+// go-bridge(tasks): a Task call's record lands in ~/.config/astra-app/tasks —
 // tasks.json and logs/<id>.jsonl — as taskManager wrote them. In go mode the
 // Go server writes both from the mirror pushes (internal/tasks/store.go).
 func TestCtTaskStore(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "duruo", "tasks")
+	dir := filepath.Join(home, ".config", "astra-app", "tasks")
 	llm := ctLLM(t)
 	model := b5Provider(t, c, llm, "openai", nil, nil)
 	tag := uniq("ct-tstore")

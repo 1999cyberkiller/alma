@@ -408,7 +408,7 @@ func (a *App) hdsAlert(al herdr.Alert) {
 }
 
 // hdsAlertGone: the agent an alert opens has closed since, as when Alma's
-// turn ran `duruo herdr close` on the chat it had finished, along with the
+// turn ran `astra-app herdr close` on the chat it had finished, along with the
 // workspace it opened; the click then landed on "Pane closed" beside "No
 // workspaces" (Discord: Lifesign). It says so instead, where the user is.
 func (a *App) hdsAlertGone(path string) bool {

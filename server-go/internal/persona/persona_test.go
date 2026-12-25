@@ -18,7 +18,7 @@ func setup(t *testing.T) string {
 	homeDir = func() (string, error) { return home, nil }
 	nowFn = func() time.Time { return time.Date(2026, 11, 18, 12, 0, 0, 0, time.UTC) }
 	t.Cleanup(func() { homeDir, nowFn = oldH, oldN })
-	return filepath.Join(home, ".config", "duruo")
+	return filepath.Join(home, ".config", "astra-app")
 }
 
 func put(t *testing.T, p, s string) {
@@ -133,7 +133,7 @@ func TestFileMemory(t *testing.T) {
 		t.Fatal(err)
 	}
 	yp := filepath.Join(cfg, "memory", "2026-11-17.md")
-	want := "\n\nFILE-BASED MEMORY — Your persistent memory across sessions. Read these to remember context. Write to ~/.config/duruo/memory/2026-11-18.md for today's notes, and update ~/.config/duruo/MEMORY.md for long-term memories.\n\n" +
+	want := "\n\nFILE-BASED MEMORY — Your persistent memory across sessions. Read these to remember context. Write to ~/.config/astra-app/memory/2026-11-18.md for today's notes, and update ~/.config/astra-app/MEMORY.md for long-term memories.\n\n" +
 		"## Long-term Memory (" + filepath.Join(cfg, "MEMORY.md") + ")\nlong\n\n## Today's Notes (2026-11-18)\ntoday\n\n## Yesterday's Notes (2026-11-17)\n" +
 		"[Earlier entries (10001 characters) are left out; read " + yp + " if you need them, and move anything worth keeping into MEMORY.md.]\n" + strings.Repeat("a", 2000) + "\nlast"
 	if c.FileMemoryContext != want {

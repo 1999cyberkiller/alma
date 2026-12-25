@@ -1,5 +1,5 @@
 // Package mcpservers is the Go port of /api/mcp-servers (the MCP server
-// list kept in ~/.config/duruo/mcp.json). Saving the file refreshes the
+// list kept in ~/.config/astra-app/mcp.json). Saving the file refreshes the
 // connections in the background, which needs the Go server to own them:
 // while the mcp-client group is off (Node owns the connections) every
 // route defers to Node. The OAuth routes under /api/mcp-servers/:id/oauth

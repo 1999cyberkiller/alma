@@ -89,7 +89,7 @@ func lanSetup(t *testing.T, f *lanFake) *router.Registry {
 			if f.running {
 				o.Set("port", 23017.0)
 				o.Set("instance", f.instance)
-				o.Set("execPath", `C:\Alma\Duruo.exe`)
+				o.Set("execPath", `C:\Alma\Astra.exe`)
 			}
 		case "set":
 			if f.setErr {

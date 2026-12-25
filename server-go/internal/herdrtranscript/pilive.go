@@ -18,11 +18,11 @@ import (
 )
 
 // pi-live.ts: pi's session identity and reply while it streams, through the
-// Alma-managed pi extension (alma-live.ts), which writes
-// ~/.cache/duruo/pi-sessions/<pid>.json and ~/.cache/duruo/pi-live/<id>.json.
+// Alma-managed pi extension (astra-app-live.ts), which writes
+// ~/.cache/astra-app/pi-sessions/<pid>.json and ~/.cache/astra-app/pi-live/<id>.json.
 
 // PiLiveExtensionName is PI_LIVE_EXTENSION_NAME.
-const PiLiveExtensionName = "alma-live.ts"
+const PiLiveExtensionName = "astra-app-live.ts"
 
 // PiLiveMarker is PI_LIVE_MARKER: a copy without it is the user's own.
 const PiLiveMarker = "// alma-managed-extension: Alma keeps this file up to date. Copy it under another name to keep your changes."
@@ -59,12 +59,12 @@ func homeOr(home string) string {
 
 // PiLiveDir is piLiveDir: one file per session with the message being written.
 func PiLiveDir(home string) string {
-	return filepath.Join(homeOr(home), ".cache", "duruo", "pi-live")
+	return filepath.Join(homeOr(home), ".cache", "astra-app", "pi-live")
 }
 
 // PiSessionsDir is piSessionsDir: one file per live pi TUI process.
 func PiSessionsDir(home string) string {
-	return filepath.Join(homeOr(home), ".cache", "duruo", "pi-sessions")
+	return filepath.Join(homeOr(home), ".cache", "astra-app", "pi-sessions")
 }
 
 // PiExtLabel is piExtLabel: `alma.session.by` for a session pid reported.
@@ -255,7 +255,7 @@ func PruneDeadPiSessions(home string, now float64, alive func(pid float64) bool)
 }
 
 // reportedPiFile is the session file of pi session id, as the pi that has it
-// open reported it (alma-live.ts), when it is there; "" for none.
+// open reported it (astra-app-live.ts), when it is there; "" for none.
 func reportedPiFile(id, home string) string {
 	for _, name := range readDirNames(PiSessionsDir(home)) {
 		pid, err := strconv.ParseFloat(strings.TrimSuffix(name, ".json"), 64)

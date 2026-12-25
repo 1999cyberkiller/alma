@@ -9190,7 +9190,7 @@ export class DatabaseService {
             // fall through to default
         }
         const documents = app?.getPath ? app.getPath('documents') : path.join(os.homedir(), 'Documents');
-        return path.join(documents, 'Alma');
+        return path.join(documents, 'Astra');
     }
 
     /** Normalize a tool-model slug into a filesystem-friendly folder name. Keeps unicode letters (Chinese stays readable). */
@@ -9436,7 +9436,7 @@ export class DatabaseService {
         } catch {}
         const userData = app?.getPath ? app.getPath('userData') : process.cwd();
         const documents = app?.getPath ? app.getPath('documents') : path.join(os.homedir(), 'Documents');
-        const roots = workspace.isSession ? [this.getSessionWorkspaceRoot(), path.join(documents, 'Alma')] : [path.join(userData, 'workspaces')];
+        const roots = workspace.isSession ? [this.getSessionWorkspaceRoot(), path.join(documents, 'Astra')] : [path.join(userData, 'workspaces')];
         const resolved = path.resolve(workspace.path);
         return roots.some(root => resolved.startsWith(path.resolve(root) + path.sep)) ? workspace : null;
     }

@@ -16,7 +16,7 @@ export type TodoState = {
 };
 
 // Store todos per thread to support switching between threads. Every list is
-// also written to ~/.config/duruo/threads/<id>/todos.json (active-work.ts) and a
+// also written to ~/.config/astra-app/threads/<id>/todos.json (active-work.ts) and a
 // thread this process has not seen yet is read from there: a todo list outlives
 // a restart or a crash, and the next compaction carries its open items.
 const todosByThread = new Map<string, TodoItem[]>();

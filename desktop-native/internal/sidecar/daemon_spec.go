@@ -117,7 +117,7 @@ func DetectKeychainService() string {
 			}
 		}
 	}
-	return "app.duruo.desktop"
+	return "me.cyberkiller1999.astra.desk"
 }
 
 func parseBundleIdentifier(plistPath string) string {

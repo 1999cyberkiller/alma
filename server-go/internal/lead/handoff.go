@@ -345,7 +345,7 @@ func (s *Service) Handoff(ctx context.Context, b *jsonx.Object) (*jsonx.Object, 
 	if conv != nil {
 		file = conv.file
 	}
-	brief := handoffBrief(fromRef, fromTitle, fromAgent, summary, note, "duruo lead read "+fromRef+" --limit 40", file, sessionFileOn)
+	brief := handoffBrief(fromRef, fromTitle, fromAgent, summary, note, "astra-app lead read "+fromRef+" --limit 40", file, sessionFileOn)
 	title := clip(fromTitle, 120)
 	model := trimmed(to.Val("model"))
 	var toRef string

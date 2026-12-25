@@ -40,10 +40,10 @@ Full API docs: https://core.telegram.org/bots/api
 
 ```bash
 # Current chat (ALMA_CHAT_ID auto-set)
-duruo send photo /path/to/img.jpg "caption"
-duruo send file /path/to/doc.pdf "caption"
-duruo send audio /path/to/song.mp3
-duruo send video /path/to/vid.mp4
+astra-app send photo /path/to/img.jpg "caption"
+astra-app send file /path/to/doc.pdf "caption"
+astra-app send audio /path/to/song.mp3
+astra-app send video /path/to/vid.mp4
 
 # Group operations
 alma group list
@@ -271,7 +271,7 @@ alma msg sticker-find <emoji>               # Find stickers by emoji across all 
 
 ### Send a Bot API 10.1 Rich Message with a native table (`sendRichMessage`)
 
-Note: Regular replies, `alma group send`, `alma dm`, and `duruo send text` automatically convert Markdown (including tables, headings, code blocks, lists, blockquotes, dividers, and inline styles) into `sendRichMessage` with automatic plain-text fallback. To call `sendRichMessage` directly via the Bot API:
+Note: Regular replies, `alma group send`, `alma dm`, and `astra-app send text` automatically convert Markdown (including tables, headings, code blocks, lists, blockquotes, dividers, and inline styles) into `sendRichMessage` with automatic plain-text fallback. To call `sendRichMessage` directly via the Bot API:
 
 ```bash
 # Explicit blocks (InputRichBlockTable + InputRichBlockSectionHeading)

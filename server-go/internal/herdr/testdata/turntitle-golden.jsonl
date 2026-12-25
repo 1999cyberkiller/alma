@@ -139,7 +139,7 @@
 {"name":"strip quoted upload with text","out":"这个命名规则特别垃圾"}
 {"name":"strip media only upload","out":""}
 {"name":"strip unquoted windows upload","out":"fix this"}
-{"name":"strip keeps markdown doc upload","out":"\"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214/report.md\" 分析一下"}
+{"name":"strip keeps markdown doc upload","out":"\"/Users/me/Library/Application Support/astra-app/herdr/uploads/20261214/report.md\" 分析一下"}
 {"name":"followup zh continue","out":true}
 {"name":"followup zh repeated","out":true}
 {"name":"followup zh ship","out":true}

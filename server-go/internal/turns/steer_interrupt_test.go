@@ -21,13 +21,13 @@ import (
 
 // TestRunDeferToolCallOnPendingSteer verifies scenario ①: when a steering
 // message is already queued as the model finishes streaming a tool call
-// (e.g. `duruo lead wait`), the tool is NOT executed — instead a balanced
+// (e.g. `astra-app lead wait`), the tool is NOT executed — instead a balanced
 // synthetic tool-result is emitted, the steer is folded immediately into the
 // next bubble, and MarkSteeringState marks it "delivered".
 func TestRunDeferToolCallOnPendingSteer(t *testing.T) {
 	l := &llm{script: []func(http.ResponseWriter, http.Flusher){
 		sse(
-			chunk(`{"role":"assistant","tool_calls":[{"index":0,"id":"call_lead","type":"function","function":{"name":"Bash","arguments":"{\"command\":\"duruo lead wait\"}"}}]}`, ""),
+			chunk(`{"role":"assistant","tool_calls":[{"index":0,"id":"call_lead","type":"function","function":{"name":"Bash","arguments":"{\"command\":\"astra-app lead wait\"}"}}]}`, ""),
 			chunk(`{}`, "tool_calls"),
 		),
 		sse(

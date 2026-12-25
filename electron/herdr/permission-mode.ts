@@ -588,9 +588,9 @@ export function applyPermissionMode(agent: string, flags: readonly string[], mod
     }
 }
 
-/** Directory where per-pane pi permission state files live (`~/.cache/duruo/pi-permissions`). */
+/** Directory where per-pane pi permission state files live (`~/.cache/astra-app/pi-permissions`). */
 export function piPermissionsDir(home = os.homedir()): string {
-    return path.join(home, '.cache', 'duruo', 'pi-permissions');
+    return path.join(home, '.cache', 'astra-app', 'pi-permissions');
 }
 
 function piPermissionKey(paneOrTerminalId: string): string {
@@ -601,7 +601,7 @@ function piPermissionKey(paneOrTerminalId: string): string {
     return id.replace(/[^A-Za-z0-9._-]/g, '_');
 }
 
-/** Persists a local pi pane's permission tier so alma-live.ts enforces it without custom CLI flags. */
+/** Persists a local pi pane's permission tier so astra-app-live.ts enforces it without custom CLI flags. */
 export function writePiPermissionMode(paneOrTerminalId: string, mode: HerdrPermissionMode, home = os.homedir()): void {
     const key = piPermissionKey(paneOrTerminalId);
     if (!key) return;

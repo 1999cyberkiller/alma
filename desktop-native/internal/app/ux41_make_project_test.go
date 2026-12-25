@@ -76,7 +76,7 @@ func mpStart(t *testing.T, a *App, status int) *mpServer {
 			}
 			_ = json.NewEncoder(w).Encode(list)
 		case r.Method == http.MethodGet && r.URL.Path == "/api/workspaces/sess":
-			_, _ = w.Write([]byte(`{"id":"sess","name":"pixel-garden","path":"/Users/x/Documents/Alma/2026-12-02/pixel-garden","isSession":true,"isTemporary":false,"showInList":false}`))
+			_, _ = w.Write([]byte(`{"id":"sess","name":"pixel-garden","path":"/Users/x/Documents/Astra/2026-12-02/pixel-garden","isSession":true,"isTemporary":false,"showInList":false}`))
 		case r.Method == http.MethodPut && r.URL.Path == "/api/workspaces/sess":
 			m.mu.Lock()
 			m.listed = true
@@ -187,7 +187,7 @@ func TestUx41TurnPicksFolder(t *testing.T) {
 	opened := pickAt(t, func(string) string { return "/work/Kiln" })
 	a.ux41Turn(a.threadByID("t1"))
 	mpUntil(t, ch, "the project listed", func() bool { return a.sbWorkspace("sess") != nil && !ux41Busy["sess"] })
-	if *opened != "/Users/x/Documents/Alma/2026-12-02/pixel-garden" {
+	if *opened != "/Users/x/Documents/Astra/2026-12-02/pixel-garden" {
 		t.Fatalf("picker opened on %q", *opened)
 	}
 	got := m.seen(http.MethodPost, "/api/workspaces/sess/make-project")

@@ -51,17 +51,17 @@ describe('lead core', () => {
     });
 
     it('lets a lead run alma and text filters only', () => {
-        expect(leadBashRefusal('duruo lead status')).toBeNull();
-        expect(leadBashRefusal('duruo lead read #2 --limit 40 | tail -n 50')).toBeNull();
-        expect(leadBashRefusal("duruo lead spawn --agent codex 'Fix it' --file - <<'EOF'\nrm -rf / > x\nEOF")).toBeNull();
-        expect(leadBashRefusal('duruo lead wait 2>&1 | head')).toBeNull();
+        expect(leadBashRefusal('astra-app lead status')).toBeNull();
+        expect(leadBashRefusal('astra-app lead read #2 --limit 40 | tail -n 50')).toBeNull();
+        expect(leadBashRefusal("astra-app lead spawn --agent codex 'Fix it' --file - <<'EOF'\nrm -rf / > x\nEOF")).toBeNull();
+        expect(leadBashRefusal('astra-app lead wait 2>&1 | head')).toBeNull();
         expect(leadBashRefusal('rm -rf build')).not.toBeNull();
         expect(leadBashRefusal('echo hi > notes.md')).not.toBeNull();
-        expect(leadBashRefusal('duruo lead status; npm test')).not.toBeNull();
+        expect(leadBashRefusal('astra-app lead status; npm test')).not.toBeNull();
         expect(leadBashRefusal('echo $(touch x)')).not.toBeNull();
         expect(leadBashRefusal('sed -i s/a/b/ f')).not.toBeNull();
         expect(leadBashRefusal('alma run "make it"')).not.toBeNull();
-        expect(leadBashRefusal('duruo run "make it"')).not.toBeNull();
+        expect(leadBashRefusal('astra-app run "make it"')).not.toBeNull();
     });
 
     it('writes the report and the lead context', () => {
@@ -265,7 +265,7 @@ describe('LeadService', () => {
         setLeadThreadCheck(id => svc.isLeadThread(id));
         try {
             expect(isLeadThread('lead1')).toBe(true);
-            expect(leadBashGate('lead1', 'duruo lead status')).toBeNull();
+            expect(leadBashGate('lead1', 'astra-app lead status')).toBeNull();
             expect(leadBashGate('lead1', 'npm test')).toMatch(/lead/i);
             expect(leadBashGate('other', 'npm test')).toBeNull();
         } finally {
@@ -535,7 +535,7 @@ describe('LeadService', () => {
         const brief = String(f.herdrStarts[0].text);
         expect(brief).toContain('SUMMARY');
         expect(brief).toContain('Implement step 1');
-        expect(brief).toContain('duruo lead read alma:lead1');
+        expect(brief).toContain('astra-app lead read alma:lead1');
         expect(f.notices[0]).toMatchObject({ threadId: 'lead1' });
 
         const src = svc.links({ ref: 'alma:lead1' }) as { handoffTo: { ref: string }[]; etag: string };
@@ -551,7 +551,7 @@ describe('LeadService', () => {
         await svc.handoff({ from: 'herdr:w1:p5', to: { agent: 'codex' }, note: 'Finish it' });
         const brief = String(f.herdrStarts.at(-1)!.text);
         expect(brief).toContain('Its full session file: `/home/me/.claude/projects/-code-app/session-w1p5.jsonl`\n');
-        expect(brief).toContain('in that session file, or with `duruo lead read herdr:w1:p5 --limit 40`');
+        expect(brief).toContain('in that session file, or with `astra-app lead read herdr:w1:p5 --limit 40`');
 
         // Onto another computer: the file is named with the computer it is on.
         await svc.handoff({ from: 'herdr:w1:p5', to: { agent: 'claude', computer: 'mac1', cwd: '~/app' }, note: 'Go on there' });
@@ -710,7 +710,7 @@ describe('LeadService', () => {
 
         expect(svc.gate('w1:p5', { tool_name: 'Edit', tool_input: { file_path: '/a' } })).toContain('not available to a lead');
         expect(svc.gate('w1:p5', { tool_name: 'Bash', tool_input: { command: 'rm -rf build' } })).toContain('Refused');
-        expect(svc.gate('w1:p5', { tool_name: 'Bash', tool_input: { command: 'duruo lead status | head -5' } })).toBeNull();
+        expect(svc.gate('w1:p5', { tool_name: 'Bash', tool_input: { command: 'astra-app lead status | head -5' } })).toBeNull();
         expect(svc.gate('w1:p6', { tool_name: 'Edit' })).toBeNull();
 
         // Again after a restart: one hook entry each, the marker kept.
@@ -738,7 +738,7 @@ describe('LeadService', () => {
                 .at(-1)
         ).toContain('Lead mode is off');
 
-        // The chat switching itself (duruo lead start) needs no note.
+        // The chat switching itself (astra-app lead start) needs no note.
         const n = f.herdrStarts.length;
         again.startLead({ ref: 'herdr:w1:p5', self: true });
         await again.sweep();
@@ -763,21 +763,21 @@ describe('lead mode hook', () => {
     it('refuses a lead agent the tools that do the work', () => {
         expect(leadHookRefusal({ tool_name: 'Write', tool_input: {} })).toContain('`Write` is not available');
         expect(leadHookRefusal({ tool_name: 'mcp__x__y', tool_input: {} })).toContain('not available');
-        expect(leadHookRefusal({ tool_name: 'Skill', tool_input: { skill: 'duruo-lead' } })).toBeNull();
+        expect(leadHookRefusal({ tool_name: 'Skill', tool_input: { skill: 'astra-app-lead' } })).toBeNull();
         expect(leadHookRefusal({ tool_name: 'WebSearch', tool_input: {} })).toBeNull();
-        expect(leadHookRefusal({ tool_name: 'Bash', tool_input: { command: 'duruo lead spawn "Fix" "fix it"' } })).toBeNull();
+        expect(leadHookRefusal({ tool_name: 'Bash', tool_input: { command: 'astra-app lead spawn "Fix" "fix it"' } })).toBeNull();
         expect(leadHookRefusal({ tool_name: 'Bash', tool_input: { command: 'echo hi > a.txt' } })).toContain('Refused');
         // Codex's shell, as an argv.
-        expect(leadHookRefusal({ tool_name: 'shell', tool_input: { command: ['bash', '-lc', 'duruo lead wait'] } })).toBeNull();
+        expect(leadHookRefusal({ tool_name: 'shell', tool_input: { command: ['bash', '-lc', 'astra-app lead wait'] } })).toBeNull();
         expect(leadHookRefusal({ tool_name: 'shell', tool_input: { command: ['bash', '-lc', 'cargo build'] } })).toContain('`cargo`');
         expect(leadHookRefusal({ tool_name: 'apply_patch', tool_input: {} })).toContain('not available');
     });
 
-    // X: @lingran7031 — a Grok Build lead on Windows could neither read the duruo-lead skill nor run `duruo lead spawn`:
+    // X: @lingran7031 — a Grok Build lead on Windows could neither read the astra-app-lead skill nor run `astra-app lead spawn`:
     // Grok runs Claude Code's hooks with its own tool names (read_file, run_terminal_command) and camelCase keys.
     const SPAWN =
-        'duruo lead spawn --agent codex --cwd "C:\\Cadence\\Cadence\\SPB_Data\\duruo\\worktrees\\Sunfull_EMS\\integral-pelican" "Fix Sunfull EMS test feedback" ' +
-        '"Read C:\\Users\\lenovo\\AppData\\Roaming\\duruo\\herdr\\uploads\\20261218-063454-13a1d9b4\\Sunfull EMS.docx and fix every issue it reports in this repository. ' +
+        'astra-app lead spawn --agent codex --cwd "C:\\Cadence\\Cadence\\SPB_Data\\astra-app\\worktrees\\Sunfull_EMS\\integral-pelican" "Fix Sunfull EMS test feedback" ' +
+        '"Read C:\\Users\\lenovo\\AppData\\Roaming\\astra-app\\herdr\\uploads\\20261218-063454-13a1d9b4\\Sunfull EMS.docx and fix every issue it reports in this repository. ' +
         'Read Agents.md first and follow it. Change only what that feedback requires. Do not connect to field devices, write points, change the network, restart devices, or delete data. ' +
         'If the current branch is develop or main, create a short branch from develop first. Commit the finished work once so the history is traceable. Do not push and do not merge. ' +
         'Report each feedback item, the files changed, the commit hash, how you verified, and anything left unfinished."';
@@ -794,18 +794,18 @@ describe('lead mode hook', () => {
         toolInputTruncated: false,
     });
 
-    it('lets a Grok Build lead read its skill and run duruo lead, on Windows and elsewhere', () => {
+    it('lets a Grok Build lead read its skill and run astra-app lead, on Windows and elsewhere', () => {
         for (const platform of ['win32', 'darwin', 'linux'] as const) {
-            expect(leadHookRefusal(grok('read_file', { target_file: 'C:\\Users\\lenovo\\.agents\\skills\\duruo-lead\\SKILL.md' }), platform)).toBeNull();
+            expect(leadHookRefusal(grok('read_file', { target_file: 'C:\\Users\\lenovo\\.agents\\skills\\astra-app-lead\\SKILL.md' }), platform)).toBeNull();
             expect(leadHookRefusal(grok('run_terminal_command', { command: SPAWN, description: 'Start Codex' }), platform)).toBeNull();
-            expect(leadHookRefusal(grok('run_terminal_command', { command: 'duruo lead wait --timeout 9m' }), platform)).toBeNull();
+            expect(leadHookRefusal(grok('run_terminal_command', { command: 'astra-app lead wait --timeout 9m' }), platform)).toBeNull();
             for (const t of ['grep', 'list_dir', 'web_fetch', 'web_search', 'todo_write', 'ask_user_question', 'get_terminal_command_output', 'skill'])
                 expect(leadHookRefusal(grok(t, {}), platform)).toBeNull();
             // Still a lead: no edits, no subagents, no other programs.
             for (const t of ['write', 'search_replace', 'hashline_edit', 'spawn_subagent', 'scheduler_create'])
                 expect(leadHookRefusal(grok(t, { file_path: 'a.txt' }), platform)).toContain(`\`${t}\` is not available`);
             expect(leadHookRefusal(grok('run_terminal_command', { command: 'cargo build' }), platform)).toContain('`cargo`');
-            expect(leadHookRefusal(grok('run_terminal_command', { command: 'duruo lead status > out.txt' }), platform)).toContain('no > redirection');
+            expect(leadHookRefusal(grok('run_terminal_command', { command: 'astra-app lead status > out.txt' }), platform)).toContain('no > redirection');
         }
         // Only the camelCase keys.
         expect(leadHookRefusal({ toolName: 'run_terminal_command', toolInput: { command: 'npm test' } }, 'win32')).toContain('`npm`');
@@ -818,36 +818,36 @@ describe('lead mode hook', () => {
 
     it('checks a PowerShell lead as PowerShell', () => {
         const ps = (command: string) => leadHookRefusal(grok('run_terminal_command', { command }), 'win32');
-        expect(ps('& "C:\\Users\\lenovo\\.local\\bin\\duruo.cmd" lead status')).toBeNull();
+        expect(ps('& "C:\\Users\\lenovo\\.local\\bin\\astra-app.cmd" lead status')).toBeNull();
         expect(ps('alma.exe lead read "#1" --limit 40 | Select-String -Pattern done')).toBeNull();
-        expect(ps("duruo lead status 2>$null | Select-Object -First 20; Start-Sleep -Seconds 5")).toBeNull();
-        expect(ps('Get-Content C:\\Users\\lenovo\\.agents\\skills\\duruo-lead\\SKILL.md | Select-Object -First 80')).toBeNull();
+        expect(ps("astra-app lead status 2>$null | Select-Object -First 20; Start-Sleep -Seconds 5")).toBeNull();
+        expect(ps('Get-Content C:\\Users\\lenovo\\.agents\\skills\\astra-app-lead\\SKILL.md | Select-Object -First 80')).toBeNull();
         // A path that ends in a backslash: PowerShell does not escape the quote.
-        expect(ps('duruo lead spawn --agent codex --cwd "C:\\work\\EMS\\" "Fix it" "Read the docx and fix it"')).toBeNull();
+        expect(ps('astra-app lead spawn --agent codex --cwd "C:\\work\\EMS\\" "Fix it" "Read the docx and fix it"')).toBeNull();
         // A here-string brief, apostrophes, > and all.
-        expect(ps("@'\nDon't touch field devices; write > nothing | anywhere.\n'@ | duruo lead spawn --agent codex \"Fix it\" --file -")).toBeNull();
+        expect(ps("@'\nDon't touch field devices; write > nothing | anywhere.\n'@ | astra-app lead spawn --agent codex \"Fix it\" --file -")).toBeNull();
         expect(ps('alma.cmd run "make it"')).toContain('that alma command');
         expect(ps('Remove-Item -Recurse build')).toContain('`Remove-Item`');
-        expect(ps('duruo lead status | Where-Object { $_ -match "x" }')).toContain('`Where-Object`');
-        expect(ps("duruo lead status | Select-Object @{n='x';e={Remove-Item a}}")).toContain('script blocks');
-        expect(ps('duruo lead status > C:\\out.txt')).toContain('no > redirection');
+        expect(ps('astra-app lead status | Where-Object { $_ -match "x" }')).toContain('`Where-Object`');
+        expect(ps("astra-app lead status | Select-Object @{n='x';e={Remove-Item a}}")).toContain('script blocks');
+        expect(ps('astra-app lead status > C:\\out.txt')).toContain('no > redirection');
         // PowerShell runs a bare ( … ) in an argument; a quoted one is text.
-        expect(ps('duruo lead read (Remove-Item a)')).toContain('`Remove-Item`');
-        expect(ps('duruo lead read @(Get-Content ids.txt)')).toBeNull();
-        expect(ps('duruo lead spawn "Fix it (all of it)" "Read the docx (Sunfull EMS) and fix it"')).toBeNull();
+        expect(ps('astra-app lead read (Remove-Item a)')).toContain('`Remove-Item`');
+        expect(ps('astra-app lead read @(Get-Content ids.txt)')).toBeNull();
+        expect(ps('astra-app lead spawn "Fix it (all of it)" "Read the docx (Sunfull EMS) and fix it"')).toBeNull();
         // A UTF-8 pipe first, so a Chinese brief is not sent as '?' (X: @lingran7031).
-        expect(ps("$OutputEncoding=[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)\n@'\n修复登录页；别动 > 配置\n'@ | duruo lead spawn --agent codex \"修复\" --file -")).toBeNull();
-        expect(ps('$OutputEncoding = [System.Text.Encoding]::UTF8; Get-Content brief.md | duruo lead send "#1" --file -')).toBeNull();
+        expect(ps("$OutputEncoding=[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)\n@'\n修复登录页；别动 > 配置\n'@ | astra-app lead spawn --agent codex \"修复\" --file -")).toBeNull();
+        expect(ps('$OutputEncoding = [System.Text.Encoding]::UTF8; Get-Content brief.md | astra-app lead send "#1" --file -')).toBeNull();
         expect(ps('[Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false\r\nalma lead status')).toBeNull();
         expect(ps('$OutputEncoding = [Text.UTF8Encoding]::new(); Remove-Item a')).toContain('`Remove-Item`');
         expect(ps('$OutputEncoding = (Remove-Item a)')).toContain('is not available');
-        expect(ps('$x = [Text.UTF8Encoding]::new($false); duruo lead status')).toContain('is not available');
+        expect(ps('$x = [Text.UTF8Encoding]::new($false); astra-app lead status')).toContain('is not available');
         // Not PowerShell: a here-string is no heredoc to bash.
-        expect(leadHookRefusal(grok('run_terminal_command', { command: "@'\nDon't > touch\n'@ | duruo lead spawn \"t\" --file -" }), 'darwin')).toContain('Refused');
+        expect(leadHookRefusal(grok('run_terminal_command', { command: "@'\nDon't > touch\n'@ | astra-app lead spawn \"t\" --file -" }), 'darwin')).toContain('Refused');
         // Codex on Windows, as an argv.
-        expect(leadHookRefusal({ tool_name: 'shell', tool_input: { command: ['powershell.exe', '-NoProfile', '-Command', 'duruo lead wait'] } })).toBeNull();
+        expect(leadHookRefusal({ tool_name: 'shell', tool_input: { command: ['powershell.exe', '-NoProfile', '-Command', 'astra-app lead wait'] } })).toBeNull();
         expect(leadHookRefusal({ tool_name: 'shell', tool_input: { command: ['pwsh', '-Command', 'cargo build'] } })).toContain('`cargo`');
-        expect(leadHookRefusal({ tool_name: 'PowerShell', tool_input: { command: 'duruo lead status | Select-Object -First 5' } }, 'win32')).toBeNull();
+        expect(leadHookRefusal({ tool_name: 'PowerShell', tool_input: { command: 'astra-app lead status | Select-Object -First 5' } }, 'win32')).toBeNull();
     });
 
     it('runs: inert without a marker, refuses with the reason when Alma says deny', async () => {
@@ -945,11 +945,11 @@ describe('lead mode hook', () => {
             const otherStop = { matcher: '*', hooks: [{ type: 'command', command: 'other-stop-hook' }] };
             const staleClaude = {
                 matcher: '*',
-                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' claude`, timeout: 15 }],
+                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\astra-app\\leads\\lead-gate.sh' claude`, timeout: 15 }],
             };
             const staleCodex = {
                 matcher: '*',
-                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' codex`, timeout: 15 }],
+                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\astra-app\\leads\\lead-gate.sh' codex`, timeout: 15 }],
             };
 
             // 1. Direct installLeadHooks upgrade.
@@ -1073,11 +1073,11 @@ describe('lead mode hook', () => {
             const otherPre = { matcher: '*', hooks: [{ type: 'command', command: 'other-hook' }] };
             const staleClaude = {
                 matcher: '*',
-                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' claude`, timeout: 15 }],
+                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\astra-app\\leads\\lead-gate.sh' claude`, timeout: 15 }],
             };
             const staleCodex = {
                 matcher: '*',
-                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' codex`, timeout: 15 }],
+                hooks: [{ type: 'command', command: `sh 'C:\\Users\\u\\AppData\\Roaming\\astra-app\\leads\\lead-gate.sh' codex`, timeout: 15 }],
             };
             fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ model: 'x', hooks: { PreToolUse: [otherPre, staleClaude] } }));
             fs.writeFileSync(path.join(home, '.codex', 'hooks.json'), JSON.stringify({ hooks: { PreToolUse: [staleCodex] } }));

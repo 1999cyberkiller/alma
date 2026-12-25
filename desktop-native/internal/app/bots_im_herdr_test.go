@@ -11,7 +11,7 @@ import (
 )
 
 // TestBotDMHerdrCards: the main conversation is Alma's DM, drawn as the IM
-// stream, which hides tool rows — and with them the card lines `duruo herdr
+// stream, which hides tool rows — and with them the card lines `astra-app herdr
 // new|send|card` print. Each reply that handed work to a chat, or points at
 // one, carries that chat's card under its bubble, as the chat list does
 // (yetone, 12-22: hc:t1fx and hc:t1fy opened from the main conversation
@@ -51,18 +51,18 @@ func TestBotDMHerdrCards(t *testing.T) {
 	}
 	ts.data.Messages = []api.Message{
 		botIMMsgAt(t, "u1", "user", base, map[string]any{"type": "text", "text": "这个是不是不应该显示？ ✅ Herdr chat started: hc:u0 [claude] in \"alma\""}),
-		// duruo herdr new: the exact stdout of 12-22's hc:t1fx turn.
+		// astra-app herdr new: the exact stdout of 12-22's hc:t1fx turn.
 		botIMMsgAt(t, "b1", "assistant", base.Add(10*time.Second),
-			bash("c1", `duruo herdr new --workspace alma --title "x" "…"`, "The agent is working on it there. When it stops, you'll be told what it said: whether it finished or is waiting on an answer.\n✅ Herdr chat started: hc:t1fx [claude] in \"alma\"\n"),
+			bash("c1", `astra-app herdr new --workspace alma --title "x" "…"`, "The agent is working on it there. When it stops, you'll be told what it said: whether it finished or is waiting on an answer.\n✅ Herdr chat started: hc:t1fx [claude] in \"alma\"\n"),
 			map[string]any{"type": "text", "text": "我已开 chat 去修了。"}),
-		// duruo herdr send, then duruo herdr card for two more chats: three cards.
+		// astra-app herdr send, then astra-app herdr card for two more chats: three cards.
 		botIMMsgAt(t, "b2", "assistant", base.Add(3*time.Minute),
-			bash("c2", `duruo herdr send --pane hc:t8n "…"`, "✅ Herdr chat continued: hc:t8n [claude] in \"alma\"\n"),
-			bash("c3", "duruo herdr card --pane hc:t1fx; duruo herdr card --pane hc:t1fy", "✅ Herdr chat: hc:t1fx [claude] in \"alma\" — 重启注入\n✅ Herdr chat: hc:t1fy [claude] in \"alma\" — 白屏\n"),
+			bash("c2", `astra-app herdr send --pane hc:t8n "…"`, "✅ Herdr chat continued: hc:t8n [claude] in \"alma\"\n"),
+			bash("c3", "astra-app herdr card --pane hc:t1fx; astra-app herdr card --pane hc:t1fy", "✅ Herdr chat: hc:t1fx [claude] in \"alma\" — 重启注入\n✅ Herdr chat: hc:t1fy [claude] in \"alma\" — 白屏\n"),
 			map[string]any{"type": "text", "text": "补了卡片。"}),
 		// A reply that only ran the tool, with no words of its own.
 		botIMMsgAt(t, "b3", "assistant", base.Add(6*time.Minute),
-			bash("c4", "duruo herdr new …", "✅ Herdr chat started: hc:t9a [codex] in \"alma\"\n")),
+			bash("c4", "astra-app herdr new …", "✅ Herdr chat started: hc:t9a [codex] in \"alma\"\n")),
 		report,
 	}
 

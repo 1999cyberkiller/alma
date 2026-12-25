@@ -25,7 +25,7 @@ func (deferMockModel) DoStream(context.Context, provider.CallOptions) (*provider
 			{Type: provider.StreamTextStart, ID: "t1"},
 			{Type: provider.StreamTextDelta, ID: "t1", Delta: "checking now"},
 			{Type: provider.StreamTextEnd, ID: "t1"},
-			{Type: provider.StreamToolCall, ToolCallID: "call_1", ToolName: "Bash", Input: `{"command":"duruo lead wait"}`},
+			{Type: provider.StreamToolCall, ToolCallID: "call_1", ToolName: "Bash", Input: `{"command":"astra-app lead wait"}`},
 			{Type: provider.StreamToolCall, ToolCallID: "call_2", ToolName: "AttemptCompletion", Input: `{"result":"done"}`},
 			{Type: provider.StreamFinish, FinishReason: &provider.FinishReason{Unified: "tool-calls"}},
 		} {

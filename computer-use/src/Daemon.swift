@@ -14,14 +14,14 @@ final class Daemon {
     private let store = ElementStore()
     private var listenFd: Int32 = -1
     private var isShuttingDown = false
-    private let acceptQueue = DispatchQueue(label: "app.duruo.desktop.cu.accept")
+    private let acceptQueue = DispatchQueue(label: "me.cyberkiller1999.astra.desk.cu.accept")
     // CONCURRENT on purpose. `serve()` is a long-lived per-connection read loop,
     // so a serial queue lets the FIRST client's connection monopolise it forever:
     // every later client (the Computer Use MCP server the agent actually calls,
     // the CLI) would connect, never be served, and time out — while requests over
     // the already-connected Electron main process kept working. That asymmetry is
     // exactly the "agent's computer-use calls always time out" bug.
-    private let handleQueue = DispatchQueue(label: "app.duruo.desktop.cu.handle", attributes: .concurrent)
+    private let handleQueue = DispatchQueue(label: "me.cyberkiller1999.astra.desk.cu.handle", attributes: .concurrent)
     private let idleTimeoutSec: TimeInterval
     private var lastActivity: Date = Date()
     private var idleTimer: DispatchSourceTimer?
@@ -162,7 +162,7 @@ final class Daemon {
         init(fd: Int32, daemon: Daemon) {
             self.fd = fd
             self.daemon = daemon
-            self.writeQueue = DispatchQueue(label: "app.duruo.desktop.cu.write.\(fd)")
+            self.writeQueue = DispatchQueue(label: "me.cyberkiller1999.astra.desk.cu.write.\(fd)")
         }
 
         /// Push a pre-framed NDJSON line (with trailing newline) out the

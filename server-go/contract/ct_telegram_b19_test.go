@@ -138,7 +138,7 @@ func TestCtTelegramB19(t *testing.T) {
 
 	// The owner's chat log is written by the bot's brain (Node).
 	home := ctSandboxHome(t, c)
-	logs, _ := filepath.Glob(filepath.Join(home, ".config", "duruo", "chats", "42_*.log"))
+	logs, _ := filepath.Glob(filepath.Join(home, ".config", "astra-app", "chats", "42_*.log"))
 	lines = append(lines, fmt.Sprintf("owner chat logs %d", len(logs)))
 
 	// Off: the poll stops (its in-flight getUpdates is aborted).

@@ -42,7 +42,7 @@ func TestG41DeliverMedia(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, f := range []string{"out/a.mp4", "out/song.mp3", "out/r.pdf", ".config/duruo/selfies/s.jpg"} {
+	for _, f := range []string{"out/a.mp4", "out/song.mp3", "out/r.pdf", ".config/astra-app/selfies/s.jpg"} {
 		p := filepath.Join(home, f)
 		_ = os.MkdirAll(filepath.Dir(p), 0o755)
 		_ = os.WriteFile(p, []byte("DATA-"+filepath.Base(f)), 0o644)
@@ -50,7 +50,7 @@ func TestG41DeliverMedia(t *testing.T) {
 	img := `{"type":"file","mediaType":"image/png","url":"data:image/png;base64,` + base64.StdEncoding.EncodeToString([]byte("IMG")) + `"}`
 	ref := `{"type":"file","mediaType":"image/jpeg","url":"data:image/jpeg;base64,UkVG"}`
 	addMsg("t1", "1", `{"role":"user","parts":[]}`)
-	addMsg("t1", "2", `{"role":"assistant","parts":[`+ref+`,`+img+`,{"type":"tool-Bash","result":"saved ~/out/a.mp4 and /nope/x.png, ~/out/song.mp3 ~/.config/duruo/selfies/s.jpg ~/out/r.pdf."},{"type":"text","text":"done"}]}`)
+	addMsg("t1", "2", `{"role":"assistant","parts":[`+ref+`,`+img+`,{"type":"tool-Bash","result":"saved ~/out/a.mp4 and /nope/x.png, ~/out/song.mp3 ~/.config/astra-app/selfies/s.jpg ~/out/r.pdf."},{"type":"text","text":"done"}]}`)
 	addMsg("t2", "1", `{"role":"assistant","parts":[{"type":"tool-Bash","args":{"command":"alma  selfie take"}},`+img+`]}`)
 	addMsg("t3", "1", `{"role":"assistant","parts":[null,`+img+`]}`)
 
@@ -166,7 +166,7 @@ func TestG41DeliverMedia(t *testing.T) {
 	if c, _ := form.take(); len(c) != 0 {
 		t.Fatalf("selfie sent %q", c)
 	}
-	_ = os.WriteFile(filepath.Join(home, ".config", "duruo", "USER.md"), []byte("---\nname: Me\ntelegram_id: \"5\"\n---\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(home, ".config", "astra-app", "USER.md"), []byte("---\nname: Me\ntelegram_id: \"5\"\n---\n"), 0o644)
 	if out := b.mediaGo(-100, 5, 0, "t2", true); jsonx.MarshalString(out) != `{"sentImages":true}` {
 		t.Fatalf("owner selfie %s", jsonx.MarshalString(out))
 	}

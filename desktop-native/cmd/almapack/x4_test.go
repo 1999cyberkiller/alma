@@ -152,21 +152,21 @@ func x4FakeDeb(t *testing.T, dir string) string {
 	t.Helper()
 	data := []x4Entry{
 		{name: "opt", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
-		{name: "opt/duruo", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
+		{name: "opt/astra-app", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
 		{name: "usr", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
 		{name: "usr/share", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
 		{name: "usr/share/applications", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
-		{name: "opt/duruo/duruo", typ: tar.TypeReg, mode: 0o755, data: []byte("\x7fELF not really"), mt: 1700000000},
-		{name: "opt/duruo/resources", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
-		{name: "opt/duruo/resources/a.txt", typ: tar.TypeReg, mode: 0o644, data: []byte("abc"), mt: 1700000000},
-		{name: "opt/duruo/resources/link", typ: tar.TypeSymlink, mode: 0o777, link: "a.txt", mt: 1700000000},
-		{name: "usr/share/applications/duruo.desktop", typ: tar.TypeReg, mode: 0o644, data: []byte("[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/duruo/duruo\nMimeType=x-scheme-handler/duruo;\n"), mt: 1700000000},
+		{name: "opt/astra-app/astra-app", typ: tar.TypeReg, mode: 0o755, data: []byte("\x7fELF not really"), mt: 1700000000},
+		{name: "opt/astra-app/resources", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
+		{name: "opt/astra-app/resources/a.txt", typ: tar.TypeReg, mode: 0o644, data: []byte("abc"), mt: 1700000000},
+		{name: "opt/astra-app/resources/link", typ: tar.TypeSymlink, mode: 0o777, link: "a.txt", mt: 1700000000},
+		{name: "usr/share/applications/astra-app.desktop", typ: tar.TypeReg, mode: 0o644, data: []byte("[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/astra-app/astra-app\nMimeType=x-scheme-handler/astra-app;\n"), mt: 1700000000},
 	}
 	control := []x4Entry{
-		{name: "control", typ: tar.TypeReg, mode: 0o644, data: []byte("Package: duruo\nVersion: 1.2.3~beta.1\nArchitecture: amd64\nDescription: Alma\n Alma is a desktop application.\n"), mt: 1700000000},
+		{name: "control", typ: tar.TypeReg, mode: 0o644, data: []byte("Package: astra-app\nVersion: 1.2.3~beta.1\nArchitecture: amd64\nDescription: Alma\n Alma is a desktop application.\n"), mt: 1700000000},
 		{name: "md5sums", typ: tar.TypeReg, mode: 0o644, data: []byte("x"), mt: 1700000000},
 	}
-	path := filepath.Join(dir, "duruo_1.2.3~beta.1_amd64.deb")
+	path := filepath.Join(dir, "astra-app_1.2.3~beta.1_amd64.deb")
 	if err := x4WriteDeb(path, control, data); err != nil {
 		t.Fatal(err)
 	}
@@ -181,11 +181,11 @@ func TestX4LinuxPackages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(out) != 2 || filepath.Base(out[0]) != "duruo-1.2.3-beta.1-linux-amd64.deb" || filepath.Base(out[1]) != "duruo-1.2.3-beta.1-linux-x86_64.rpm" {
+	if len(out) != 2 || filepath.Base(out[0]) != "astra-app-1.2.3-beta.1-linux-amd64.deb" || filepath.Base(out[1]) != "astra-app-1.2.3-beta.1-linux-x86_64.rpm" {
 		t.Fatalf("out %v", out)
 	}
 
-	// The deb: the same files plus opt/duruo/package-type "deb", in md5sums.
+	// The deb: the same files plus opt/astra-app/package-type "deb", in md5sums.
 	members, err := x4ReadAr(out[0])
 	if err != nil {
 		t.Fatal(err)
@@ -197,27 +197,27 @@ func TestX4LinuxPackages(t *testing.T) {
 	var names []string
 	for _, e := range data {
 		names = append(names, e.name)
-		if e.name == "opt/duruo/package-type" && string(e.data) != "deb\n" {
+		if e.name == "opt/astra-app/package-type" && string(e.data) != "deb\n" {
 			t.Errorf("package-type %q", e.data)
 		}
-		if e.name == "usr/share/applications/duruo.desktop" {
+		if e.name == "usr/share/applications/astra-app.desktop" {
 			got := string(e.data)
-			if !strings.Contains(got, "Exec=/opt/duruo/duruo %U\n") {
+			if !strings.Contains(got, "Exec=/opt/astra-app/astra-app %U\n") {
 				t.Errorf("deb desktop Exec not patched: %q", got)
 			}
-			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/duruo;"} {
+			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/astra-app;"} {
 				if !strings.Contains(got, mime) {
 					t.Errorf("deb desktop missing %s: %q", mime, got)
 				}
 			}
 		}
 	}
-	if strings.Join(names[:3], " ") != "opt opt/duruo opt/duruo/package-type" || len(names) != 11 {
+	if strings.Join(names[:3], " ") != "opt opt/astra-app opt/astra-app/package-type" || len(names) != 11 {
 		t.Errorf("deb data %v", names)
 	}
 	control, _ := x4ReadTarGz(members["control.tar.gz"])
 	for _, e := range control {
-		if e.name == "md5sums" && !strings.Contains(string(e.data), "  opt/duruo/package-type\n") {
+		if e.name == "md5sums" && !strings.Contains(string(e.data), "  opt/astra-app/package-type\n") {
 			t.Errorf("md5sums %q", e.data)
 		}
 	}
@@ -226,13 +226,13 @@ func TestX4LinuxPackages(t *testing.T) {
 	}
 	if dpkg, err := exec.LookPath("dpkg-deb"); err == nil {
 		b, err := exec.Command(dpkg, "-c", out[0]).CombinedOutput()
-		if err != nil || !strings.Contains(string(b), "./opt/duruo/package-type") {
+		if err != nil || !strings.Contains(string(b), "./opt/astra-app/package-type") {
 			t.Errorf("dpkg-deb -c: %v\n%s", err, b)
 		}
 	}
 
 	// The rpm: the lead, the signature and main headers, the payload of
-	// /opt/duruo's tree and the desktop entry, with package-type "rpm".
+	// /opt/astra-app's tree and the desktop entry, with package-type "rpm".
 	b, err := os.ReadFile(out[1])
 	if err != nil {
 		t.Fatal(err)
@@ -252,7 +252,7 @@ func TestX4LinuxPackages(t *testing.T) {
 	if got := binary.BigEndian.Uint32(sigTags[1000]); int(got) != len(b)-off+len(hdrBytes) {
 		t.Errorf("SIZE %d, want %d", got, len(b)-off+len(hdrBytes))
 	}
-	if string(x4CString(hdr[1000])) != "duruo" || string(x4CString(hdr[1001])) != "1.2.3~beta.1" || string(x4CString(hdr[1022])) != "x86_64" {
+	if string(x4CString(hdr[1000])) != "astra-app" || string(x4CString(hdr[1001])) != "1.2.3~beta.1" || string(x4CString(hdr[1022])) != "x86_64" {
 		t.Errorf("name/version/arch %q %q %q", hdr[1000], hdr[1001], hdr[1022])
 	}
 	gz, err := gzip.NewReader(bytes.NewReader(b[off:]))
@@ -264,7 +264,7 @@ func TestX4LinuxPackages(t *testing.T) {
 		t.Fatal(err)
 	}
 	files := x4ParseCpio(t, cpio)
-	want := "./opt/duruo ./opt/duruo/duruo ./opt/duruo/package-type ./opt/duruo/resources ./opt/duruo/resources/a.txt ./opt/duruo/resources/link ./usr/share/applications/duruo.desktop"
+	want := "./opt/astra-app ./opt/astra-app/astra-app ./opt/astra-app/package-type ./opt/astra-app/resources ./opt/astra-app/resources/a.txt ./opt/astra-app/resources/link ./usr/share/applications/astra-app.desktop"
 	var got []string
 	for _, f := range files {
 		got = append(got, f.name)
@@ -273,17 +273,17 @@ func TestX4LinuxPackages(t *testing.T) {
 		t.Errorf("payload %v", got)
 	}
 	for _, f := range files {
-		if f.name == "./opt/duruo/package-type" && f.body != "rpm\n" {
+		if f.name == "./opt/astra-app/package-type" && f.body != "rpm\n" {
 			t.Errorf("rpm package-type %q", f.body)
 		}
-		if f.name == "./opt/duruo/resources/link" && (f.body != "a.txt" || f.mode&0o170000 != 0o120000) {
+		if f.name == "./opt/astra-app/resources/link" && (f.body != "a.txt" || f.mode&0o170000 != 0o120000) {
 			t.Errorf("link %q %o", f.body, f.mode)
 		}
-		if f.name == "./usr/share/applications/duruo.desktop" {
-			if !strings.Contains(f.body, "Exec=/opt/duruo/duruo %U\n") {
+		if f.name == "./usr/share/applications/astra-app.desktop" {
+			if !strings.Contains(f.body, "Exec=/opt/astra-app/astra-app %U\n") {
 				t.Errorf("rpm desktop Exec not patched: %q", f.body)
 			}
-			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/duruo;"} {
+			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/astra-app;"} {
 				if !strings.Contains(f.body, mime) {
 					t.Errorf("rpm desktop missing %s: %q", mime, f.body)
 				}
@@ -293,7 +293,7 @@ func TestX4LinuxPackages(t *testing.T) {
 	if rpm, err := exec.LookPath("rpm"); err == nil {
 		b, err := exec.Command(rpm, "-q", "-p", "--nosignature", "--queryformat", "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH} %{SUMMARY}\\n[%{FILEMODES:perms} %{FILEUSERNAME} %{FILENAMES} %{FILELINKTOS}\\n][R %{REQUIRENAME} %{REQUIREFLAGS:depflags} %{REQUIREVERSION}\\n][P %{PROVIDENAME} = %{PROVIDEVERSION}\\n]", out[1]).CombinedOutput()
 		t.Logf("rpm -q -i -l -p:\n%s", b)
-		if err != nil || !strings.Contains(string(b), "/opt/duruo/package-type") || strings.Contains(string(b), "error") {
+		if err != nil || !strings.Contains(string(b), "/opt/astra-app/package-type") || strings.Contains(string(b), "error") {
 			t.Errorf("rpm -q -i -l -p: %v", err)
 		}
 		if keys, err := exec.LookPath("rpmkeys"); err == nil {
@@ -409,12 +409,12 @@ func TestX4UpstreamSeries(t *testing.T) {
 }
 
 func TestX4PatchDesktopEntry(t *testing.T) {
-	in := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nCategories=Utility;\nTerminal=false\nMimeType=x-scheme-handler/duruo;\n"
+	in := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nCategories=Utility;\nTerminal=false\nMimeType=x-scheme-handler/astra-app;\n"
 	got := x4PatchDesktopEntry(in)
 	if !strings.Contains(got, "Exec=alma %U\n") {
 		t.Fatalf("Exec modified unexpectedly: %q", got)
 	}
-	if !strings.Contains(got, "MimeType=x-scheme-handler/duruo;inode/directory;text/plain;\n") {
+	if !strings.Contains(got, "MimeType=x-scheme-handler/astra-app;inode/directory;text/plain;\n") {
 		t.Fatalf("MimeType = %q", got)
 	}
 	// Idempotent: patching twice never duplicates entries or %U.
@@ -423,22 +423,22 @@ func TestX4PatchDesktopEntry(t *testing.T) {
 	}
 
 	// Missing MimeType and %U, plus a second section that must stay untouched.
-	noMime := "[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/duruo/duruo\n\n[Desktop Action New]\nName=New\nExec=/opt/duruo/duruo --new\n"
+	noMime := "[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/astra-app/astra-app\n\n[Desktop Action New]\nName=New\nExec=/opt/astra-app/astra-app --new\n"
 	patched := x4PatchDesktopEntry(noMime)
-	if !strings.Contains(patched, "Exec=/opt/duruo/duruo %U\n") {
+	if !strings.Contains(patched, "Exec=/opt/astra-app/astra-app %U\n") {
 		t.Fatalf("main Exec missing %%U: %q", patched)
 	}
-	if !strings.Contains(patched, "MimeType=inode/directory;text/plain;x-scheme-handler/duruo;\n") {
+	if !strings.Contains(patched, "MimeType=inode/directory;text/plain;x-scheme-handler/astra-app;\n") {
 		t.Fatalf("missing inserted MimeType: %q", patched)
 	}
-	if !strings.Contains(patched, "[Desktop Action New]\nName=New\nExec=/opt/duruo/duruo --new\n") {
+	if !strings.Contains(patched, "[Desktop Action New]\nName=New\nExec=/opt/astra-app/astra-app --new\n") {
 		t.Fatalf("secondary section should stay untouched: %q", patched)
 	}
 
 	// Directory helper updates *.desktop in place.
 	dir := t.TempDir()
 	p := filepath.Join(dir, "alma.desktop")
-	x4Write(t, p, "[Desktop Entry]\nExec=alma\nMimeType=x-scheme-handler/duruo;\n")
+	x4Write(t, p, "[Desktop Entry]\nExec=alma\nMimeType=x-scheme-handler/astra-app;\n")
 	if err := x4PatchDesktopFilesInDir(dir); err != nil {
 		t.Fatal(err)
 	}

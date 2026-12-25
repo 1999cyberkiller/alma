@@ -195,7 +195,7 @@ func (w *nativeWorkspace) writeAll(p string, data []byte, mkdirp bool) error {
 
 // remoteReadsLocalArchive: read.ts reads an overflow or compaction archive
 // (localOverflowArchivePath / localCompactionArchivePath) on this machine
-// whatever the workspace host; both live under ~/.config/duruo.
+// whatever the workspace host; both live under ~/.config/astra-app.
 func remoteReadsLocalArchive(fp string) bool {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
@@ -208,7 +208,7 @@ func remoteReadsLocalArchive(fp string) bool {
 	if !filepath.IsAbs(p) {
 		return false
 	}
-	rel, err := filepath.Rel(filepath.Join(home, ".config", "duruo"), filepath.Clean(p))
+	rel, err := filepath.Rel(filepath.Join(home, ".config", "astra-app"), filepath.Clean(p))
 	return err != nil || !strings.HasPrefix(rel, "..")
 }
 

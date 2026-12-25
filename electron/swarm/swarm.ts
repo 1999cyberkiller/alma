@@ -3,7 +3,7 @@
  * agents, each in a chat of its own, and they talk on one board
  * (docs/swarm.md; the rules are in core.ts).
  *
- * Agents drive it with `duruo swarm …` (the `swarm` skill, skill.ts); the
+ * Agents drive it with `astra-app swarm …` (the `swarm` skill, skill.ts); the
  * person watches and posts from the swarm panel. This file keeps each
  * swarm's files under <userData>/swarms/<id>/ (swarm.json, board.jsonl,
  * plan.json) and is the doorbell: a post that names a member is handed to
@@ -120,7 +120,7 @@ export class SwarmService {
     private tick: NodeJS.Timeout | null = null;
     private leave: (() => void) | null = null;
     private kickTimer: NodeJS.Timeout | null = null;
-    /** `duruo swarm wait` calls, woken by a post. */
+    /** `astra-app swarm wait` calls, woken by a post. */
     private waiters = new Set<() => void>();
 
     constructor(private readonly options: SwarmServiceOptions) {
@@ -371,7 +371,7 @@ export class SwarmService {
         const last = todo.at(-1)!.seq;
         const text =
             workerPrompt(s, m, m.brief ?? 0, brief ?? '(see the board)', m.parent ?? COORDINATOR) +
-            `\n\nYour agent in this chat had exited, so this one picks up your piece. Catch up first with \`duruo swarm read --since 0\`. What woke you:\n\n` +
+            `\n\nYour agent in this chat had exited, so this one picks up your piece. Catch up first with \`astra-app swarm read --since 0\`. What woke you:\n\n` +
             todo
                 .slice(-8)
                 .map(p => postLine(p, 3000))
@@ -414,7 +414,7 @@ export class SwarmService {
         // Keep a wake readable: the newest posts, and say how many more there were.
         const shown = todo.slice(-8);
         let text = wakeText(m, shown, s.title);
-        if (todo.length > shown.length) text += `\n(${todo.length - shown.length} earlier posts for you: \`duruo swarm read --since ${todo[0].seq - 1}\`)`;
+        if (todo.length > shown.length) text += `\n(${todo.length - shown.length} earlier posts for you: \`astra-app swarm read --since ${todo[0].seq - 1}\`)`;
         const before = { lastReadSeq: m.lastReadSeq, wokeAt: m.wokeAt };
         m.lastReadSeq = Math.max(m.lastReadSeq, last);
         m.wokeAt = last;
@@ -502,10 +502,10 @@ export class SwarmService {
 
     private caller(pane: unknown): { s: SwarmState; m: Member } {
         if (typeof pane !== 'string' || !pane.trim()) {
-            throw new SwarmError(400, 'no_pane', 'run `duruo swarm` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)');
+            throw new SwarmError(400, 'no_pane', 'run `astra-app swarm` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)');
         }
         const found = this.memberOf(pane.trim());
-        if (!found) throw new SwarmError(404, 'not_in_swarm', 'this chat is in no swarm; start one with `duruo swarm add <name> --brief "…"`');
+        if (!found) throw new SwarmError(404, 'not_in_swarm', 'this chat is in no swarm; start one with `astra-app swarm add <name> --brief "…"`');
         return found;
     }
 
@@ -533,7 +533,7 @@ export class SwarmService {
     async add(body: Record<string, unknown>): Promise<{ swarm: string; title: string; added: { name: string; pane: string }[]; errors: string[] }> {
         const host = this.host();
         const pane = typeof body.pane === 'string' ? body.pane.trim() : '';
-        if (!pane) throw new SwarmError(400, 'no_pane', 'run `duruo swarm add` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)');
+        if (!pane) throw new SwarmError(400, 'no_pane', 'run `astra-app swarm add` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)');
         const name = String(body.name ?? '')
             .trim()
             .toLowerCase();
@@ -711,13 +711,13 @@ export class SwarmService {
         return path.join(dest, rel);
     }
 
-    /** `duruo swarm wait`: until a post (one naming the caller, unless mentions is false) comes after `since`, or the timeout. */
+    /** `astra-app swarm wait`: until a post (one naming the caller, unless mentions is false) comes after `since`, or the timeout. */
     async wait(q: Record<string, unknown>): Promise<{ text: string; last: number; timedOut: boolean }> {
         const { s, m } = this.caller(q.pane);
         const since = Number(q.since ?? m.lastReadSeq);
         const mentionsOnly = !(q.mentions === false || q.mentions === '0' || q.mentions === 'false');
         // Under 300 s: Node's fetch (undici) gives up on a response whose
-        // headers take 300 s, so `duruo swarm wait` would die instead of timing out.
+        // headers take 300 s, so `astra-app swarm wait` would die instead of timing out.
         const timeout = Math.min(Math.max(Number(q.timeout) || 240, 5), 280) * 1000;
         const hit = () =>
             (this.posts.get(s.id) ?? []).filter(
@@ -769,7 +769,7 @@ export class SwarmService {
         }
         const channel = typeof body.channel === 'string' && body.channel.trim() ? body.channel.trim().replace(/^#/, '').toLowerCase() : undefined;
         if (channel && channel !== MAIN && !s.channels.some(c => c.name === channel && !c.archived)) {
-            throw new SwarmError(404, 'no_channel', `no channel #${channel}; \`duruo swarm channel create ${channel}\``);
+            throw new SwarmError(404, 'no_channel', `no channel #${channel}; \`astra-app swarm channel create ${channel}\``);
         }
         return { post: this.append(s, from, text, { channel }) };
     }

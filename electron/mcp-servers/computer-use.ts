@@ -5,7 +5,7 @@
  * Bridges the Swift helper daemon (`AlmaComputerUse`) to MCP, exposing the
  * nine Codex-compatible verbs as MCP tools so that every action response
  * can include a fresh window screenshot as an image content block. This
- * is the piece Codex has that the `duruo cu …` Bash path can't replicate
+ * is the piece Codex has that the `astra-app cu …` Bash path can't replicate
  * (Bash output is text-only).
  *
  * Each action tool (click, drag, type_text, press_key, perform_secondary_action,
@@ -15,7 +15,7 @@
  * what their Swift counterparts already produce.
  *
  * Transport: MCP stdio. Spawned by Alma's mcp-client.ts via the config in
- * ~/.config/duruo/mcp.json.
+ * ~/.config/astra-app/mcp.json.
  *
  * Runtime: bundled to bin/alma-computer-use-mcp.mjs by
  * scripts/build-computer-use-mcp.ts. External deps (Node stdlib,
@@ -514,7 +514,7 @@ async function respond(summary: string, target: TargetRef | null): Promise<{ con
 // --------------------------------------------------------------------------
 
 const server = new McpServer(
-    { name: 'duruo-computer-use', version: '1.0.0' },
+    { name: 'astra-app-computer-use', version: '1.0.0' },
     {
         instructions: [
             'Drive native macOS apps via the Accessibility API and CGEvent.',

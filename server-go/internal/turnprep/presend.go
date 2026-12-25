@@ -42,7 +42,7 @@ type presendBorrow struct{ field, why string }
 
 // ArchiveRoot is compactionArchiveRoot() under home.
 func ArchiveRoot(home string) string {
-	return filepath.Join(home, ".config", "duruo", "compaction-archive")
+	return filepath.Join(home, ".config", "astra-app", "compaction-archive")
 }
 
 // orNumber is `v || d` for a settings number.

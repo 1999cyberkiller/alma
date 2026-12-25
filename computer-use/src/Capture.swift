@@ -550,7 +550,7 @@ private final class LiveDisplayStream: NSObject, SCStreamOutput, SCStreamDelegat
     }
 
     private let lock = NSLock()
-    private let sampleQueue = DispatchQueue(label: "app.duruo.desktop.cu.livedisplay", qos: .userInitiated)
+    private let sampleQueue = DispatchQueue(label: "me.cyberkiller1999.astra.desk.cu.livedisplay", qos: .userInitiated)
     private var activeKey: Key?
     private var stream: SCStream?
     /// The stream being started (its first frames come before it is

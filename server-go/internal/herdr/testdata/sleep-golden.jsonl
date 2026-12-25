@@ -75,8 +75,8 @@
 {"name":"background work: a loop of parents","out":{"r":[{"pid":2,"ppid":1,"age":540,"command":"b"},{"pid":3,"ppid":2,"age":60,"command":"c"}]}}
 {"name":"background work: helpers by name","out":{"r":[{"pid":6,"ppid":1,"age":60,"command":"LSPx"},{"pid":8,"ppid":1,"age":60,"command":"ſtatusline"},{"pid":9,"ppid":1,"age":60,"command":"xmcp"}]}}
 {"name":"background work: duplicate pids, the last wins","out":{"r":[{"pid":2,"ppid":1,"age":900,"command":"child"}]}}
-{"name":"the shared folder","out":{"r":"/home/u/.local/state/duruo/herdr"}}
-{"name":"the shared folder of an empty home","out":{"r":".local/state/duruo/herdr"}}
+{"name":"the shared folder","out":{"r":"/home/u/.local/state/astra-app/herdr"}}
+{"name":"the shared folder of an empty home","out":{"r":".local/state/astra-app/herdr"}}
 {"name":"the first server sweeps","out":{"r":true,"calls":[],"files":{"state/sweep.json":"{\"pid\":10,\"primary\":false,\"at\":5000}"}}}
 {"name":"another may not while the first lives","out":{"r":false,"calls":[10],"files":{"state/sweep.json":"{\"pid\": 10, \"primary\": false, \"at\": 4000}"}}}
 {"name":"the holder sweeps again","out":{"r":true,"calls":[],"files":{"state/sweep.json":"{\"pid\":11,\"primary\":false,\"at\":5000}"}}}

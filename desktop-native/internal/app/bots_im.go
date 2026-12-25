@@ -152,7 +152,7 @@ func botIMVisible(m *api.Message) bool {
 }
 
 // botIMHerdrChats is the herdr chats a bot's reply carries cards for: the
-// ones its tool calls opened, continued or showed (`duruo herdr new|send|card`
+// ones its tool calls opened, continued or showed (`astra-app herdr new|send|card`
 // print the card line), and the one a report is about. The stream draws no
 // tool rows, so these cards are the only way to them; a reply whose tool
 // call opened a chat and said nothing else still shows, as its cards.

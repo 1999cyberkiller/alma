@@ -26,7 +26,7 @@ func z1Sandbox(t *testing.T, sameDir bool) (old, native, data string) {
 	}
 	data = filepath.Join(root, "data")
 	t.Setenv("ALMA_DATA_DIR", data)
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(root, "duruo-native", "ui-prefs.json"))
+	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(root, "astra-app-native", "ui-prefs.json"))
 	t.Setenv("ALMA_NO_ELECTRON_IMPORT", "")
 	sOld, sNative, sMarker, sLocal := z1ElectronUserData, z1NativeUserData, z1MarkerPath, cvLocalPath
 	t.Cleanup(func() {
@@ -35,7 +35,7 @@ func z1Sandbox(t *testing.T, sameDir bool) (old, native, data string) {
 	})
 	z1ElectronUserData = func() string { return old }
 	z1NativeUserData = func() string { return native }
-	z1MarkerPath = func() string { return filepath.Join(root, "duruo-native", "electron-imported") }
+	z1MarkerPath = func() string { return filepath.Join(root, "astra-app-native", "electron-imported") }
 	cvLocalPath = func() string { return filepath.Join(data, "native-local-storage.json") }
 	artPrefsData, cvLocal.loaded, pmLocal.loaded = nil, false, false
 	return old, native, data

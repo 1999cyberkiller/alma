@@ -575,7 +575,7 @@ func (a *App) artOpenPending(s *artState) {
 	a.w5ArtAfterReveal(s, raw) // w5_resources.go: an end card's preview folds the explorer
 	if st.view.path == p && !st.view.missing && !st.editing {
 		// A link opens what the file holds now. The open one was kept: a
-		// file outside the workspace (~/.config/duruo/MEMORY.md) has no
+		// file outside the workspace (~/.config/astra-app/MEMORY.md) has no
 		// watcher, and after the AI changed it and took the change back
 		// its link still showed the version first read (Discord: 南京最清纯).
 		st.selected = p

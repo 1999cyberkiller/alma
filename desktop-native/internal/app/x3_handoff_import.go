@@ -24,13 +24,13 @@ const (
 
 // x3ElectronUserData is Electron's app.getPath('userData'): appData
 // joined with the app's name, "alma" (package.json; the keychain's
-// "duruo Safe Storage" is named after it too).
+// "astra-app Safe Storage" is named after it too).
 func x3ElectronUserData() string {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "duruo")
+	return filepath.Join(dir, "astra-app")
 }
 
 // x3HandoffImport runs the import for the app's store (handoff_pairing.go

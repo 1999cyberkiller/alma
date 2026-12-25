@@ -343,7 +343,7 @@ func (s *Service) Get(idOrName string) (*jsonx.Object, error) {
 	return o, nil
 }
 
-// CardWithBoard is a card with its board: what `duruo board card` shows.
+// CardWithBoard is a card with its board: what `astra-app board card` shows.
 func (s *Service) CardWithBoard(id string) (*jsonx.Object, error) {
 	s.lock()
 	defer s.unlock()
@@ -407,10 +407,10 @@ func (s *Service) findBoard(idOrName string) (*Board, error) {
 	}
 	for _, c := range s.cards {
 		if c.ID == q && s.shown(c) {
-			return nil, &Error{404, "not_found", q + " is a card, not a board; run `duruo board card " + q + "`"}
+			return nil, &Error{404, "not_found", q + " is a card, not a board; run `astra-app board card " + q + "`"}
 		}
 	}
-	return nil, &Error{404, "not_found", `no board "` + q + "\"; run `duruo board`"}
+	return nil, &Error{404, "not_found", `no board "` + q + "\"; run `astra-app board`"}
 }
 
 func (s *Service) findCard(id string) (*Card, error) {
@@ -420,7 +420,7 @@ func (s *Service) findCard(id string) (*Card, error) {
 			return c, nil
 		}
 	}
-	return nil, &Error{404, "not_found", "no card " + id + "; run `duruo board show <board>`"}
+	return nil, &Error{404, "not_found", "no card " + id + "; run `astra-app board show <board>`"}
 }
 
 func (s *Service) boardOf(c *Card) *Board {
@@ -1170,7 +1170,7 @@ func (s *Service) followTask(c *Card, task string) string {
 	if b := s.boardOf(c); b != nil {
 		name = b.Name
 	}
-	return task + "\n\n(Card " + c.ID + " on the board “" + name + "”. It moves to Review by itself when the chat stops; when the work is done the way the user counts it, `duruo board move " + c.ID + " done`.)"
+	return task + "\n\n(Card " + c.ID + " on the board “" + name + "”. It moves to Review by itself when the chat stops; when the work is done the way the user counts it, `astra-app board move " + c.ID + " done`.)"
 }
 
 // fail is startCard's fail: the card keeps the error and leaves doing.

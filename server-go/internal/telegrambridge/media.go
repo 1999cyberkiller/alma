@@ -288,7 +288,7 @@ func (b *Bot) replyPhoto(ctx context.Context, token, home, id string, has bool) 
 	if !has {
 		return "", nil
 	}
-	replyDir := filepath.Join(home, ".config", "duruo", "chats", "media")
+	replyDir := filepath.Join(home, ".config", "astra-app", "chats", "media")
 	_ = os.MkdirAll(replyDir, 0o755)
 	p, err := b.grab(ctx, token, id, func(u string) string {
 		return filepath.Join(replyDir, "alma-telegram-reply-photo-"+msNow()+photoExt(u))
@@ -402,7 +402,7 @@ func (b *Bot) mediaJob(body *jsonx.Object) error {
 	if isGroup {
 		kind = "groups"
 	}
-	mediaDir := filepath.Join(home, ".config", "duruo", kind, "media")
+	mediaDir := filepath.Join(home, ".config", "astra-app", kind, "media")
 	_ = os.MkdirAll(mediaDir, 0o755)
 	ctx, cancel := context.WithTimeout(b.ctx, 5*time.Minute)
 	defer cancel()

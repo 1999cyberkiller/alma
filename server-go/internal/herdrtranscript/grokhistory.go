@@ -473,7 +473,7 @@ func GrokSessionTitle(id, sessions string) string {
 }
 
 // GrokCopiesDir is grokCopiesDir: where the copies are written.
-func GrokCopiesDir() string { return filepath.Join(nodeTmpdir(), "duruo-grok-history") }
+func GrokCopiesDir() string { return filepath.Join(nodeTmpdir(), "astra-app-grok-history") }
 
 // jsMapCache is a Map the TypeScript trims to 64 entries by deleting its
 // first key: setting a key it has keeps the key's place.

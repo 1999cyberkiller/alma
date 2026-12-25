@@ -16,7 +16,7 @@ describe("taskManager's startup cleanup", () => {
 
     it("skips Go's live runs (ALMA_GO_LIVE_TASKS)", async () => {
         home = mkdtempSync(join(tmpdir(), 'alma-golive-'));
-        const dir = join(home, '.config', 'duruo', 'tasks');
+        const dir = join(home, '.config', 'astra-app', 'tasks');
         mkdirSync(dir, { recursive: true });
         const at = new Date().toISOString();
         writeFileSync(

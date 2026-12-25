@@ -1,9 +1,9 @@
-# Duruo（杜若）
+# Astra
 
-Duruo is a fork of [yetone/alma](https://github.com/yetone/alma) (MIT, © yetone)
+Astra is a fork of [yetone/alma](https://github.com/yetone/alma) (MIT, © yetone)
 that installs beside Alma, with its own data, port, command and updates.
 `CLAUDE.md` says what differs and how upstream's changes are taken in. It is
-not made or supported by Alma's authors; please report Duruo's bugs here, not
+not made or supported by Alma's authors; please report Astra's bugs here, not
 to them.
 
 What follows is upstream's README.

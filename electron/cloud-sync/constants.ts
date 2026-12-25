@@ -1,7 +1,7 @@
 import path from 'node:path';
 import os from 'node:os';
 
-export const CLOUD_SYNC_DIR_NAME = 'AlmaSync';
+export const CLOUD_SYNC_DIR_NAME = 'AstraSync';
 export const CLOUD_SYNC_EVENTS_FILE = 'events.ndjson';
 export const CLOUD_SYNC_SNAPSHOT_FILE = 'snapshot.json';
 

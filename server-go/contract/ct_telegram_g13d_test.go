@@ -27,7 +27,7 @@ func TestCtTelegramG13d(t *testing.T) {
 	llm := ctLLM(t)
 	c0 := newClient(t)
 	home := ctSandboxHome(t, c0)
-	chats := filepath.Join(home, ".config", "duruo", "chats")
+	chats := filepath.Join(home, ".config", "astra-app", "chats")
 	clearLogs := func() {
 		names, _ := filepath.Glob(filepath.Join(chats, "7373_*.log"))
 		for _, n := range names {

@@ -7,7 +7,7 @@ vi.mock('../database-sqlite', () => ({ databaseService: { getSettings: () => nul
 
 const { HeartbeatService } = await import('./heartbeatService');
 
-// The self-reflection skill writes diaries into ~/.config/duruo/memory/<date>.md,
+// The self-reflection skill writes diaries into ~/.config/astra-app/memory/<date>.md,
 // next to the day's notes, and records each reflected date in .reflection-dates.
 describe('heartbeat diary reflection checks', () => {
     let home: string;
@@ -20,7 +20,7 @@ describe('heartbeat diary reflection checks', () => {
         mayHintReflection(key: string): boolean;
         recordReflectionHint(key: string): void;
     };
-    const dir = () => path.join(home, '.config', 'duruo');
+    const dir = () => path.join(home, '.config', 'astra-app');
     const write = (rel: string, body = 'x') => {
         const p = path.join(dir(), rel);
         fs.mkdirSync(path.dirname(p), { recursive: true });

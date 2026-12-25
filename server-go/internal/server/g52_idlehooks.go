@@ -1,6 +1,6 @@
 package server
 
-// File-based hooks (~/.config/duruo/hooks.json) on the Go Node-idle path:
+// File-based hooks (~/.config/astra-app/hooks.json) on the Go Node-idle path:
 //
 //   - thread.created and thread.deleted: while Node is idle, Go's local hub
 //     absorbs thread_created and thread_deleted broadcasts without Node ever
@@ -50,14 +50,14 @@ var (
 	}
 )
 
-// hooksJSONPath returns the Node child's ~/.config/duruo/hooks.json path, or ""
+// hooksJSONPath returns the Node child's ~/.config/astra-app/hooks.json path, or ""
 // when the child's home is unset.
 func (s *Server) hooksJSONPath() string {
 	home := s.nodeHome()
 	if home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".config", "duruo", "hooks.json")
+	return filepath.Join(home, ".config", "astra-app", "hooks.json")
 }
 
 // hooksHasAny reports whether hooks.json may register a rule for any of names,

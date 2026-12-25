@@ -98,7 +98,7 @@ func (s *Service) createSession(w http.ResponseWriter, r *http.Request, raw []by
 		var home string
 		home, err = os.UserHomeDir()
 		if err == nil {
-			root = filepath.Join(home, "Documents", "Alma")
+			root = filepath.Join(home, "Documents", "Astra")
 		}
 	}
 	if err != nil {

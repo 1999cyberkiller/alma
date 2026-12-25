@@ -32,16 +32,16 @@ describe('send skill', () => {
         fs.mkdirSync(path.join(h, '.claude'));
         fs.mkdirSync(path.join(h, '.agents'));
         const dirs = agentSkillDirs(h, {});
-        const agents = path.join(h, '.agents', 'skills', 'duruo-swarm', 'SKILL.md');
+        const agents = path.join(h, '.agents', 'skills', 'astra-app-swarm', 'SKILL.md');
         fs.mkdirSync(path.dirname(agents), { recursive: true });
         fs.writeFileSync(agents, `old\n${MARKER}\n`);
         const text = `swarm\n${MARKER}\n`;
-        expect(installManagedSkill('duruo-swarm', text, dirs)).toEqual([path.join(h, '.claude', 'skills', 'duruo-swarm', 'SKILL.md')]);
+        expect(installManagedSkill('astra-app-swarm', text, dirs)).toEqual([path.join(h, '.claude', 'skills', 'astra-app-swarm', 'SKILL.md')]);
         expect(fs.existsSync(path.dirname(agents))).toBe(false);
         // The user's own copy there stays; the other skills still go there.
         fs.mkdirSync(path.dirname(agents), { recursive: true });
         fs.writeFileSync(agents, 'my swarm\n');
-        installManagedSkill('duruo-swarm', text, dirs);
+        installManagedSkill('astra-app-swarm', text, dirs);
         expect(fs.readFileSync(agents, 'utf8')).toBe('my swarm\n');
         expect(installSendSkill(dirs)).toContain(path.join(h, '.agents', 'skills', SEND_SKILL_NAME, 'SKILL.md'));
     });
@@ -51,7 +51,7 @@ describe('send skill', () => {
         const h = home();
         for (const d of ['.claude', '.agents', path.join('.pi', 'agent')]) fs.mkdirSync(path.join(h, d), { recursive: true });
         const agentsSkills = path.join(h, '.agents', 'skills');
-        return { h, agentsSkills, agentsSwarm: path.join(agentsSkills, 'duruo-swarm', 'SKILL.md'), claude: path.join(h, '.claude', 'skills', 'duruo-swarm', 'SKILL.md') };
+        return { h, agentsSkills, agentsSwarm: path.join(agentsSkills, 'astra-app-swarm', 'SKILL.md'), claude: path.join(h, '.claude', 'skills', 'astra-app-swarm', 'SKILL.md') };
     };
     const text = `swarm\n${MARKER}\n`;
 
@@ -61,7 +61,7 @@ describe('send skill', () => {
         fs.writeFileSync(agentsSwarm, `old\n${MARKER}\n`);
         fs.symlinkSync(agentsSkills, path.join(h, '.pi', 'agent', 'skills'));
         const dirs = agentSkillDirs(h, {});
-        expect(installManagedSkill('duruo-swarm', text, dirs)).toEqual([claude]);
+        expect(installManagedSkill('astra-app-swarm', text, dirs)).toEqual([claude]);
         expect(fs.existsSync(agentsSwarm)).toBe(false);
         // The other skills still reach pi through it.
         installSendSkill(dirs);
@@ -80,9 +80,9 @@ describe('send skill', () => {
                 fs.symlinkSync(agentsSkills, claudeSkills);
             }
             const dirs = agentSkillDirs(h, {});
-            expect(installManagedSkill('duruo-swarm', text, dirs)).toEqual([path.join(h, '.pi', 'agent', 'skills', 'duruo-swarm', 'SKILL.md')]);
+            expect(installManagedSkill('astra-app-swarm', text, dirs)).toEqual([path.join(h, '.pi', 'agent', 'skills', 'astra-app-swarm', 'SKILL.md')]);
             expect(fs.existsSync(agentsSwarm)).toBe(false);
-            expect(installManagedSkill('duruo-swarm', text, dirs)).toEqual([]);
+            expect(installManagedSkill('astra-app-swarm', text, dirs)).toEqual([]);
         }
     });
 
@@ -94,10 +94,10 @@ describe('send skill', () => {
         fs.symlinkSync(path.dirname(agentsSwarm), path.dirname(claude));
         // pi's is a link to where that copy was: nothing there now, it gets one too.
         fs.mkdirSync(path.join(h, '.pi', 'agent', 'skills'));
-        const pi = path.join(h, '.pi', 'agent', 'skills', 'duruo-swarm', 'SKILL.md');
+        const pi = path.join(h, '.pi', 'agent', 'skills', 'astra-app-swarm', 'SKILL.md');
         fs.symlinkSync(path.dirname(agentsSwarm), path.dirname(pi));
         const dirs = agentSkillDirs(h, {});
-        expect(installManagedSkill('duruo-swarm', text, dirs)).toEqual([claude, pi]);
+        expect(installManagedSkill('astra-app-swarm', text, dirs)).toEqual([claude, pi]);
         expect(fs.existsSync(agentsSwarm)).toBe(false);
         for (const f of [claude, pi]) {
             expect(fs.lstatSync(path.dirname(f)).isSymbolicLink()).toBe(false);
@@ -111,7 +111,7 @@ describe('send skill', () => {
         fs.writeFileSync(agentsSwarm, 'my swarm\n');
         fs.mkdirSync(path.join(h, '.claude', 'skills'));
         fs.symlinkSync(path.dirname(agentsSwarm), path.dirname(claude));
-        installManagedSkill('duruo-swarm', text, agentSkillDirs(h, {}));
+        installManagedSkill('astra-app-swarm', text, agentSkillDirs(h, {}));
         expect(fs.readFileSync(agentsSwarm, 'utf8')).toBe('my swarm\n');
         expect(fs.lstatSync(path.dirname(claude)).isSymbolicLink()).toBe(true);
     });
@@ -119,11 +119,11 @@ describe('send skill', () => {
     it("takes away only the link when ~/.agents/skills' swarm is a link to Claude Code's", () => {
         const { h, agentsSkills, claude } = linked();
         const dirs = agentSkillDirs(h, {});
-        expect(installManagedSkill('duruo-swarm', text, dirs)).toContain(claude);
+        expect(installManagedSkill('astra-app-swarm', text, dirs)).toContain(claude);
         fs.mkdirSync(agentsSkills);
-        fs.symlinkSync(path.dirname(claude), path.join(agentsSkills, 'duruo-swarm'));
-        installManagedSkill('duruo-swarm', text, dirs);
-        expect(fs.existsSync(path.join(agentsSkills, 'duruo-swarm'))).toBe(false);
+        fs.symlinkSync(path.dirname(claude), path.join(agentsSkills, 'astra-app-swarm'));
+        installManagedSkill('astra-app-swarm', text, dirs);
+        expect(fs.existsSync(path.join(agentsSkills, 'astra-app-swarm'))).toBe(false);
         expect(fs.readFileSync(claude, 'utf8')).toBe(text);
     });
 
@@ -139,7 +139,7 @@ describe('send skill', () => {
         fs.writeFileSync(file, SEND_SKILL.replace('optional caption', 'old'));
         expect(installSendSkill(dirs)).toEqual([file]);
 
-        fs.writeFileSync(file, '---\nname: duruo-send-file\n---\nmine');
+        fs.writeFileSync(file, '---\nname: astra-app-send-file\n---\nmine');
         expect(installSendSkill(dirs)).toEqual([]);
         expect(fs.readFileSync(file, 'utf8')).toContain('mine');
     });
@@ -155,8 +155,8 @@ describe('send skill', () => {
     it('turns skills off one by one (Discord: royce)', () => {
         expect(agentSkillsOff({})).toEqual([]);
         expect(agentSkillsOff(undefined)).toEqual([]);
-        expect(agentSkillsOff({ general: { agentSkillsOff: 'duruo-swarm' } })).toEqual([]);
-        expect(agentSkillsOff({ general: { agentSkillsOff: ['duruo-computer-use', 'nope', 3, 'duruo-legion'] } })).toEqual(['duruo-legion', 'duruo-computer-use']);
+        expect(agentSkillsOff({ general: { agentSkillsOff: 'astra-app-swarm' } })).toEqual([]);
+        expect(agentSkillsOff({ general: { agentSkillsOff: ['astra-app-computer-use', 'nope', 3, 'astra-app-legion'] } })).toEqual(['astra-app-legion', 'astra-app-computer-use']);
     });
 
     it('Use Herdr is on unless Settings → General turned it off (Discord: OverStep)', () => {
@@ -186,7 +186,7 @@ describe('send skill', () => {
         fs.mkdirSync(path.join(h, '.codex'));
         const dirs = agentSkillDirs(h, {});
         const [claude, codex] = installSendSkill(dirs);
-        fs.writeFileSync(codex, '---\nname: duruo-send-file\n---\nmine');
+        fs.writeFileSync(codex, '---\nname: astra-app-send-file\n---\nmine');
         fs.writeFileSync(path.join(path.dirname(claude), 'notes.txt'), 'kept');
 
         expect(removeManagedSkill(SEND_SKILL_NAME, dirs)).toEqual([claude]);

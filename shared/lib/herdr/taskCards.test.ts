@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { herdrChatsInMessage, parseHerdrChats } from './taskCards';
 
 describe('herdr chat cards', () => {
-    it('reads the line duruo herdr prints', () => {
+    it('reads the line astra-app herdr prints', () => {
         expect(parseHerdrChats('✅ Herdr chat started: w2:p31 [claude] in "alma"\nFolder: ~/alma')).toEqual([
             { paneId: 'w2:p31', agent: 'claude', workspace: 'alma', reused: false },
         ]);
@@ -25,7 +25,7 @@ describe('herdr chat cards', () => {
         };
         expect(herdrChatsInMessage(message as never).map(c => c.paneId)).toEqual(['w2:p31', 'w1:p2']);
     });
-    // `duruo herdr new` prints the line first and last; a caller's pipe or a
+    // `astra-app herdr new` prints the line first and last; a caller's pipe or a
     // truncated tool result may keep only one end of the output.
     const full = [
         '✅ Herdr chat started: w2:p22 [claude] in "alma"',
@@ -52,7 +52,7 @@ describe('herdr chat cards', () => {
         expect(parseHerdrChats('$ \u001b[32m✅ Herdr chat started:\u001b[0m \u001b[1mw2:p22\u001b[22m [claude] in "alma"\u001b[0m')).toEqual([card]);
     });
 
-    // `duruo herdr card --pane P`: the card of a chat that is busy (send refuses
+    // `astra-app herdr card --pane P`: the card of a chat that is busy (send refuses
     // it), so the user can still tap through to it. No verb; the tab after it.
     it('reads the card-only line of a chat that may be busy', () => {
         const shown = { paneId: 'w2:p7J', agent: 'claude', workspace: 'alma', reused: true, shown: true };

@@ -4,14 +4,14 @@
 // process to plain `pi`, hiding `--session` / `-c`), and writes a reply into
 // its session file only once the whole message is done (thinking, text and
 // tool calls together). The Alma-managed pi extension below solves both:
-//   1. Session identity: writes `~/.cache/duruo/pi-sessions/<pid>.json` (atomic
+//   1. Session identity: writes `~/.cache/astra-app/pi-sessions/<pid>.json` (atomic
 //      rename, removed on session_shutdown) and, when `HC_TERMINAL_ID` and
 //      `HC_TERMINAL_SOCKET` are set, labels the herdr-core terminal with
 //      `alma.session=pi:id:<id>` and `alma.session.by=pi-ext:<pid>`. Matching
 //      by foreground pid guarantees multiple pis in one folder, woken chats,
 //      `/new`, `/resume`, `/fork`, and nested pis never drop or swap sessions.
 //   2. Live streaming: on each `message_update` (at most every EVERY_MS) puts
-//      the partial assistant message in `~/.cache/duruo/pi-live/<session id>.json`,
+//      the partial assistant message in `~/.cache/astra-app/pi-live/<session id>.json`,
 //      flushes the final snapshot on assistant `message_end` (which pi emits
 //      before appending to the `.jsonl` file), and removes it on
 //      `tool_execution_start`, `turn_end`, `agent_end`, or `session_shutdown`.
@@ -22,9 +22,9 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-export const PI_LIVE_EXTENSION_NAME = 'alma-live.ts';
+export const PI_LIVE_EXTENSION_NAME = 'astra-app-live.ts';
 export const PI_LIVE_MARKER = '// alma-managed-extension: Alma keeps this file up to date. Copy it under another name to keep your changes.';
-/** Prefix on `alma.session.by` written by `alma-live.ts` (`pi-ext:<pid>`). */
+/** Prefix on `alma.session.by` written by `astra-app-live.ts` (`pi-ext:<pid>`). */
 export const PI_EXT_LABEL_PREFIX = 'pi-ext:';
 
 const VALID_ID = /^[A-Za-z0-9._-]+$/;
@@ -33,12 +33,12 @@ const PRUNE_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** Where the extension leaves the message being written, one file per session. */
 export function piLiveDir(home = os.homedir()): string {
-    return path.join(home, '.cache', 'duruo', 'pi-live');
+    return path.join(home, '.cache', 'astra-app', 'pi-live');
 }
 
 /** Where the extension writes each live pi TUI process's current session, one file per pid. */
 export function piSessionsDir(home = os.homedir()): string {
-    return path.join(home, '.cache', 'duruo', 'pi-sessions');
+    return path.join(home, '.cache', 'astra-app', 'pi-sessions');
 }
 
 /** `alma.session.by` value for a pi session reported directly by process `pid`. */
@@ -68,9 +68,9 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 
-const DIR = path.join(os.homedir(), ".cache", "duruo", "pi-live");
-const SESS_DIR = path.join(os.homedir(), ".cache", "duruo", "pi-sessions");
-const PERM_DIR = path.join(os.homedir(), ".cache", "duruo", "pi-permissions");
+const DIR = path.join(os.homedir(), ".cache", "astra-app", "pi-live");
+const SESS_DIR = path.join(os.homedir(), ".cache", "astra-app", "pi-sessions");
+const PERM_DIR = path.join(os.homedir(), ".cache", "astra-app", "pi-permissions");
 const EVERY_MS = 120;
 const PIPE_RE = /^[\\\\/]{2}[.?][\\\\/]pipe[\\\\/]/i;
 const ID_RE = /^[A-Za-z0-9._-]+$/;
@@ -463,7 +463,7 @@ export function parsePiPidSession(raw: string, expectedPid: number, fallbackAt =
 }
 
 /**
- * Reads the session reported by pi process `pid` (`~/.cache/duruo/pi-sessions/<pid>.json`).
+ * Reads the session reported by pi process `pid` (`~/.cache/astra-app/pi-sessions/<pid>.json`).
  * Rejects entries from another terminal (nested/moved) or written before `startedAt`
  * (recycled OS pid).
  */

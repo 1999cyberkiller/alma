@@ -24,7 +24,7 @@ import (
 // reads that file to update the install through the package manager.
 
 // x4Entry is one entry of a package's data: a directory, a file or a
-// symlink, its name relative to the root ("opt/duruo/duruo").
+// symlink, its name relative to the root ("opt/astra-app/astra-app").
 type x4Entry struct {
 	name string
 	mode int64 // permission bits
@@ -183,9 +183,9 @@ func x4HasEntry(entries []x4Entry, name string) bool {
 	return false
 }
 
-// x4DesktopMimeTypes are the MIME types Duruo's Linux .desktop entry declares
-// so file managers offer "Open with Duruo" for folders and files alongside
-// duruo:// deep links.
+// x4DesktopMimeTypes are the MIME types Astra's Linux .desktop entry declares
+// so file managers offer "Open with Astra" for folders and files alongside
+// astra-app:// deep links.
 var x4DesktopMimeTypes = []string{
 	"inode/directory",
 	"text/plain",
@@ -194,7 +194,7 @@ var x4DesktopMimeTypes = []string{
 
 // x4PatchDesktopEntry updates a FreeDesktop .desktop file so Exec passes %U
 // (if no file/URL placeholder is already present) and MimeType includes
-// inode/directory, text/plain, and x-scheme-handler/duruo.
+// inode/directory, text/plain, and x-scheme-handler/astra-app.
 func x4PatchDesktopEntry(raw string) string {
 	lines := strings.Split(strings.ReplaceAll(raw, "\r\n", "\n"), "\n")
 	hasTrailingNewline := len(lines) > 0 && lines[len(lines)-1] == ""
