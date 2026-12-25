@@ -56,7 +56,7 @@ final class DuoOpenTabsUITests: XCTestCase {
         sleep(2)
         shot("duo-open-wide-herdr")
         XCTAssertNil(hittable(app, "Chats"), "herdr's list has a Chats button beside the Alma tab")
-        app.sideTab("Alma").tap()
+        app.sideTab("Astra").tap()
         sleep(2)
         XCTAssertTrue(tabShown(app, "herdr"), "the tabs went away")
     }

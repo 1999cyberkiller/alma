@@ -514,7 +514,7 @@ struct ThreadsView: View {
     private var sidebarLike: Bool { !usesSplit }
 
     /// The computer whose chats these are.
-    private var deviceTitle: String { app.switcherTitle ?? app.pairing?.title ?? "Alma" }
+    private var deviceTitle: String { app.switcherTitle ?? app.pairing?.title ?? "Astra" }
 
     /// Goes to a side: on a phone, its tab (SideTabs); on a Duo, an iPad,
     /// the agents' list in the list's place, or the chats back.
@@ -1676,7 +1676,7 @@ struct ThreadsView: View {
         // Over Alma's home the list has a back button: the title stands
         // beside it and the gear so a swipe back from a chat brings them
         // in as one (see RouteTitle.leading).
-        .routeTitle(sidebarLike ? deviceTitle : app.switcherTitle ?? (personalHomeShown ? String(localized: "Chats") : "Alma"), menuShown: true, inHeading: split,
+        .routeTitle(sidebarLike ? deviceTitle : app.switcherTitle ?? (personalHomeShown ? String(localized: "Chats") : "Astra"), menuShown: true, inHeading: split,
                     leading: personalHomeShown && !split) {
             MacSwitcherItems { addingMac = true }
         }
@@ -4147,7 +4147,7 @@ struct PersonalEntryRow: View {
             MascotBadge(model: model, size: 40, keepsPage: true)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            Text("Alma")
+            Text("Astra")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)

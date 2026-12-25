@@ -23,7 +23,7 @@ enum QuickChatWidgetChoice: String, AppEnum, Sendable {
             image: .init(systemName: "square.and.pencil")
         ),
         .personalChat: DisplayRepresentation(
-            title: "Alma",
+            title: "Astra",
             subtitle: "Open Alma's main chat",
             image: .init(systemName: "bubble.left.and.bubble.right")
         ),
@@ -68,7 +68,7 @@ enum QuickChatWidgetChoice: String, AppEnum, Sendable {
     var titleKey: LocalizedStringKey {
         switch self {
         case .newChat: "New Chat"
-        case .personalChat: "Alma"
+        case .personalChat: "Astra"
         case .voiceChat: "Voice Chat"
         case .agents: "Agents"
         }
@@ -95,7 +95,7 @@ enum QuickChatWidgetChoice: String, AppEnum, Sendable {
     var inlineKey: LocalizedStringKey {
         switch self {
         case .newChat: "Alma · New Chat"
-        case .personalChat: "Alma"
+        case .personalChat: "Astra"
         case .voiceChat: "Alma · Voice"
         case .agents: "Alma · Agents"
         }
@@ -227,7 +227,7 @@ private struct QuickChatWidgetView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 brandMark
-                Text("Alma")
+                Text("Astra")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(ink)
                     .lineLimit(1)
@@ -285,7 +285,7 @@ private struct QuickChatWidgetView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 brandMark
-                Text("Alma")
+                Text("Astra")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(ink)
                     .lineLimit(1)
@@ -328,7 +328,7 @@ private struct QuickChatWidgetView: View {
             Spacer(minLength: 8)
 
             HStack(spacing: 8) {
-                quickPill(title: "Alma", symbol: "bubble.left.and.bubble.right", destination: AlmaWidgetAction.personalChat.url)
+                quickPill(title: "Astra", symbol: "bubble.left.and.bubble.right", destination: AlmaWidgetAction.personalChat.url)
                 quickPill(title: "Voice", symbol: "waveform", destination: AlmaWidgetAction.voiceChat.url)
                 quickPill(title: "Agents", symbol: "terminal", destination: AlmaWidgetAction.agents.url)
             }
@@ -380,7 +380,7 @@ private struct QuickChatWidgetView: View {
                 Image(systemName: entry.choice.symbol)
                     .font(.caption2.weight(.semibold))
                     .widgetAccentable()
-                Text("Alma")
+                Text("Astra")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

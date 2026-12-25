@@ -52,7 +52,7 @@ struct SideTabs<Alma: View, Herdr: View>: View {
         })) {
             if alma {
                 almaPage
-                    .tabItem { Label { Text(verbatim: "Alma") } icon: { Image(systemName: "bubble.left.and.bubble.right") } }
+                    .tabItem { Label { Text(verbatim: "Astra") } icon: { Image(systemName: "bubble.left.and.bubble.right") } }
                     .tag(SidebarSide.alma)
             }
             if herdr {

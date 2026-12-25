@@ -18,6 +18,8 @@ the owner's website, astra-site.
   `node scripts/astra/identity.mjs`, and `--check` before a pull request.
   A new place that touches the user's computer under Alma's name gets a rule
   there, not a hand edit.
+- The iPhone app's texts have a script of their own for the same reason:
+  `node ios-native/scripts/astra-words.mjs`, with `--check` too.
 - Taking upstream's changes: `git fetch https://github.com/yetone/alma main`,
   merge `FETCH_HEAD` on a branch, run the script, build, run the tests.
   On a conflict in a line the script owns, take upstream's side and rerun it.

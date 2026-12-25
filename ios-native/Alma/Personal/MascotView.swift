@@ -183,7 +183,7 @@ final class MascotStage: UIView {
         web.scrollView.bounces = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.isAccessibilityElement = true
-        web.accessibilityLabel = "Alma"
+        web.accessibilityLabel = "Astra"
         web.navigationDelegate = self
         if let url = URL(string: "\(MascotFiles.scheme)://alma/index.html?embed&bust\(still ? "&still" : "")") {
             web.load(URLRequest(url: url))
@@ -419,7 +419,7 @@ struct MascotBadge: View {
         case .think: return String(localized: "Thinking…")
         case .busy: return String(localized: "Working…")
         case .nervous where awaitingApproval: return String(localized: "Needs your OK")
-        default: return "Alma"
+        default: return "Astra"
         }
     }
 

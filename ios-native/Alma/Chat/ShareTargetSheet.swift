@@ -39,7 +39,7 @@ struct ShareTargetSheet: View {
                     if query.isEmpty {
                         row(String(localized: "New chat"), icon: "square.and.pencil") { pick(nil) }
                         if let personalId {
-                            row("Alma", icon: "sparkle") { pick(personalId) }
+                            row("Astra", icon: "sparkle") { pick(personalId) }
                         }
                     }
                     ForEach(chats) { t in

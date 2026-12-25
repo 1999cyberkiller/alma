@@ -83,7 +83,7 @@ final class ComposerStaysPutUITests: XCTestCase {
         field.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         let input = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
-        input.empty(keeping: ["Message Alma", "Hold to talk"])
+        input.empty(keeping: ["Message Astra", "Hold to talk"])
         check(app, "chat", input: input, buttons: [("+", attach), ("send", send)], drafts: [
             ("one-line", "Run the unit tests"),
             ("past-one-line", "Run the unit tests again, then archive"),

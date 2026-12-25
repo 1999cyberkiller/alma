@@ -9,22 +9,22 @@
 
 /* Quick Chat Home Screen & Lock Screen widget (QuickChatWidget.swift). */
 "Quick Chat" = "快捷对话";
-"Jump straight into a new chat, Alma, voice input, or Agents." = "一键开启新对话、打开 Alma 主对话、语音输入或查看 Agent。";
+"Jump straight into a new chat, Alma, voice input, or Agents." = "一键开启新对话、打开 Astra 主对话、语音输入或查看 Agent。";
 "Choose what tapping the small or lock screen widget opens." = "选择点击小号或锁屏小组件时打开的功能。";
 "Action" = "操作";
 "New Chat" = "新对话";
 "Voice Chat" = "语音对话";
 "Voice" = "语音";
 "Start a fresh conversation" = "快速开启一段新对话";
-"Open Alma's main chat" = "直达 Alma 主对话";
-"Open Alma ready to listen" = "打开 Alma 直接语音输入";
+"Open Alma's main chat" = "直达 Astra 主对话";
+"Open Alma ready to listen" = "打开 Astra 直接语音输入";
 "Tap and speak right away" = "点开即可直接说话";
 "Check running agents" = "查看正在运行的 Agent";
 "Ask Alma…" = "问点什么…";
-"Ask Alma anything…" = "随时向 Alma 提问…";
-"Message Alma…" = "给 Alma 发消息…";
+"Ask Alma anything…" = "随时向 Astra 提问…";
+"Message Alma…" = "给 Astra 发消息…";
 "Speak now…" = "点击直接说话…";
 "View agents" = "查看 Agent";
-"Alma · New Chat" = "Alma · 新对话";
-"Alma · Voice" = "Alma · 语音";
-"Alma · Agents" = "Alma · Agent";
+"Alma · New Chat" = "Astra · 新对话";
+"Alma · Voice" = "Astra · 语音";
+"Alma · Agents" = "Astra · Agent";

@@ -296,7 +296,7 @@ struct SettingsView: View {
                             get: { shownNow == .alma && launchPage == .herdr ? .home : launchPage },
                             set: { launchPage = $0 }
                         )) {
-                            Text("Alma").tag(LaunchPage.home)
+                            Text("Astra").tag(LaunchPage.home)
                             Text("Chats").tag(LaunchPage.chats)
                             if shownNow == .both { Text("herdr").tag(LaunchPage.herdr) }
                         }
@@ -602,7 +602,7 @@ private struct TerminalSchemePicker: View {
             Section {
                 row(.mac, title: String(localized: "Same as Computer"), subtitle: macSubtitle,
                     preview: TerminalScheme.base46(named: dark ? TerminalScheme.macDarkTheme : TerminalScheme.macLightTheme) ?? .alma(dark: dark))
-                row(.alma, title: "Alma", subtitle: String(localized: "Follows this device's appearance"), preview: .alma(dark: dark))
+                row(.alma, title: "Astra", subtitle: String(localized: "Follows this device's appearance"), preview: .alma(dark: dark))
             } footer: {
                 Text("Same as Computer paints the theme the computer has chosen for this appearance, so both terminals look alike.")
             }

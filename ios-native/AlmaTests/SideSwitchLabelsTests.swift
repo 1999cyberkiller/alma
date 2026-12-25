@@ -8,8 +8,8 @@ import XCTest
 @MainActor
 final class SideSwitchLabelsTests: XCTestCase {
     private let font = SideSwitch.labelFont(.large)
-    private let zh = (full: ["Alma", "herdr", "远程桌面"], short: ["Alma", "herdr", "桌面"])
-    private let en = (full: ["Alma", "herdr", "Remote Desktop"], short: ["Alma", "herdr", "Desktop"])
+    private let zh = (full: ["Astra", "herdr", "远程桌面"], short: ["Astra", "herdr", "桌面"])
+    private let en = (full: ["Astra", "herdr", "Remote Desktop"], short: ["Astra", "herdr", "Desktop"])
 
     /// A tab's width in a switch `width` wide with three sides.
     private func seg(_ width: CGFloat) -> CGFloat { width / 3 }

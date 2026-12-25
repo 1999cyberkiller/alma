@@ -286,7 +286,7 @@ enum Lead {
 
     static func agentTitle(_ agent: String) -> String {
         switch agent {
-        case "alma": "Alma"
+        case "alma": "Astra"
         default: AgentKind(rawValue: agent)?.title ?? agent
         }
     }
@@ -388,7 +388,7 @@ enum Lead {
     }
 
     /// The computer's Alma answers the lead routes with 404.
-    static let unsupported = String(localized: "lead.unsupported", defaultValue: "The Alma on this computer doesn't have Lead yet. Update it, then try again.")
+    static let unsupported = String(localized: "lead.unsupported", defaultValue: "The Astra on this computer doesn't have Lead yet. Update it, then try again.")
 
     static let placeholder = String(localized: "lead.placeholder", defaultValue: "Describe the goal — the lead splits it into threads")
 

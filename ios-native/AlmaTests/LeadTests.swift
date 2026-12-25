@@ -110,7 +110,7 @@ final class LeadTests: XCTestCase {
         XCTAssertEqual(Lead.continuedFrom(try XCTUnwrap(l.handoffFrom)), w("Continued from Fix CI", "接续自 Fix CI"))
         XCTAssertEqual(Lead.continuedIn(try XCTUnwrap(l.latestHandoff)),
                        w("Continued in Second · Claude Code on Mac mini", "已在 Second 继续 · Mac mini 上的 Claude Code"))
-        XCTAssertEqual(Lead.continuedIn(l.handoffTo[0]), w("Continued in First · Alma", "已在 First 继续 · Alma"))
+        XCTAssertEqual(Lead.continuedIn(l.handoffTo[0]), w("Continued in First · Astra", "已在 First 继续 · Astra"))
         XCTAssertEqual(Lead.ledBy(try XCTUnwrap(l.lead)), w("Led by Ship 0.4", "由 Ship 0.4 主导"))
         let untitled = try XCTUnwrap(LeadInfo(["ref": "alma:z", "title": " "]))
         XCTAssertEqual(Lead.ledBy(untitled), w("Led by Untitled", "由 未命名 主导"))
@@ -120,7 +120,7 @@ final class LeadTests: XCTestCase {
         let l = try links()
         let at = l.children[1].updatedAt
         XCTAssertEqual(Lead.meta(l.children[1], now: at.addingTimeInterval(180)), w("Codex · Studio · Working · 3m", "Codex · Studio · 干活中 · 3 分钟"))
-        XCTAssertEqual(Lead.meta(l.children[0], now: at.addingTimeInterval(20)), w("Alma · Needs you · now", "Alma · 等你回复 · 刚刚"))
+        XCTAssertEqual(Lead.meta(l.children[0], now: at.addingTimeInterval(20)), w("Astra · Needs you · now", "Astra · 等你回复 · 刚刚"))
         XCTAssertEqual(Lead.ago(at, now: at.addingTimeInterval(7200)), w("2h", "2 小时"))
         XCTAssertEqual(Lead.ago(at, now: at.addingTimeInterval(3 * 86_400)), w("3d", "3 天"))
         XCTAssertEqual(Lead.ago(.distantPast, now: at), "", "no time, no word")

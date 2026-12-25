@@ -157,7 +157,7 @@ struct SimpleDrawer: View {
             Haptics.selection()
             nav.show(PersonalRoute.home, in: .chat)
         } label: {
-            line { Image("AstraStar").resizable().frame(width: 27, height: 27).frame(width: 24) } title: { Text(verbatim: "Alma") } mark: { EmptyView() }
+            line { Image("AstraStar").resizable().frame(width: 27, height: 27).frame(width: 24) } title: { Text(verbatim: "Astra") } mark: { EmptyView() }
         }
         .buttonStyle(.pressableRow)
         .padding(.top, 11)

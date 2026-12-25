@@ -343,7 +343,7 @@ struct BotIMRow: View {
         if let id = thread?.threadId, let bot = app?.bots.bots.first(where: { $0.dmThreadId == id }) {
             return bot.name
         }
-        return "Alma"
+        return "Astra"
     }
 
     /// The room's face beside the group's first bubble, and a gap the width

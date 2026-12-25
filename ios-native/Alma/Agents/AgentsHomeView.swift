@@ -2289,7 +2289,7 @@ struct AgentsHomeView: View {
     }
 
     /// The computer whose agents these are, as the chats' list names it.
-    private var deviceTitle: String { app.switcherTitle ?? app.pairing?.title ?? "Alma" }
+    private var deviceTitle: String { app.switcherTitle ?? app.pairing?.title ?? "Astra" }
 
     /// Laid out as the chats' list, the title is the computer's and
     /// switches computers, as there; the spaces follow.
