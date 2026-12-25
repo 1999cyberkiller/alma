@@ -116,11 +116,6 @@ enum AstraIcon: String, CaseIterable {
     var image: Image {
         Self.present ? Image("astra-\(rawValue)").renderingMode(.template) : Image(systemName: symbol)
     }
-
-    /// For a UIKit menu.
-    var uiImage: UIImage? {
-        Self.present ? UIImage(named: "astra-\(rawValue)")?.withRenderingMode(.alwaysTemplate) : UIImage(systemName: symbol)
-    }
 }
 
 /// An icon at a size of its own, in the colour of what it is in.

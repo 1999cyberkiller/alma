@@ -296,7 +296,9 @@ struct SimpleDrawer: View {
         .animation(Motion.snappy, value: searching)
         .padding(.horizontal, Self.margin)
         .padding(.top, 6)
-        .padding(.bottom, keyboard || BottomLine.homeInset == 0 ? 8 : 0)
+        // Round buttons in a round corner: they sit a little into the
+        // system's margin, as near the screen's foot as its side.
+        .padding(.bottom, keyboard || BottomLine.homeInset == 0 ? 8 : -6)
     }
 
     // MARK: What it lists

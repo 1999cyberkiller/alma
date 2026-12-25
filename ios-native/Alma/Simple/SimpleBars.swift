@@ -268,15 +268,13 @@ struct SimpleComposerLook<Plus: View>: View {
     let write: () -> Void
     let dictate: () -> Void
     let speak: () -> Void
-    /// What + opens.
+    /// Its + and what that opens.
     @ViewBuilder var plus: Plus
     @Namespace private var glassSpace
 
     var body: some View {
         HStack(spacing: 8) {
-            Menu { plus } label: { SimpleRoundGlyph { AstraGlyph(.plus, size: 22) } }
-                .menuOrder(.fixed)
-                .accessibilityLabel("Attach")
+            plus
             Button(action: write) {
                 Text(hint)
                     .font(.message)

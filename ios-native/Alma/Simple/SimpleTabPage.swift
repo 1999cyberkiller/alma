@@ -25,7 +25,7 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
                     .padding(.horizontal, SimpleMetrics.gutter)
                     .padding(.top, 8)
                 } else {
-                    SimplePageTitle(Text(title))
+                    SimplePageTitle(Text(title)).padding(.bottom, 5.5)
                 }
                 SimpleLinkNote()
                 content
@@ -86,8 +86,8 @@ struct SimpleSectionLabel: View {
             .font(.subheadline)
             .foregroundStyle(SimplePalette.secondary)
             .padding(.horizontal, SimpleMetrics.margin)
-            .padding(.top, 30)
-            .padding(.bottom, 10)
+            .padding(.top, 33)
+            .padding(.bottom, 11)
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -205,9 +205,9 @@ private struct SimpleFootFade: View {
         VStack(spacing: 0) {
             LinearGradient(stops: [
                 .init(color: page.opacity(0), location: 0),
-                .init(color: page.opacity(0.3), location: 0.25),
-                .init(color: page.opacity(0.86), location: 0.75),
-                .init(color: page, location: 1),
+                .init(color: page.opacity(0.35), location: 0.2),
+                .init(color: page.opacity(0.92), location: 0.46),
+                .init(color: page, location: 0.62),
             ], startPoint: .top, endPoint: .bottom)
                 .frame(height: 104)
             page

@@ -90,7 +90,9 @@ struct SimpleCodeView: View {
         } foot: {
             SimpleComposerLook(hint: "Start a coding task", write: { start(fleet, sessions) },
                                dictate: { start(fleet, sessions) }, speak: { start(fleet, sessions) }) {
-                starters(fleet)
+                Menu { starters(fleet) } label: { SimpleRoundGlyph { AstraGlyph(.plus, size: 22) } }
+                    .menuOrder(.fixed)
+                    .accessibilityLabel("Start a coding task")
             }
             .disabled(!ready(fleet))
             .opacity(ready(fleet) ? 1 : 0.4)
@@ -243,7 +245,7 @@ struct SimpleSessionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(verbatim: session.title).font(.body).foregroundStyle(SimplePalette.ink)
                 Text(verbatim: session.detail).font(.subheadline).foregroundStyle(SimplePalette.secondary)
             }

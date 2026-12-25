@@ -189,7 +189,6 @@ struct ComposerView: View {
 
     /// The + menu's rows, the first nearest +.
     private var attachMenuItems: [AttachMenuItem] {
-        if simple { return simpleMenuItems }
         var items: [AttachMenuItem] = []
         if personalChat {
             // Says what it does, the current model beneath it: a row titled only
@@ -229,23 +228,20 @@ struct ComposerView: View {
 
     /// The simple interface's: what to attach, then what a message can call
     /// on; the rest is the sheet behind More.
-    private var simpleMenuItems: [AttachMenuItem] {
-        func item(_ title: String, _ icon: AstraIcon, disabled: Bool = false, startsGroup: Bool = false, _ action: @escaping () -> Void) -> AttachMenuItem {
-            AttachMenuItem(title: title, icon: icon.uiImage, disabled: disabled, startsGroup: startsGroup, action: action)
-        }
-        var items = [
-            item(String(localized: "Camera"), .camera, disabled: !hasVision) { showCamera = true },
-            item(String(localized: "Photos"), .image, disabled: !hasVision) { showPhotos = true },
-            item(String(localized: "Files"), .file) { showFiles = true },
+    private var simplePlusRows: [SimplePlusRow] {
+        var rows = [
+            SimplePlusRow(title: "Camera", icon: .camera, disabled: !hasVision) { showCamera = true },
+            SimplePlusRow(title: "Photos", icon: .image, disabled: !hasVision) { showPhotos = true },
+            SimplePlusRow(title: "Files", icon: .file) { showFiles = true },
         ]
         // Read as the menu opens, as above.
         if ClipboardImagePaste.pasteboardHasImages() {
-            items.append(item(String(localized: "Paste Image"), .copy, disabled: !hasVision, pasteImages))
+            rows.append(SimplePlusRow(title: "Paste Image", icon: .copy, disabled: !hasVision) { pasteImages() })
         }
-        if Self.pasteboardHasFiles { items.append(item(String(localized: "Paste File"), .copy, pasteFiles)) }
-        items.append(item(String(localized: "Plugins"), .plug, startsGroup: true) { openSkills() })
-        items.append(item(String(localized: "More"), .ellipsis) { showMore = true })
-        return items
+        if Self.pasteboardHasFiles { rows.append(SimplePlusRow(title: "Paste File", icon: .copy) { pasteFiles() }) }
+        rows.append(SimplePlusRow(title: "Plugins", icon: .plug, startsGroup: true) { openSkills() })
+        rows.append(SimplePlusRow(title: "More", icon: .ellipsis) { showMore = true })
+        return rows
     }
 
     /// The list of skills, prompts and plugins: what a `/` opens.
@@ -496,8 +492,8 @@ struct ComposerView: View {
             .padding(.trailing, pieces ? 6 : 0)
         }
     }
-    private var sendSize: CGFloat { pieces ? Self.pieceSize : tools ? ComposerTools.sendSize : 36 }
-    private var plusSize: CGFloat { tools && !pieces && !simple ? ComposerTools.size : sendSize }
+    private var sendSize: CGFloat { pieces ? Self.pieceSize : simple ? SimpleMetrics.round : tools ? ComposerTools.sendSize : 36 }
+    private var plusSize: CGFloat { tools && !pieces ? ComposerTools.size : sendSize }
 
     @ViewBuilder
     private var composerTopStrips: some View {
@@ -611,8 +607,8 @@ struct ComposerView: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { wordsOrigin.rect = $0 }
                     .padding(.leading, pieces ? 14 : card ? 12 : 4)
                     .padding(.trailing, (pieces ? 10 : 0) + trailingAccessoryWidth)
-                    // The first word typed is a point or two taller than an
-                    // empty field: here the bar has room for both.
+                    // Chinese stands a few points taller than an empty
+                    // field: here the bar has room for both.
                     .padding(.vertical, simple ? 5 : 7)
                     .frame(minHeight: 36)
                     .overlay(alignment: .leading) {
@@ -681,22 +677,25 @@ struct ComposerView: View {
 
     @ViewBuilder
     private var composerPlusButton: some View {
-        Group {
-            if simple {
-                SimpleRoundGlyph { AstraGlyph(.plus, size: 22) }
-            } else {
-                Image(systemName: "plus")
-                    .font(.system(size: 19, weight: .regular))
-                    .foregroundStyle(Theme.Personal.ink)
-                    .frame(width: plusSize, height: plusSize)
-            }
+        if let simpleChat {
+            SimplePlusButton(nav: simpleChat.nav) { simplePlusRows }
+                .layoutValue(key: ComposerBarLayout.Leading.self, value: true)
+        } else {
+            fullPlusButton
         }
+    }
+
+    private var fullPlusButton: some View {
+        Image(systemName: "plus")
+            .font(.system(size: 19, weight: .regular))
+            .foregroundStyle(Theme.Personal.ink)
+            .frame(width: plusSize, height: plusSize)
             .scaleEffect(plusPressed && !reduceMotion ? 0.96 : 1)
             .opacity(plusPressed ? 0.85 : 1)
             .animation(reduceMotion ? .easeOut(duration: 0.12) : Motion.snappy, value: plusPressed)
             .accessibilityHidden(true)
             .overlay {
-                AttachMenuButton(label: String(localized: "Attach"), topDown: simple, items: { attachMenuItems },
+                AttachMenuButton(label: String(localized: "Attach"), items: { attachMenuItems },
                                  open: $attachMenuOpen, pressed: $plusPressed)
             }
             .composerGlassPiece(Circle(), id: "plus", in: glassSpace, on: pieces)

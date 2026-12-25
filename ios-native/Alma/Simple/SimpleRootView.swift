@@ -35,6 +35,7 @@ struct SimpleRootView: View {
                 }
             }
         }
+        .overlay { SimplePlusOverlay(nav: nav) }
         .tint(Theme.accent)
         .background { ThreadCacheWarmer() }
         .sheet(item: Binding(get: { app.pendingShare }, set: { if $0 == nil { app.pendingShare = nil } })) { p in
@@ -206,7 +207,7 @@ private struct SimpleShell<Page: View>: View {
                         Color.clear.frame(width: 18).contentShape(Rectangle()).gesture(drag(closing: false))
                     }
                 }
-                .clipShape(PageEdge(progress: progress, insets: Self.insets))
+                .animation(motion) { $0.clipShape(PageEdge(progress: progress, insets: Self.insets)) }
                 .background {
                     if mounted || open {
                         PageEdge(progress: max(progress, 0.01), insets: Self.insets)
@@ -215,7 +216,7 @@ private struct SimpleShell<Page: View>: View {
                             .animation(motion) { $0.opacity(progress > 0 ? 1 : 0) }
                     }
                 }
-                .animation(motion) { $0.offset(x: shift) }
+                .animation(motion) { $0.modifier(SlideX(x: shift)) }
         }
         .background(SimplePalette.drawer.ignoresSafeArea())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -263,6 +264,21 @@ private struct SimpleShell<Page: View>: View {
     private static var insets: UIEdgeInsets {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         return (scenes.lazy.compactMap(\.keyWindow).first ?? scenes.first?.windows.first)?.safeAreaInsets ?? .zero
+    }
+}
+
+/// Moves the page aside. Not `offset`: animated on a page that holds the
+/// system's tabs, iOS 27.3 put it straight at its end.
+private struct SlideX: GeometryEffect {
+    var x: CGFloat
+
+    var animatableData: CGFloat {
+        get { x }
+        set { x = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
     }
 }
 

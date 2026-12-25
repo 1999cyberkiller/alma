@@ -27,6 +27,8 @@ struct SimpleGreeting: View {
                 .multilineTextAlignment(.center)
         }
         .padding(.horizontal, 32)
+        // A little above the middle.
+        .padding(.bottom, 19)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("simpleGreeting")

@@ -132,7 +132,7 @@ struct SimpleArtifactsView: View {
             } else {
                 if search.isEmpty {
                     SimplePicturesCard(images: gallery.images) { nav.path = [SimpleRoute.pictures] }
-                        .padding(.top, 26)
+                        .padding(.top, 22)
                 }
                 if shown.isEmpty { SimpleEmpty(title: "No results") }
                 ForEach(shown) { image in
@@ -153,12 +153,15 @@ struct SimpleArtifactsView: View {
             }
         } foot: {
             SimpleComposerLook(hint: "Make a picture, a document or a design", write: { ask(.write) }, dictate: { ask(.dictate) }, speak: { ask(.speak) }) {
-                Button { ask(.camera) } label: { Label { Text("Camera") } icon: { AstraIcon.camera.image } }
-                Button { ask(.photos) } label: { Label { Text("Photos") } icon: { AstraIcon.image.image } }
-                Button { ask(.files) } label: { Label { Text("Files") } icon: { AstraIcon.file.image } }
-                Divider()
-                Button { ask(.skills) } label: { Label { Text("Plugins") } icon: { AstraIcon.plug.image } }
-                Button { ask(.more) } label: { Label { Text("More") } icon: { AstraIcon.ellipsis.image } }
+                SimplePlusButton(nav: nav) {
+                    [
+                        SimplePlusRow(title: "Camera", icon: .camera) { ask(.camera) },
+                        SimplePlusRow(title: "Photos", icon: .image) { ask(.photos) },
+                        SimplePlusRow(title: "Files", icon: .file) { ask(.files) },
+                        SimplePlusRow(title: "Plugins", icon: .plug, startsGroup: true) { ask(.skills) },
+                        SimplePlusRow(title: "More", icon: .ellipsis) { ask(.more) },
+                    ]
+                }
             }
         }
         .modifier(SimpleLightbox(lightbox: lightbox, gallery: gallery))
@@ -283,7 +286,7 @@ private struct SimplePictureCard: View {
                     .foregroundStyle(SimplePalette.secondary)
                     .padding(.top, 3)
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 14)
+                    .padding(.bottom, 16.5)
             }
             .overlay { edge.strokeBorder(SimplePalette.cardEdge, lineWidth: 0.7) }
             .contentShape(edge)

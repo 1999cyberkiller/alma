@@ -48,7 +48,7 @@ struct SimpleMoreSheet: View {
                 }
             }
         }
-        .presentationDetents([.height(440)])
+        .presentationDetents([.height(410)])
         .presentationDragIndicator(.visible)
         .presentationBackground(SimplePalette.sheet)
         .sheet(isPresented: $picking) {

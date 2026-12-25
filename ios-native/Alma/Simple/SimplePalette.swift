@@ -24,6 +24,10 @@ enum SimplePalette {
     static let cardEdge = Theme.dyn(0xd2d2d2, 0x3f3f45)
     static let sheet = Theme.dyn(0xf6f6f6, 0x1a1a1e)
     static let sheetGroup = Theme.dyn(0xffffff, 0x2b2b30)
+    /// The + menu: glass, but enough of a card to cover the composer it
+    /// lies on.
+    static let menu = Theme.dyn(0xffffff, 0x2b2b30).opacity(0.84)
+    static let menuLine = Color.primary.opacity(0.13)
     /// The one filled button on a page.
     static let button = Theme.dyn(0x191919, 0xf2f2f2)
     static let onButton = Theme.dyn(0xffffff, 0x191919)

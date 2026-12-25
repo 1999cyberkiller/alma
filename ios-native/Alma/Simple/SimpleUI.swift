@@ -106,6 +106,8 @@ final class SimpleNav {
     private(set) var drawer = false
     /// Taken by the home composer, which clears it.
     var ask: ComposerAsk?
+    /// The + menu, while it is open.
+    var plus: SimplePlusMenu?
     @ObservationIgnored let gallery = SimpleGallery()
     private var paths: [SimpleTab: [String]] = [:]
     /// The real id of a new chat, once its row is on the computer.
@@ -141,6 +143,7 @@ final class SimpleNav {
 
     /// The tab's own page, with nothing over it.
     func goHome() {
+        plus = nil
         path = []
         closeList()
     }
@@ -151,10 +154,10 @@ final class SimpleNav {
     }
 
     /// Changes what the page shows. Picked in the drawer, it is put up first
-    /// and the page slides back over with it: a chat's first layout can take
-    /// most of the slide's time, and the page, started with it, was only seen
-    /// to jump into place.
+    /// and the page then slides back over with it: a chat's first layout
+    /// holds up the main thread, and would eat the start of the slide.
     private func place(_ change: () -> Void) {
+        plus = nil
         guard drawer else { return change() }
         let was = (home, tab, path)
         var still = Transaction()

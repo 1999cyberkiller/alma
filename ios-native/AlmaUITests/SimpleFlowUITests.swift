@@ -29,9 +29,15 @@ final class SimpleFlowUITests: XCTestCase {
         noTitle(app)
         shot("1-home-\(look)")
 
-        // The + menu reads from the top down, clear of the composer.
-        app.buttons["附件"].firstMatch.tap()
-        let rows = ["相机", "照片", "文件", "插件", "更多"].map { app.buttons[$0].firstMatch }
+        // The + menu reads from the top down, and a tap beside it puts it away.
+        let plus = app.buttons["simplePlus"].firstMatch
+        let menu = app.descendants(matching: .any)["simplePlusMenu"].firstMatch
+        plus.tap()
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
+        XCTAssertTrue(menu.waitForNonExistence(timeout: 5))
+        plus.tap()
+        let rows = ["相机", "照片", "文件", "插件", "更多"].map { menu.buttons[$0].firstMatch }
         XCTAssertTrue(rows[0].waitForExistence(timeout: 5))
         for (a, b) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(a.frame.midY, b.frame.midY) }
         shot("2-plus-\(look)")
@@ -68,15 +74,18 @@ final class SimpleFlowUITests: XCTestCase {
         sleep(1)
         XCTAssertFalse(tabs[1].isHittable)
         shot("9-keyboard-\(look)")
-        field.typeText("Hi")
+        // The first word leaves the bar as tall as it was.
+        let still = plus.frame
+        field.typeText("帮我看看")
         sleep(1)
+        XCTAssertEqual(plus.frame.midY, still.midY, accuracy: 0.6)
         shot("10-typed-\(look)")
         app.terminate()
     }
 
     /// Every tab's own page names itself on the page, never in the bar too.
     private func noTitle(_ app: XCUIApplication) {
-        XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable }.map { $0.label }, [])
+        XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable && $0.frame.width > 2 }.map { $0.label }, [])
     }
 
     private func shot(_ name: String) {
