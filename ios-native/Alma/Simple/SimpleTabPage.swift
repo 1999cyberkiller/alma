@@ -242,15 +242,15 @@ struct SimpleFootFade: View {
             LinearGradient(stops: [
                 .init(color: page.opacity(0), location: 0),
                 .init(color: page.opacity(0.2), location: 0.34),
-                .init(color: page.opacity(0.6), location: 0.6),
-                .init(color: page.opacity(0.95), location: 0.88),
+                .init(color: page.opacity(0.7), location: 0.6),
+                .init(color: page.opacity(0.97), location: 0.85),
                 .init(color: page, location: 1),
             ], startPoint: .top, endPoint: .bottom)
                 .frame(height: 104)
-            page
+            // To the screen's foot, however tall what is over it.
+            page.frame(height: 1000)
         }
-        .padding(.top, -Self.lead)
-        .ignoresSafeArea(edges: [.bottom, .horizontal])
+        .offset(y: -Self.lead)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

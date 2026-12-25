@@ -50,12 +50,14 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
 
     private var reach: CGFloat { max(1, view.bounds.width - SimpleMetrics.drawerPeek) }
     private var shift: CGFloat { page.transform.tx }
+    /// Not `state != .possible`: a tap leaves the pan failed for a while.
+    private var dragging: Bool { pan.state == .began || pan.state == .changed }
 
     init(_ app: AppModel, _ nav: SimpleNav) {
         self.app = app
         self.nav = nav
         super.init(nibName: nil, bundle: nil)
-        nav.slide = { [weak self] in self?.show($0) }
+        nav.slide = { [weak self] in self?.show($0, fresh: $1) }
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -141,7 +143,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
             drawer.view.frame = CGRect(x: 0, y: 0, width: reach, height: all.height)
             cover.frame = all
         }
-        if open, pan.state == .possible, page.layer.animationKeys() == nil { move(to: reach) }
+        if open, !dragging, page.layer.animationKeys() == nil { move(to: reach) }
     }
 
     override func accessibilityPerformEscape() -> Bool {
@@ -151,8 +153,11 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
 
     // MARK: The drawer
 
-    private func show(_ open: Bool) {
-        if open != self.open { settle(open) }
+    private func show(_ open: Bool, fresh: Bool) {
+        guard open != self.open else { return }
+        settle(open, blank: fresh)
+        // Seen as soon as it is laid out, with this in the same frame.
+        if fresh { UIView.animate(withDuration: 0.2, delay: 0, options: .beginFromCurrentState) { self.veil.alpha = 0 } }
     }
 
     private func move(to x: CGFloat) {
@@ -176,7 +181,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         page.layer.shadowOpacity = 0.14
     }
 
-    private func settle(_ opens: Bool, speed: CGFloat = 0) {
+    private func settle(_ opens: Bool, speed: CGFloat = 0, blank: Bool = false) {
         lift()
         feel(opens)
         open = opens
@@ -188,8 +193,9 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         UIView.animate(springDuration: still ? 0.15 : 0.34, bounce: 0, initialSpringVelocity: abs(way) > 1 ? speed / way : 0, delay: 0,
                        options: [.allowUserInteraction, .beginFromCurrentState]) {
             self.move(to: end)
+            if blank { self.veil.alpha = 1 }
         } completion: { _ in
-            guard !self.open, self.shift == 0, self.pan.state == .possible else { return }
+            guard !self.open, self.shift == 0, !self.dragging else { return }
             self.drawer.view.isHidden = true
             self.leaf.clipsToBounds = false
             self.leaf.layer.cornerRadius = 0

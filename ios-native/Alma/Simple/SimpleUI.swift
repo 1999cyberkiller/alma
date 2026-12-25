@@ -107,10 +107,11 @@ final class SimpleNav {
     private(set) var home: String
     /// The drawer with the list of chats, under the page.
     private(set) var drawer = false {
-        didSet { if drawer != oldValue { slide?(drawer) } }
+        didSet { slide?(drawer, false) }
     }
-    /// Moves the page for it: SimpleShell's.
-    @ObservationIgnored var slide: ((Bool) -> Void)?
+    /// Moves the page for it: SimpleShell's. `fresh`: it comes back with
+    /// something else on it.
+    @ObservationIgnored var slide: ((_ open: Bool, _ fresh: Bool) -> Void)?
     /// Taken by the home composer, which clears it.
     var ask: ComposerAsk?
     /// The + menu, or a held tab's, while it is open.
@@ -172,6 +173,7 @@ final class SimpleNav {
         plus = nil
         var t = Transaction()
         t.disablesAnimations = drawer
+        slide?(false, true)
         closeList()
         withTransaction(t, change)
     }
