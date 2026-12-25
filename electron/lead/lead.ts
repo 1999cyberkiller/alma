@@ -48,7 +48,7 @@ export class LeadError extends Error {
     }
 }
 
-/** The reasoning efforts `alma lead spawn --effort` takes for Alma chats. */
+/** The reasoning efforts `astra-app lead spawn --effort` takes for Alma chats. */
 export const LEAD_EFFORTS: readonly string[] = ['off', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent'];
 
 /** Per-agent effort support and CLI launch flags for coding agents spawned via herdr (mirrors herdr/agent-models.ts LAUNCH). */
@@ -91,7 +91,7 @@ export interface LeadHost {
     ): string;
     /** Persists metadata.leadParentId on an existing Alma child thread (attach, handoff). */
     linkLeadChild?(childThreadId: string, leadThreadId: string): void;
-    /** An Alma child's own archive state follows `alma lead archive`; `by` is the lead's ref. */
+    /** An Alma child's own archive state follows `astra-app lead archive`; `by` is the lead's ref. */
     archiveLeadChild?(childThreadId: string, by: string, archived: boolean): void;
     /** `alma thread send`'s path: a turn in the chat with `text` as its user message. */
     sendAlma(
@@ -282,7 +282,7 @@ export class LeadService {
     // ── Store ────────────────────────────────────────────────────────
 
     // Leads.json is read once and written whole on each change; a second
-    // server on the same data folder (bot@telestargate: 23001 and 23002
+    // server on the same data folder (bot@telestargate: 24001 and 23002
     // after an update) wrote leads this one never saw, and its next save
     // dropped them. So a leads.json changed since it was last read or
     // written here is read again first, and what it has that this one has
@@ -421,7 +421,7 @@ export class LeadService {
         const lower = s.toLowerCase();
         const partial = all.filter(c => c.label.toLowerCase().includes(lower));
         const c = all.find(x => x.id === s) ?? all.find(x => x.label.toLowerCase() === lower) ?? (partial.length === 1 ? partial[0] : undefined);
-        if (!c) throw new LeadError(404, `no computer matches "${s}" (alma herdr computers lists them)`);
+        if (!c) throw new LeadError(404, `no computer matches "${s}" (astra-app herdr computers lists them)`);
         return { id: c.id, label: c.label };
     }
 
@@ -781,7 +781,7 @@ export class LeadService {
         if (b.lead !== undefined) {
             const { ref } = this.ref(b.lead, 'lead');
             const l = this.leadOf(ref);
-            if (!l) throw new LeadError(404, 'not a lead (alma lead start)');
+            if (!l) throw new LeadError(404, 'not a lead (astra-app lead start)');
             return l;
         }
         const child = b[childKey];
@@ -995,7 +995,7 @@ export class LeadService {
         if (explicitEffort) {
             throw new LeadError(
                 400,
-                `--effort cannot be changed on an existing ${c.agent} chat; pass --effort on alma lead spawn / alma lead handoff or use the agent's own command`
+                `--effort cannot be changed on an existing ${c.agent} chat; pass --effort on astra-app lead spawn / astra-app lead handoff or use the agent's own command`
             );
         }
         c.reportedState = '';
@@ -1008,7 +1008,7 @@ export class LeadService {
             if (!h || !(await h.ensureOnline())) throw new LeadError(503, 'herdr is not running');
             const panes = this.snapPanes();
             if (panes && !panes.get(p.pane)) throw new LeadError(404, 'that chat is closed');
-            if (panes?.get(p.pane)?.agent_status === 'working') throw new LeadError(409, 'that chat is mid-turn; wait for it (alma lead wait) and send again');
+            if (panes?.get(p.pane)?.agent_status === 'working') throw new LeadError(409, 'that chat is mid-turn; wait for it (astra-app lead wait) and send again');
             try {
                 await h.start({ text, pane: p.pane });
             } catch (err) {
@@ -1685,7 +1685,7 @@ export class LeadService {
             fromAgent,
             summary: summary ?? excerptSummary(messages),
             note,
-            readCommand: `alma lead read ${fromRef} --limit 40`,
+            readCommand: `astra-app lead read ${fromRef} --limit 40`,
             sessionFile: conversation?.file ?? null,
             sessionFileOn: sameComputer ? null : (fromComputer?.label ?? 'the computer it was handed off from'),
         });
@@ -1754,11 +1754,11 @@ export class LeadService {
         return { target: this.linkOf(toRef, agent, computer, title, at), child };
     }
 
-    /** One line per thread, for `alma lead status`. */
+    /** One line per thread, for `astra-app lead status`. */
     status(q: Record<string, unknown>): { lead: LeadInfo; children: ChildView[] } {
         const { ref } = this.ref(q.ref ?? q.lead, 'lead');
         const l = this.leadOf(ref);
-        if (!l) throw new LeadError(404, 'not a lead (alma lead start)');
+        if (!l) throw new LeadError(404, 'not a lead (astra-app lead start)');
         return { lead: this.info(l), children: l.children.map(c => this.view(c)) };
     }
 }

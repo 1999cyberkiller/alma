@@ -275,8 +275,8 @@ func fa6MaybeUpgradeDaemon(ctx context.Context, base string, port int, h HealthI
 // After an update the daemon is restarted, and a restart can be slow: the
 // old one closes its bots and database first, the new one may wait on the
 // keychain. 0.4.2950 gave it 20 seconds and then started a server of its
-// own on 23002 with the same data folder (bot@telestargate): `alma lead`
-// talked to 23001's, the window to 23002's, each with its own leads.json
+// own on 23002 with the same data folder (bot@telestargate): `astra-app lead`
+// talked to 24001's, the window to 23002's, each with its own leads.json
 // in memory, and both polled the Telegram bot (getUpdates Conflict). So a
 // daemon on its way up is waited for as long as it is — up to slowTimeout
 // — and a daemon still there after that is attached to all the same; only

@@ -117,7 +117,7 @@ func DetectKeychainService() string {
 			}
 		}
 	}
-	return "com.yetone.alma"
+	return "me.cyberkiller1999.astra.desk"
 }
 
 func parseBundleIdentifier(plistPath string) string {

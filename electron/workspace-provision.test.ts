@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { provisionSessionWorkspaceOrTemporary, WorkspaceProvisionError, workspaceFailureText } from './workspace-provision';
 
 const eperm = () => {
-    throw Object.assign(new Error("EPERM: operation not permitted, mkdir 'C:\\Users\\a\\Documents\\Alma\\2026-12-10'"), { code: 'EPERM' });
+    throw Object.assign(new Error("EPERM: operation not permitted, mkdir 'C:\\Users\\a\\Documents\\Astra\\2026-12-10'"), { code: 'EPERM' });
 };
 
 describe('provisionSessionWorkspaceOrTemporary (Discord: bang)', () => {

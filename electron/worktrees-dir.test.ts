@@ -49,14 +49,14 @@ describe('expandWorktreesDir', () => {
 });
 
 describe('resolveWorktreesDir', () => {
-    it('is ~/alma/worktrees with nothing set', () => {
+    it('is ~/astra-app/worktrees with nothing set', () => {
         const made: string[] = [];
         expect(resolveWorktreesDir({ home: '/home/u', env: '', pathImpl: P, mkdir: (d) => void made.push(d), log: () => {} })).toEqual({
-            dir: '/home/u/alma/worktrees',
+            dir: '/home/u/astra-app/worktrees',
             source: 'default',
         });
         expect(made).toEqual([]);
-        expect(defaultWorktreesDir('C:\\Users\\u', W)).toBe('C:\\Users\\u\\alma\\worktrees');
+        expect(defaultWorktreesDir('C:\\Users\\u', W)).toBe('C:\\Users\\u\\astra-app\\worktrees');
     });
 
     it('takes the setting, ~ expanded, and makes it', () => {
@@ -81,7 +81,7 @@ describe('resolveWorktreesDir', () => {
             throw new Error('read-only');
         };
         expect(resolveWorktreesDir({ setting: '/ro', env: '', home: '/home/u', pathImpl: P, mkdir, log })).toEqual({
-            dir: '/home/u/alma/worktrees',
+            dir: '/home/u/astra-app/worktrees',
             source: 'default',
         });
         expect(resolveWorktreesDir({ setting: 'wt', env: '/env', home: '/home/u', pathImpl: P, mkdir: () => {}, log })).toEqual({ dir: '/env', source: 'env' });
@@ -145,13 +145,13 @@ describe.skipIf(process.platform === 'win32')('herdr counts the Worktree folder 
         else process.env.ALMA_WORKTREES_DIR = saved;
     });
 
-    it('as it does ~/alma/worktrees (X: @lingran7031)', () => {
+    it('as it does ~/astra-app/worktrees (X: @lingran7031)', () => {
         delete process.env.ALMA_WORKTREES_DIR;
         setWorktreesDirSettingSource(null);
         const wt = '/Volumes/Big/wt/proj/feat-x';
         const space = { folder: '/Users/me/proj', name: '' };
         const terms = [{ cwd: wt }] as unknown as CoreTerminal[];
-        expect(isManagedWorktreeDir('/Users/me/alma/worktrees/proj/a-b')).toBe(true);
+        expect(isManagedWorktreeDir('/Users/me/astra-app/worktrees/proj/a-b')).toBe(true);
         expect(isManagedWorktreeDir(wt)).toBe(false);
         expect(isTempOrWorktreeDir(wt, false)).toBe(false);
         expect(resolveSpaceFolder(space, terms, '/Users/me').folder).toBe(wt);

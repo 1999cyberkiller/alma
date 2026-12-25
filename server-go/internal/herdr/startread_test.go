@@ -29,14 +29,14 @@ func readLines(rnd *rand.Rand, from, n int) string {
 		case 3:
 			line(`{"type":"assistant","uuid":"a%s","message":{"role":"assistant","content":[{"type":"text","text":"send \"user\" %s"}]}}`, id, id)
 		case 4:
-			line(`{"type":"assistant","uuid":"a%s","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_%s","name":"Bash","input":{"command":"cd /x && alma send file /out/%s.pdf"}}]}}`, id, id, id)
+			line(`{"type":"assistant","uuid":"a%s","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_%s","name":"Bash","input":{"command":"cd /x && astra-app send file /out/%s.pdf"}}]}}`, id, id, id)
 			if rnd.Intn(4) > 0 {
 				line(`{"type":"assistant","uuid":"b%s","message":{"role":"assistant","content":[{"type":"text","text":"on its way"}]}}`, id)
 				line(`{"type":"user","uuid":"r%s","message":{"role":"user","content":[{"tool_use_id":"toolu_%s","type":"tool_result","content":"Sent","is_error":%v}]}}`, id, id, rnd.Intn(3) == 0)
 			}
 		case 5:
 			line(`{"type":"assistant","uuid":"a%s","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_%s","name":"Read","input":{"file_path":"/x"}},{"type":"tool_use","id":"toolu_%sb","name":"Bash","input":{"command":"grep send x"}}]}}`, id, id, id)
-			line(`{"type":"user","uuid":"r%s","message":{"role":"user","content":[{"tool_use_id":"toolu_%s","type":"tool_result","content":"%s"}]},"toolUseResult":{"type":"text","file":{"content":"alma send file /no/%s"}}}`, id, id, strings.Repeat("send ", rnd.Intn(4000)), id)
+			line(`{"type":"user","uuid":"r%s","message":{"role":"user","content":[{"tool_use_id":"toolu_%s","type":"tool_result","content":"%s"}]},"toolUseResult":{"type":"text","file":{"content":"astra-app send file /no/%s"}}}`, id, id, strings.Repeat("send ", rnd.Intn(4000)), id)
 		case 6:
 			line(`{"type":"user","uuid":"r%s","message":{"role":"user","content":[{"tool_use_id":"none","type":"tool_result","content":[{"type":"text","text":"x"}]},{"type":"text","text":"beside %s"}]}}`, id, id)
 		case 7:

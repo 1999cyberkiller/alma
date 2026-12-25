@@ -36,7 +36,7 @@ func setup(t *testing.T) (*Bridge, string, time.Time) {
 	db := routetest.DB(t, schema)
 	now := time.Date(2026, 11, 18, 10, 0, 0, 0, time.UTC) // awake hours, no time fatigue
 	return &Bridge{DB: func() *sql.DB { return db }, Home: func() string { return home }, Now: func() time.Time { return now }},
-		filepath.Join(home, ".config", "alma"), now
+		filepath.Join(home, ".config", "astra-app"), now
 }
 
 func TestParent(t *testing.T) {

@@ -50,7 +50,7 @@ const hash = async () => await evalJs('location.hash');
 
 /** All tool-part states of the thread's messages, straight from the API (= DB truth). */
 const toolStates = async threadId => {
-    const d = await (await fetch(`http://localhost:23001/api/threads/${threadId}`)).json();
+    const d = await (await fetch(`http://localhost:24001/api/threads/${threadId}`)).json();
     const t = d.thread ?? d;
     const states = [];
     for (const m of t.messages ?? []) {

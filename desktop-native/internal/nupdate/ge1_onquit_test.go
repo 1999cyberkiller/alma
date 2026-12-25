@@ -145,8 +145,8 @@ func TestGe1UnixHelper(t *testing.T) {
 	for _, c := range ge1Cases() {
 		t.Run(c.String(), func(t *testing.T) {
 			dir := t.TempDir()
-			target := filepath.Join(dir, "Alma.app")
-			work := filepath.Join(dir, ".Alma.app.update-1")
+			target := filepath.Join(dir, "Astra.app")
+			work := filepath.Join(dir, ".Astra.app.update-1")
 			newApp := filepath.Join(work, "new")
 			must(t, os.MkdirAll(target, 0o755))
 			must(t, os.MkdirAll(newApp, 0o755))

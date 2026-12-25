@@ -55,7 +55,7 @@ type Thread struct {
 	Effort string
 }
 
-// Efforts are the reasoning efforts alma lead spawn --effort takes for Alma chats.
+// Efforts are the reasoning efforts astra-app lead spawn --effort takes for Alma chats.
 var Efforts = []string{"off", "low", "medium", "high", "xhigh", "max", "ultra", "persistent"}
 
 func isEffort(e string) bool {
@@ -72,7 +72,7 @@ type herdrEffortSpec struct {
 	args    func(string) []string
 }
 
-// herdrAgentEfforts mirrors herdr/agent_models.go agentLaunches so `alma lead spawn --agent <coding> --effort <e>`
+// herdrAgentEfforts mirrors herdr/agent_models.go agentLaunches so `astra-app lead spawn --agent <coding> --effort <e>`
 // forwards each agent's native effort flag instead of silently dropping it (Discord: youngw).
 var herdrAgentEfforts = map[string]herdrEffortSpec{
 	"claude": {[]string{"low", "medium", "high", "xhigh", "max"}, func(e string) []string { return []string{"--effort", e} }},
@@ -200,7 +200,7 @@ type ChildLinker interface {
 }
 
 // ChildArchiver is an optional Host extension: an Alma child's own archive
-// state follows `alma lead archive` (by is the lead's ref). It is called
+// state follows `astra-app lead archive` (by is the lead's ref). It is called
 // without the service's lock held.
 type ChildArchiver interface {
 	ArchiveLeadChild(ctx context.Context, childThreadID, by string, archived bool)
@@ -513,8 +513,8 @@ func statFile(path string) fileStamp {
 
 // Leads.json is read once, at start, and written whole on each change. A
 // second server on the same data folder (0.4.2950's update started one on
-// 23002 beside the daemon on 23001: bot@telestargate) wrote leads this one
-// never saw — `alma lead` talked to one, the window to the other — and its
+// 23002 beside the daemon on 24001: bot@telestargate) wrote leads this one
+// never saw — `astra-app lead` talked to one, the window to the other — and its
 // next save dropped them. So before the state is used, a leads.json that
 // changed since it was last read or written here is read again, and what
 // it has that this one has not — leads, their threads, handoffs — is added.
@@ -842,7 +842,7 @@ func (s *Service) findComputer(ctx context.Context, q any) (*Computer, error) {
 		hit = &partial[0]
 	}
 	if hit == nil {
-		return nil, errf(404, "no computer matches \"%s\" (alma herdr computers lists them)", t)
+		return nil, errf(404, "no computer matches \"%s\" (astra-app herdr computers lists them)", t)
 	}
 	return &Computer{ID: hit.ID, Label: hit.Label}, nil
 }
@@ -1519,7 +1519,7 @@ func (s *Service) leadFor(b *jsonx.Object, childKey string) (*leadRec, error) {
 		}
 		l := s.leads[ref]
 		if l == nil {
-			return nil, errf(404, "not a lead (alma lead start)")
+			return nil, errf(404, "not a lead (astra-app lead start)")
 		}
 		return l, nil
 	}
@@ -1930,7 +1930,7 @@ func (s *Service) send(ctx context.Context, b *jsonx.Object, asked bool) (*jsonx
 	} else if explicitEffort != "" {
 		agentName := c.Agent
 		s.mu.Unlock()
-		return nil, errf(400, "--effort cannot be changed on an existing %s chat; pass --effort on alma lead spawn / alma lead handoff or use the agent's own command", agentName)
+		return nil, errf(400, "--effort cannot be changed on an existing %s chat; pass --effort on astra-app lead spawn / astra-app lead handoff or use the agent's own command", agentName)
 	}
 	c.ReportedState = ""
 	s.mu.Unlock()
@@ -2024,7 +2024,7 @@ func (s *Service) send(ctx context.Context, b *jsonx.Object, asked bool) (*jsonx
 			return nil, errf(404, "that chat is closed")
 		}
 		if pn := panes[p.Pane]; pn != nil && pn.AgentStatus == "working" {
-			return nil, errf(409, "that chat is mid-turn; wait for it (alma lead wait) and send again")
+			return nil, errf(409, "that chat is mid-turn; wait for it (astra-app lead wait) and send again")
 		}
 		sb := jsonx.NewObject()
 		sb.Set("text", text)
@@ -2130,7 +2130,7 @@ func (s *Service) Archive(ctx context.Context, b *jsonx.Object) (*jsonx.Object, 
 	return s.view(ctx, c), nil
 }
 
-// Status is one line per thread, for alma lead status.
+// Status is one line per thread, for astra-app lead status.
 func (s *Service) Status(ctx context.Context, q *jsonx.Object) (*jsonx.Object, error) {
 	v := q.Val("ref")
 	if v == nil {
@@ -2144,7 +2144,7 @@ func (s *Service) Status(ctx context.Context, q *jsonx.Object) (*jsonx.Object, e
 	defer s.mu.Unlock()
 	l := s.leads[ref]
 	if l == nil {
-		return nil, errf(404, "not a lead (alma lead start)")
+		return nil, errf(404, "not a lead (astra-app lead start)")
 	}
 	kids := make([]any, len(l.Children))
 	for i, c := range l.Children {

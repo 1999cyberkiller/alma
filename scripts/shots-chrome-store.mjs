@@ -135,7 +135,7 @@ const ext = path.join(dir, 'ext');
 cpSync(path.join(dir, 'store/extension'), ext, { recursive: true });
 const bg = path.join(ext, 'background.js');
 const was = readFileSync(bg, 'utf8');
-writeFileSync(bg, was.replace(/(port: |PORT = )23001/, `$1${alma.address().port}`));
+writeFileSync(bg, was.replace(/(port: |PORT = )24001/, `$1${alma.address().port}`));
 
 const profile = path.join(dir, 'profile');
 const exe = process.env.CHROMIUM || chromium.executablePath();

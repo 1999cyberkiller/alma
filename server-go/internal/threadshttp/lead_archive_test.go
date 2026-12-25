@@ -7,7 +7,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/routetest"
 )
 
-// alma lead archive archives the chat itself, even mid-turn, and bringing
+// astra-app lead archive archives the chat itself, even mid-turn, and bringing
 // it back restores only what this lead archived (Discord: bastijr).
 func TestLeadArchiveTxFollowsLeadPanel(t *testing.T) {
 	db := routetest.DB(t, schema)

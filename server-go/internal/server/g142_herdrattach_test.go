@@ -67,7 +67,7 @@ func TestG142HerdrTurnAttachments(t *testing.T) {
 	crThread(t, db, "t", true,
 		`{"role":"user","parts":[`+file("data:image/png;base64,AA==")+`]}`,
 		`{"role":"assistant","parts":[{"type":"text","text":"ok"}]}`,
-		`{"role":"user","parts":[{"type":"text","text":"look"},`+file("http://localhost:23001/api/gallery/cache/u.png")+`,`+file("data:text/plain,hi")+`,{"type":"file","url":""},null,"x"]}`,
+		`{"role":"user","parts":[{"type":"text","text":"look"},`+file("http://localhost:24001/api/gallery/cache/u.png")+`,`+file("data:text/plain,hi")+`,{"type":"file","url":""},null,"x"]}`,
 		`{"role":"user","parts":[{"type":"text","text":"and fix it"}]}`,
 		`{"role":"assistant","parts":[]}`)
 	a1 := `{"path":` + jsonx.MarshalString(png) + `,"mediaType":"image/png","size":1,"width":3,"height":4,"filename":"shot.png"}`

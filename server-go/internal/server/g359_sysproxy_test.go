@@ -34,7 +34,7 @@ func TestG359SystemProxy(t *testing.T) {
 	if got := ask(`{"url":"https://api.example.invalid"}`); got != `{"uri":"http://127.0.0.1:7890"}` {
 		t.Fatalf("node ask: %s", got)
 	}
-	if got := ask(`{"url":"http://localhost:23001"}`); got != `{"uri":null}` {
+	if got := ask(`{"url":"http://localhost:24001"}`); got != `{"uri":null}` {
 		t.Fatalf("loopback: %s", got)
 	}
 	if s.fromNode(httptest.NewRequest("POST", systemProxyPath, nil)) {

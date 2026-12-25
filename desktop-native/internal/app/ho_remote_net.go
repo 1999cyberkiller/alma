@@ -178,7 +178,7 @@ func (c *hoNetConn) Close() error {
 	return nil
 }
 
-func (c *hoNetConn) LocalAddr() net.Addr  { return hoNetAddr("alma-remote") }
+func (c *hoNetConn) LocalAddr() net.Addr  { return hoNetAddr("astra-app-remote") }
 func (c *hoNetConn) RemoteAddr() net.Addr { return hoNetAddr(c.addr) }
 
 func (c *hoNetConn) SetDeadline(t time.Time) error { return c.SetReadDeadline(t) }

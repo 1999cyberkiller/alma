@@ -28,7 +28,7 @@ const DEFAULT_VERSION = '0.14.2';
 
 // Get the Alma bin directory for managed binaries
 function getAlmaBinDir(): string {
-    return path.join(os.homedir(), '.alma', 'bin');
+    return path.join(os.homedir(), '.astra-app', 'bin');
 }
 
 // Get the platform-specific binary name
@@ -312,7 +312,7 @@ class WorktrunkRuntimeManager {
     }
 
     /**
-     * Install Worktrunk runtime by downloading binary to ~/.alma/bin/
+     * Install Worktrunk runtime by downloading binary to ~/.astra-app/bin/
      */
     async installWorktrunk(options: WorktrunkInstallOptions = {}): Promise<void> {
         if (this.status.installing) {

@@ -652,7 +652,7 @@ func (s *Service) workspaceRoot(ctx context.Context, db *sql.DB) (string, error)
 			}
 		}
 	}
-	return filepath.Join(h, "Documents", "Alma"), nil
+	return filepath.Join(h, "Documents", "Astra"), nil
 }
 
 func (s *Service) defaultProjectLocation(ctx context.Context, db *sql.DB, name string) (string, error) {

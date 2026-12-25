@@ -11,7 +11,7 @@ import (
 )
 
 // Discord: Alex: two people signed in on one Mac, each with Alma open. The
-// second one's app found the first one's server on 23001 answering and
+// second one's app found the first one's server on 24001 answering and
 // attached to it: its window showed the other person's chats.
 func TestFa6ClaimSkipsAnotherUsersServer(t *testing.T) {
 	if runtime.GOOS == "windows" {

@@ -122,6 +122,9 @@ func (s *Server) startSelfUpdateGo() {
 		}
 		return
 	}
+	if s.nodeGetenv("ALMA_SERVER_UPDATE_URL") == "" && selfupdate.DefaultReleasesURL == "" {
+		return // Astra has no releases to update to
+	}
 	u := selfupdate.New(s.selfUpdateOptions(current))
 	s.su.upd.Store(u)
 	log.Printf("[self-update] on (%s); versions in %s", s.selfUpdateMode(), s.nodeGetenv("ALMA_SERVER_VERSIONS"))

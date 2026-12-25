@@ -219,7 +219,7 @@ func TestTtsSpeechReferenceVoice(t *testing.T) {
 	data := []byte("RIFF ct reference " + uniq("voice"))
 	p1 := str(c.post("/api/tts/speech/reference-voice", map[string]any{"name": "My Clip.WAV", "data": base64.StdEncoding.EncodeToString(data)}).Want(200).Obj()["path"])
 	t.Cleanup(func() { os.Remove(p1) })
-	if !regexp.MustCompile(`/\.config/alma/tts/voices/custom-[0-9a-f]{12}\.wav$`).MatchString(p1) {
+	if !regexp.MustCompile(`/\.config/astra-app/tts/voices/custom-[0-9a-f]{12}\.wav$`).MatchString(p1) {
 		t.Errorf("reference path %q", p1)
 	}
 	if got, err := os.ReadFile(p1); err != nil || string(got) != string(data) {

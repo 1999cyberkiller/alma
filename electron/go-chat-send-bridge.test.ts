@@ -127,7 +127,7 @@ describe('POST /__alma_go/chat-send', () => {
         ]);
     });
 
-    it('sends text as is on every platform (alma send text)', async () => {
+    it('sends text as is on every platform (astra-app send text)', async () => {
         telegram = tg;
         discord = bot('dc');
         feishu = bot('fs');

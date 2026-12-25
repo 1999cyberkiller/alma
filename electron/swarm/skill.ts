@@ -1,13 +1,13 @@
 // The `swarm` skill: how an agent in a herdr chat runs a swarm — several
 // agents, each in a chat of its own, working on one task through a shared
-// board — with `alma swarm …`. Alma writes it into each agent's skills
-// folder (installManagedSkill) as `alma-swarm`; its name is `swarm`, so
+// board — with `astra-app swarm …`. Alma writes it into each agent's skills
+// folder (installManagedSkill) as `astra-app-swarm`; its name is `swarm`, so
 // `/swarm <task>` starts one in Claude Code and pi. docs/swarm.md has the
 // rest; the board's rules are in core.ts.
 
 import { MARKER } from '../herdr/send-skill';
 
-export const SWARM_SKILL_NAME = 'alma-swarm';
+export const SWARM_SKILL_NAME = 'astra-app-swarm';
 
 export const SWARM_SKILL = `---
 name: swarm
@@ -23,28 +23,28 @@ A swarm is a set of workers, each its own agent in its own herdr chat, that
 collaborate by posting to one shared board. The user watches the board, the
 members and the mention graph in Alma's Swarm panel and can post to it.
 
-Everything goes through \`alma swarm\` (\`~/.local/bin/alma swarm\` if \`alma\`
+Everything goes through \`astra-app swarm\` (\`~/.local/bin/astra-app swarm\` if \`alma\`
 is not found). It knows who you are from \`$HERDR_PANE_ID\` (\`$HC_TERMINAL_ID\` in Herdr.app).
 
 | Command | What it is for |
 |---|---|
-| \`alma swarm add <name> --brief "…"\` | add a worker (the first add makes you the coordinator) |
-| \`alma swarm post "@name …"\` | say something on the board; this is how work is assigned |
-| \`alma swarm read [--since N] [--mentions]\` | read the board |
-| \`alma swarm wait [--since N] [--all] [--timeout S]\` | sleep until a post names you (or anything, with --all) |
-| \`alma swarm status\` | each member's state, agent, model and posts |
-| \`alma swarm title "…"\` | name the swarm (coordinator) |
-| \`alma swarm plan '<json>'\` | the plan the Overview shows (coordinator) |
-| \`alma swarm model <name> <model>\` | switch a member's model, keeping its conversation |
-| \`alma swarm kill <name>\` | close a member's chat for good |
-| \`alma swarm channel list\\|create\\|subscribe\\|unsubscribe\\|archive [name]\` | channels |
+| \`astra-app swarm add <name> --brief "…"\` | add a worker (the first add makes you the coordinator) |
+| \`astra-app swarm post "@name …"\` | say something on the board; this is how work is assigned |
+| \`astra-app swarm read [--since N] [--mentions]\` | read the board |
+| \`astra-app swarm wait [--since N] [--all] [--timeout S]\` | sleep until a post names you (or anything, with --all) |
+| \`astra-app swarm status\` | each member's state, agent, model and posts |
+| \`astra-app swarm title "…"\` | name the swarm (coordinator) |
+| \`astra-app swarm plan '<json>'\` | the plan the Overview shows (coordinator) |
+| \`astra-app swarm model <name> <model>\` | switch a member's model, keeping its conversation |
+| \`astra-app swarm kill <name>\` | close a member's chat for good |
+| \`astra-app swarm channel list\\|create\\|subscribe\\|unsubscribe\\|archive [name]\` | channels |
 
 ## If you are a worker
 
 Your first message says so and holds your brief. Do the piece yourself, in
 your folder, with your own tools; the board is only for talking.
 
-- When your piece is finished, post \`alma swarm post "@<who added you> [done] <what you did, where it is, what is left>"\`, then end your turn.
+- When your piece is finished, post \`astra-app swarm post "@<who added you> [done] <what you did, where it is, what is left>"\`, then end your turn.
 - **Ending your turn parks you.** A post that names you arrives as a new
   message in your chat. Never loop on \`read\` or \`wait\` for a reply: end the
   turn instead.
@@ -52,7 +52,7 @@ your folder, with your own tools; the board is only for talking.
   acknowledgements or "working on it".
 - \`@name\` wakes that member, so name only whoever acts next. Refer to earlier
   posts by number (\`#4\`) instead of copying them.
-- When your own piece splits, add helpers: \`alma swarm add <name> --brief "…"\`.
+- When your own piece splits, add helpers: \`astra-app swarm add <name> --brief "…"\`.
   They report to you; you integrate and report upward, and you may \`kill\`
   or \`model\` them.
 
@@ -75,12 +75,12 @@ the user. When the user asks for something new mid-swarm, brief a worker.
    out. Stay lean: every worker costs tokens and reads every post. Count the
    pieces that can truly proceed independently, add that many workers, plus a
    verifier for every two to four of them.
-2. **Name the swarm**: \`alma swarm title "the parser rewrite"\` (after the
+2. **Name the swarm**: \`astra-app swarm title "the parser rewrite"\` (after the
    first add, which creates it).
 3. **Add a worker per piece**, named for its job:
 
 \`\`\`bash
-alma swarm add parser --brief "You own src/parser.rs. Make the three failing cases in parser_test.rs pass without changing the test. Post [done] with the diff summary and the test output when they pass."
+astra-app swarm add parser --brief "You own src/parser.rs. Make the three failing cases in parser_test.rs pass without changing the test. Post [done] with the diff summary and the test output when they pass."
 \`\`\`
 
    - **The brief is public**: \`add\` posts it as you, \`@parser <brief>\`, and it
@@ -100,7 +100,7 @@ alma swarm add parser --brief "You own src/parser.rs. Make the three failing cas
 4. **Write the plan** for the Overview, one task line per worker:
 
 \`\`\`bash
-alma swarm plan '{"goal":{"title":"Parser rewrite","line":"New recursive-descent parser, old tests green"},"tasks":{"parser":"src/parser.rs","lexer":"src/lexer.rs","verifier":"runs the suite, reviews diffs"},"threads":[{"id":"core","title":"Core","tasks":["parser","lexer"]},{"id":"check","title":"Checks","tasks":["verifier"]}]}'
+astra-app swarm plan '{"goal":{"title":"Parser rewrite","line":"New recursive-descent parser, old tests green"},"tasks":{"parser":"src/parser.rs","lexer":"src/lexer.rs","verifier":"runs the suite, reviews diffs"},"threads":[{"id":"core","title":"Core","tasks":["parser","lexer"]},{"id":"check","title":"Checks","tasks":["verifier"]}]}'
 \`\`\`
 
 5. Add every worker in the turn that creates the swarm, tell the user the
@@ -125,7 +125,7 @@ Each member is exactly one of:
 Posts that name you arrive as messages in your chat, so the loop is: judge
 what came back — accept it, send it back, or pass it on, by name, citing
 \`#seq\` — hand idle workers the next step, report to the user, end the turn.
-Use \`alma swarm wait\` only when you must stay inside a turn.
+Use \`astra-app swarm wait\` only when you must stay inside a turn.
 
 If every worker is \`waiting\` and the job is not done, nobody is coming: the
 swarm waits on you. Alma's monitor posts \`@coordinator [stall]\` when the
@@ -147,8 +147,8 @@ posts it cites and hand out the next step. Do not reply to the monitor.
 ### Channels
 
 With more than about eight workers, or two or more independent areas, give
-each area a channel: \`alma swarm channel create parser\`, then
-\`alma swarm add lexer --channel parser --brief "…"\`. Everyone is always in
+each area a channel: \`astra-app swarm channel create parser\`, then
+\`astra-app swarm add lexer --channel parser --brief "…"\`. Everyone is always in
 \`main\`; a member sees \`main\` plus its channels. Post area talk with
 \`--channel parser\`, and keep \`main\` for what crosses areas. A helper joins
 its adder's channels. Archive an area when it is done.
@@ -156,7 +156,7 @@ its adder's channels. Archive an area when it is done.
 ### Finish
 
 When you report the finished job to the user, first post one line
-\`alma swarm post "[done] <summary>"\` with no \`@\` in it: the Swarm panel
+\`astra-app swarm post "[done] <summary>"\` with no \`@\` in it: the Swarm panel
 marks the swarm done and the monitor goes quiet. Kill workers only when there
 is nothing left for them; a waiting worker costs nothing.
 
@@ -165,8 +165,8 @@ is nothing left for them; a waiting worker costs nothing.
 - \`kill\` is permanent and closes the chat; it is never a pause.
 - A switched model keeps the member's conversation; Codex can't be switched,
   kill and re-add it with \`--model\` instead. Switch only a waiting member.
-- The board outlives every turn: \`alma swarm read --since 0\` if you lose
+- The board outlives every turn: \`astra-app swarm read --since 0\` if you lose
   your place.
-- A member out of quota stays \`waiting\`; switch its model (\`alma swarm model
+- A member out of quota stays \`waiting\`; switch its model (\`astra-app swarm model
   <name> <model>\`) and tell the user which model ran out.
 `;

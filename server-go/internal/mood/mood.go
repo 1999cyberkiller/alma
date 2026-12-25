@@ -230,7 +230,7 @@ func readFile(p string) (string, bool, error) {
 }
 
 func (b *Bridge) emotionPrompt(db *sql.DB, home, threadID string, t thread, now time.Time) (string, error) {
-	dir := filepath.Join(home, ".config", "alma", "emotions")
+	dir := filepath.Join(home, ".config", "astra-app", "emotions")
 	base := emotion{mood: "cheerful", energy: 7, valence: 7, body: "default personality — curious, slightly sassy, warm"}
 	text, ok, err := readFile(filepath.Join(dir, "base.md"))
 	if err != nil {

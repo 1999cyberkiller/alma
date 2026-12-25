@@ -23,7 +23,7 @@ interface FatigueState {
 
 type FatigueLevel = 'awake' | 'tired' | 'sleepy' | 'sleeping';
 
-const STATE_PATH = path.join(process.env.HOME || process.env.USERPROFILE || '~', '.config', 'alma', 'fatigue.json');
+const STATE_PATH = path.join(process.env.HOME || process.env.USERPROFILE || '~', '.config', 'astra-app', 'fatigue.json');
 
 // Fatigue per message processed
 const FATIGUE_PER_MESSAGE = 1.5;

@@ -43,14 +43,14 @@ func TestAppIconDesktopRewrite(t *testing.T) {
 // (Discord: Alex, Omarchy).
 func TestAppIconSyncShadowsSystemEntry(t *testing.T) {
 	sys, user := t.TempDir(), filepath.Join(t.TempDir(), "applications")
-	const entry = "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nMimeType=x-scheme-handler/alma;\n"
+	const entry = "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nMimeType=x-scheme-handler/astra-app;\n"
 	os.WriteFile(filepath.Join(sys, "alma.desktop"), []byte(entry), 0o644)
 	runs := func(cmd string) bool { return appIconExecProgram(cmd) == "alma" }
 	if !appIconSyncShadow("alma", "/d/alma-alt1.png", user, []string{t.TempDir(), sys}, runs) {
 		t.Fatal("no shadow written")
 	}
 	b, err := os.ReadFile(filepath.Join(user, "alma.desktop"))
-	want := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=/d/alma-alt1.png\nMimeType=x-scheme-handler/alma;\nX-Alma-Original-Icon=alma\nX-Alma-Icon-Shadow=true\n"
+	want := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=/d/alma-alt1.png\nMimeType=x-scheme-handler/astra-app;\nX-Alma-Original-Icon=alma\nX-Alma-Icon-Shadow=true\n"
 	if err != nil || string(b) != want {
 		t.Fatalf("shadow:\n%q\n%q", b, want)
 	}
@@ -77,14 +77,14 @@ func TestAppIconSyncShadowsSystemEntry(t *testing.T) {
 	if n := appIconSyncDesktop([]string{"/home/u/.local/alma.app/alma"}, "/d/i.png", user); n != 1 {
 		t.Fatalf("install-script entry synced %d", n)
 	}
-	for in, want := range map[string]string{`alma %U`: "alma", `"/a b/alma" %U`: "/a b/alma", `/opt/alma/alma`: "/opt/alma/alma", `"x\"y" --z`: `x"y`} {
+	for in, want := range map[string]string{`alma %U`: "alma", `"/a b/alma" %U`: "/a b/alma", `/opt/astra-app/astra-app`: "/opt/astra-app/astra-app", `"x\"y" --z`: `x"y`} {
 		if got := appIconExecProgram(in); got != want {
 			t.Fatalf("program of %q = %q, want %q", in, got, want)
 		}
 	}
 }
 
-// A package's entry runs "alma" from $PATH, a link to /opt/alma/alma.
+// A package's entry runs "alma" from $PATH, a link to /opt/astra-app/astra-app.
 func TestAppIconRunsExeThroughPathLink(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("symlinks")

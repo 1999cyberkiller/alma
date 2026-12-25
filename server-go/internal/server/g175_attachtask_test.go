@@ -24,7 +24,7 @@ func TestG175AttachTask(t *testing.T) {
 	s := &Server{db: db}
 	ctx := context.Background()
 
-	file := `{"type":"file","url":"http://localhost:23001/api/gallery/cache/u.png","mediaType":"image/png","filename":"shot.png"}`
+	file := `{"type":"file","url":"http://localhost:24001/api/gallery/cache/u.png","mediaType":"image/png","filename":"shot.png"}`
 	crThread(t, db, "t", false,
 		`{"role":"user","parts":[{"type":"text","text":"look"},`+file+`]}`,
 		`{"role":"assistant","parts":[{"type":"text","text":"ok"}]}`,

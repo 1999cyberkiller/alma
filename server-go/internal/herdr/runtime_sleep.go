@@ -128,7 +128,7 @@ func (r *Runtime) wakeShell(paneID string) error {
 // command that does nothing (`true` with a quoted word, the same in sh,
 // bash, zsh and fish), led by a space so a shell that ignores such lines
 // keeps it out of its history.
-const sleepNoticeText = " true '[Alma] Asleep: this chat sat idle, so Alma quit its agent to free memory. The next message (alma herdr send, run or keys) starts it again in the same session. Settings: alma herdr sleep'"
+const sleepNoticeText = " true '[Alma] Asleep: this chat sat idle, so Alma quit its agent to free memory. The next message (astra-app herdr send, run or keys) starts it again in the same session. Settings: astra-app herdr sleep'"
 
 // sleepNotice types sleepNoticeText into a chat whose agent was just put
 // to sleep: without it the pane fell back to a bare shell, and an agent

@@ -505,13 +505,13 @@ func cronJobsNeed(db *sql.DB) string {
 
 // userConfigDir is CRON_DIR / personalStateDir for Node's headless entry
 // (app.isPackaged false): $ALMA_USER_DATA_DIR/<name>, else
-// ~/.config/alma/<name>.
+// ~/.config/astra-app/<name>.
 func userConfigDir(name string) string {
 	if d := os.Getenv("ALMA_USER_DATA_DIR"); d != "" {
 		return filepath.Join(d, name)
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".config", "alma", name)
+	return filepath.Join(home, ".config", "astra-app", name)
 }
 
 // lazyRouteStarted is, for a route group whose service Node starts at

@@ -2,7 +2,7 @@
  * Turn a chat's own folder into a project (POST /api/workspaces/:id/make-project).
  *
  * A chat started without a project works in a hidden folder of its own: a
- * per-chat session workspace (~/Documents/Alma/<day>/<slug>, isSession) or,
+ * per-chat session workspace (~/Documents/Astra/<day>/<slug>, isSession) or,
  * for older/incognito chats, a hidden temporary one. "Turn into project"
  * keeps that folder as a project: the same row, flags flipped
  * (isSession=false, isTemporary=false, showInList=true), so the chat's

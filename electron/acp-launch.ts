@@ -20,7 +20,7 @@
  * (see postmortem/reverse-engineering notes), adapted to Alma:
  *   - Alma's "installed" agents are GLOBAL npm installs whose bin lands on PATH,
  *     so the on-PATH check (`which`/`where`) is the local-install detection.
- *   - The npx fallback uses an isolated cache dir (`~/.alma/npm-cache`) so a
+ *   - The npx fallback uses an isolated cache dir (`~/.astra-app/npm-cache`) so a
  *     corrupt user npm cache can't wedge ACP, and can be purged and retried.
  */
 
@@ -397,7 +397,7 @@ export function isDshCommand(command: string | null | undefined): boolean {
 }
 
 /** Isolated npm cache for `npx`-launched ACP agents (separate from the user's global cache). */
-export const ACP_NPM_CACHE_DIR = path.join(os.homedir(), '.alma', 'npm-cache');
+export const ACP_NPM_CACHE_DIR = path.join(os.homedir(), '.astra-app', 'npm-cache');
 
 /** A resolved, directly-spawnable launch for an ACP agent. */
 export interface ResolvedAcpLaunch extends SpawnableCommand {

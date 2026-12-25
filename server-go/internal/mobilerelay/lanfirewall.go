@@ -2,7 +2,7 @@ package mobilerelay
 
 // B96: POST /api/mobile-relay/lan-firewall/allow, LanDirectServer.
 // allowThroughFirewall (electron/lan-direct-server.ts): on Windows, the
-// UAC-elevated PowerShell that adds the "Alma LAN direct" Allow rule, then
+// UAC-elevated PowerShell that adds the "Astra LAN direct" Allow rule, then
 // the check script again. LAN direct itself (its listener, which port, and
 // the firewall it found at start) is Node's, asked through FirewallBridge.
 
@@ -27,7 +27,7 @@ import (
 type FirewallBridge func(ctx context.Context, op string, args *jsonx.Object) (*jsonx.Object, error)
 
 // windowsRuleName is WINDOWS_RULE_NAME.
-const windowsRuleName = "Alma LAN direct"
+const windowsRuleName = "Astra LAN direct"
 
 // psString is psString: a single-quoted PowerShell literal.
 func psString(v string) string { return "'" + strings.ReplaceAll(v, "'", "''") + "'" }

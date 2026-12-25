@@ -25,7 +25,7 @@ func TestAlmaVitals(t *testing.T) {
 
 	// A fresh base emotion in the server's home shows through.
 	home := ctSandboxHome(t, c)
-	file := filepath.Join(home, ".config", "alma", "emotions", "base.md")
+	file := filepath.Join(home, ".config", "astra-app", "emotions", "base.md")
 	if _, err := os.Stat(file); err == nil {
 		t.Skip("base.md already exists in the sandbox")
 	}
@@ -230,7 +230,7 @@ func TestPluginsPath(t *testing.T) {
 	r := c.get("/api/plugins-path").Want(200).Obj()
 	assertShape(t, "plugins path", r, obj{"globalPath": "string"})
 	home := str(c.get("/api/fs/browse").Want(200).Obj()["home"])
-	if want := filepath.Join(home, ".config", "alma", "plugins"); r["globalPath"] != want {
+	if want := filepath.Join(home, ".config", "astra-app", "plugins"); r["globalPath"] != want {
 		t.Fatalf("plugins path %v, want %s", r["globalPath"], want)
 	}
 }

@@ -10,7 +10,7 @@ import { materializeAttachment } from './attachmentFiles';
  *
  * Images used to live only as `gallery_cache/upload-<hash>.jpg` behind a
  * localhost URL. A model without vision got "[无法查看图片…]" with no path,
- * and a task handed to herdr (`alma herdr new|send`) or to a background run
+ * and a task handed to herdr (`astra-app herdr new|send`) or to a background run
  * (`alma personal dispatch`) carried no trace of the picture at all: the
  * coding agent never knew there was one (user report, 2026-11-05).
  *
@@ -106,7 +106,7 @@ export function attachmentPathNote(a: SavedAttachment): string {
     const where = a.remotePath ? `${a.remotePath} (on this workspace's host; the original is ${a.path} on the Mac running Alma)` : a.path;
     return (
         `${ATTACHMENT_NOTE_PREFIX} ${label} (${describe(a)}) from the user is at ${where}. ` +
-        'Open it with Read when you can see images; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]'
+        'Open it with Read when you can see images; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]'
     );
 }
 

@@ -501,7 +501,7 @@ func TestI960Picture(t *testing.T) {
 	}
 }
 
-// The answer's files go back as uploads; a send of its own (alma send,
+// The answer's files go back as uploads; a send of its own (astra-app send,
 // cron) goes by the robot API, never an old session webhook.
 func TestI960FilesAndSends(t *testing.T) {
 	r := newI960Rig(t, i960Settings(""))

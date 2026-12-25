@@ -7,7 +7,7 @@
 # 3. Run: bash scripts/test-generative-ui.sh <threadId>
 
 THREAD_ID="${1:?Usage: $0 <threadId>}"
-API="http://localhost:23001"
+API="http://localhost:24001"
 
 echo "=== Testing Generative UI in thread: $THREAD_ID ==="
 

@@ -15,8 +15,8 @@ const msgs: any[] = [
         role: 'user',
         parts: [
             { type: 'text', text: 'look' },
-            { type: 'file', mediaType: 'image/png', url: 'http://localhost:23001/api/gallery/cache/inline-aaaa.png' },
-            { type: 'file', mediaType: 'application/pdf', url: 'http://localhost:23001/api/gallery/cache/doc.pdf' },
+            { type: 'file', mediaType: 'image/png', url: 'http://localhost:24001/api/gallery/cache/inline-aaaa.png' },
+            { type: 'file', mediaType: 'application/pdf', url: 'http://localhost:24001/api/gallery/cache/doc.pdf' },
         ],
     },
     {

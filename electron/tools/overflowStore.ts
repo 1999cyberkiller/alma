@@ -17,7 +17,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import { createHash } from 'node:crypto';
 
-export const OVERFLOW_DIR = path.join(os.homedir(), '.config', 'alma', 'tool-overflow');
+export const OVERFLOW_DIR = path.join(os.homedir(), '.config', 'astra-app', 'tool-overflow');
 
 // No size floor: a spill is asked for only when content is being dropped, and a
 // floor (it was 2,000 chars) lost exactly the output the cleaner cut below it —

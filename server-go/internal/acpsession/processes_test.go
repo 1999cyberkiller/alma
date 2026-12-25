@@ -18,7 +18,7 @@ func pi(pid, ppid int, comm string, pgid ...int) ProcessInfo {
 }
 
 var before = []ProcessInfo{
-	pi(alma, 1, "/Applications/Alma.app/Contents/MacOS/Alma"),
+	pi(alma, 1, "/Applications/Astra.app/Contents/MacOS/Astra"),
 	pi(200, alma, "npm exec @zed-industries/codex-acp"),
 	pi(201, 200, "sh"),
 	pi(202, 201, "/Users/me/.npm/_npx/bin/codex-acp"),
@@ -39,8 +39,8 @@ var during = append(append([]ProcessInfo{}, before...),
 func sorted(xs []int) []int { c := slices.Clone(xs); slices.Sort(c); return c }
 
 func TestParsePs(t *testing.T) {
-	out := "  100     1   100 /Applications/Alma.app/Contents/MacOS/Alma\n  302   301   300 sleep\n\n  205   203   205 /Applications/Some App/zsh\n"
-	want := []ProcessInfo{pi(100, 1, "/Applications/Alma.app/Contents/MacOS/Alma", 100), pi(302, 301, "sleep", 300), pi(205, 203, "/Applications/Some App/zsh", 205)}
+	out := "  100     1   100 /Applications/Astra.app/Contents/MacOS/Astra\n  302   301   300 sleep\n\n  205   203   205 /Applications/Some App/zsh\n"
+	want := []ProcessInfo{pi(100, 1, "/Applications/Astra.app/Contents/MacOS/Astra", 100), pi(302, 301, "sleep", 300), pi(205, 203, "/Applications/Some App/zsh", 205)}
 	if got := ParsePsDetailed(out); !reflect.DeepEqual(got, want) {
 		t.Fatalf("%v", got)
 	}
@@ -220,7 +220,7 @@ func TestBackgroundProcessesPOSIX(t *testing.T) {
 
 func TestBackgroundProcessesWindows(t *testing.T) {
 	winBefore := []ProcessInfo{
-		{Pid: 100, Ppid: 1, Comm: "Alma.exe"},
+		{Pid: 100, Ppid: 1, Comm: "Astra.exe"},
 		{Pid: 200, Ppid: 100, Comm: "codex-acp.exe"},
 		{Pid: 201, Ppid: 200, Comm: "codex.exe"},
 		{Pid: 202, Ppid: 200, Comm: "conhost.exe"},
@@ -272,7 +272,7 @@ func TestBackgroundProcessesIgnoresAgyAndCodexInfra(t *testing.T) {
 	}
 
 	winBefore := []ProcessInfo{
-		{Pid: 100, Ppid: 1, Comm: "Alma.exe"},
+		{Pid: 100, Ppid: 1, Comm: "Astra.exe"},
 		{Pid: 200, Ppid: 100, Comm: "agy.exe"},
 	}
 	winBase := AgentTree(200, winBefore)

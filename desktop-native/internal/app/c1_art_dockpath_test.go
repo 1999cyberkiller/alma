@@ -2,14 +2,14 @@ package app
 
 import "testing"
 
-// Discord (tangcuyu): a chat in ~/Documents/Alma/<day>/<slug> wrote a .md
+// Discord (tangcuyu): a chat in ~/Documents/Astra/<day>/<slug> wrote a .md
 // into another chat's outputs folder; the Write tool answered with
-// file_path "../../../../Documents/Alma/…", and the dock opened that as a
+// file_path "../../../../Documents/Astra/…", and the dock opened that as a
 // workspace file: "alma api 403: Access denied".
 func TestC1ArtDockPathClimbsOut(t *testing.T) {
-	ws := "/Users/t/Documents/Alma/2026-11-26/notes"
-	out := "../../../../Documents/Alma/2026-11-04/alma-chat/outputs/plan/plan-20261126.md"
-	want := "/Users/t/Documents/Alma/2026-11-04/alma-chat/outputs/plan/plan-20261126.md"
+	ws := "/Users/t/Documents/Astra/2026-11-26/notes"
+	out := "../../../../Documents/Astra/2026-11-04/alma-chat/outputs/plan/plan-20261126.md"
+	want := "/Users/t/Documents/Astra/2026-11-04/alma-chat/outputs/plan/plan-20261126.md"
 
 	cases := []struct{ raw, ws, want string }{
 		{out, ws, want},
@@ -21,10 +21,10 @@ func TestC1ArtDockPathClimbsOut(t *testing.T) {
 		{"./outputs/a.md", ws, "outputs/a.md"},
 		// Absolute paths: inside by their relative path, else as they are.
 		{ws + "/outputs/a.md", ws, "outputs/a.md"},
-		{ws + "/../other/a.md", ws, "/Users/t/Documents/Alma/2026-11-26/other/a.md"},
+		{ws + "/../other/a.md", ws, "/Users/t/Documents/Astra/2026-11-26/other/a.md"},
 		{"/etc/hosts", ws, "/etc/hosts"},
 		// No workspace to join to: left for the server to refuse.
-		{out, "", "../../../../Documents/Alma/2026-11-04/alma-chat/outputs/plan/plan-20261126.md"},
+		{out, "", "../../../../Documents/Astra/2026-11-04/alma-chat/outputs/plan/plan-20261126.md"},
 		// Windows: the tool's path.relative uses backslashes.
 		{`..\..\other\a.md`, `C:\Users\t\proj\sub`, "C:/Users/t/other/a.md"},
 		{`..\sub\a.md`, `C:\Users\t\proj\sub`, "a.md"},
@@ -40,15 +40,15 @@ func TestC1ArtDockPathClimbsOut(t *testing.T) {
 // The end-resource card joined the relative path to the workspace without
 // folding "..", so it looked inside the workspace and opened as "../../…".
 func TestC1ArtEndCardOutsideWorkspace(t *testing.T) {
-	ws := "/Users/t/Documents/Alma/2026-11-26/notes"
-	abs := w5ResAbs("../../../../Documents/Alma/2026-11-04/alma-chat/outputs/x.md", ws)
-	if abs != "/Users/t/Documents/Alma/2026-11-04/alma-chat/outputs/x.md" {
+	ws := "/Users/t/Documents/Astra/2026-11-26/notes"
+	abs := w5ResAbs("../../../../Documents/Astra/2026-11-04/alma-chat/outputs/x.md", ws)
+	if abs != "/Users/t/Documents/Astra/2026-11-04/alma-chat/outputs/x.md" {
 		t.Fatalf("w5ResAbs = %q", abs)
 	}
 	if rel, ok := c1ArtRelPath(abs, ws); ok {
 		t.Fatalf("c1ArtRelPath(%q) = %q, inside; want outside", abs, rel)
 	}
-	if got := srcAbsPath("../x.md", ws); got != "/Users/t/Documents/Alma/2026-11-26/x.md" {
+	if got := srcAbsPath("../x.md", ws); got != "/Users/t/Documents/Astra/2026-11-26/x.md" {
 		t.Fatalf("srcAbsPath = %q", got)
 	}
 	if got := w5ResAbs("outputs/x.md", ws); got != ws+"/outputs/x.md" {
@@ -77,10 +77,10 @@ func TestC1ArtRelPathDotDot(t *testing.T) {
 func TestC1ArtTildePath(t *testing.T) {
 	home := "/Users/t"
 	cases := map[string]string{
-		"/Users/t/Documents/Alma/x.md": "~/Documents/Alma/x.md",
-		"/Users/tt/x.md":               "/Users/tt/x.md",
-		"/etc/hosts":                   "/etc/hosts",
-		"/Users/t":                     "/Users/t",
+		"/Users/t/Documents/Astra/x.md": "~/Documents/Astra/x.md",
+		"/Users/tt/x.md":                "/Users/tt/x.md",
+		"/etc/hosts":                    "/etc/hosts",
+		"/Users/t":                      "/Users/t",
 	}
 	for p, want := range cases {
 		if got := c1ArtTildePath(p, home); got != want {

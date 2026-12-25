@@ -1,6 +1,6 @@
 package herdr
 
-// POST /api/herdr/put (`alma herdr put`, a file placed into a pane's folder).
+// POST /api/herdr/put (`astra-app herdr put`, a file placed into a pane's folder).
 // Under ALMA_GO_HERDR=1 (s.Runtime != nil), Node skips mounting herdr routes,
 // so Go handles the full single-shot and multipart put lifecycle locally or
 // via herdr-core's file.read / file.write RPCs (mirroring electron/herdr/index.ts).

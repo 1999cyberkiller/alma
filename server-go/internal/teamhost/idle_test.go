@@ -52,7 +52,7 @@ func newIdleRig(t *testing.T) *idleRig {
 		ListenHost: "127.0.0.1",
 		DB:         func() *sql.DB { return r.db },
 		DataDir:    t.TempDir(),
-		PublicPort: 23001,
+		PublicPort: 24001,
 		Settings: func(context.Context) (*jsonx.Object, error) {
 			v, _ := jsonx.Parse([]byte(`{"team":{"host":{"name":"Org","email":"org@example.test"}}}`))
 			o, _ := jsonx.AsObject(v)

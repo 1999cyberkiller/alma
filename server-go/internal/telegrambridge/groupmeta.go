@@ -66,7 +66,7 @@ func (g *groupInfo) setMember(m *groupMember) {
 }
 
 type groupMeta struct {
-	dir  string // ~/.config/alma/groups
+	dir  string // ~/.config/astra-app/groups
 	logf func(string, ...any)
 
 	mu     sync.Mutex
@@ -79,7 +79,7 @@ type groupMeta struct {
 func newGroupMeta(logf func(string, ...any)) *groupMeta {
 	dir := ""
 	if home, err := os.UserHomeDir(); err == nil {
-		dir = filepath.Join(home, ".config", "alma", "groups")
+		dir = filepath.Join(home, ".config", "astra-app", "groups")
 	}
 	return &groupMeta{dir: dir, logf: logf, meta: map[int64]*groupInfo{}, topics: map[int64]any{}}
 }

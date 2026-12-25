@@ -58,7 +58,7 @@ type StreamInputs struct {
 	OverflowDir string
 }
 
-// OverflowDir is OVERFLOW_DIR: ~/.config/alma/tool-overflow.
+// OverflowDir is OVERFLOW_DIR: ~/.config/astra-app/tool-overflow.
 func OverflowDir() string {
 	home, err := os.UserHomeDir()
 	if err != nil {

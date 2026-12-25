@@ -1,6 +1,6 @@
 /**
  * Built-in Task subagent types and file-based custom subagent definitions
- * (`.alma/agents/*.md`, `.claude/agents/*.md`, `~/.config/alma/agents/*.md`,
+ * (`.alma/agents/*.md`, `.claude/agents/*.md`, `~/.config/astra-app/agents/*.md`,
  * `~/.claude/agents/*.md`, and enabled Claude Code plugins' `agents/*.md`).
  *
  * Mirrored in Go by `server-go/internal/fileagents` so Alma's `@` reference
@@ -138,7 +138,7 @@ function ancestorsToRepoTop(start: string): string[] {
 /**
  * Discover custom file-based subagents on disk. First of a name (case-insensitive)
  * wins: project `.alma/agents` and `.claude/agents` up to the git repo top,
- * user `~/.config/alma/agents`, user `CLAUDE_CONFIG_DIR/agents` and
+ * user `~/.config/astra-app/agents`, user `CLAUDE_CONFIG_DIR/agents` and
  * `~/.claude/agents`, then enabled Claude plugins' `agents` as `plugin:name`.
  */
 export function discoverFileSubagents(roots: FileSubagentRoots = {}): FileSubagentDef[] {
@@ -177,7 +177,7 @@ export function discoverFileSubagents(roots: FileSubagentRoots = {}): FileSubage
         }
     }
 
-    addDir(path.join(home, '.config', 'alma', 'agents'), 'user');
+    addDir(path.join(home, '.config', 'astra-app', 'agents'), 'user');
 
     const configs = [...new Set([claudeConfigDir, path.join(home, '.claude')].filter((d): d is string => !!d && path.isAbsolute(d)))];
     for (const dir of configs) addDir(path.join(dir, 'agents'), 'user');

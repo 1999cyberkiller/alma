@@ -40,7 +40,7 @@ func TestG359Scutil(t *testing.T) {
 		"https://corp.example.invalid":       "http://127.0.0.1:7891",
 		"http://10.1.2.3:8080":               "",
 		"http://intranet":                    "",
-		"http://localhost:23001":             "",
+		"http://localhost:24001":             "",
 		"http://127.0.0.1:11434":             "",
 		"http://[::1]:8080":                  "",
 		"http://169.254.169.254/latest":      "",

@@ -22,7 +22,7 @@ func TestG228GetThreadImages(t *testing.T) {
 	db := routetest.DB(t, schema)
 	var synced []string
 	reg := router.New("")
-	svc := &Service{DB: func() *sql.DB { return db }, PublicPort: 23001, ThreadSync: func(_ context.Context, typ string, _ any) error {
+	svc := &Service{DB: func() *sql.DB { return db }, PublicPort: 24001, ThreadSync: func(_ context.Context, typ string, _ any) error {
 		synced = append(synced, typ)
 		return nil
 	}}
@@ -36,7 +36,7 @@ func TestG228GetThreadImages(t *testing.T) {
 	if err := os.WriteFile(shot, []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cache := `http://localhost:23001/api/gallery/cache/inline-x.png`
+	cache := `http://localhost:24001/api/gallery/cache/inline-x.png`
 	userImg := `{"id":"u","role":"user","parts":[{"type":"text","text":"look"},{"type":"file","mediaType":"image/png","url":"` + cache + `"}]}`
 	asstImg := `{"id":"a","role":"assistant","parts":[{"type":"tool-shot","toolCallId":"c1","state":"output-available","output":{"a":1,"image_cache_file":"inline-y.png"}},` +
 		`{"type":"tool-other","toolCallId":"c2","output":{"image_cache_file":"z.png"}},{"type":"text","text":"done"}]}`
@@ -44,7 +44,7 @@ func TestG228GetThreadImages(t *testing.T) {
 	exec(t, db, `UPDATE chat_messages SET message = ? WHERE id = 'a'`, asstImg)
 	exec(t, db, `INSERT INTO gallery_images VALUES ('a-0', 'a', ?)`, shot)
 
-	want := `{"id":"a","role":"assistant","parts":[{"type":"tool-shot","toolCallId":"c1","state":"output-available","output":{"a":1,"image_url":"http://localhost:23001/api/gallery/cache/inline-y.png"}},` +
+	want := `{"id":"a","role":"assistant","parts":[{"type":"tool-shot","toolCallId":"c1","state":"output-available","output":{"a":1,"image_url":"http://localhost:24001/api/gallery/cache/inline-y.png"}},` +
 		`{"type":"tool-other","toolCallId":"c2","output":{"image_cache_file":"z.png"}},{"type":"text","text":"done"}]}`
 	check := func() {
 		t.Helper()

@@ -78,7 +78,7 @@ func TestCtSkillsPath(t *testing.T) {
 	b := c.get("/api/skills-path").Want(200).Obj()
 	assertShape(t, "skills-path", b, obj{"personalPath": "string"})
 	p := str(b["personalPath"])
-	if !filepath.IsAbs(p) || !strings.HasSuffix(filepath.ToSlash(p), ".config/alma/skills") {
+	if !filepath.IsAbs(p) || !strings.HasSuffix(filepath.ToSlash(p), ".config/astra-app/skills") {
 		t.Fatalf("personalPath = %q", p)
 	}
 	// The directory exists once the path is asked for.

@@ -297,7 +297,7 @@ func TestTrashRestoreDefers(t *testing.T) {
 func TestTrashPurge(t *testing.T) {
 	f := newTrashFixture(t)
 	home, _ := os.UserHomeDir()
-	dir := filepath.Join(home, "Documents", "Alma", "2026-11-26", "chat")
+	dir := filepath.Join(home, "Documents", "Astra", "2026-11-26", "chat")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -336,7 +336,7 @@ func TestTrashSweep(t *testing.T) {
 	buf := captureLog(t)
 	now := time.Date(2026, 11, 26, 12, 0, 0, 0, time.UTC)
 	home, _ := os.UserHomeDir()
-	dir := filepath.Join(home, "Documents", "Alma", "old")
+	dir := filepath.Join(home, "Documents", "Astra", "old")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -29,7 +29,7 @@ func TestCtG30IdleBashOps(t *testing.T) {
 		t.Skip("idle Bash ops: go mode, fresh lazy server, Go's turns and Bash block on")
 	}
 	g21NoNode(t, logPath, "boot")
-	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "alma", "tasks", "tasks.json")
+	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "astra-app", "tasks", "tasks.json")
 	if err := os.Rename(tasksFile, tasksFile+".ct-g30"); err == nil {
 		t.Cleanup(func() { os.Rename(tasksFile+".ct-g30", tasksFile) })
 	}

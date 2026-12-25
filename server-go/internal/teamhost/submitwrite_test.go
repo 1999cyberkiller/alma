@@ -85,7 +85,7 @@ func TestGoSubmitWrites(t *testing.T) {
 	uiID := strings.TrimPrefix(id, "c1--")
 	sum := sha256.Sum256(must(base64.StdEncoding.DecodeString("iVBORw0KGgo=")))
 	name := "inline-" + hex.EncodeToString(sum[:])[:16] + ".png"
-	wantMsg := `{"id":"` + uiID + `","role":"user","parts":[{"type":"text","text":"hello"},{"type":"file","mediaType":"image/png","url":"http://localhost:23001/api/gallery/cache/` + name + `","filename":"` + strings.Repeat("f", 120) + `"}]}`
+	wantMsg := `{"id":"` + uiID + `","role":"user","parts":[{"type":"text","text":"hello"},{"type":"file","mediaType":"image/png","url":"http://localhost:24001/api/gallery/cache/` + name + `","filename":"` + strings.Repeat("f", 120) + `"}]}`
 	if msg != wantMsg {
 		t.Fatalf("message:\n%s\nwant\n%s", msg, wantMsg)
 	}

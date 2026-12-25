@@ -24,7 +24,7 @@ func TestBotRoutinesAndMemoryWire(t *testing.T) {
 				{"id":"c2","name":"Group digest","scheduleType":"every","schedule":"2h","executionMode":"isolated",
 				"payload":{"botId":"mira","agentTurn":"Digest","deliverTo":"oc_1","deliveryPlatform":"feishu"},"enabled":false,"runCount":3}]}`))
 		case r.Method == "GET" && r.URL.Path == "/api/bots/mira/memory":
-			w.Write([]byte(`{"dir":"/h/.config/alma/bots/mira","memoryPath":"/h/.config/alma/bots/mira/MEMORY.md","memory":"# Mira\n- likes tea",
+			w.Write([]byte(`{"dir":"/h/.config/astra-app/bots/mira","memoryPath":"/h/.config/astra-app/bots/mira/MEMORY.md","memory":"# Mira\n- likes tea",
 				"notes":[{"date":"2026-12-20","path":"/h/m/2026-12-20.md","size":1234},{"date":"2026-12-19","path":"/h/m/2026-12-19.md","size":80}],
 				"people":[{"name":"alice","path":"/h/p/alice.md"}]}`))
 		case r.Method == "PUT" && r.URL.Path == "/api/bots/mira/memory":

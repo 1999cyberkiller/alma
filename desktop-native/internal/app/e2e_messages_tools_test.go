@@ -117,7 +117,7 @@ func TestE2EMsgTools(t *testing.T) {
 		msgToolsEvent(a, "subagent_message_added", map[string]any{"context": bg, "message": map[string]any{
 			"id": "subagent-t2-" + scheme + "-1730000100", "role": "assistant", "parts": []any{}}})
 		msgToolsEvent(a, "skill_extraction_progress", map[string]any{"threadId": id, "messageId": id + "-a", "stage": "done",
-			"message": "", "extractedSkill": map[string]any{"id": "sk1", "name": "header-typography", "description": "Audit and fix heading font weights across a React app.", "path": "~/.alma/skills/header-typography", "action": "created"}})
+			"message": "", "extractedSkill": map[string]any{"id": "sk1", "name": "header-typography", "description": "Audit and fix heading font weights across a React app.", "path": "~/.astra-app/skills/header-typography", "action": "created"}})
 		rest()
 		tt.Advance(time.Second)
 		if r := s.subs["subagent-t1-"+scheme+"-1730000000"]; r == nil || r.streaming || len(r.acc.Msg.Message.Parts) != 4 {
@@ -156,7 +156,7 @@ func TestE2EMsgTools(t *testing.T) {
 		rest()
 		sh("tools-skill-no-tool-model")
 		msgToolsEvent(a, "skill_extraction_progress", map[string]any{"threadId": id, "messageId": id + "-a", "stage": "done",
-			"message": "", "extractedSkill": map[string]any{"id": "sk1", "name": "header-typography", "description": "Audit and fix heading font weights across a React app.", "path": "~/.alma/skills/header-typography", "action": "created"}})
+			"message": "", "extractedSkill": map[string]any{"id": "sk1", "name": "header-typography", "description": "Audit and fix heading font weights across a React app.", "path": "~/.astra-app/skills/header-typography", "action": "created"}})
 		rest()
 		a.msgTools().taskSet["call-task-"+scheme] = true // collapse
 		var artKey string

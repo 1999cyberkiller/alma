@@ -24,7 +24,7 @@ const p = (pid: number, ppid: number, comm: string, pgid = ALMA): ProcessInfo =>
 
 /** Alma → npm exec → sh -c codex-acp → codex-acp → codex app-server → node_repl, an MCP server, an old background shell. */
 const before: ProcessInfo[] = [
-    p(ALMA, 1, '/Applications/Alma.app/Contents/MacOS/Alma'),
+    p(ALMA, 1, '/Applications/Astra.app/Contents/MacOS/Astra'),
     p(200, ALMA, 'npm exec @zed-industries/codex-acp'),
     p(201, 200, 'sh'),
     p(202, 201, '/Users/me/.npm/_npx/bin/codex-acp'),
@@ -46,9 +46,9 @@ const during: ProcessInfo[] = [
 
 describe('parsePsDetailed', () => {
     it('reads pid, ppid, pgid and a comm with spaces', () => {
-        const out = '  100     1   100 /Applications/Alma.app/Contents/MacOS/Alma\n  302   301   300 sleep\n\n  205   203   205 /Applications/Some App/zsh\n';
+        const out = '  100     1   100 /Applications/Astra.app/Contents/MacOS/Astra\n  302   301   300 sleep\n\n  205   203   205 /Applications/Some App/zsh\n';
         expect(parsePsDetailed(out)).toEqual([
-            p(100, 1, '/Applications/Alma.app/Contents/MacOS/Alma', 100),
+            p(100, 1, '/Applications/Astra.app/Contents/MacOS/Astra', 100),
             p(302, 301, 'sleep', 300),
             p(205, 203, '/Applications/Some App/zsh', 205),
         ]);
@@ -109,13 +109,13 @@ describe('turnCommands', () => {
 describe('parseWindowsProcessesDetailed', () => {
     it('parses tab-separated CIM output including command lines with tabs/spaces', () => {
         const out = [
-            '100\t1\tAlma.exe\t"C:\\Program Files\\Alma\\Alma.exe"',
+            '100\t1\tAstra.exe\t"C:\\Program Files\\Alma\\Astra.exe"',
             '200\t100\tnode.exe\tnode.exe C:\\app\\codex-acp\\index.js',
             '300\t200\tpowershell.exe\tpowershell.exe -Command "cargo build --release"',
             'bad\trow\tignored',
         ].join('\r\n');
         expect(parseWindowsProcessesDetailed(out)).toEqual([
-            { pid: 100, ppid: 1, pgid: 0, comm: 'Alma.exe', cmdLine: '"C:\\Program Files\\Alma\\Alma.exe"' },
+            { pid: 100, ppid: 1, pgid: 0, comm: 'Astra.exe', cmdLine: '"C:\\Program Files\\Alma\\Astra.exe"' },
             { pid: 200, ppid: 100, pgid: 0, comm: 'node.exe', cmdLine: 'node.exe C:\\app\\codex-acp\\index.js' },
             { pid: 300, ppid: 200, pgid: 0, comm: 'powershell.exe', cmdLine: 'powershell.exe -Command "cargo build --release"' },
         ]);
@@ -156,7 +156,7 @@ describe('backgroundProcesses', () => {
 
     it('Windows: detects cmd/powershell/python/user-node jobs, ignores conhost and agent node helpers', () => {
         const winBefore: ProcessInfo[] = [
-            { pid: 100, ppid: 1, pgid: 0, comm: 'Alma.exe' },
+            { pid: 100, ppid: 1, pgid: 0, comm: 'Astra.exe' },
             { pid: 200, ppid: 100, pgid: 0, comm: 'node.exe', cmdLine: 'node.exe C:\\Users\\me\\codex-acp\\cli.js' },
             { pid: 201, ppid: 200, pgid: 0, comm: 'codex.exe', cmdLine: 'codex.exe app-server' },
         ];

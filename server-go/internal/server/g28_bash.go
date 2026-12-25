@@ -119,11 +119,11 @@ func (s *Server) goBashBlockFor(ctx context.Context, db *sql.DB, threadID string
 }
 
 // bashScratchDir is almaScratchDir(): ALMA_USER_DATA_DIR (else
-// ~/.config/alma)/scratch, made when missing; os.tmpdir() when it can't be.
+// ~/.config/astra-app)/scratch, made when missing; os.tmpdir() when it can't be.
 func bashScratchDir(e *orderedEnv, home string) string {
 	base := e.get("ALMA_USER_DATA_DIR")
 	if base == "" {
-		base = filepath.Join(home, ".config", "alma")
+		base = filepath.Join(home, ".config", "astra-app")
 	}
 	dir := filepath.Join(base, "scratch")
 	if os.MkdirAll(dir, 0o777) == nil {
@@ -179,28 +179,33 @@ func (s *Server) bashCliDir(resources, dirname, scratch string) string {
 		return ""
 	}
 	dir := filepath.Join(scratch, "cli-"+strconv.Itoa(os.Getpid()))
-	file := filepath.Join(dir, "alma")
 	key := rt + "\x00" + source + "\x00" + dir
 	bashCliMu.Lock()
 	defer bashCliMu.Unlock()
-	cmdFile := ""
-	if runtime.GOOS == "windows" {
-		cmdFile = filepath.Join(dir, "alma.cmd")
+	// `astra-app` is the installed command's name, `alma` the one the skills use.
+	var files, cmdFiles []string
+	for _, name := range []string{"alma", "astra-app"} {
+		files = append(files, filepath.Join(dir, name))
+		if runtime.GOOS == "windows" {
+			cmdFiles = append(cmdFiles, filepath.Join(dir, name+".cmd"))
+		}
 	}
-	if bashCliKey == key && fileExists(file) && (cmdFile == "" || fileExists(cmdFile)) {
+	if bashCliKey == key && !slices.ContainsFunc(slices.Concat(files, cmdFiles), func(f string) bool { return !fileExists(f) }) {
 		return dir
 	}
 	if err := os.MkdirAll(dir, 0o777); err != nil {
 		log.Printf("[Shell] Could not bind running Alma CLI: %v", err)
 		return ""
 	}
-	if err := os.WriteFile(file, []byte(runningCliWrapper(rt, source, !packaged)), 0o700); err != nil {
-		log.Printf("[Shell] Could not bind running Alma CLI: %v", err)
-		return ""
+	for _, file := range files {
+		if err := os.WriteFile(file, []byte(runningCliWrapper(rt, source, !packaged)), 0o700); err != nil {
+			log.Printf("[Shell] Could not bind running Alma CLI: %v", err)
+			return ""
+		}
+		_ = os.Chmod(file, 0o700) // writeFileSync's mode applies to a new file only; ours is ours
 	}
-	_ = os.Chmod(file, 0o700) // writeFileSync's mode applies to a new file only; ours is ours
 	// G293: on win32 also the wrapper cmd.exe and PowerShell find.
-	if cmdFile != "" {
+	for _, cmdFile := range cmdFiles {
 		if err := os.WriteFile(cmdFile, []byte(runningCliWrapperCmd(rt, source, !packaged)), 0o666); err != nil {
 			log.Printf("[Shell] Could not bind running Alma CLI: %v", err)
 			return ""
@@ -370,13 +375,13 @@ func bashRtk(ctx context.Context, db *sql.DB, e *orderedEnv, home, resources, di
 	bin := filepath.Join(dir, "rtk")
 	dataDir := ""
 	if runtime.GOOS == "darwin" {
-		dataDir = filepath.Join(home, "Library", "Application Support", "alma")
+		dataDir = filepath.Join(home, "Library", "Application Support", "astra-app")
 	} else {
 		base := e.get("XDG_DATA_HOME")
 		if base == "" {
 			base = filepath.Join(home, ".local", "share")
 		}
-		dataDir = filepath.Join(base, "alma")
+		dataDir = filepath.Join(base, "astra-app")
 	}
 	return &nodebridge.TurnNativeRtk{Prefix: shellQuoteSingle(bin) + " ", DBPath: filepath.Join(dataDir, "rtk-tracking.db"), Binary: bin}
 }

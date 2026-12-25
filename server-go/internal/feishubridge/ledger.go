@@ -12,7 +12,7 @@ import (
 
 // The group ledger (G20b): FeishuBot's groupHistory and lastBotReplyTime
 // (feishu-bot.ts) and the file they persist to,
-// ~/.config/alma/groups/<brand>-state.json. For a bot whose brain is Go's
+// ~/.config/astra-app/groups/<brand>-state.json. For a bot whose brain is Go's
 // it lives here, one per brand, the file's only writer; Node's FeishuBot
 // keeps no copy and reads and writes through {op:'ledger', id, call, ...}
 // on Path, its calls chained so a read sees every write made before it:
@@ -52,7 +52,7 @@ func statePath(brand string) string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "alma", "groups", brand+"-state.json")
+	return filepath.Join(home, ".config", "astra-app", "groups", brand+"-state.json")
 }
 
 func newLedger(path string, logf func(string, ...any)) *ledger {

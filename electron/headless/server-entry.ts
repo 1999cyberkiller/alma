@@ -5,7 +5,7 @@
  *
  * Environment variables:
  *   ALMA_HEADLESS       - Auto-set to '1' (do not change)
- *   ALMA_PORT           - Server listen port (default: 23001)
+ *   ALMA_PORT           - Server listen port (default: 24001)
  *   ALMA_DATA_DIR       - Override user data directory
  *   ALMA_APP_PATH       - Override app path (for finding bundled resources)
  *   ALMA_RESOURCES_PATH - Bundled resources (skills, bun, uv, web UI); the

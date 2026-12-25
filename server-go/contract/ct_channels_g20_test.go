@@ -24,7 +24,7 @@ import (
 // update-thread), the chat log (chat-log, inbound), Discord's commitment
 // check and an empty media step, Feishu's empty tool-result-files — leave
 // what the turns leave behind unchanged: the bot's sends, the threads'
-// rows (title, model, workspace, parent), the ~/.config/alma/groups logs
+// rows (title, model, workspace, parent), the ~/.config/astra-app/groups logs
 // and the commitment classifier's requests. Recorded from Node; in go mode
 // each turn may only call Node for send, bot and turn-input (the discord.js
 // and lark-cli transport and the bot's group history, PLAN.md G20), and
@@ -111,7 +111,7 @@ func g20Threads(t *testing.T, c *ctClient, label string, known map[string]bool, 
 // g20ChatLog is a groups log, its clock named.
 func g20ChatLog(home, name string, norm func(string) string) []string {
 	day := time.Now().UTC().Format("2006-01-02")
-	b, err := os.ReadFile(filepath.Join(home, ".config", "alma", "groups", name+"_"+day+".log"))
+	b, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "groups", name+"_"+day+".log"))
 	if err != nil {
 		return []string{"chatlog " + name + " missing"}
 	}
@@ -220,11 +220,11 @@ func TestCtDiscordG20(t *testing.T) {
 	llm := ctLLM(t)
 	model, wID, w2ID, norm, known := g20Setup(t, c, llm, home)
 
-	people := filepath.Join(home, ".config", "alma", "people")
+	people := filepath.Join(home, ".config", "astra-app", "people")
 	os.MkdirAll(people, 0o755)
 	os.WriteFile(filepath.Join(people, "Owner.md"), []byte("---\ndiscord_id: \"901\"\ndiscord_username: \"owner\"\n---\nDiscord user. First seen in Discord chat."), 0o644)
 	os.WriteFile(filepath.Join(people, "Owner.avatar.discord.jpg"), []byte("jpg"), 0o644)
-	groups := filepath.Join(home, ".config", "alma", "groups")
+	groups := filepath.Join(home, ".config", "astra-app", "groups")
 	clearGroups := func() {
 		for _, n := range []string{"discord-state.json"} {
 			os.Remove(filepath.Join(groups, n))
@@ -496,7 +496,7 @@ func TestCtFeishuG20(t *testing.T) {
 	}
 	t.Cleanup(func() { os.RemoveAll(state) })
 	os.WriteFile(filepath.Join(state, "profiles"), []byte(`[{"name":"alma-feishu","brand":"feishu","appId":"cli_feishu","active":true}]`), 0o644)
-	groups := filepath.Join(home, ".config", "alma", "groups")
+	groups := filepath.Join(home, ".config", "astra-app", "groups")
 	clearGroups := func() {
 		os.Remove(filepath.Join(groups, "feishu-state.json"))
 		ls, _ := filepath.Glob(filepath.Join(groups, "feishu_*.log"))
@@ -507,7 +507,7 @@ func TestCtFeishuG20(t *testing.T) {
 	clearGroups()
 	t.Cleanup(clearGroups)
 	// G20b: the sender's people profile, matched by feishu_id.
-	people := filepath.Join(home, ".config", "alma", "people")
+	people := filepath.Join(home, ".config", "astra-app", "people")
 	profile := filepath.Join(people, "Ctg20 Owner.md")
 	if err := os.MkdirAll(people, 0o755); err != nil {
 		t.Fatal(err)

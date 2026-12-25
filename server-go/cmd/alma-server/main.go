@@ -43,7 +43,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/store"
 )
 
-const defaultPort = 23001
+const defaultPort = 24001
 
 // buildVersion is stamped at release build time via
 // -ldflags "-X main.buildVersion=<version>" (almapack gs1_goserver.go and

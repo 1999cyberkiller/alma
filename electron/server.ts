@@ -4540,7 +4540,7 @@ export class APIServer {
     private scheduledSendThreadIds = new Set<string>();
     private scheduledSendTimer: NodeJS.Timeout | null = null;
     private generationTimerResetRefs = new Map<string, InactivityTimerResetRef>();
-    // The assistant message currently being streamed per thread, so `alma send
+    // The assistant message currently being streamed per thread, so `astra-app send
     // photo` (running inside a live bash tool call) can target it. Keyed by
     // threadId → { messageStorageId, uiMessageId }.
     private inflightAssistantMessages = new Map<string, { messageStorageId: string; uiMessageId: string }>();
@@ -4734,7 +4734,7 @@ export class APIServer {
             '.bmp': 'image/bmp',
             '.avif': 'image/avif',
             '.svg': 'image/svg+xml',
-            // `alma send video` in an Alma chat: the clip plays in the
+            // `astra-app send video` in an Alma chat: the clip plays in the
             // message, as a video attachment does (Discord: NIZIX).
             '.mp4': 'video/mp4',
             '.m4v': 'video/mp4',
@@ -4800,7 +4800,7 @@ export class APIServer {
     /**
      * Splice out-of-band injected parts into the SDK's fresh parts array.
      * Each injection is anchored right after the tool call that produced it
-     * (afterToolCallId), so an image sent by `alma send photo` lands inline
+     * (afterToolCallId), so an image sent by `astra-app send photo` lands inline
      * immediately after its bash call and stays there as later text streams in.
      * Injections whose tool call isn't present (or has no anchor) are appended
      * at the end as a best-effort fallback. Existing part object refs are reused
@@ -4979,7 +4979,7 @@ export class APIServer {
     private mobileRelayOAuth = new MobileRelayOAuthFlow(ALMA_COMMUNITY_URL);
     private readonly isDaemon: boolean;
 
-    constructor(port: number = 23001) {
+    constructor(port: number = 24001) {
         this.port = port;
         const daemonEnv = (process.env.ALMA_DAEMON || '').trim().toLowerCase();
         this.isDaemon = daemonEnv === '1' || daemonEnv === 'true' || daemonEnv === 'yes';
@@ -8416,7 +8416,7 @@ export class APIServer {
         // Check local TTS availability
         this.app.get('/api/tts/local-status', async (_req, res) => {
             try {
-                const ttsDir = path.join(os.homedir(), '.config', 'alma', 'tts');
+                const ttsDir = path.join(os.homedir(), '.config', 'astra-app', 'tts');
                 const hasPython = hasSystemPython();
                 const hasUv = resolveUvPath() !== null;
                 const isAppleSilicon = process.arch === 'arm64' && process.platform === 'darwin';
@@ -8530,7 +8530,7 @@ export class APIServer {
 
             try {
                 const { spawn } = await import('child_process');
-                const ttsDir = path.join(os.homedir(), '.config', 'alma', 'tts');
+                const ttsDir = path.join(os.homedir(), '.config', 'astra-app', 'tts');
                 const modelsDir = path.join(ttsDir, 'models');
 
                 // Check prerequisites
@@ -8714,7 +8714,7 @@ export class APIServer {
                 const provider = settings.tts?.provider || 'local';
 
                 if (provider === 'local') {
-                    const ttsDir = path.join(os.homedir(), '.config', 'alma', 'tts');
+                    const ttsDir = path.join(os.homedir(), '.config', 'astra-app', 'tts');
                     const python = resolvePythonPath(ttsDir);
                     const script = path.join(ttsDir, 'tts_cli.py');
                     const outputPath = path.join(os.tmpdir(), `alma-tts-test-${Date.now()}.wav`);
@@ -8990,7 +8990,7 @@ export class APIServer {
             }
         });
 
-        // `alma send text`: the text as is (Go serves it; this is the route
+        // `astra-app send text`: the text as is (Go serves it; this is the route
         // when Go's chat-send group is off).
         this.app.post('/api/chat/:chatId/send-text', async (req, res) => {
             try {
@@ -9625,9 +9625,9 @@ export class APIServer {
         // References (双链) — alma:// objects: search/resolve/backlinks (driven by the picker and `alma ref` CLI)
         registerProjectCardRoutes(this.app, (type, data) => this.broadcastThreadSync(type, data));
         registerProjectFolderRoutes(this.app, (type, data) => this.broadcastThreadSync(type, data));
-        // `alma herdr --computer`: herdr on the user's other computers, reached through the desktop app.
+        // `astra-app herdr --computer`: herdr on the user's other computers, reached through the desktop app.
         registerHerdrComputerRoutes(this.app, iabNativeHost);
-        // herdr counts a pane in the Worktree folder setting's folder as a worktree, as in ~/alma/worktrees.
+        // herdr counts a pane in the Worktree folder setting's folder as a worktree, as in ~/astra-app/worktrees.
         setWorktreesDirSettingSource(() => worktreesDirSetting(parseStoredSettings(databaseService.getSettings())));
         // herdr's coding agents on the phone (see electron/herdr).
         registerHerdrRoutes(this.app, {
@@ -9660,7 +9660,7 @@ export class APIServer {
                 );
                 void agent.herdrStopped(stop, contextFile);
             },
-            // `alma herdr follow --project`: a project by id, else by name (case aside).
+            // `astra-app herdr follow --project`: a project by id, else by name (case aside).
             projectOf: idOrName => {
                 const byId = databaseService.getWorkspaceById(idOrName);
                 if (byId) return byId.id;
@@ -9669,7 +9669,7 @@ export class APIServer {
             },
             // The running-tasks list shows the chats it follows: refetched when they change.
             onFollowedChange: () => this.personalAgent?.notifyChanged(),
-            // `alma herdr new` without --agent opens the user's coding agent (Settings → coding agent), not always Claude Code.
+            // `astra-app herdr new` without --agent opens the user's coding agent (Settings → coding agent), not always Claude Code.
             defaultAgent: () =>
                 defaultHerdrAgent(
                     parseStoredSettings(databaseService.getSettings()).chat?.coderAgentProviderId,
@@ -14903,7 +14903,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                 //   - OpenAI/OpenAI-compatible providers declare ALL http(s) URLs as
                 //     `supportedUrls`, so the AI SDK sends the unreachable localhost URL
                 //     straight through and the provider (or proxy) rejects it
-                //     (e.g. "port 23001 is not allowed").
+                //     (e.g. "port 24001 is not allowed").
                 //   - When the SDK *does* try to download, on Windows `localhost` often
                 //     resolves to IPv6 `::1` while the server only listens on
                 //     `127.0.0.1`, so the fetch is refused.
@@ -16686,7 +16686,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                 }
 
                 // If no valid default workspace, leave the thread workspace-less for now.
-                // A Codex-style per-chat session workspace (~/Documents/Alma/<date>/<slug>
+                // A Codex-style per-chat session workspace (~/Documents/Astra/<date>/<slug>
                 // with outputs/work/tmp) is provisioned lazily on the first message, once
                 // there is a title/first message to slugify. See generateChatResponse's
                 // workspace-setup fallback.
@@ -19289,7 +19289,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             const usersMap = new Map<string, { id: string; firstName: string; username?: string }>();
 
             // Source 1: People profiles with telegram_id
-            const peopleDir = path.join(os.homedir(), '.config', 'alma', 'people');
+            const peopleDir = path.join(os.homedir(), '.config', 'astra-app', 'people');
             if (fs.existsSync(peopleDir)) {
                 for (const file of fs.readdirSync(peopleDir).filter(f => f.endsWith('.md'))) {
                     const content = fs.readFileSync(path.join(peopleDir, file), 'utf-8');
@@ -19310,7 +19310,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             }
 
             // Source 2: Telegram bot state file (group histories have userId)
-            const stateFile = path.join(os.homedir(), '.config', 'alma', 'groups', 'telegram-state.json');
+            const stateFile = path.join(os.homedir(), '.config', 'astra-app', 'groups', 'telegram-state.json');
             if (fs.existsSync(stateFile)) {
                 try {
                     const state = JSON.parse(fs.readFileSync(stateFile, 'utf-8'));
@@ -19333,7 +19333,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             }
 
             // Source 3: Private chat logs directory
-            const chatsDir = path.join(os.homedir(), '.config', 'alma', 'chats');
+            const chatsDir = path.join(os.homedir(), '.config', 'astra-app', 'chats');
             if (fs.existsSync(chatsDir)) {
                 for (const file of fs.readdirSync(chatsDir).filter(f => f.endsWith('.log'))) {
                     const chatIdMatch = file.match(/^(\d+)_/);
@@ -21693,7 +21693,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             if (!thread) throw new ThreadSendError(404, 'Thread not found');
             const from = input.fromThreadId ? databaseService.getThreadById(input.fromThreadId) : undefined;
             // If an active Lead dispatches to a brand-new empty thread via `alma thread send`
-            // (instead of `alma lead spawn`), link & attach it so it nests under the Lead.
+            // (instead of `astra-app lead spawn`), link & attach it so it nests under the Lead.
             if (
                 input.fromThreadId &&
                 from &&
@@ -26198,7 +26198,7 @@ Write it in the same language as the user's message (or the agent's reply if the
         });
     }
 
-    /** Settings → Projects → "Worktree folder" (general.worktreesDir), else $ALMA_WORKTREES_DIR, else ~/alma/worktrees (worktrees-dir.ts). */
+    /** Settings → Projects → "Worktree folder" (general.worktreesDir), else $ALMA_WORKTREES_DIR, else ~/astra-app/worktrees (worktrees-dir.ts). */
     private getWorktreeBaseDir(): string {
         let setting = '';
         try {
@@ -26299,7 +26299,7 @@ Output ONLY the branch name, nothing else.`,
     // Generate a filesystem-friendly, semantic folder slug from the user's first
     // message using the tool model. Unlike a raw slugify of the message, this
     // captures the *intent* as a concise English kebab-case name so browsable
-    // session-workspace folders (~/Documents/Alma/<date>/<slug>) read cleanly
+    // session-workspace folders (~/Documents/Astra/<date>/<slug>) read cleanly
     // instead of dumping the literal message (e.g. "你会思考吗？") as a directory.
     private async generateSlugFromUserMessage(userMessage: string): Promise<string | null> {
         try {
@@ -26373,7 +26373,7 @@ Output ONLY the folder name, nothing else.`,
      */
     private resolveLinkedUserIds(primaryUserId: string): string[] {
         try {
-            const peopleDir = path.join(os.homedir(), '.config', 'alma', 'people');
+            const peopleDir = path.join(os.homedir(), '.config', 'astra-app', 'people');
             if (!fs.existsSync(peopleDir)) return [primaryUserId];
             const files = fs.readdirSync(peopleDir).filter(f => f.endsWith('.md'));
             for (const file of files) {
@@ -27595,7 +27595,7 @@ Be precise - only select memories that truly match what the user wants to delete
                     // Use alma people append to add the fact
                     const { execFile } = await import('child_process');
                     const { promisify } = await import('util');
-                    await promisify(execFile)('alma', ['people', 'append', safeName, safeFact.replace(/\n/g, ' ')], {
+                    await promisify(execFile)('astra-app', ['people', 'append', safeName, safeFact.replace(/\n/g, ' ')], {
                         timeout: 5000,
                         env: { ...process.env, PATH: `${process.env.HOME}/.local/bin:/usr/local/bin:/opt/homebrew/bin:${process.env.PATH}` },
                         windowsHide: true,
@@ -28582,7 +28582,7 @@ ${memoryList}`;
                         // Generate a human-readable random name for the worktree
                         const worktreeName = this.generateWorktreeName();
 
-                        // Create worktree in organized directory: ~/.alma/worktrees/<workspace_name>/<worktree_name>/
+                        // Create worktree in organized directory: ~/.astra-app/worktrees/<workspace_name>/<worktree_name>/
                         const sanitizedWorkspaceName = workspace.name
                             .toLowerCase()
                             .replace(/[^a-z0-9]+/g, '-')
@@ -28989,7 +28989,7 @@ ${memoryList}`;
         const threadForAnalysis = databaseService.getThreadById(threadId);
         // `alma run`'s thread (createThread `headless: true`): no persona, mood or chat-UI tools.
         const headlessRun = threadForAnalysis?.metadata?.headless === true;
-        // `alma lead spawn --isolated`: blind-review thread with no personal memory, user profile,
+        // `astra-app lead spawn --isolated`: blind-review thread with no personal memory, user profile,
         // project background, activity context, or cross-session time clues (Discord: Been).
         const isolatedRun = threadForAnalysis?.metadata?.isolated === true;
         const threadSkillIds = threadForAnalysis?.skillIds;
@@ -32606,7 +32606,7 @@ ${memoryList}`;
         attempt.messageStorageId = `${threadId}--${uiMessageId}`;
         attempt.retryReplacementStorageId = opts?.retryOfMessageId ? attempt.messageStorageId : null;
         let hasVisibleAssistantOutput = false;
-        // Register as the in-flight message so `alma send photo` can splice into it.
+        // Register as the in-flight message so `astra-app send photo` can splice into it.
         this.inflightAssistantMessages.set(threadId, { messageStorageId: attempt.messageStorageId, uiMessageId });
 
         // Debug: Log the actual tools being passed to the LLM
@@ -33479,7 +33479,7 @@ ${memoryList}`;
                 const storeMessage: UIMessage =
                     almaStrip.parts === (uiMessage.parts as unknown) ? uiMessage : ({ ...uiMessage, parts: almaStrip.parts } as UIMessage);
 
-                // Splice any out-of-band parts (e.g. `alma send photo` writing an image
+                // Splice any out-of-band parts (e.g. `astra-app send photo` writing an image
                 // INTO this in-flight message) so they ride the same delta + persistence
                 // path as SDK parts. Re-merged every yield since the SDK array is fresh.
                 const injectionBuf = this.pendingMessagePartInjections.get(attempt.messageStorageId);
@@ -36347,7 +36347,7 @@ ${memoryList}`;
     }
 
     private getPeopleDir(): string {
-        return path.join(os.homedir(), '.config', 'alma', 'people');
+        return path.join(os.homedir(), '.config', 'astra-app', 'people');
     }
 
     /**
@@ -38068,7 +38068,7 @@ ${memoryList}`;
             getTaskFn = getTask;
             isTaskStatusActiveFn = isTaskStatusActive;
 
-            // Refresh from ~/.config/alma/tasks/tasks.json so tasks created or
+            // Refresh from ~/.config/astra-app/tasks/tasks.json so tasks created or
             // settled by Go in a Node-less turn are visible and up to date here.
             const originalTask = syncTaskFromDisk(taskId);
             if (!originalTask) {
@@ -39145,7 +39145,7 @@ ${memoryList}`;
         }
     }
 
-    // MCP Server endpoints - based on config file ~/.config/alma/mcp.json
+    // MCP Server endpoints - based on config file ~/.config/astra-app/mcp.json
     private async getMCPServers(_req: express.Request, res: express.Response) {
         try {
             const config = mcpClientManager.getConfig();
@@ -45710,7 +45710,7 @@ Return a JSON array of 4-5 suggestion strings.`;
                 console.log('[Voice] no on-device voice to read the reply with; text only');
                 return;
             }
-            // Re-read: `alma send voice` may have put one on it meanwhile.
+            // Re-read: `astra-app send voice` may have put one on it meanwhile.
             const current = databaseService.getMessageById(messageId);
             if (!current || voiceOf(current.metadata)) return;
             const updated = databaseService.updateMessageMetadata(messageId, { voice });
@@ -45721,7 +45721,7 @@ Return a JSON array of 4-5 suggestion strings.`;
     }
 
     /**
-     * `alma send voice` into a GUI thread: an audio file, or `text` read out
+     * `astra-app send voice` into a GUI thread: an audio file, or `text` read out
      * with the user's voice. Inside a live turn the capsule goes on that
      * turn's reply; otherwise it is a message of its own (the words, when
      * given, are its text).

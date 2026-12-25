@@ -1,15 +1,15 @@
 fg answer keys=taskId,status,result,createdAt,updatedAt,message status=completed message=Agent completed successfully. result-has-final=true
 fg record keys=id,description,prompt,subagentType,missionId,runId,handoffId,model,parentThreadId,parentMessageId,parentToolCallId,workspacePath,status,createdAt,updatedAt,messages,result
-fg record subagentType=general-purpose status=completed parentThreadId=<thread> parentMessageId=<row of call_g3_fg> parentToolCallId=call_g3_fg workspacePath=<home>/Documents/Alma/<date>/chat-<thread> resumeFrom= runInBackground=null
+fg record subagentType=general-purpose status=completed parentThreadId=<thread> parentMessageId=<row of call_g3_fg> parentToolCallId=call_g3_fg workspacePath=<home>/Documents/Astra/<date>/chat-<thread> resumeFrom= runInBackground=null
 fg-ws answer keys=taskId,status,result,createdAt,updatedAt,message status=completed message=Agent completed successfully. result-has-final=true
 fg-ws record keys=id,description,prompt,subagentType,missionId,runId,handoffId,model,parentThreadId,parentMessageId,parentToolCallId,workspacePath,status,createdAt,updatedAt,messages,result
 fg-ws record subagentType=general-purpose status=completed parentThreadId=<thread> parentMessageId=<row of call_g3_fg_ws> parentToolCallId=call_g3_fg_ws workspacePath=<root> resumeFrom= runInBackground=null
 resume answer keys=taskId,status,result,createdAt,updatedAt,message status=completed message=Agent completed successfully. result-has-final=true
 resume record keys=id,description,prompt,subagentType,missionId,runId,handoffId,model,parentThreadId,parentMessageId,parentToolCallId,workspacePath,status,createdAt,updatedAt,messages,result
-resume record subagentType=general-purpose status=completed parentThreadId=<thread> parentMessageId=<row of call_g3_resume> parentToolCallId=call_g3_resume workspacePath=<home>/Documents/Alma/<date>/chat-<thread> resumeFrom= runInBackground=null
+resume record subagentType=general-purpose status=completed parentThreadId=<thread> parentMessageId=<row of call_g3_resume> parentToolCallId=call_g3_resume workspacePath=<home>/Documents/Astra/<date>/chat-<thread> resumeFrom= runInBackground=null
 bg answer keys=taskId,status,createdAt,updatedAt,message status=running message=Agent started in background. If you have nothing else to do meanwhile, wait for it with TaskOutput (block: true) instead of ending your turn; the conversation resumes automatically when it finishes. result-has-final=false
 bg TaskOutput has-final=true completed=true
 bg record keys=id,description,prompt,subagentType,missionId,runId,handoffId,model,runInBackground,parentThreadId,parentMessageId,parentToolCallId,workspacePath,status,createdAt,updatedAt,messages,result
-bg record subagentType=general-purpose status=completed parentThreadId=<thread> parentMessageId=<row of call_g3_bg> parentToolCallId=call_g3_bg workspacePath=<home>/Documents/Alma/<date>/chat-<thread> resumeFrom= runInBackground=true
+bg record subagentType=general-purpose status=completed parentThreadId=<thread> parentMessageId=<row of call_g3_bg> parentToolCallId=call_g3_bg workspacePath=<home>/Documents/Astra/<date>/chat-<thread> resumeFrom= runInBackground=true
 abort turn end=generation_stopped
-abort record parentThreadId=<thread> parentMessageId=<row of call_g3_abort> parentToolCallId=call_g3_abort workspacePath=<home>/Documents/Alma/<date>/chat-<thread>
+abort record parentThreadId=<thread> parentMessageId=<row of call_g3_abort> parentToolCallId=call_g3_abort workspacePath=<home>/Documents/Astra/<date>/chat-<thread>

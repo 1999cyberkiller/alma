@@ -411,7 +411,7 @@ func agyReadSteps(db string, before float64) []byte {
 
 // AgyCopiesDir is where copies of agy conversations with no transcript of
 // their own are written.
-func AgyCopiesDir() string { return filepath.Join(nodeTmpdir(), "alma-agy-history") }
+func AgyCopiesDir() string { return filepath.Join(nodeTmpdir(), "astra-app-agy-history") }
 
 // IsAgyHistoryCopy is isAgyHistoryCopy: whether transcript is such a copy,
 // not agy's own file.

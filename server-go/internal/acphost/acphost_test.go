@@ -150,7 +150,7 @@ func newHost(t *testing.T, a *fakeAgent, db *sql.DB) (*Host, *fakeHooks) {
 	h := New(Deps{
 		Hooks:   hooks,
 		DB:      func() *sql.DB { return db },
-		APIPort: "23001",
+		APIPort: "24001",
 		Spawn:   a.spawn,
 		Stderr:  io.Discard,
 		Log:     func(string, ...any) {},
@@ -553,7 +553,7 @@ func TestModelReappliesModelAndEffortWhenSessionIdChanges(t *testing.T) {
 	h := New(Deps{
 		Hooks:   hooks,
 		DB:      func() *sql.DB { return nil },
-		APIPort: "23001",
+		APIPort: "24001",
 		Spawn:   spawn,
 		Stderr:  io.Discard,
 		Log:     func(string, ...any) {},

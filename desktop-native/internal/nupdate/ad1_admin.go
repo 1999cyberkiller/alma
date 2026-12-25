@@ -45,7 +45,7 @@ var ad1WorkRoot = func() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "com.yetone.alma.update"), nil
+	return filepath.Join(dir, "me.cyberkiller1999.astra.desk.update"), nil
 }
 
 // ad1Translocated is an app macOS runs from a randomized read-only copy

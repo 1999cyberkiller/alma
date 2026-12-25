@@ -23,7 +23,7 @@ describe('bundled plugin-creator skill', () => {
         expect(skill).toBeDefined();
         expect(skill?.source).toBe('bundled');
         expect(skill?.enabled).toBe(true);
-        expect(skill?.content).toContain('~/.config/alma/plugins/');
+        expect(skill?.content).toContain('~/.config/astra-app/plugins/');
         expect(skill?.content).toContain('tools:register');
         expect(skill?.content).toContain('/api/plugins/refresh');
         expect(skill?.content).toContain('context.tools.register');

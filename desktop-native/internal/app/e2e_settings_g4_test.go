@@ -94,7 +94,7 @@ var g4E2EDialogs = map[string]func(t *testing.T, a *App, tt *ui.Tester, settle f
 var g4E2ESeed = map[string]func(a *App){
 	"computer-use": func(a *App) {
 		st := pageState[cuState](&a.sw, "computer-use")
-		path := "/Applications/Alma.app/Contents/Resources/Alma Computer Use.app/Contents/MacOS/AlmaComputerUse"
+		path := "/Applications/Astra.app/Contents/Resources/Alma Computer Use.app/Contents/MacOS/AlmaComputerUse"
 		st.helper = &api.CUStatus{Available: true, HelperPath: &path, Platform: "darwin"}
 		st.perms = &api.CUPermissions{Accessibility: true, ScreenRecording: true}
 		st.ping = &api.CUPing{Pong: true, Version: "0.1.0", UptimeS: 12}

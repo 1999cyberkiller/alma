@@ -5,7 +5,7 @@ import "testing"
 // Goldens from Node 22.22's path.win32.basename and path.posix.basename.
 func TestBasename(t *testing.T) {
 	for _, c := range [][3]string{
-		{"C:\\Users\\me\\AppData\\Roaming\\alma\\attachments\\2026-12-12\\图片-1a2b.png", "图片-1a2b.png", "C:\\Users\\me\\AppData\\Roaming\\alma\\attachments\\2026-12-12\\图片-1a2b.png"},
+		{"C:\\Users\\me\\AppData\\Roaming\\astra-app\\attachments\\2026-12-12\\图片-1a2b.png", "图片-1a2b.png", "C:\\Users\\me\\AppData\\Roaming\\astra-app\\attachments\\2026-12-12\\图片-1a2b.png"},
 		{"C:/a/b.png", "b.png", "b.png"},
 		{"C:\\", "", "C:\\"},
 		{"C:", "", "C:"},

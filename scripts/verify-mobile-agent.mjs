@@ -3,7 +3,7 @@
 // multi-step tool-calling task end to end, and checks the thread renders the
 // tool calls correctly. Also captures timing + console errors (perf).
 //
-// Prereq: real backend on :23001 (default model set), ios/dist served on :8899.
+// Prereq: real backend on :24001 (default model set), ios/dist served on :8899.
 
 import { webkit, devices } from 'playwright';
 import path from 'node:path';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '.verify-shots');
-const BACKEND = 'http://127.0.0.1:23001';
+const BACKEND = 'http://127.0.0.1:24001';
 const MARKER = 'ALMA_MOBILE_OK_7788';
 // Single line — a newline would be typed as Enter and send prematurely.
 const PROMPT =

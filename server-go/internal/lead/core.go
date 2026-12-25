@@ -205,7 +205,7 @@ func isStopped(s string) bool { return s != "working" && s != "starting" }
 var leadPrograms = map[string]bool{}
 
 func init() {
-	for _, p := range strings.Fields("alma head tail grep egrep jq wc sort uniq cut tr cat echo printf sed date sleep true column nl fold") {
+	for _, p := range strings.Fields("alma astra-app head tail grep egrep jq wc sort uniq cut tr cat echo printf sed date sleep true column nl fold") {
 		leadPrograms[p] = true
 	}
 	for _, p := range strings.Fields(`get-content gc select-string sls select-object select measure-object measure
@@ -270,7 +270,7 @@ func heredocEnd(line string) (string, bool) {
 
 // stripHeredocs is heredoc bodies out of a command: what is fed in, not
 // what runs. In PowerShell (ps) a literal here-string (@' … '@) is one
-// too: its markers go with it, so `'@ | alma lead spawn "t" --file -` is
+// too: its markers go with it, so `'@ | astra-app lead spawn "t" --file -` is
 // checked as the pipe it is.
 func stripHeredocs(command string, ps bool) string {
 	var out []string
@@ -432,7 +432,7 @@ func scan(cmd string, ps bool) scanned {
 
 // commandOf is commandOf: the program a simple command runs, past VAR=x
 // assignments, and what it is given; "" for none. A Windows path or
-// launcher counts as its name (C:\Users\me\.local\bin\alma.cmd, .\alma.exe).
+// launcher counts as its name (C:\Users\me\.local\bin\astra-app.cmd, .\alma.exe).
 func commandOf(segment string) (prog, args string) {
 	words := strings.FieldsFunc(segment, jsonx.IsJSSpace)
 	k := 0
@@ -498,7 +498,7 @@ func bashRefusal(command string, depth int, ps bool) string {
 		if prog == "sed" && (sedInPlace.MatchString(seg) || !sedQuiet.MatchString(seg)) {
 			return "a lead runs sed only as `sed -n` (no -i)"
 		}
-		if prog == "alma" && almaRefused.MatchString(args) {
+		if (prog == "alma" || prog == "astra-app") && almaRefused.MatchString(args) {
 			return "a lead does not run that alma command; hand the work to a thread"
 		}
 	}
@@ -519,7 +519,7 @@ var psUTF8Statement = regexp.MustCompile(`(?i)(^|[;\n])[ \t]*(?:(?:\$OutputEncod
 
 // stripUTF8Encoding is stripUtf8Encoding: a PowerShell command without
 // the statements that make its pipe UTF-8. Windows PowerShell pipes text
-// to a program (`@'…'@ | alma lead spawn "t" --file -`) in ASCII unless
+// to a program (`@'…'@ | astra-app lead spawn "t" --file -`) in ASCII unless
 // $OutputEncoding says otherwise, and every Chinese character of a brief
 // reached the thread as '?'; the lead's own fix was refused (X: @lingran7031).
 func stripUTF8Encoding(command string) string {
@@ -535,8 +535,8 @@ func stripUTF8Encoding(command string) string {
 // BashDenial is leadBashDenial.
 func BashDenial(why string) string {
 	return "Refused: " + why + ". This conversation is a lead: it plans, starts threads and follows them, and does not do the work itself. " +
-		"Start a thread for it: `alma lead spawn [--agent claude|codex|alma] [--workspace WS] [--cwd DIR] \"<title>\" \"<everything it needs>\"`, " +
-		"or read a thread with `alma lead read #n`."
+		"Start a thread for it: `astra-app lead spawn [--agent claude|codex|alma] [--workspace WS] [--cwd DIR] \"<title>\" \"<everything it needs>\"`, " +
+		"or read a thread with `astra-app lead read #n`."
 }
 
 // ── Texts ───────────────────────────────────────────────────────────
@@ -650,7 +650,7 @@ func reportText(items []reportItem, remaining int) string {
 		left = itoa(remaining) + " other thread" + verb + " still working."
 	}
 	lines = append(lines, "", left,
-		"Decide what comes next. A thread that says it is done without saying what it ran and what that showed goes back (`alma lead send #n`). Otherwise follow up, start more threads, read one in full (`alma lead read #n`), or tell the user where things stand: one digest of all the threads, in place of your last one; one line when nothing changed for them. </lead-report>")
+		"Decide what comes next. A thread that says it is done without saying what it ran and what that showed goes back (`astra-app lead send #n`). Otherwise follow up, start more threads, read one in full (`astra-app lead read #n`), or tell the user where things stand: one digest of all the threads, in place of your last one; one line when nothing changed for them. </lead-report>")
 	return strings.Join(lines, "\n")
 }
 
@@ -830,13 +830,13 @@ func leadContext(ref, goal, more string, children []contextChild) string {
 		list + "\n" +
 		"\n" +
 		"How:\n" +
-		"- `alma lead spawn [--agent alma|claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] \"<title>\" --file - <<'EOF'` … `EOF`: a thread with its own context. Give it everything it needs: the goal, the files and constraints, what done looks like, how to check it. A coding agent (claude, codex, pi, omp, amp, opencode, devin, agy, grok) works in an existing project workspace (`--workspace <name|id>`, plus optional `--cwd` for a subfolder or git worktree; default `--cwd` is this chat's project folder, and git worktrees of an open workspace auto-fold into the main repo workspace; pass `--new-workspace` only when intentionally opening a brand-new workspace); `--computer <name>` runs it on another of the user's computers, the one that has the project (`alma herdr computers --workspaces` lists each computer's workspaces; `--computer auto` picks it and says why, or refuses with the reason — tell the user). `alma` is an Alma chat (research, writing, tools). Pass `--isolated` (Alma chats) for blind review, adversarial/red-team critique, independent valuation, or competing proposals: it starts in a clean context with no personal memory, user profile, project background, activity context, cross-session time clues, or parent thread title — only your brief and system safety rules.\n" +
-		"- `alma lead wait [#n …] [--any] [--timeout 9m]`: block until threads stop; prints each one's last reply. Run it with Bash's `timeout_ms` set to 600000. You do not have to wait: end your turn once the threads are running, and the ones that stop are reported to you in a <lead-report> message.\n" +
-		"- `alma lead send #n \"<text>\"`: a follow-up or correction to a thread.\n" +
-		"- `alma lead read #n [--limit 40]`: a thread's conversation, when its last reply is not enough.\n" +
-		"- `alma lead status`: every thread and its state.\n" +
-		"- `alma lead archive #n`: hide a thread that is finished with.\n" +
-		"Run independent pieces in parallel (spawn them all, then wait). A piece is done when its report says what was run and what that showed, and that covers the brief; when it does not, send the thread back (`alma lead send #n`) before you tell the user it is done.\n" +
+		"- `astra-app lead spawn [--agent alma|claude|codex|pi|omp|amp|opencode|devin|agy|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] \"<title>\" --file - <<'EOF'` … `EOF`: a thread with its own context. Give it everything it needs: the goal, the files and constraints, what done looks like, how to check it. A coding agent (claude, codex, pi, omp, amp, opencode, devin, agy, grok) works in an existing project workspace (`--workspace <name|id>`, plus optional `--cwd` for a subfolder or git worktree; default `--cwd` is this chat's project folder, and git worktrees of an open workspace auto-fold into the main repo workspace; pass `--new-workspace` only when intentionally opening a brand-new workspace); `--computer <name>` runs it on another of the user's computers, the one that has the project (`astra-app herdr computers --workspaces` lists each computer's workspaces; `--computer auto` picks it and says why, or refuses with the reason — tell the user). `alma` is an Alma chat (research, writing, tools). Pass `--isolated` (Alma chats) for blind review, adversarial/red-team critique, independent valuation, or competing proposals: it starts in a clean context with no personal memory, user profile, project background, activity context, cross-session time clues, or parent thread title — only your brief and system safety rules.\n" +
+		"- `astra-app lead wait [#n …] [--any] [--timeout 9m]`: block until threads stop; prints each one's last reply. Run it with Bash's `timeout_ms` set to 600000. You do not have to wait: end your turn once the threads are running, and the ones that stop are reported to you in a <lead-report> message.\n" +
+		"- `astra-app lead send #n \"<text>\"`: a follow-up or correction to a thread.\n" +
+		"- `astra-app lead read #n [--limit 40]`: a thread's conversation, when its last reply is not enough.\n" +
+		"- `astra-app lead status`: every thread and its state.\n" +
+		"- `astra-app lead archive #n`: hide a thread that is finished with.\n" +
+		"Run independent pieces in parallel (spawn them all, then wait). A piece is done when its report says what was run and what that showed, and that covers the brief; when it does not, send the thread back (`astra-app lead send #n`) before you tell the user it is done.\n" +
 		more +
 		"What you tell the user is one digest of all the threads, complete on its own, in place of your last one — not a message per thread. Group it by who has to act, leave out empty groups, and use a short table when there are several threads:\n" +
 		"- Needs you: the thread, what it asks (a permission prompt or a question in its chat), and what each answer leads to (\"yes: it merges and goes out\").\n" +

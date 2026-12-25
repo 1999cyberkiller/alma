@@ -79,7 +79,7 @@ export function registerBoardRoutes(app: Application, boards: BoardService): voi
             return { attachment: boards.stageAttachment(name, data, req.get('content-type') ?? undefined) };
         })
     );
-    // Files live under the data dir, which is often a dot folder (~/.config/alma): send asks for dotfiles: 'allow'
+    // Files live under the data dir, which is often a dot folder (~/.config/astra-app): send asks for dotfiles: 'allow'
     // or it answers 404 for every one.
     const SEND_OPTS = { dotfiles: 'allow' as const };
     // A card's file (?thumb=256|512|1024: a JPEG of an image that size, else the file itself).

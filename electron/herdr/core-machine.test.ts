@@ -345,7 +345,7 @@ describe('herdr-core machines', () => {
 
     it('reads remote pi-sessions/<pid>.json via lookScript and self-heals a stolen remote session', async () => {
         const script = lookScript([], [41, 42]);
-        expect(script).toContain('.cache/alma/pi-sessions/$p.json');
+        expect(script).toContain('.cache/astra-app/pi-sessions/$p.json');
         const at = (ms: number) => new Date(ms).toISOString().replace(/[:.]/g, '-');
         const t = 1_800_000_000_000;
         const piDir = '/home/u/.pi/agent/sessions/--srv-app--';

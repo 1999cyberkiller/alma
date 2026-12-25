@@ -14,7 +14,7 @@ import (
 func x3SafeStorageUnsealer(string) (func(string) (string, error), error) {
 	v10 := x3SSKey("peanuts", 1)
 	v11 := z6wKWalletKey() // z6w_kwallet_linux.go: KDE's kwallet backends
-	for _, app := range []string{"alma", "Alma"} {
+	for _, app := range []string{"astra-app", "Astra"} {
 		if v11 != nil {
 			break
 		}

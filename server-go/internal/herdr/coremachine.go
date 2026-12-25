@@ -103,7 +103,7 @@ func lookPids(pids []float64) []string {
 //	C\t<pid>\t<config dir>\t<sessions/<pid>.json>     a Claude's session file
 //	real <dir> / tmp <dir>                            home's and the temp folder's real paths
 //	E <pid> <etime>                                   how long a pi/omp process has run
-//	I\t<pid>\t<pi-sessions/<pid>.json>                a pi process's alma-live.ts session file
+//	I\t<pid>\t<pi-sessions/<pid>.json>                a pi process's astra-app-live.ts session file
 //	S <mtime s> <size> <path>                         a recent pi/omp session file
 //	A <pid> <command line and environment>            an agy process
 //	K <pid> <mtime s> <path>                          a presence lock an agy process holds
@@ -126,7 +126,7 @@ func LookScriptWithGrok(claudePids, piPids []float64, agy, grok bool) string {
 echo "tmp $(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P)"
 ps -o pid=,etime= -p ` + pi + ` 2>/dev/null | sed 's/^ */E /'
 for p in ` + piSpace + `; do
-  f="$HOME/.cache/alma/pi-sessions/$p.json"
+  f="$HOME/.cache/astra-app/pi-sessions/$p.json"
   [ -r "$f" ] && printf 'I\t%s\t%s\n' "$p" "$(tr '\r\n' '  ' < "$f" 2>/dev/null)"
 done
 for d in "$HOME/.pi/agent/sessions" "$HOME/.omp/agent/sessions"; do
@@ -303,7 +303,7 @@ type ClaudeRemoteSession struct {
 	HasCwd       bool
 }
 
-// PiRemoteSession is what alma-live.ts reported for a pi process; TerminalID
+// PiRemoteSession is what astra-app-live.ts reported for a pi process; TerminalID
 // "" stands for null.
 type PiRemoteSession struct {
 	ID, TerminalID string
@@ -329,7 +329,7 @@ type MachineLook struct {
 	// PiStarts is when each pi/omp process asked about started, on the
 	// machine's clock.
 	PiStarts *ordMap[float64, float64]
-	// PiSessions is each pi process's session reported by alma-live.ts.
+	// PiSessions is each pi process's session reported by astra-app-live.ts.
 	PiSessions *ordMap[float64, PiRemoteSession]
 	// PiFiles is the pi/omp session files, on the machine's clock.
 	PiFiles *ordMap[string, FileStat]
@@ -788,7 +788,7 @@ type RemotePiPane struct {
 	// Launched is the session Alma started this pi on (a sleeping chat
 	// woken), which its command line no longer says.
 	Launched string
-	// Ext is the session alma-live.ts reported for this foreground pid.
+	// Ext is the session astra-app-live.ts reported for this foreground pid.
 	Ext string
 }
 
@@ -991,7 +991,7 @@ func (r *RemoteMachine) GrokSession(cwd string, sinceLocal float64) string {
 }
 
 // PiSession is piSession: the session a remote pi process reported via
-// alma-live.ts, checked against its terminal and its start; "" for none.
+// astra-app-live.ts, checked against its terminal and its start; "" for none.
 func (r *RemoteMachine) PiSession(pid float64, localTerminalID string) string {
 	return piSessionIn(r.currentLook(), pid, localTerminalID)
 }

@@ -844,7 +844,7 @@ func hdcCollect(col *outCollector, memo *outMemo, links *outLinkMemo, items []he
 		}
 		t := it.Tool
 		if local {
-			for _, abs := range hdcSentFiles(t) { // hdc_filecards.go: `alma send file`
+			for _, abs := range hdcSentFiles(t) { // hdc_filecards.go: `astra-app send file`
 				col.link(abs, it.Time, "")
 			}
 		}

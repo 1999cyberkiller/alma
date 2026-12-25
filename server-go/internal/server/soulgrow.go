@@ -61,7 +61,7 @@ func (s *Server) soulTargets(ctx context.Context) []soulgrow.Target {
 		if id := s.Personal.MainThreadID(ctx); id != "" {
 			if home, err := os.UserHomeDir(); err == nil {
 				out = append(out, soulgrow.Target{ID: "alma", Name: "Alma", ThreadID: id,
-					SoulPath: filepath.Join(home, ".config", "alma", "SOUL.md")})
+					SoulPath: filepath.Join(home, ".config", "astra-app", "SOUL.md")})
 			}
 		}
 	}

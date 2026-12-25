@@ -259,7 +259,7 @@ const msgFullDlgW = 832
 // msgWriteFullText writes text to a file of its own under the temporary
 // directory, named for key, and returns its path.
 func msgWriteFullText(key, text string) (string, error) {
-	dir := filepath.Join(os.TempDir(), "alma-messages")
+	dir := filepath.Join(os.TempDir(), "astra-app-messages")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", err
 	}

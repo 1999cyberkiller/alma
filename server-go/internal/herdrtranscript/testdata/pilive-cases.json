@@ -297,7 +297,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/42.json",
+      "path": "h/.cache/astra-app/pi-sessions/42.json",
       "text": "{\"pid\": 42, \"sessionId\": \"s-1.a_b\", \"sessionFile\": \"/x/y.jsonl\", \"cwd\": \"/w\", \"terminalId\": \"t1\", \"at\": 1700000000123}",
       "mtime": 1700000001000
      }
@@ -364,7 +364,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/42.json",
+      "path": "h/.cache/astra-app/pi-sessions/42.json",
       "text": "{\"pid\": 42, \"sessionId\": \"s-2\", \"sessionFile\": \"/x/y.jsonl\", \"cwd\": \"/w\", \"terminalId\": \"t1\", \"at\": 1700000000123}",
       "mtime": 1700000001000
      }
@@ -377,7 +377,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/42.json",
+      "path": "h/.cache/astra-app/pi-sessions/42.json",
       "text": "{\"pid\": 42, \"sessionId\": \"s-3\", \"sessionFile\": \"/x/y.jsonl\", \"cwd\": \"/w\", \"terminalId\": \"t1\", \"at\": 1700000000123}",
       "mtime": 1700000002000
      }
@@ -390,7 +390,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/42.json",
+      "path": "h/.cache/astra-app/pi-sessions/42.json",
       "text": "{\"pid\": 42, \"sessionId\": \"s-4\", \"sessionFile\": \"/x/y.jsonl\", \"cwd\": \"/w\", \"terminalId\": \"\", \"at\": 1700000000123}",
       "mtime": 1700000003000
      }
@@ -404,7 +404,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/7.json",
+      "path": "h/.cache/astra-app/pi-sessions/7.json",
       "text": "{\"pid\":7,\"sessionId\":\"x\"}",
       "mtime": 1700000004000
      }
@@ -431,7 +431,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/8.json",
+      "path": "h/.cache/astra-app/pi-sessions/8.json",
       "text": "{\"pid\":9,\"sessionId\":\"x\"}",
       "mtime": 1700000004000
      }
@@ -443,7 +443,7 @@
      }
     },
     {
-     "mkdir": "h/.cache/alma/pi-sessions/43.json"
+     "mkdir": "h/.cache/astra-app/pi-sessions/43.json"
     },
     {
      "read": {
@@ -452,7 +452,7 @@
      }
     },
     {
-     "rm": "h/.cache/alma/pi-sessions/42.json"
+     "rm": "h/.cache/astra-app/pi-sessions/42.json"
     },
     {
      "read": {
@@ -462,7 +462,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/42.json",
+      "path": "h/.cache/astra-app/pi-sessions/42.json",
       "text": "{\"pid\": 42, \"sessionId\": \"s-5\", \"sessionFile\": \"/x/y.jsonl\", \"cwd\": \"/w\", \"terminalId\": \"t1\", \"at\": 1700000000123}",
       "mtime": 1700000003000
      }
@@ -487,94 +487,94 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/111.json",
+      "path": "h/.cache/astra-app/pi-sessions/111.json",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/222.json",
+      "path": "h/.cache/astra-app/pi-sessions/222.json",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/333.json",
+      "path": "h/.cache/astra-app/pi-sessions/333.json",
       "text": "{}",
       "mtime": 1799999940000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/444.json",
+      "path": "h/.cache/astra-app/pi-sessions/444.json",
       "text": "{}",
       "mtime": 1799913600000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/555.json",
+      "path": "h/.cache/astra-app/pi-sessions/555.json",
       "text": "{}",
       "mtime": 1799913601000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/0.json",
+      "path": "h/.cache/astra-app/pi-sessions/0.json",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/01.json",
+      "path": "h/.cache/astra-app/pi-sessions/01.json",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/abc.json",
+      "path": "h/.cache/astra-app/pi-sessions/abc.json",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/666.json.bak",
+      "path": "h/.cache/astra-app/pi-sessions/666.json.bak",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/99999999999999999999.json",
+      "path": "h/.cache/astra-app/pi-sessions/99999999999999999999.json",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/777.JSON",
+      "path": "h/.cache/astra-app/pi-sessions/777.JSON",
       "text": "{}",
       "mtime": 1799827200000
      }
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/888.json",
+      "path": "h/.cache/astra-app/pi-sessions/888.json",
       "text": "{}",
       "mtime": 1800086400000
      }
     },
     {
-     "mkdir": "h/.cache/alma/pi-sessions/999.json"
+     "mkdir": "h/.cache/astra-app/pi-sessions/999.json"
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-sessions/999.json/inner",
+      "path": "h/.cache/astra-app/pi-sessions/999.json/inner",
       "text": "x"
      }
     },
@@ -638,7 +638,7 @@
      }
     },
     {
-     "cat": "h/.pi/agent/extensions/alma-live.ts"
+     "cat": "h/.pi/agent/extensions/astra-app-live.ts"
     },
     {
      "sync": {
@@ -653,7 +653,7 @@
      }
     },
     {
-     "cat": "h/.pi/agent/extensions/alma-live.ts"
+     "cat": "h/.pi/agent/extensions/astra-app-live.ts"
     },
     {
      "sync": {
@@ -663,7 +663,7 @@
     },
     {
      "write": {
-      "path": "h/.pi/agent/extensions/alma-live.ts",
+      "path": "h/.pi/agent/extensions/astra-app-live.ts",
       "text": "// mine\nexport default () => {}\n"
      }
     },
@@ -680,11 +680,11 @@
      }
     },
     {
-     "cat": "h/.pi/agent/extensions/alma-live.ts"
+     "cat": "h/.pi/agent/extensions/astra-app-live.ts"
     },
     {
      "write": {
-      "path": "h/.pi/agent/extensions/alma-live.ts",
+      "path": "h/.pi/agent/extensions/astra-app-live.ts",
       "text": "old\n// alma-managed-extension: Alma keeps this file up to date. Copy it under another name to keep your changes.\nold"
      }
     },
@@ -695,11 +695,11 @@
      }
     },
     {
-     "cat": "h/.pi/agent/extensions/alma-live.ts"
+     "cat": "h/.pi/agent/extensions/astra-app-live.ts"
     },
     {
      "write": {
-      "path": "h/.pi/agent/extensions/alma-live.ts",
+      "path": "h/.pi/agent/extensions/astra-app-live.ts",
       "text": "x// alma-managed-extension: Alma keeps this file up to date. Copy it under another name to keep your changes."
      }
     },
@@ -713,7 +713,7 @@
      "ls": "h/.pi"
     },
     {
-     "mkdir": "h/.pi/agent/extensions/alma-live.ts"
+     "mkdir": "h/.pi/agent/extensions/astra-app-live.ts"
     },
     {
      "sync": {
@@ -832,7 +832,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1000000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"a\"}}",
       "mtime": 1000000
      }
@@ -851,7 +851,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}}",
       "mtime": 1001000
      }
@@ -864,7 +864,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"user\",\"timestamp\":5}}",
       "mtime": 1002000
      }
@@ -877,7 +877,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"assistant\",\"timestamp\":5.5,\"content\":\"a\"}}",
       "mtime": 1002000
      }
@@ -890,7 +890,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"assistant\",\"timestamp\":\"5\",\"content\":\"a\"}}",
       "mtime": 1002000
      }
@@ -903,7 +903,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"assistant\",\"timestamp\":9007199254740992,\"content\":\"a\"}}",
       "mtime": 1002000
      }
@@ -916,7 +916,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"assistant\",\"timestamp\":-9007199254740991,\"content\":\"a\"}}",
       "mtime": 1002000
      }
@@ -929,7 +929,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"assistant\",\"timestamp\":-0.0,\"content\":\"a\"}}",
       "mtime": 1002000
      }
@@ -942,7 +942,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":\"x\",\"message\":{\"role\":\"assistant\",\"timestamp\":5.0,\"content\":\"a\"}}",
       "mtime": 1002000
      }
@@ -955,7 +955,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":[1]}",
       "mtime": 1002000
      }
@@ -968,7 +968,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":null}",
       "mtime": 1002000
      }
@@ -981,7 +981,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "null",
       "mtime": 1003000
      }
@@ -994,7 +994,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "\"x\"",
       "mtime": 1003000
      }
@@ -1007,7 +1007,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{",
       "mtime": 1003000
      }
@@ -1020,7 +1020,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"message\":{\"role\":\"assistant\",\"timestamp\":3,\"x\":\"\\u00e9\"},\"at\":1}",
       "mtime": 1003000
      }
@@ -1038,7 +1038,7 @@
      }
     },
     {
-     "mkdir": "h/.cache/alma/pi-live/s2.json"
+     "mkdir": "h/.cache/astra-app/pi-live/s2.json"
     },
     {
      "live": {
@@ -1069,7 +1069,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1000000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"a\"}}",
       "mtime": 1000000
      }
@@ -1082,7 +1082,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1001000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"ab\"}}",
       "mtime": 1001000
      }
@@ -1092,7 +1092,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1001000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"ab\"}}",
       "mtime": 1001000
      }
@@ -1102,7 +1102,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1001000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"abc\"}}",
       "mtime": 1001000
      }
@@ -1111,14 +1111,14 @@
      "next": true
     },
     {
-     "rm": "h/.cache/alma/pi-live/s1.json"
+     "rm": "h/.cache/astra-app/pi-live/s1.json"
     },
     {
      "next": true
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1001000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"abc\"}}",
       "mtime": 1001000
      }
@@ -1128,7 +1128,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"assistant\",\"timestamp\":6}}",
       "mtime": 1002000
      }
@@ -1138,7 +1138,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1003000,\"message\":{\"role\":\"assistant\",\"timestamp\":7,\"content\":null}}",
       "mtime": 1003000
      }
@@ -1148,7 +1148,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1004000,\"message\":{\"role\":\"user\",\"timestamp\":8}}",
       "mtime": 1004000
      }
@@ -1179,7 +1179,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1000000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"a\"}}",
       "mtime": 1000000
      }
@@ -1194,7 +1194,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1001000,\"message\":{\"role\":\"assistant\",\"timestamp\":5,\"content\":\"ab\"}}",
       "mtime": 1001000
      }
@@ -1204,7 +1204,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1002000,\"message\":{\"role\":\"assistant\",\"timestamp\":9,\"content\":\"next\"}}",
       "mtime": 1002000
      }
@@ -1222,7 +1222,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1003000,\"message\":{\"role\":\"assistant\",\"timestamp\":9,\"content\":\"next2\"}}",
       "mtime": 1003000
      }
@@ -1237,7 +1237,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1004000,\"message\":{\"role\":\"assistant\",\"timestamp\":9,\"content\":\"next3\"}}",
       "mtime": 1004000
      }
@@ -1247,7 +1247,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1005000,\"message\":{\"role\":\"assistant\",\"timestamp\":-3,\"content\":\"neg\"}}",
       "mtime": 1005000
      }
@@ -1263,7 +1263,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1006000,\"message\":{\"role\":\"assistant\",\"timestamp\":-3,\"content\":\"neg2\"}}",
       "mtime": 1006000
      }
@@ -1273,7 +1273,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1007000,\"message\":{\"role\":\"assistant\",\"timestamp\":11,\"content\":\"eleven\"}}",
       "mtime": 1007000
      }
@@ -1289,7 +1289,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1008000,\"message\":{\"role\":\"assistant\",\"timestamp\":11,\"content\":\"again\"}}",
       "mtime": 1008000
      }
@@ -1299,7 +1299,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1009000,\"message\":{\"role\":\"assistant\",\"timestamp\":12,\"content\":\"twelve\"}}",
       "mtime": 1009000
      }
@@ -1315,7 +1315,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1010000,\"message\":{\"role\":\"assistant\",\"timestamp\":12,\"content\":\"twelve2\"}}",
       "mtime": 1010000
      }
@@ -1325,7 +1325,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1011000,\"message\":{\"role\":\"assistant\",\"timestamp\":13,\"content\":\"t13\"}}",
       "mtime": 1011000
      }
@@ -1352,7 +1352,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1000000,\"message\":{\"role\":\"assistant\",\"timestamp\":7,\"content\":\"stale\"}}",
       "mtime": 1000000
      }
@@ -1392,7 +1392,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":1000000,\"message\":{\"role\":\"assistant\",\"timestamp\":77,\"content\":\"stale\"}}",
       "mtime": 1000000
      }
@@ -1409,7 +1409,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":2000000,\"message\":{\"role\":\"assistant\",\"timestamp\":88,\"content\":\"a\"}}",
       "mtime": 2000000
      }
@@ -1419,7 +1419,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":2000000,\"message\":{\"role\":\"assistant\",\"timestamp\":88,\"content\":\"abcd\"}}",
       "mtime": 2000000
      }
@@ -1448,7 +1448,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":3000000,\"message\":{\"role\":\"assistant\",\"timestamp\":77,\"content\":\"cut\"}}",
       "mtime": 3000000
      }
@@ -1484,7 +1484,7 @@
     },
     {
      "write": {
-      "path": "h/.cache/alma/pi-live/s1.json",
+      "path": "h/.cache/astra-app/pi-live/s1.json",
       "text": "{\"v\":1,\"at\":4000000,\"message\":{\"role\":\"assistant\",\"timestamp\":77,\"content\":\"kept\"}}",
       "mtime": 4000000
      }

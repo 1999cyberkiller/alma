@@ -84,7 +84,7 @@ type hdcPaneSt struct {
 	// chatH: the chat column's height last frame, which a long question's
 	// choices scroll within half of (hdcPromptBanner).
 	chatH float32
-	// sentFiles: the files `alma send` gave the user (hdc_filecards.go), so a
+	// sentFiles: the files `astra-app send` gave the user (hdc_filecards.go), so a
 	// reply naming one again adds no second card.
 	sentFiles map[string]bool
 	// pendingCalls: the chat's tool calls still waiting (herdr.PendingCalls),

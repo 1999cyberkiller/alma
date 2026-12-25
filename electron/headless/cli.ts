@@ -6,7 +6,7 @@
  * start instantly and never open the database a running server owns.
  */
 
-export const DEFAULT_PORT = 23001;
+export const DEFAULT_PORT = 24001;
 export const DEFAULT_RELAY_URL = 'https://relay.alma.now';
 export const RELAY_TOKEN_PAGE = 'https://community.alma.now/connect-desktop';
 
@@ -126,7 +126,7 @@ Usage:
 Options:
   -p, --port <port>      Loopback port of the API and web UI (default ${DEFAULT_PORT}, env ALMA_PORT)
       --data-dir <dir>   Where threads and settings live (env ALMA_DATA_DIR,
-                         default ~/.local/share/alma)
+                         default ~/.local/share/astra-app)
       --daemon           serve: run as a background OS daemon (env ALMA_DAEMON=1)
       --token <token>    pair: relay token from ${RELAY_TOKEN_PAGE}
       --relay <url>      pair: a self-hosted relay instead of ${DEFAULT_RELAY_URL}
@@ -342,7 +342,7 @@ interface UpdateInfo {
 }
 
 export const MANUAL_UPDATE_HINT =
-    'Download alma-server-<version>-linux-<arch>.tar.gz from https://github.com/yetone/alma-releases/releases/latest and unpack it over the old copy.';
+    'Astra has no server downloads yet: build a package with scripts/build-server-package.ts and unpack it over the old copy.';
 
 export interface UpdateDeps {
     sleep: (ms: number) => Promise<void>;

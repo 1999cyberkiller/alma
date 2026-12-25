@@ -352,7 +352,7 @@ const ASK_TITLE_CHARS = 40;
 
 /**
  * What stands in for pasted text: the `<pasted_content id="…">` /
- * `</pasted_content …>` tags a long task sent with `alma herdr new` arrives
+ * `</pasted_content …>` tags a long task sent with `astra-app herdr new` arrives
  * wrapped in, and Claude Code's `[Pasted text #1 +20 lines]`. A tag line
  * isn't what the ask is about: a chat named after it read
  * `<pasted content id="bb30"` on its card.

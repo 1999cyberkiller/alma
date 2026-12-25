@@ -60,8 +60,8 @@ func TestMentionsName(t *testing.T) {
 
 func TestPrivateHost(t *testing.T) {
 	for h, want := range map[string]bool{
-		"http://192.168.1.4:23001": true, "http://localhost:3000": true, "http://10.0.0.2": true,
-		"http://172.20.1.1": true, "http://172.32.1.1": false, "http://[::1]:23001": true,
+		"http://192.168.1.4:24001": true, "http://localhost:3000": true, "http://10.0.0.2": true,
+		"http://172.20.1.1": true, "http://172.32.1.1": false, "http://[::1]:24001": true,
 		"http://[fe80::1]:80": true, "https://relay.alma.now/t/abc": false, "not a url": false,
 	} {
 		if got := PrivateHost(h); got != want {
@@ -153,7 +153,7 @@ func join(t *testing.T, db *sql.DB, host string) {
 func TestHandle(t *testing.T) {
 	ctx := context.Background()
 	db := routetest.DB(t, schema)
-	join(t, db, "http://192.168.1.9:23001")
+	join(t, db, "http://192.168.1.9:24001")
 	rec := newRecorder()
 	w := New(rec.config(db))
 

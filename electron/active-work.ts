@@ -21,7 +21,7 @@
  *    appended verbatim, and, when the summarizer wrote no hard facts at all,
  *    those found in the transcript (branches, worktree paths, pane ids, build
  *    numbers, CI run ids, versions, commits).
- * 2. The result is written to ~/.config/alma/threads/<id>/active-work.md, and
+ * 2. The result is written to ~/.config/astra-app/threads/<id>/active-work.md, and
  *    the todo list to todos.json beside it on every TodoWrite, so a crash or a
  *    restart loses neither; the next compaction reads both first.
  * 3. The first generation after a compaction gets resumeHint(): the block
@@ -540,12 +540,12 @@ export function resumeHint(block: string, latestObjective?: string | null): stri
 }
 
 // ---------------------------------------------------------------------------
-// Persistence: ~/.config/alma/threads/<id>/{active-work.md,todos.json}
+// Persistence: ~/.config/astra-app/threads/<id>/{active-work.md,todos.json}
 // ---------------------------------------------------------------------------
 
-/** ~/.config/alma/threads/<id>: beside compaction-archive/, named the same way (Go: compaction.ThreadStateDir). */
+/** ~/.config/astra-app/threads/<id>: beside compaction-archive/, named the same way (Go: compaction.ThreadStateDir). */
 export function threadStateDir(threadId: string): string {
-    return path.join(os.homedir(), '.config', 'alma', 'threads', sanitizeThreadId(threadId));
+    return path.join(os.homedir(), '.config', 'astra-app', 'threads', sanitizeThreadId(threadId));
 }
 
 export const ACTIVE_WORK_FILE = 'active-work.md';

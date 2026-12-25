@@ -23,7 +23,7 @@ const cases: Case[] = JSON.parse(readFileSync(join(__dirname, '../server-go/inte
 
 describe('origin guard', () => {
     it.each(cases.map(c => [c.name, c] as const))('%s', (_, c) => {
-        const headers: Record<string, string> = { host: c.host ?? '127.0.0.1:23001' };
+        const headers: Record<string, string> = { host: c.host ?? '127.0.0.1:24001' };
         let origins: string[] = [];
         for (const [k, v] of Object.entries(c.headers ?? {})) {
             if (k === 'Origin') origins = [v].flat();

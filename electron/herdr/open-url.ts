@@ -32,7 +32,7 @@ const POLL_MS = 150;
 const SETTLE_MS = 1_500;
 
 /** Alma's own windows are never the browser. */
-const OWN_BUNDLES = /^com\.yetone\.alma/i;
+const OWN_BUNDLES = /^me\.cyberkiller1999\.astra\.desk/i;
 
 /** An http(s) URL, normalised, or null: nothing else is handed to the system opener. */
 export function openableUrl(raw: unknown): string | null {
@@ -60,7 +60,7 @@ export function launchUrl(url: string, platform: NodeJS.Platform = process.platf
     return run('xdg-open', [url]);
 }
 
-const isOwn = (w: ScreenWindowRow) => (w.bundleId ? OWN_BUNDLES.test(w.bundleId) : /^alma$/i.test(w.app));
+const isOwn = (w: ScreenWindowRow) => (w.bundleId ? OWN_BUNDLES.test(w.bundleId) : /^astra$/i.test(w.app));
 
 /**
  * Opens url and, on macOS, finds the window it showed in: the focused

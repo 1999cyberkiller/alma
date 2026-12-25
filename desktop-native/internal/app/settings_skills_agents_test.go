@@ -27,7 +27,7 @@ func TestSkillCardCodingAgentsCheck(t *testing.T) {
 	}{
 		{api.SKSkill{ID: "b", Name: "web-search", Source: "bundled", Path: "/app/skills/web-search", Enabled: true, Agents: true}, true},
 		{api.SKSkill{ID: "l", Name: "lead", Source: "bundled", Path: "/app/skills/lead", Enabled: true}, false},
-		{api.SKSkill{ID: "p", Name: "mine", Source: "personal", Path: "/home/.config/alma/skills/mine", Enabled: true}, false},
+		{api.SKSkill{ID: "p", Name: "mine", Source: "personal", Path: "/home/.config/astra-app/skills/mine", Enabled: true}, false},
 	} {
 		tt := ui.NewTester(func(c *ui.Context) {
 			ui.Column(c).Width(560).Height(200).Background(p.Background).Children(func() {

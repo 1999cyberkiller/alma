@@ -10,7 +10,7 @@ import (
 )
 
 // G22: deleting a chat takes its own folder with it (a session workspace
-// no other thread uses, under ~/Documents/Alma) — to the trash, with the
+// no other thread uses, under ~/Documents/Astra) — to the trash, with the
 // row — while a listed project the chat used stays. Node does it with
 // Electron's trash (the headless shim moves into the sandbox's trash in
 // contract runs); a lazy Go server with Node idle does it itself.
@@ -36,7 +36,7 @@ func ctG22DeleteChatFolder(t *testing.T, c *ctClient, model string) {
 	t.Helper()
 	home := ctSandboxHome(t, c)
 	name := uniq("g22-chat")
-	dir := filepath.Join(home, "Documents", "Alma", "2026-11-25", name)
+	dir := filepath.Join(home, "Documents", "Astra", "2026-11-25", name)
 	ctWriteFile(t, dir, "outputs/report.md", "report")
 	w := ctWorkspace(t, c, dir)
 	wid := str(w["id"])

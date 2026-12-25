@@ -59,7 +59,7 @@ func TestG279c2fModelFailsFast(t *testing.T) {
 	h := New(Deps{
 		Hooks:   &fakeHooks{},
 		DB:      func() *sql.DB { return nil },
-		APIPort: "23001",
+		APIPort: "24001",
 		Spawn: func(_ string, _ []string, _ string, _ []string, w io.Writer) (*acp.AgentProcess, error) {
 			_, _ = io.WriteString(w, "Error: no API key\n")
 			done := make(chan struct{})

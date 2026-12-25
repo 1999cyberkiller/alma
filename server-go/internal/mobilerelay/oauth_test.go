@@ -26,7 +26,7 @@ func page(t *testing.T, reg *router.Registry, q string, status int, contains str
 func TestOAuthConnectAccount(t *testing.T) {
 	reg, _ := setup(t, "")
 	want(t, reg, "/api/mobile-relay/connect-account", "", 200,
-		`{"url":"https://community.alma.now/connect-desktop?redirect_port=23001&state=st1","state":"st1"}`)
+		`{"url":"https://community.alma.now/connect-desktop?redirect_port=24001&state=st1","state":"st1"}`)
 }
 
 func TestOAuthCallbackPages(t *testing.T) {
@@ -34,13 +34,13 @@ func TestOAuthCallbackPages(t *testing.T) {
 	tok := ctToken("a@example.invalid")
 	page(t, reg, "", 400, msgStaleHTML)
 	page(t, reg, "?state=nope&token="+tok, 400, msgStaleHTML)
-	want(t, reg, "/api/mobile-relay/connect-account", "", 200, `{"url":"https://community.alma.now/connect-desktop?redirect_port=23001&state=st1","state":"st1"}`)
+	want(t, reg, "/api/mobile-relay/connect-account", "", 200, `{"url":"https://community.alma.now/connect-desktop?redirect_port=24001&state=st1","state":"st1"}`)
 	page(t, reg, "?state=st1&token=a.b.c", 400, "malformed")
 	page(t, reg, "?state=st1&token="+tok, 400, msgStaleHTML) // spent
 	if f.syncs != 0 {
 		t.Fatalf("a failed callback wrote: %d syncs", f.syncs)
 	}
-	want(t, reg, "/api/mobile-relay/connect-account", "", 200, `{"url":"https://community.alma.now/connect-desktop?redirect_port=23001&state=st2","state":"st2"}`)
+	want(t, reg, "/api/mobile-relay/connect-account", "", 200, `{"url":"https://community.alma.now/connect-desktop?redirect_port=24001&state=st2","state":"st2"}`)
 	page(t, reg, "?state=st2&state=st2&token="+tok, 400, msgStaleHTML) // "st2,st2"
 	page(t, reg, "?token="+tok+"&state=st2", 200, "Remote access is signed in and running.")
 	if f.syncs != 1 {

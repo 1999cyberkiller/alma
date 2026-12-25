@@ -41,7 +41,7 @@ var daemonVersion = func() string {
 
 // remoteDaemonPath is REMOTE_DAEMON_PATH.
 func remoteDaemonPath() string {
-	return `"$HOME"/.cache/alma/alma-remote-daemon-` + daemonVersion + `.mjs`
+	return `"$HOME"/.cache/astra-app/alma-remote-daemon-` + daemonVersion + `.mjs`
 }
 
 // DaemonCallTimeout is CALL_TIMEOUT_MS.
@@ -53,12 +53,12 @@ const noRuntimeMarker = "__ALMA_NO_RUNTIME__"
 // why each step is there; TestFindRuntimeMatchesNode keeps the two equal):
 // PATH, then the usual install places, then the user's own shell
 // (interactive, then interactive-login) running node for its execPath.
-const findRuntime = `RUNTIME=$(command -v node || command -v nodejs || command -v bun); if [ -z "$RUNTIME" ]; then for c in "$HOME"/.cache/alma/node/bin/node /usr/local/bin/node /opt/homebrew/bin/node /home/linuxbrew/.linuxbrew/bin/node /snap/bin/node "$HOME"/.linuxbrew/bin/node "$HOME"/.local/bin/node "$HOME"/n/bin/node "$HOME"/.volta/bin/node "$HOME"/.bun/bin/bun "$HOME"/.nodenv/shims/node "$HOME"/.asdf/shims/node "$HOME"/.local/share/mise/shims/node "$HOME"/.asdf/installs/nodejs/*/bin/node "$HOME"/.local/share/mise/installs/node/*/bin/node "$HOME"/.local/share/fnm/node-versions/*/installation/bin/node "$HOME"/.fnm/node-versions/*/installation/bin/node "$HOME"/.config/nvm/versions/node/*/bin/node "$HOME"/.nvm/versions/node/*/bin/node; do [ -x "$c" ] && RUNTIME=$c; done; fi; if [ -z "$RUNTIME" ] && [ -n "$SHELL" ]; then for f in -ic -lic; do RUNTIME=$("$SHELL" $f 'printf __ALMA_RT__; node -p process.execPath || bun -p process.execPath' </dev/null 2>/dev/null | sed -n 's/^.*__ALMA_RT__//p' | tail -n 1); case "$RUNTIME" in /*) [ -x "$RUNTIME" ] && break ;; esac; RUNTIME=; done; fi`
+const findRuntime = `RUNTIME=$(command -v node || command -v nodejs || command -v bun); if [ -z "$RUNTIME" ]; then for c in "$HOME"/.cache/astra-app/node/bin/node /usr/local/bin/node /opt/homebrew/bin/node /home/linuxbrew/.linuxbrew/bin/node /snap/bin/node "$HOME"/.linuxbrew/bin/node "$HOME"/.local/bin/node "$HOME"/n/bin/node "$HOME"/.volta/bin/node "$HOME"/.bun/bin/bun "$HOME"/.nodenv/shims/node "$HOME"/.asdf/shims/node "$HOME"/.local/share/mise/shims/node "$HOME"/.asdf/installs/nodejs/*/bin/node "$HOME"/.local/share/mise/installs/node/*/bin/node "$HOME"/.local/share/fnm/node-versions/*/installation/bin/node "$HOME"/.fnm/node-versions/*/installation/bin/node "$HOME"/.config/nvm/versions/node/*/bin/node "$HOME"/.nvm/versions/node/*/bin/node; do [ -x "$c" ] && RUNTIME=$c; done; fi; if [ -z "$RUNTIME" ] && [ -n "$SHELL" ]; then for f in -ic -lic; do RUNTIME=$("$SHELL" $f 'printf __ALMA_RT__; node -p process.execPath || bun -p process.execPath' </dev/null 2>/dev/null | sed -n 's/^.*__ALMA_RT__//p' | tail -n 1); case "$RUNTIME" in /*) [ -x "$RUNTIME" ] && break ;; esac; RUNTIME=; done; fi`
 
 // provisionRuntime is PROVISION_RUNTIME (electron/remote/findRuntime.ts says
 // why; TestProvisionRuntimeMatchesNode keeps the two equal): a private Node in
-// ~/.cache/alma/node for a host that has none.
-const provisionRuntime = `D="$HOME"/.cache/alma; "$D"/node/bin/node -v >/dev/null 2>&1 && exit 0; case "$(uname -s)-$(uname -m)" in Linux-x86_64) P=linux-x64 ;; Linux-aarch64|Linux-arm64) P=linux-arm64 ;; Darwin-arm64) P=darwin-arm64 ;; Darwin-x86_64) P=darwin-x64 ;; *) exit 96 ;; esac; mkdir -p "$D" || exit 97; T="$D"/node.tmp.$$; for V in v22.12.0 v16.20.2; do for B in https://nodejs.org/dist https://npmmirror.com/mirrors/node; do U=$B/$V/node-$V-$P.tar.gz; rm -rf "$T"; mkdir -p "$T"; if { curl -fsSL --connect-timeout 15 --max-time 240 "$U" 2>/dev/null || wget -qO- -T 60 "$U" 2>/dev/null; } | tar -xzf - -C "$T" --strip-components=1 2>/dev/null && "$T"/bin/node -v >/dev/null 2>&1; then rm -rf "$D"/node; mv "$T" "$D"/node && exit 0; fi; done; done; rm -rf "$T"; exit 97`
+// ~/.cache/astra-app/node for a host that has none.
+const provisionRuntime = `D="$HOME"/.cache/astra-app; "$D"/node/bin/node -v >/dev/null 2>&1 && exit 0; case "$(uname -s)-$(uname -m)" in Linux-x86_64) P=linux-x64 ;; Linux-aarch64|Linux-arm64) P=linux-arm64 ;; Darwin-arm64) P=darwin-arm64 ;; Darwin-x86_64) P=darwin-x64 ;; *) exit 96 ;; esac; mkdir -p "$D" || exit 97; T="$D"/node.tmp.$$; for V in v22.12.0 v16.20.2; do for B in https://nodejs.org/dist https://npmmirror.com/mirrors/node; do U=$B/$V/node-$V-$P.tar.gz; rm -rf "$T"; mkdir -p "$T"; if { curl -fsSL --connect-timeout 15 --max-time 240 "$U" 2>/dev/null || wget -qO- -T 60 "$U" 2>/dev/null; } | tar -xzf - -C "$T" --strip-components=1 2>/dev/null && "$T"/bin/node -v >/dev/null 2>&1; then rm -rf "$D"/node; mv "$T" "$D"/node && exit 0; fi; done; done; rm -rf "$T"; exit 97`
 
 // DaemonError is a daemon method's own error: message and .code.
 type DaemonError struct {
@@ -268,7 +268,7 @@ func (d *daemon) start() error {
 		return nil
 	}
 	if strings.Contains(err.Error(), "no Node.js or Bun runtime") {
-		// A private Node in ~/.cache/alma (provisionRuntime) and one more
+		// A private Node in ~/.cache/astra-app (provisionRuntime) and one more
 		// start; when that cannot be done the no-runtime message stands.
 		if !d.provision() {
 			return err
@@ -296,7 +296,7 @@ func (d *daemon) provision() bool {
 	if err != nil {
 		return false
 	}
-	log.Printf("[Remote] %q has no Node.js or Bun — installing a private Node into ~/.cache/alma/node", h.name)
+	log.Printf("[Remote] %q has no Node.js or Bun — installing a private Node into ~/.cache/astra-app/node", h.name)
 	var st marks
 	defer func() { d.ds.report(d.id, st) }()
 	_, _, code, err := execOnHostRaw(*h, provisionRuntime, nil, 10*time.Minute, &st)
@@ -322,7 +322,7 @@ func (d *daemon) ensureUploaded(h host) error {
 	if strings.Contains(jsonx.DecodeUTF8(out), "__ALMA_PRESENT__") {
 		return nil
 	}
-	_, errb, code, err := execOnHostRaw(h, `mkdir -p "$HOME"/.cache/alma && cat > `+path+`.tmp && mv `+path+`.tmp `+path, daemonSource, 30*time.Second, &st)
+	_, errb, code, err := execOnHostRaw(h, `mkdir -p "$HOME"/.cache/astra-app && cat > `+path+`.tmp && mv `+path+`.tmp `+path, daemonSource, 30*time.Second, &st)
 	if err != nil {
 		return err
 	}

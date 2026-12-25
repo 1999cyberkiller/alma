@@ -1,5 +1,5 @@
 /**
- * Coding work handed to herdr from Alma's own conversations (`alma herdr`).
+ * Coding work handed to herdr from Alma's own conversations (`astra-app herdr`).
  *
  * Alma is a herdr client: a coding task the user gives Alma belongs in a
  * herdr chat, in the workspace of the code it is about. Alma lists the
@@ -22,14 +22,14 @@ import { managedWorktreesDirs } from '../worktrees-dir';
 import { hasExplicitPermissionFlag } from './permission-mode';
 
 // Every kind a herdr tab can start (installed-agents.ts HERDR_AGENT_KINDS), so
-// `alma herdr new --agent omp` opens what the New Tab menu does (Discord: morosoph).
+// `astra-app herdr new --agent omp` opens what the New Tab menu does (Discord: morosoph).
 export type TaskAgent = 'claude' | 'codex' | 'pi' | 'omp' | 'amp' | 'opencode' | 'devin' | 'agy' | 'grok';
 
 export interface TaskDeps {
     call(method: string, params: Record<string, unknown>, timeoutMs?: number): Promise<unknown>;
     snapshot(): unknown;
     sleep(ms: number): Promise<void>;
-    /** A workspace this task opened itself (none was open for the folder), for `alma herdr close`. */
+    /** A workspace this task opened itself (none was open for the folder), for `astra-app herdr close`. */
     opened?(workspaceId: string): void;
     /** Whether this Mac's codex takes --no-daemon (swarm.ts probeCodexNoDaemon); left out, it isn't passed. */
     codexNoDaemon?(): Promise<boolean>;
@@ -247,8 +247,8 @@ export function isTempOrWorktreeDir(cwd: string, isWorktree = false): boolean {
     const home = process.env.HOME || process.env.USERPROFILE || '';
     if (home && home !== '~') {
         const h = trimSlash(home);
-        addBase(`${h}/alma/worktrees`);
-        addBase(`${h}/.alma/worktrees`);
+        addBase(`${h}/astra-app/worktrees`);
+        addBase(`${h}/.astra-app/worktrees`);
     }
     const envDir = process.env.ALMA_WORKTREES_DIR?.trim();
     if (envDir) {
@@ -451,7 +451,7 @@ async function failIfTrustPrompt(deps: TaskDeps, pane: string): Promise<void> {
     throw new HerdrRpcError(
         'agent_blocked',
         `the new chat ${pane} is waiting on the user at "${question}", so the task was not sent. ` +
-            `Ask the user whether to trust that folder; then \`alma herdr answer --pane ${pane} --option ${trustYes(screen)}\` and \`alma herdr send --pane ${pane} "<task>"\``
+            `Ask the user whether to trust that folder; then \`astra-app herdr answer --pane ${pane} --option ${trustYes(screen)}\` and \`astra-app herdr send --pane ${pane} "<task>"\``
     );
 }
 
@@ -485,7 +485,7 @@ async function confirmStarted(deps: TaskDeps, pane: string, sent: unknown): Prom
     throw new HerdrRpcError(
         'not_started',
         `the task was typed into ${pane} but the agent didn't start on it, even after pressing Enter ${SUBMIT_RETRIES} more times. ` +
-            `Look at that chat (\`alma herdr read --pane ${pane}\`): the task may still be sitting in its input box`
+            `Look at that chat (\`astra-app herdr read --pane ${pane}\`): the task may still be sitting in its input box`
     );
 }
 
@@ -667,11 +667,11 @@ async function startAgent(deps: TaskDeps, pane: string, agent: TaskAgent, args?:
 // A chat that can't take work now can still be shown to the user: the card
 // command prints its card line (bin/alma `herdr card`). server-go task.go says the same.
 export function busyText(pane: string): string {
-    return `${pane} is in the middle of a turn, so it can't take a task now. To only show the user where it is, run \`alma herdr card --pane ${pane}\` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one`;
+    return `${pane} is in the middle of a turn, so it can't take a task now. To only show the user where it is, run \`astra-app herdr card --pane ${pane}\` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one`;
 }
 
 export function blockedText(pane: string): string {
-    return `${pane} is waiting on the user (\`alma herdr answer --pane ${pane}\` answers its screen). To only show the user where it is, run \`alma herdr card --pane ${pane}\`; to hand work over, pick a free chat or open a new one`;
+    return `${pane} is waiting on the user (\`astra-app herdr answer --pane ${pane}\` answers its screen). To only show the user where it is, run \`astra-app herdr card --pane ${pane}\`; to hand work over, pick a free chat or open a new one`;
 }
 
 /**
@@ -710,11 +710,11 @@ export async function sendTask(deps: TaskDeps, req: TaskRequest): Promise<TaskRe
     if (req.pane) {
         const ws = all.find(w => w.chats.some(c => c.pane_id === req.pane));
         const chat = ws?.chats.find(c => c.pane_id === req.pane);
-        if (!ws || !chat) throw new HerdrRpcError('not_found', `no herdr chat ${req.pane}; run \`alma herdr chats\``);
+        if (!ws || !chat) throw new HerdrRpcError('not_found', `no herdr chat ${req.pane}; run \`astra-app herdr chats\``);
         if (!chat.agent)
             throw new HerdrRpcError(
                 'no_agent',
-                `${req.pane} is a shell with no agent in it; type a command into it with \`alma herdr run --pane ${req.pane} "<command>"\`, or open a new chat in ${ws.label}`
+                `${req.pane} is a shell with no agent in it; type a command into it with \`astra-app herdr run --pane ${req.pane} "<command>"\`, or open a new chat in ${ws.label}`
             );
         if (chat.status === 'working') throw new HerdrRpcError('busy', busyText(req.pane));
         if (chat.status === 'blocked') throw new HerdrRpcError('agent_blocked', blockedText(req.pane));
@@ -731,7 +731,7 @@ export async function sendTask(deps: TaskDeps, req: TaskRequest): Promise<TaskRe
     }
 
     // A new chat in a workspace, opening the workspace first when there is none for the folder.
-    // `~/code` from a caller on another computer (alma herdr --computer) is this computer's home.
+    // `~/code` from a caller on another computer (astra-app herdr --computer) is this computer's home.
     if (req.cwd) req = { ...req, cwd: req.cwd.replace(/^~(?=\/|$)/, process.env.HOME || process.env.USERPROFILE || '~') };
     // herdr's shell cannot start in a folder that is not there, and says only
     // `cannot start "/bin/zsh": No such file or directory` (a handoff from
@@ -746,13 +746,13 @@ export async function sendTask(deps: TaskDeps, req: TaskRequest): Promise<TaskRe
             if (!req.cwd) {
                 throw new HerdrRpcError(
                     'not_found',
-                    `no herdr workspace matches "${req.workspace}"; run \`alma herdr workspaces\`, or pass --cwd <folder> --new-workspace to create one`
+                    `no herdr workspace matches "${req.workspace}"; run \`astra-app herdr workspaces\`, or pass --cwd <folder> --new-workspace to create one`
                 );
             }
             if (!req.newWorkspace) {
                 throw new HerdrRpcError(
                     'not_found',
-                    `no open herdr workspace matches "${req.workspace}"; run \`alma herdr workspaces\` to see open workspaces, or pass --new-workspace to create a new workspace`
+                    `no open herdr workspace matches "${req.workspace}"; run \`astra-app herdr workspaces\` to see open workspaces, or pass --new-workspace to create a new workspace`
                 );
             }
         }
@@ -776,7 +776,7 @@ export async function sendTask(deps: TaskDeps, req: TaskRequest): Promise<TaskRe
         if (!ws && !req.newWorkspace) {
             throw new HerdrRpcError(
                 'not_found',
-                `no open herdr workspace matches "${trimSlash(req.cwd)}"; run \`alma herdr workspaces\` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace`
+                `no open herdr workspace matches "${trimSlash(req.cwd)}"; run \`astra-app herdr workspaces\` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace`
             );
         }
     } else {
@@ -869,7 +869,7 @@ async function dropBlank(deps: TaskDeps, pane: string): Promise<void> {
 }
 
 /**
- * The line `alma herdr` prints for a chat it handed work to. The apps find
+ * The line `astra-app herdr` prints for a chat it handed work to. The apps find
  * it in the turn's tool output and show a card that opens the chat, so its
  * shape is fixed: `Herdr chat <started|continued>: <pane> [<agent>] in "<workspace>"`.
  */

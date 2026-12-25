@@ -32,16 +32,16 @@ func TestCvInlineVideo(t *testing.T) {
 		}
 	}
 
-	a := &App{client: &api.Client{Base: "http://127.0.0.1:23001"}}
+	a := &App{client: &api.Client{Base: "http://127.0.0.1:24001"}}
 	srv := &apServer{base: "http://127.0.0.1:9/tok"}
 	via := func(u string) string { return srv.base + "/f?u=" + url.QueryEscape(u) }
 	for in, want := range map[string]string{
 		"data:video/mp4;base64,AAAA":                     "data:video/mp4;base64,AAAA",
 		"https://example.com/a.mp4":                      "https://example.com/a.mp4",
-		"/api/gallery/cache/x.mp4":                       via("http://127.0.0.1:23001/api/gallery/cache/x.mp4"),
-		"http://127.0.0.1:23001/api/gallery/cache/y.mp4": via("http://127.0.0.1:23001/api/gallery/cache/y.mp4"),
-		"/Users/me/out.mp4":                              via("http://127.0.0.1:23001/api/files-abs-binary?path=" + url.QueryEscape("/Users/me/out.mp4")),
-		"file:///Users/me/out.mov":                       via("http://127.0.0.1:23001/api/files-abs-binary?path=" + url.QueryEscape("/Users/me/out.mov")),
+		"/api/gallery/cache/x.mp4":                       via("http://127.0.0.1:24001/api/gallery/cache/x.mp4"),
+		"http://127.0.0.1:24001/api/gallery/cache/y.mp4": via("http://127.0.0.1:24001/api/gallery/cache/y.mp4"),
+		"/Users/me/out.mp4":                              via("http://127.0.0.1:24001/api/files-abs-binary?path=" + url.QueryEscape("/Users/me/out.mp4")),
+		"file:///Users/me/out.mov":                       via("http://127.0.0.1:24001/api/files-abs-binary?path=" + url.QueryEscape("/Users/me/out.mov")),
 	} {
 		if got := a.cvVidSource(srv, in); got != want {
 			t.Errorf("cvVidSource(%q) = %q, want %q", in, got, want)

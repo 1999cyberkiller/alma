@@ -29,7 +29,7 @@ func joinParts(parts []string, vals ...string) string {
 
 // groupPeopleContext is peopleContext: ok is false when Node is to build it.
 func groupPeopleContext(home, username string) (string, bool) {
-	dir := filepath.Join(home, ".config", "alma", "people")
+	dir := filepath.Join(home, ".config", "astra-app", "people")
 	ents, err := os.ReadDir(dir)
 	if err != nil {
 		return "", true // not there (or not a directory: the catch)
@@ -136,7 +136,7 @@ func groupHistoryContext(l *ledger, chatID int64) (string, bool) {
 
 // groupRulesContext is groupRulesContext: groups/<chatId>.rules.md.
 func groupRulesContext(home string, chatID int64) string {
-	b, err := os.ReadFile(filepath.Join(home, ".config", "alma", "groups", jsonx.FormatNumber(float64(chatID))+".rules.md"))
+	b, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "groups", jsonx.FormatNumber(float64(chatID))+".rules.md"))
 	if err != nil {
 		return ""
 	}

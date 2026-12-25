@@ -55,7 +55,7 @@ func TestG22DeletedEffectsIdle(t *testing.T) {
 	}
 	t.Cleanup(func() { trashItem = old })
 
-	docs := filepath.Join(home, "Documents", "Alma")
+	docs := filepath.Join(home, "Documents", "Astra")
 	ws := func(id, path string, session, temporary, show, worktree int) {
 		t.Helper()
 		if path != "" {

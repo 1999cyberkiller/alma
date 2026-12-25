@@ -271,7 +271,7 @@ func (p *packer) k2AppImage(app, rel string) (string, error) {
 		return "", err
 	}
 	defer os.RemoveAll(work)
-	appDir := filepath.Join(work, "Alma.AppDir")
+	appDir := filepath.Join(work, "Astra.AppDir")
 	entries, err := os.ReadDir(app)
 	if err != nil {
 		return "", err

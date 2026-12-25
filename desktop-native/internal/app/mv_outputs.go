@@ -12,7 +12,7 @@ import (
 )
 
 // A chat in Uncategorized works in a folder of its own (a session
-// workspace, ~/Documents/Alma/<day>/<name>), and what it made sits in that
+// workspace, ~/Documents/Astra/<day>/<name>), and what it made sits in that
 // folder's outputs/. Moving the chat to a project moves those outputs into
 // the project's outputs/ too, so the chat's files and its Outputs panel
 // (which reads paths against the chat's folder) follow it. Each moved entry

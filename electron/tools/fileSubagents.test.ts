@@ -52,7 +52,7 @@ describe('fileSubagents', () => {
                 '---\nname: top-auditor\ndescription: "Repo root auditor\\n\\nExamples: ..."\n---\nAudit everything.\n'
             );
             writeFile(
-                path.join(home, '.config', 'alma', 'agents', 'writer.md'),
+                path.join(home, '.config', 'astra-app', 'agents', 'writer.md'),
                 '---\nname: tech-writer\ndescription: User Alma tech writer\n---\nWrite clear docs.\n'
             );
             writeFile(

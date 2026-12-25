@@ -81,8 +81,8 @@ func TestG145HerdrBoard(t *testing.T) {
 		{`{"op":"call","method":"pane.read","params":{"pane_id":"w1:p1","source":"recent","lines":5},"timeoutMs":5000}`, `{"value":{"read":{"text":"$ hi"}}}`},
 		{`{"op":"call","method":"pane.read","params":{"pane_id":"w1:p9"}}`, `{"error":{"rpc":true,"code":"pane_not_found","message":"no such pane"}}`},
 		// A task in a chat that can't take it: start throws as Node's did.
-		{`{"op":"start","body":{"text":"fix it","pane":"w1:p1"},"followTask":"fix it"}`, `{"error":{"rpc":true,"code":"no_agent","message":"` + jsonEsc(t, "w1:p1 is a shell with no agent in it; type a command into it with `alma herdr run --pane w1:p1 \"<command>\"`, or open a new chat in Alma") + `"}}`},
-		{`{"op":"start","body":{"text":"fix it","pane":"w1:p2","args":["--yolo"]}}`, `{"error":{"rpc":true,"code":"busy","message":"` + jsonEsc(t, "w1:p2 is in the middle of a turn, so it can't take a task now. To only show the user where it is, run `alma herdr card --pane w1:p2` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one") + `"}}`},
+		{`{"op":"start","body":{"text":"fix it","pane":"w1:p1"},"followTask":"fix it"}`, `{"error":{"rpc":true,"code":"no_agent","message":"` + jsonEsc(t, "w1:p1 is a shell with no agent in it; type a command into it with `astra-app herdr run --pane w1:p1 \"<command>\"`, or open a new chat in Alma") + `"}}`},
+		{`{"op":"start","body":{"text":"fix it","pane":"w1:p2","args":["--yolo"]}}`, `{"error":{"rpc":true,"code":"busy","message":"` + jsonEsc(t, "w1:p2 is in the middle of a turn, so it can't take a task now. To only show the user where it is, run `astra-app herdr card --pane w1:p2` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one") + `"}}`},
 		{`{"op":"start","body":{"text":"  ","pane":"w1:p2"}}`, `{"error":{"rpc":true,"code":"bad_request","message":"the task is empty"}}`},
 		// No transcript to read: null.
 		{`{"op":"lastReply","pane":"w1:p1"}`, `{"value":null}`},

@@ -1638,7 +1638,7 @@ const providerProvider: ReferenceProvider = {
 };
 
 // ---------------------------------------------------------------------------
-// cron (scheduled tasks — ~/.config/alma/cron/jobs.json)
+// cron (scheduled tasks — ~/.config/astra-app/cron/jobs.json)
 // ---------------------------------------------------------------------------
 
 interface CronJobFileRecord {
@@ -1660,7 +1660,7 @@ export function readCronJobs(): CronJobFileRecord[] {
         const root =
             !app?.isPackaged && process.env.ALMA_USER_DATA_DIR
                 ? path.join(process.env.ALMA_USER_DATA_DIR, 'cron')
-                : path.join(os.homedir(), '.config', 'alma', 'cron');
+                : path.join(os.homedir(), '.config', 'astra-app', 'cron');
         const file = path.join(root, 'jobs.json');
         const raw = readFileSync(file, 'utf-8');
         const arr = JSON.parse(raw);
@@ -1675,7 +1675,7 @@ function readCronRunHistory(): unknown {
         const root =
             !app?.isPackaged && process.env.ALMA_USER_DATA_DIR
                 ? path.join(process.env.ALMA_USER_DATA_DIR, 'cron')
-                : path.join(os.homedir(), '.config', 'alma', 'cron');
+                : path.join(os.homedir(), '.config', 'astra-app', 'cron');
         return JSON.parse(readFileSync(path.join(root, 'runs.json'), 'utf-8'));
     } catch {
         // Missing/invalid history is not evidence that no reminder ran.

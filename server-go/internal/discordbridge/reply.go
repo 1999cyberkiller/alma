@@ -400,7 +400,7 @@ func (b *Bot) completeGeneration(threadID string, g *gen, assistantMessageID str
 	if hasCommitment && b.wsIsOpen() {
 		channelHint := ""
 		if home, err := os.UserHomeDir(); err == nil {
-			if ents, err := os.ReadDir(filepath.Join(home, ".config", "alma", "groups")); err == nil {
+			if ents, err := os.ReadDir(filepath.Join(home, ".config", "astra-app", "groups")); err == nil {
 				seen := map[string]bool{}
 				var ids []string
 				for _, e := range ents {

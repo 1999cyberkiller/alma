@@ -2,7 +2,7 @@ package server
 
 // G159: leads on Go. Node's LeadService (electron/lead) kept leads.json,
 // watched each lead's threads every five seconds and reported back to the
-// lead, and every `alma lead …` call went through it. Where herdr is Go's
+// lead, and every `astra-app lead …` call went through it. Where herdr is Go's
 // (G136), the lead service is too (internal/lead): its routes are served
 // here, over the idle readers of G155 and G156, and Node, started with
 // ALMA_GO_LEADS=1, builds none. What Node still needs of a lead (the

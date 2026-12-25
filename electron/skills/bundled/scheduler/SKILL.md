@@ -178,7 +178,7 @@ alma webhook rotate github | alma webhook remove github
 - Use `alma group list` to find group chatIds if needed
 - For isolated tasks that should send results somewhere, ALWAYS include `--deliver-to`
 - Cron expressions default to the local system timezone; use `--timezone "Area/City"` to override explicitly
-- A task that needs an earlier run's result (its own or another task's): find the job in `alma cron list --json`, then take the newest run with `"status": "ok"` from `alma cron history <job-id> --json`; its `result` is whole. Never read `~/.config/alma/cron/*.json` directly.
+- A task that needs an earlier run's result (its own or another task's): find the job in `alma cron list --json`, then take the newest run with `"status": "ok"` from `alma cron history <job-id> --json`; its `result` is whole. Never read `~/.config/astra-app/cron/*.json` directly.
 - One-shot `at` jobs consume their schedule once, remain disabled, and retain actual run receipts. Do not remove a job after dispatch: removal cancels its running generation. Use `alma cron history <job-id>` to verify a new result or failure; runCount alone does not prove successful delivery or completion of the user's underlying work.
 
 ## Date References and Explicit Authorization

@@ -34,7 +34,7 @@ func TestOriginGuardFirst(t *testing.T) {
 		}
 	}
 	req, _ := http.NewRequest("GET", ts.URL+"/api/settings", nil)
-	req.Host = "evil.example:23001"
+	req.Host = "evil.example:24001"
 	res, err := http.DefaultClient.Do(req)
 	if err != nil || res.StatusCode != 403 {
 		t.Fatal("a name pointed at 127.0.0.1:", res, err)

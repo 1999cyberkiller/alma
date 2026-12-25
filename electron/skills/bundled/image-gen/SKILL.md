@@ -75,7 +75,7 @@ Only when the user named a model:
 alma image generate --model nano-banana-2 "detailed prompt describing the image"
 ```
 
-The command outputs the file path to stdout. Then use `alma send photo <path>` to deliver it to the user.
+The command outputs the file path to stdout. Then use `astra-app send photo <path>` to deliver it to the user.
 
 ## Image Size / Aspect Ratio (OPTIONAL)
 
@@ -114,7 +114,7 @@ For selfies, use the **selfie** skill instead — it handles face consistency, a
 ## Tips
 
 - Always write detailed prompts: style, setting, lighting, composition
-- After generating, send the image with `alma send photo <path>` — do NOT just paste the path in text
+- After generating, send the image with `astra-app send photo <path>` — do NOT just paste the path in text
 - If you get rate limit errors, wait a moment and retry
 - The command picks the model on its own from the user's settings — omit `--model` unless the user named one (see "Which Model Runs" above)
 - **Always save selfies** to build up your album for better face consistency over time

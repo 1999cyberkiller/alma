@@ -40,15 +40,15 @@ func TestG146TurnFileBytes(t *testing.T) {
 		"data:text/plain,a%E0%A4%A":           {"", true}, // decodeURIComponent throws
 		"data:text/plain,":                    {"", true},
 		"data:no-comma":                       {"", true},
-		"http://localhost:23001/api/gallery/cache/up%2Dload.png?x=1#y":             {"gallery", true},
-		"http://localhost:23001/api/gallery/cache/up-load.png/api/gallery/cache/z": {"gallery", true},
-		"http://localhost:23001/api/gallery/cache/missing.png":                     {"", false},
-		"http://localhost:23001/api/gallery/cache/%E0.png":                         {"", true},
-		"http://localhost:23001/api/gallery/cache/sub":                             {"", true}, // EISDIR
-		"http://localhost:23001/api/gallery/cache/a%2Fb":                           {"", false},
-		"http://localhost:23001/api/gallery/cache/..":                              {"", false},
-		"http://localhost:23001/api/gallery/cache/?x":                              {"", false},
-		"http://localhost:23001/api/attachments/x.png":                             {"", false},
+		"http://localhost:24001/api/gallery/cache/up%2Dload.png?x=1#y":             {"gallery", true},
+		"http://localhost:24001/api/gallery/cache/up-load.png/api/gallery/cache/z": {"gallery", true},
+		"http://localhost:24001/api/gallery/cache/missing.png":                     {"", false},
+		"http://localhost:24001/api/gallery/cache/%E0.png":                         {"", true},
+		"http://localhost:24001/api/gallery/cache/sub":                             {"", true}, // EISDIR
+		"http://localhost:24001/api/gallery/cache/a%2Fb":                           {"", false},
+		"http://localhost:24001/api/gallery/cache/..":                              {"", false},
+		"http://localhost:24001/api/gallery/cache/?x":                              {"", false},
+		"http://localhost:24001/api/attachments/x.png":                             {"", false},
 		"https://example.invalid/x.png":                                            {"", false},
 		"FILE:///x":                                                                {"", false},
 	}
@@ -67,7 +67,7 @@ func TestG146TurnFileBytes(t *testing.T) {
 			t.Errorf("%q: %q %v, want %q %v", u, b, ok, w.b, w.ok)
 		}
 	}
-	if _, ok := TurnFileBytes("", "http://localhost:23001/api/gallery/cache/up-load.png"); ok {
+	if _, ok := TurnFileBytes("", "http://localhost:24001/api/gallery/cache/up-load.png"); ok {
 		t.Error("read the gallery without a data dir")
 	}
 }

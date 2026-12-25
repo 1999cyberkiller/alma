@@ -1,6 +1,6 @@
 /**
  * A chat's own folder when its turn starts with none. The session folder
- * lives under Documents\Alma by default, which Windows Defender's Controlled
+ * lives under Documents\Astra by default, which Windows Defender's Controlled
  * Folder Access may refuse to an app it doesn't know; the temporary folder
  * under Alma's data directory is outside the protected folders, so a turn
  * still gets somewhere to work (Discord: bang).

@@ -12,7 +12,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/routetest"
 )
 
-// TestG453SendPhotoInject: `alma send photo` inside a Node-less Go turn
+// TestG453SendPhotoInject: `astra-app send photo` inside a Node-less Go turn
 // splices the photo (and its caption) after the tool call into the message
 // the turn streams; a Node turn, an odd tool call id and the rest of the
 // deferrals name their rule.
@@ -26,7 +26,7 @@ func TestG453SendPhotoInject(t *testing.T) {
 	gate := &b30Gate{}
 	svc.BeginWrite = gate.begin
 	svc.DataDir = t.TempDir()
-	svc.PublicPort = 23001
+	svc.PublicPort = 24001
 	dir := t.TempDir()
 	png := filepath.Join(dir, "Shot.PNG")
 	data := []byte("\x89PNG g453")
@@ -77,7 +77,7 @@ func TestG453SendPhotoInject(t *testing.T) {
 	}
 	sum := sha256.Sum256(data)
 	name := "inline-" + hex.EncodeToString(sum[:])[:16] + ".png"
-	want := `[{"afterToolCallId":"call-1","part":{"type":"file","filename":"Shot.PNG","mediaType":"image/png","url":"http://localhost:23001/api/gallery/cache/` + name + `"}},{"afterToolCallId":"call-1","part":{"type":"text","text":"look"}}]`
+	want := `[{"afterToolCallId":"call-1","part":{"type":"file","filename":"Shot.PNG","mediaType":"image/png","url":"http://localhost:24001/api/gallery/cache/` + name + `"}},{"afterToolCallId":"call-1","part":{"type":"text","text":"look"}}]`
 	if thread != "t" || msg != "m1" || string(raw) != want {
 		t.Fatalf("injected %s %s %s\nwant %s", thread, msg, raw, want)
 	}
@@ -87,7 +87,7 @@ func TestG453SendPhotoInject(t *testing.T) {
 	// no tool call, blank caption: one part at the tail
 	raw = nil
 	routetest.Obj(t, reg, "POST", "/api/threads/t/send-photo", `{`+photo+`,"caption":"  ","messageId":"m1"}`, 200)
-	if string(raw) != `[{"afterToolCallId":null,"part":{"type":"file","filename":"Shot.PNG","mediaType":"image/png","url":"http://localhost:23001/api/gallery/cache/`+name+`"}}]` {
+	if string(raw) != `[{"afterToolCallId":null,"part":{"type":"file","filename":"Shot.PNG","mediaType":"image/png","url":"http://localhost:24001/api/gallery/cache/`+name+`"}}]` {
 		t.Fatalf("no anchor: %s", raw)
 	}
 	if node.count() != 0 {

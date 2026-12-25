@@ -4,7 +4,7 @@ package app
 //
 // The Write and Edit tools answer with file_path relative to the
 // workspace (relativeToWorkspace), so a file the agent wrote outside it
-// comes back as "../../../../Documents/Alma/<day>/<chat>/outputs/x.md".
+// comes back as "../../../../Documents/Astra/<day>/<chat>/outputs/x.md".
 // Joined to the workspace as text and never cleaned, that path still began
 // with the workspace's, so it opened as a workspace file "../../…" and the
 // workspace files route refused it: "alma api 403: Access denied"

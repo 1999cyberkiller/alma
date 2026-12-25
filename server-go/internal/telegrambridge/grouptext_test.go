@@ -18,7 +18,7 @@ import (
 func TestGroupHistoryKeepsMessageText(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	if err := os.MkdirAll(filepath.Join(home, ".config", "alma"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(home, ".config", "astra-app"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	rig := &ownedRig{settings: `{"telegram":{"enabled":true,"botToken":"tok1","ownerId":"7"}}`}
@@ -133,7 +133,7 @@ func TestGroupHistoryKeepsMessageText(t *testing.T) {
 	}
 
 	// The group log.
-	logs, _ := filepath.Glob(filepath.Join(home, ".config", "alma", "groups", "-1001234_*.log"))
+	logs, _ := filepath.Glob(filepath.Join(home, ".config", "astra-app", "groups", "-1001234_*.log"))
 	if len(logs) != 1 {
 		t.Fatalf("group logs %v", logs)
 	}
@@ -154,7 +154,7 @@ func TestGroupHistoryKeepsMessageText(t *testing.T) {
 	deadline := time.Now().Add(3 * time.Second)
 	var state string
 	for time.Now().Before(deadline) {
-		if raw, err := os.ReadFile(filepath.Join(home, ".config", "alma", "groups", "state.json")); err == nil {
+		if raw, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "groups", "state.json")); err == nil {
 			state = string(raw)
 			if strings.Contains(state, `"messageId": `+jsonx.FormatNumber(lastID)) {
 				break

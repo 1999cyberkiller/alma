@@ -129,7 +129,7 @@ func TestActiveWorkFiles(t *testing.T) {
 	if n := (ActiveWorkState{}).Notice("notice", ""); n != "notice" {
 		t.Fatalf("notice %q", n)
 	}
-	if ThreadsRoot("/h/.config/alma/compaction-archive") != "/h/.config/alma/threads" {
+	if ThreadsRoot("/h/.config/astra-app/compaction-archive") != "/h/.config/astra-app/threads" {
 		t.Fatal("ThreadsRoot")
 	}
 }

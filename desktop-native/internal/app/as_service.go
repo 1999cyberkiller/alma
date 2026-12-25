@@ -356,7 +356,7 @@ func (a *App) asDispatch(cached *asdaemon.Frontmost) (*asdaemon.Capture, error) 
 		target = *cached
 	} else {
 		// The monitor's cache skips only the Electron app; skip ourselves.
-		excl := "com.yetone.alma"
+		excl := "me.cyberkiller1999.astra.desk"
 		if cached != nil && cached.PID == os.Getpid() && cached.BundleIdentifier != "" {
 			excl = cached.BundleIdentifier
 		} else if id := asBundleID(); id != "" {

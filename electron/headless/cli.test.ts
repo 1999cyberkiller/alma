@@ -136,7 +136,7 @@ describe('alma-server update', () => {
         const out: string[] = [];
         expect(await runUpdate({ ...parseArgs(['update'], {}), port: s.port }, l => out.push(l ?? ''), deps)).toBe(1);
         await s.close();
-        expect(out.join('\n')).toMatch(/alma-releases/);
+        expect(out.join('\n')).toMatch(/Astra has no server downloads/);
         expect(s.calls).toEqual(['GET /api/update/status']);
     });
 

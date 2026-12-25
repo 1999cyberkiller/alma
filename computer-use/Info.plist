@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.yetone.alma.computer-use</string>
+    <string>me.cyberkiller1999.astra.desk.computer-use</string>
     <key>CFBundleExecutable</key>
     <string>AlmaComputerUse</string>
     <key>CFBundleName</key>

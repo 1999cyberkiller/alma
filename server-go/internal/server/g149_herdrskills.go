@@ -2,7 +2,7 @@ package server
 
 // G149: Alma's skills for coding agents with herdr on Go. Node's
 // registerHerdrRoutes wrote them at boot (syncAgentSkills(true), the
-// skills and pi's alma-live.ts extension), but with herdr on Go it returns
+// skills and pi's astra-app-live.ts extension), but with herdr on Go it returns
 // before that, so a launch whose Node started wrote none. Go writes them
 // itself, and the lazy boot and settings paths write pi's extension too,
 // as syncAgentSkills does.

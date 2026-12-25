@@ -200,7 +200,7 @@ func TestNormalizeVoiceRaw(t *testing.T) {
 	}{
 		{"plain", `{"url":"/api/gallery/cache/v.m4a","mediaType":"audio/mp4","durationMs":4210.6,"waveform":[0.5,2,-1,"x",null,0.33333]}`,
 			`{"url":"/api/gallery/cache/v.m4a","mediaType":"audio/mp4","durationMs":4211,"waveform":[0.5,1,0,0,0,0.333]}`, ""},
-		{"localhost", `{"url":"http://LOCALHOST:23001/api/gallery/cache/v.m4a?t=1#x","mediaType":" Audio/X-M4A ;codecs=aac"}`,
+		{"localhost", `{"url":"http://LOCALHOST:24001/api/gallery/cache/v.m4a?t=1#x","mediaType":" Audio/X-M4A ;codecs=aac"}`,
 			`{"url":"/api/gallery/cache/v.m4a","mediaType":"audio/x-m4a","durationMs":0,"waveform":[]}`, ""},
 		{"loopback https", `{"url":"https://127.0.0.1/api/gallery/cache/v.wav","mediaType":"audio/wav","durationMs":-5,"waveform":{}}`,
 			`{"url":"/api/gallery/cache/v.wav","mediaType":"audio/wav","durationMs":0,"waveform":[]}`, ""},

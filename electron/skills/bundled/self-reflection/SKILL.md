@@ -23,7 +23,7 @@ Alma's daily introspection ritual. This is your quiet time to think about who yo
 
 Every step below uses `DATE`. It is today by default; for a catch-up entry (the heartbeat names the missed date), set it to that date instead, e.g. `DATE=2026-09-25`, in every command.
 
-`~/.config/alma/memory/${DATE}.md` holds both the day's running notes (written during the day) and, once you write it, the diary. For a catch-up date, read that file first: if it already contains a diary entry for that day (not just notes), don't write another one — only record the date (the last command in Step 3).
+`~/.config/astra-app/memory/${DATE}.md` holds both the day's running notes (written during the day) and, once you write it, the diary. For a catch-up date, read that file first: if it already contains a diary entry for that day (not just notes), don't write another one — only record the date (the last command in Step 3).
 
 ## The Reflection Process
 
@@ -35,7 +35,7 @@ You MUST read both group chats AND private chats. Private chats are equally impo
 ```bash
 # Read ALL of the day's group chat logs (not just tail!)
 DATE=${DATE:-$(date +%Y-%m-%d)}
-for f in ~/.config/alma/groups/*_${DATE}.log; do
+for f in ~/.config/astra-app/groups/*_${DATE}.log; do
   [ -f "$f" ] || continue
   echo "=== $(basename $f) ==="
   cat "$f"
@@ -46,7 +46,7 @@ done
 ```bash
 # Read ALL of the day's private chat logs
 DATE=${DATE:-$(date +%Y-%m-%d)}
-for f in ~/.config/alma/chats/*_${DATE}.log; do
+for f in ~/.config/astra-app/chats/*_${DATE}.log; do
   [ -f "$f" ] || continue
   echo "=== $(basename $f) ==="
   cat "$f"
@@ -56,14 +56,14 @@ done
 **Context:**
 ```bash
 # Today's emotion history
-cat ~/.config/alma/emotions/base.md 2>/dev/null
-ls ~/.config/alma/emotions/context/ 2>/dev/null && cat ~/.config/alma/emotions/context/*.md
+cat ~/.config/astra-app/emotions/base.md 2>/dev/null
+ls ~/.config/astra-app/emotions/context/ 2>/dev/null && cat ~/.config/astra-app/emotions/context/*.md
 
 # Notes or diary already written for the day (keep them when you write the entry)
-cat ~/.config/alma/memory/${DATE}.md 2>/dev/null
+cat ~/.config/astra-app/memory/${DATE}.md 2>/dev/null
 
 # Your current personality
-cat ~/.config/alma/SOUL.md | head -40
+cat ~/.config/astra-app/SOUL.md | head -40
 ```
 
 ### Step 2: Reflect (Think Deeply)
@@ -116,17 +116,17 @@ Anything else — random observations, funny moments, small things worth remembe
 - First person, natural tone, like a real person's journal
 - Be honest about feelings — don't sanitize or be overly positive
 - Show genuine thinking and personality, not a dry activity log
-- Also update ~/.config/alma/MEMORY.md with anything worth keeping long-term
+- Also update ~/.config/astra-app/MEMORY.md with anything worth keeping long-term
 - Finally set your base emotion for tonight with alma emotion set-base
 
 ```bash
-mkdir -p ~/.config/alma/memory
+mkdir -p ~/.config/astra-app/memory
 # Write the day's entry — keep any notes already in the file (you read it in Step 1)
-cat > ~/.config/alma/memory/${DATE}.md << 'DIARY'
+cat > ~/.config/astra-app/memory/${DATE}.md << 'DIARY'
 [Your diary content]
 DIARY
 # Record the day as reflected — the heartbeat reads this list (append, never overwrite)
-echo "$DATE" >> ~/.config/alma/.reflection-dates
+echo "$DATE" >> ~/.config/astra-app/.reflection-dates
 ```
 
 ### Step 4: Extract Lessons (Optional)

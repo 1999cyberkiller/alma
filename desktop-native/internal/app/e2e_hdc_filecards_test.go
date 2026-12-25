@@ -44,7 +44,7 @@ func TestE2EHdcFileCards(t *testing.T) {
 	shot(t, tt, "hdc-filecard")
 }
 
-// TestE2EHdcSentFile: a file the agent sent with `alma send file` shows as
+// TestE2EHdcSentFile: a file the agent sent with `astra-app send file` shows as
 // a card under its steps, and the reply naming it adds no second one.
 func TestE2EHdcSentFile(t *testing.T) {
 	dir := t.TempDir()
@@ -55,8 +55,8 @@ func TestE2EHdcSentFile(t *testing.T) {
 		items := []any{
 			map[string]any{"id": "u1", "kind": "user", "text": "把你更新后的PDF发过来。", "time": ts},
 			map[string]any{"id": "t1", "kind": "tool", "time": ts, "tool": map[string]any{
-				"id": "t1", "name": "Bash", "summary": "alma send file", "done": true,
-				"result": "✅ Sent it", "input": map[string]any{"command": `alma send file "` + pdf + `" "更新后的版本"`}}},
+				"id": "t1", "name": "Bash", "summary": "astra-app send file", "done": true,
+				"result": "✅ Sent it", "input": map[string]any{"command": `astra-app send file "` + pdf + `" "更新后的版本"`}}},
 			map[string]any{"id": "a1", "kind": "assistant", "time": ts, "text": "发过去了：`" + pdf + "`"},
 		}
 		var chat map[string]any
@@ -77,7 +77,7 @@ func TestE2EHdcSentFile(t *testing.T) {
 	shot(t, tt, "hdc-sentfile")
 }
 
-// TestE2EHdcSentWidget: a page the agent sent with `alma send widget` is
+// TestE2EHdcSentWidget: a page the agent sent with `astra-app send widget` is
 // drawn in the chat under its steps, titled, as a widgetRenderer call is
 // in Alma's own chat, not shown as a file card.
 func TestE2EHdcSentWidget(t *testing.T) {
@@ -89,8 +89,8 @@ func TestE2EHdcSentWidget(t *testing.T) {
 		items := []any{
 			map[string]any{"id": "u1", "kind": "user", "text": "画个计数器给我看看。", "time": ts},
 			map[string]any{"id": "t1", "kind": "tool", "time": ts, "tool": map[string]any{
-				"id": "t1", "name": "Bash", "summary": "alma send widget", "done": true,
-				"result": "✅ Sent it", "input": map[string]any{"command": `alma send widget "` + page + `" "Counter"`}}},
+				"id": "t1", "name": "Bash", "summary": "astra-app send widget", "done": true,
+				"result": "✅ Sent it", "input": map[string]any{"command": `astra-app send widget "` + page + `" "Counter"`}}},
 			map[string]any{"id": "a1", "kind": "assistant", "time": ts, "text": "计数器在上面，点按钮加一。"},
 		}
 		var chat map[string]any
@@ -120,16 +120,16 @@ func TestE2EHdcSentWidget(t *testing.T) {
 	shot(t, tt, "hdc-sentwidget")
 }
 
-// hdcE2EWidgetCalls are `alma send widget` calls for each path, titled.
+// hdcE2EWidgetCalls are `astra-app send widget` calls for each path, titled.
 func hdcE2EWidgetCalls(fx *hdcFixture, reply string, pages [][2]string) {
 	ts := time.Now().UTC().Format(time.RFC3339)
 	items := []any{map[string]any{"id": "u1", "kind": "user", "text": "做几个页面给我看看。", "time": ts}}
 	for i, pg := range pages {
 		id := "t" + string(rune('1'+i))
 		items = append(items, map[string]any{"id": id, "kind": "tool", "time": ts, "tool": map[string]any{
-			"id": id, "name": "Bash", "summary": "alma send widget", "done": true,
+			"id": id, "name": "Bash", "summary": "astra-app send widget", "done": true,
 			"result": "✅ Sent " + pg[0] + " to the user: their Alma chat draws it as a live widget.",
-			"input":  map[string]any{"command": `alma send widget "` + pg[0] + `" "` + pg[1] + `"`}}})
+			"input":  map[string]any{"command": `astra-app send widget "` + pg[0] + `" "` + pg[1] + `"`}}})
 	}
 	items = append(items, map[string]any{"id": "a1", "kind": "assistant", "time": ts, "text": reply})
 	var chat map[string]any

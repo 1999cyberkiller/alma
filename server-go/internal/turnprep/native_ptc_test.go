@@ -10,7 +10,7 @@ import (
 // the turn's working directory.
 func TestBuildNativePTC(t *testing.T) {
 	env := map[string]string{"ALMA_GO_BRIDGE_SECRET": "x", "ALMA_GO_TOOL_APPROVAL_URL": "u"}
-	goP := &nodebridge.TurnNativePTC{Preamble: "pre", APIBaseURL: "http://localhost:23001", AlmaBin: "alma", WorkingDirectory: "ignored"}
+	goP := &nodebridge.TurnNativePTC{Preamble: "pre", APIBaseURL: "http://localhost:24001", AlmaBin: "alma", WorkingDirectory: "ignored"}
 	nodeP := &nodebridge.TurnNativeTools{RunScript: &nodebridge.TurnNativeRunScript{PTC: &nodebridge.TurnNativePTC{Preamble: "node"}}}
 	cases := []struct {
 		name         string

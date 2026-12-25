@@ -363,7 +363,7 @@ func (s *CoreSource) machineLocked(name string) *RemoteMachine {
 	if m == nil {
 		dir := s.opts.MirrorDir
 		if dir == "" {
-			dir = filepath.Join(os.TempDir(), "alma-herdr-machines")
+			dir = filepath.Join(os.TempDir(), "astra-app-herdr-machines")
 		}
 		m = NewRemoteMachine(name, s.exec, dir, s.opts.Now, nil)
 		s.machines[name] = m

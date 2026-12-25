@@ -383,7 +383,7 @@ export interface ReapRule {
     sleepMs: number | null;
     /** The idle time of a chat Alma opened for a task, once nobody follows it; null: off. */
     reapMs: number | null;
-    /** Chats `alma herdr new` opened with a task (spawned-chats.json). */
+    /** Chats `astra-app herdr new` opened with a task (spawned-chats.json). */
     spawned: Set<string>;
     /** Whether the personal agent still follows the chat's task. */
     followed: (paneId: string) => boolean;
@@ -391,7 +391,7 @@ export interface ReapRule {
 
 /**
  * How long a chat sits unused before its agent quits. A chat Alma opened
- * for a task, and no longer follows (its task is over: `alma herdr follow
+ * for a task, and no longer follows (its task is over: `astra-app herdr follow
  * --stop`, or it was never followed), goes after `reapMs`: nobody else
  * was using that agent, and every coding agent holds hundreds of MB (a big
  * task's Claude Code, GBs). Every other chat, the user's own and one whose
@@ -543,7 +543,7 @@ export function backgroundWork(procs: Proc[], foreground: number[], graceS = 30)
  * to sleep must read as asleep in the other, or it shows as a bare shell.
  */
 export function herdrSharedDir(home = os.homedir()): string {
-    return path.join(home, '.local', 'state', 'alma', 'herdr');
+    return path.join(home, '.local', 'state', 'astra-app', 'herdr');
 }
 
 export interface SweepHolder {

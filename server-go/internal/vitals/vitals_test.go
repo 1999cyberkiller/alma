@@ -29,7 +29,7 @@ func setup(t *testing.T) *fixture {
 
 func (f *fixture) write(t *testing.T, rel, s string) {
 	t.Helper()
-	p := filepath.Join(f.home, ".config", "alma", rel)
+	p := filepath.Join(f.home, ".config", "astra-app", rel)
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}

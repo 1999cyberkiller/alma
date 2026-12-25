@@ -55,7 +55,7 @@ func TestHealthEndpointExposesDaemonAndVersion(t *testing.T) {
 	s := New(Config{
 		DataDir:      dataDir,
 		Daemon:       true,
-		ExecPath:     "/Applications/Alma.app/Contents/Resources/alma-server/go/alma-server",
+		ExecPath:     "/Applications/Astra.app/Contents/Resources/alma-server/go/alma-server",
 		BuildVersion: "0.4.2705",
 		Child: nodechild.Config{
 			Env: []string{"ALMA_VERSION=0.4.2752"},

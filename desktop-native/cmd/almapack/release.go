@@ -59,7 +59,7 @@ func (p *packer) notarize(app string) error {
 		return err
 	}
 	defer os.RemoveAll(work)
-	zipPath := filepath.Join(work, "Alma.zip")
+	zipPath := filepath.Join(work, appName+".zip")
 	if err := command("", nil, "/usr/bin/ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", app, zipPath); err != nil {
 		return err
 	}
@@ -203,7 +203,7 @@ func (p *packer) zipApp(dir, zipPath string) error {
 			if err != nil {
 				return err
 			}
-			h.Name = "Alma/" + filepath.ToSlash(rel)
+			h.Name = appName + "/" + filepath.ToSlash(rel)
 			if info.IsDir() {
 				h.Name += "/"
 				_, err := zw.CreateHeader(h)

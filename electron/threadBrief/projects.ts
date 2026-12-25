@@ -164,7 +164,7 @@ interface Candidate {
  * Is this thread already filed under a project?
  *
  * Every thread gets an auto-provisioned SESSION workspace on its first turn
- * (~/Documents/Alma/<date>/<slug>) — that is a scratch directory the app chose,
+ * (~/Documents/Astra/<date>/<slug>) — that is a scratch directory the app chose,
  * not a decision the user made. Treating it as "already filed" would have made
  * the whole 项目 line dead code, because no thread in normal use is ever
  * workspace-less. Only a real project — or a worktree of one — counts.
@@ -270,7 +270,7 @@ const str = (v: unknown, max = 2000): string => (typeof v === 'string' ? v.trim(
 
 /**
  * Where a confirmed project would live by default. Same root as the
- * per-session workspaces the user already has (~/Documents/Alma, or their
+ * per-session workspaces the user already has (~/Documents/Astra, or their
  * override), so a project is a sibling of the sessions rather than a new
  * place to lose files in.
  */

@@ -244,7 +244,7 @@ func artPrefsPath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "alma-native", "ui-prefs.json")
+	return filepath.Join(dir, "astra-app-native", "ui-prefs.json")
 }
 
 func artPrefsLoad() map[string]json.RawMessage {

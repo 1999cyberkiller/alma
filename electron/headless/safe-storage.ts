@@ -20,7 +20,7 @@
  *     key, which the native app unseals with DPAPI and passes in
  *     ALMA_SAFE_STORAGE_ELECTRON_KEY; on Linux "v10" (Chromium's fixed
  *     "peanuts" password); on macOS "v10" with the AES-128-CBC key of
- *     Electron Alma's "alma Safe Storage" Keychain password, which the
+ *     Electron Alma's "astra-app Safe Storage" Keychain password, which the
  *     native app reads only while something it can see still holds such
  *     a value (plugin secrets) and passes in
  *     ALMA_SAFE_STORAGE_ELECTRON_CBC_KEY. Without it, it throws;

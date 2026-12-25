@@ -14,11 +14,11 @@ var worktrunkStatusShape = obj{
 }
 
 // wtSandboxHome is the server's HOME (the harness sandbox), from the
-// personal skills dir it reports ($HOME/.config/alma/skills).
+// personal skills dir it reports ($HOME/.config/astra-app/skills).
 func wtSandboxHome(t *testing.T, c *ctClient) string {
 	t.Helper()
 	p := str(c.get("/api/skills-path").Want(200).Obj()["personalPath"])
-	home := strings.TrimSuffix(p, filepath.Join(".config", "alma", "skills"))
+	home := strings.TrimSuffix(p, filepath.Join(".config", "astra-app", "skills"))
 	if home == p || home == "" {
 		t.Fatalf("cannot derive the sandbox HOME from skills path %q", p)
 	}
@@ -30,10 +30,10 @@ func TestCtWorktrunk(t *testing.T) {
 	// route: GET /api/worktrunk/status
 	assertShape(t, "GET /api/worktrunk/status", c.get("/api/worktrunk/status").Want(200).Obj(), worktrunkStatusShape)
 
-	// A fake managed binary in the sandbox's ~/.alma/bin takes priority over
+	// A fake managed binary in the sandbox's ~/.astra-app/bin takes priority over
 	// anything on PATH, so both routes answer without downloading.
 	home := wtSandboxHome(t, c)
-	bin := filepath.Join(home, ".alma", "bin")
+	bin := filepath.Join(home, ".astra-app", "bin")
 	if err := os.MkdirAll(bin, 0o755); err != nil {
 		t.Fatal(err)
 	}

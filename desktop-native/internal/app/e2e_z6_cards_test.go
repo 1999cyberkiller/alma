@@ -29,8 +29,8 @@ func TestE2EZ6HerdrCardsLive(t *testing.T) {
 	}
 	n3aInject(t, h.base, h.main, "assistant", []any{
 		map[string]any{"type": "text", "text": "Handing these to coding agents."},
-		tool("c1", "alma herdr new --agent claude", `Herdr chat started: w1-p2 [claude] in "alma"`+"\nPrompt sent."),
-		tool("c2", "alma herdr send w3-p1", `Herdr chat continued: w3-p1 [codex] in "docs site"`),
+		tool("c1", "astra-app herdr new --agent claude", `Herdr chat started: w1-p2 [claude] in "alma"`+"\nPrompt sent."),
+		tool("c2", "astra-app herdr send w3-p1", `Herdr chat continued: w3-p1 [codex] in "docs site"`),
 		map[string]any{"type": "text", "text": "Both are on it."},
 	})
 	mt := h.mt

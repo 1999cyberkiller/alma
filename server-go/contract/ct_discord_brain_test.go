@@ -38,7 +38,7 @@ func TestCtDiscordBrain(t *testing.T) {
 	_, model := ctProvider(t, c, llm, "custom")
 
 	// The profile the bridge would create, with a fresh avatar: no CDN fetch.
-	people := filepath.Join(home, ".config", "alma", "people")
+	people := filepath.Join(home, ".config", "astra-app", "people")
 	if err := os.MkdirAll(people, 0o755); err != nil {
 		t.Fatal(err)
 	}

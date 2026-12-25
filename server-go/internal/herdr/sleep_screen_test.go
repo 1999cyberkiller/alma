@@ -31,7 +31,7 @@ func lzyleoScreen(cols int) string {
 }
 
 func TestScreenShowsAsleep(t *testing.T) {
-	for _, cols := range []int{60, 80, 120, 400} {
+	for cols := 60; cols <= 400; cols++ {
 		if !ScreenShowsAsleep(lzyleoScreen(cols)) {
 			t.Fatalf("%d columns: the sleep notice above the prompt is not seen", cols)
 		}

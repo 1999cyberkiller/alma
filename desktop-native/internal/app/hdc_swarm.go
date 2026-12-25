@@ -1145,7 +1145,7 @@ func (a *App) hdcSwarmBoard(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, s *h
 					FillWidth().TextAlign(ui.Center).Padding(52, 0)
 			}
 			if len(posts) > 0 && posts[0].Seq > 1 && s.Total > len(s.Posts) {
-				ui.Text(c.Key("older"), i18n.T("herdr.swarm.older", "Earlier posts are on the computer: alma swarm read --since 0")).
+				ui.Text(c.Key("older"), i18n.T("herdr.swarm.older", "Earlier posts are on the computer: astra-app swarm read --since 0")).
 					FontSize(12).TextColor(p.MutedForeground.Alpha(.7)).FillWidth().TextAlign(ui.Center).Padding(6.5, 0)
 			}
 			var prev *hdcSwarmPost

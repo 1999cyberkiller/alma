@@ -14,8 +14,8 @@ func TestZ1NodeArgs(t *testing.T) {
 	root := t.TempDir()
 	var exe, bundle, old string
 	if runtime.GOOS == "darwin" {
-		exe = filepath.Join(root, "Alma.app", "Contents", "MacOS", "Alma")
-		old = filepath.Join(root, "Alma.app", "Contents", "Resources")
+		exe = filepath.Join(root, "Astra.app", "Contents", "MacOS", "Alma")
+		old = filepath.Join(root, "Astra.app", "Contents", "Resources")
 	} else {
 		exe = filepath.Join(root, "alma")
 		old = filepath.Join(root, "resources")

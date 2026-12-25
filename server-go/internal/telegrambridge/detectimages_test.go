@@ -28,7 +28,7 @@ import (
 func TestG39dDetectWithImages(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	cfgDir := filepath.Join(home, ".config", "alma")
+	cfgDir := filepath.Join(home, ".config", "astra-app")
 	if err := os.MkdirAll(cfgDir, 0o755); err != nil {
 		t.Fatal(err)
 	}

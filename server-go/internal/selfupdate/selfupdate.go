@@ -51,13 +51,15 @@ import (
 )
 
 const (
-	RelaunchExitCode   = 75
-	CheckEvery         = 30 * time.Minute
-	FirstCheck         = time.Minute
-	InstallTick        = 15 * time.Second
-	CronMargin         = 2 * time.Minute
-	HealthyAfter       = 30 * time.Second
-	DefaultReleasesURL = "https://api.github.com/repos/yetone/alma-releases/releases/latest"
+	RelaunchExitCode = 75
+	CheckEvery       = 30 * time.Minute
+	FirstCheck       = time.Minute
+	InstallTick      = 15 * time.Second
+	CronMargin       = 2 * time.Minute
+	HealthyAfter     = 30 * time.Second
+	// None: Astra publishes no server releases, and Alma's would replace it
+	// with Alma. The updater runs only with ALMA_SERVER_UPDATE_URL set.
+	DefaultReleasesURL = ""
 )
 
 // Mode is AutoMode.

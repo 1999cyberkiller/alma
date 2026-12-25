@@ -74,7 +74,7 @@ func (a *App) menusTray(show bool) {
 	}
 	style := a.menusTrayStyle()
 	icon, template := menusTrayIcon(runtime.GOOS, style)
-	t, err := mygo.NewTray(mygo.TrayOptions{ID: "alma", Icon: icon, IconIsTemplate: template, ToolTip: "Alma"})
+	t, err := mygo.NewTray(mygo.TrayOptions{ID: "astra-app", Icon: icon, IconIsTemplate: template, ToolTip: "Astra"})
 	if err != nil {
 		log.Printf("[Tray] %v", err)
 		return

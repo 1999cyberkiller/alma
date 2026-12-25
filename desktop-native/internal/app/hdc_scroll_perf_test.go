@@ -64,7 +64,7 @@ func TestHdcLinkedMarkdownParity(t *testing.T) {
 		"\n\n",
 		`all punct: \` + "`*_{}[]()#+-.!|<>~&$=:\"'",
 		benchHdcUserMsg,
-		"see (https://example.com/a_(b)), and http://localhost:23001/api/health?x=1&y=2!!",
+		"see (https://example.com/a_(b)), and http://localhost:24001/api/health?x=1&y=2!!",
 		"中文段落 + https://alma.now/docs?a=1&b=2。",
 	}
 	for _, tc := range cases {

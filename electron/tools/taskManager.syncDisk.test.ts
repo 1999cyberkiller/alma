@@ -23,7 +23,7 @@ describe('taskManager.syncTaskFromDisk', () => {
 
     async function loadFreshTaskManager(initialDiskRecords: unknown[], env?: Record<string, string>) {
         home = mkdtempSync(join(tmpdir(), 'alma-syncdisk-'));
-        const dir = join(home, '.config', 'alma', 'tasks');
+        const dir = join(home, '.config', 'astra-app', 'tasks');
         mkdirSync(dir, { recursive: true });
         const file = join(dir, 'tasks.json');
         writeFileSync(file, JSON.stringify(initialDiskRecords, null, 2));

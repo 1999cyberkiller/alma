@@ -27,4 +27,4 @@ follow no thread -> 200 application/json; charset=utf-8 {"error":{"code":"missin
 follow other -> 200 application/json; charset=utf-8 {"error":{"code":"not_followed","message":"only the personal agent's conversations follow herdr chats (this is <thread>)"}}
 follow padded thread -> 200 application/json; charset=utf-8 {"error":{"code":"not_followed","message":"only the personal agent's conversations follow herdr chats (this is  <main>)"}}
 follow no task -> 400 application/json; charset=utf-8 {"error":{"code":"bad_request","message":"say what the chat is doing and what done means"}}
-follow unknown pane -> 200 application/json; charset=utf-8 {"error":{"code":"pane_not_found","message":"no chat p1; see alma herdr chats"}}
+follow unknown pane -> 200 application/json; charset=utf-8 {"error":{"code":"pane_not_found","message":"no chat p1; see astra-app herdr chats"}}

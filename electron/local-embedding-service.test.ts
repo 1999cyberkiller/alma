@@ -119,7 +119,7 @@ describe('LocalEmbeddingService model cache', () => {
 describe('isEmbeddingRuntimeError', () => {
     it('tells a missing runtime from a failed download', () => {
         const missing = Object.assign(
-            new Error("Cannot find package '@huggingface/transformers' imported from /Applications/Alma.app/Contents/Resources/alma-server/lib/server.mjs"),
+            new Error("Cannot find package '@huggingface/transformers' imported from /Applications/Astra.app/Contents/Resources/alma-server/lib/server.mjs"),
             { code: 'ERR_MODULE_NOT_FOUND' }
         );
         expect(isEmbeddingRuntimeError(missing)).toBe(true);

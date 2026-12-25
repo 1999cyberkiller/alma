@@ -83,6 +83,22 @@ func TestG182SelfUpdateGates(t *testing.T) {
 // G182: the updater's options: the launcher's dirs, the arch, the release
 // URL, a relaunch that tells Run, a pause while a native host answers, and
 // the busy check.
+// Astra has no server releases, and Alma's would replace it with Alma: the
+// updater starts only with a release URL of its own.
+func TestSelfUpdateNeedsItsOwnReleases(t *testing.T) {
+	s := g182Server(t)
+	if s.startSelfUpdateGo(); s.su.upd.Load() != nil {
+		t.Fatal("the updater started with no release URL")
+	}
+	s.nodeEnv = append(s.nodeEnv, "ALMA_SERVER_UPDATE_URL=http://127.0.0.1:9/latest")
+	s.startSelfUpdateGo()
+	u := s.su.upd.Load()
+	if u == nil {
+		t.Fatal("the updater did not start with a release URL")
+	}
+	u.Stop()
+}
+
 func TestG182SelfUpdateOptions(t *testing.T) {
 	s := g182Server(t)
 	s.nodeEnv = append(s.nodeEnv, "ALMA_AUTO_UPDATE=download")

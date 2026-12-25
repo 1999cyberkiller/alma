@@ -14,7 +14,7 @@ Enter and exit structured planning mode.
 ## Enter Plan Mode
 
 ```bash
-curl -s -X POST http://localhost:23001/api/plan-mode/enter
+curl -s -X POST http://localhost:24001/api/plan-mode/enter
 ```
 
 Response: `{"active": true, "since": "2026-01-01T00:00:00.000Z", "message": "Plan mode activated."}`
@@ -22,7 +22,7 @@ Response: `{"active": true, "since": "2026-01-01T00:00:00.000Z", "message": "Pla
 ## Exit Plan Mode
 
 ```bash
-curl -s -X POST http://localhost:23001/api/plan-mode/exit
+curl -s -X POST http://localhost:24001/api/plan-mode/exit
 ```
 
 Response: `{"active": false, "since": null, "message": "Plan mode exited."}`
@@ -30,7 +30,7 @@ Response: `{"active": false, "since": null, "message": "Plan mode exited."}`
 ## Check Status
 
 ```bash
-curl -s http://localhost:23001/api/plan-mode
+curl -s http://localhost:24001/api/plan-mode
 ```
 
 ## When to Use

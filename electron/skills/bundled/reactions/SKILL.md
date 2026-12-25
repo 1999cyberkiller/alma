@@ -26,7 +26,7 @@ The reaction shows as yours; the user's own reactions are never replaced.
 ## Telegram
 
 ```bash
-curl -s -X POST http://localhost:23001/api/reaction/set \
+curl -s -X POST http://localhost:24001/api/reaction/set \
   -H 'Content-Type: application/json' \
   -d '{"emoji": "👌", "messageId": 12345}'
 ```
@@ -34,7 +34,7 @@ curl -s -X POST http://localhost:23001/api/reaction/set \
 ## Discord
 
 ```bash
-curl -s -X POST http://localhost:23001/api/discord/reaction \
+curl -s -X POST http://localhost:24001/api/discord/reaction \
   -H 'Content-Type: application/json' \
   -d '{"channelId": "CHANNEL_ID", "messageId": "MSG_ID", "emoji": "👌"}'
 ```
@@ -44,7 +44,7 @@ curl -s -X POST http://localhost:23001/api/discord/reaction \
 Feishu uses emoji type strings (e.g. "THUMBSUP", "HEART", "LAUGH", "OK", "FIRE").
 
 ```bash
-curl -s -X POST http://localhost:23001/api/feishu/messages/MSG_ID/reaction \
+curl -s -X POST http://localhost:24001/api/feishu/messages/MSG_ID/reaction \
   -H 'Content-Type: application/json' \
   -d '{"emoji": "THUMBSUP"}'
 ```

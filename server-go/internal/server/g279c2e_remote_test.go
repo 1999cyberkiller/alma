@@ -44,7 +44,7 @@ CREATE TABLE remote_hosts (id TEXT PRIMARY KEY, name TEXT NOT NULL, ssh_target T
 	if err != nil || row == nil {
 		t.Fatal(err)
 	}
-	s := &Server{cfg: Config{PublicPort: 23001}}
+	s := &Server{cfg: Config{PublicPort: 24001}}
 	cfg, why := s.acpSessionConfig(ctx, db, row, "m", "/srv/proj")
 	if why != "" {
 		t.Fatal(why)

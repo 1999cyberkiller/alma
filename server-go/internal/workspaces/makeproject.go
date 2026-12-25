@@ -5,7 +5,7 @@ package workspaces
 // (electron/chat-folder-project.ts), mirrored.
 //
 // A chat started without a project works in a hidden folder of its own: a
-// per-chat session workspace (~/Documents/Alma/<day>/<slug>, isSession) or a
+// per-chat session workspace (~/Documents/Astra/<day>/<slug>, isSession) or a
 // hidden temporary one. The same row becomes a listed project
 // (isSession=false, isTemporary=false, showInList=true), so the chat's
 // threads, id and files stay. With "path" the files move to that folder

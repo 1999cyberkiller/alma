@@ -34,7 +34,7 @@ func realDB(b *testing.B) (*router.Registry, *sql.DB) {
 	}
 	b.Cleanup(func() { db.Close() })
 	reg := router.New("")
-	Register(reg, &Service{DB: func() *sql.DB { return db }, PublicPort: 23001, ThreadSync: func(context.Context, string, any) error { return nil }})
+	Register(reg, &Service{DB: func() *sql.DB { return db }, PublicPort: 24001, ThreadSync: func(context.Context, string, any) error { return nil }})
 	return reg, db
 }
 
@@ -152,7 +152,7 @@ func TestRealDBDump(t *testing.T) {
 	}
 	defer db.Close()
 	reg := router.New("")
-	Register(reg, &Service{DB: func() *sql.DB { return db }, PublicPort: 23001, ThreadSync: func(context.Context, string, any) error { return nil }})
+	Register(reg, &Service{DB: func() *sql.DB { return db }, PublicPort: 24001, ThreadSync: func(context.Context, string, any) error { return nil }})
 	pick := func(q string) string {
 		var id string
 		if err := db.QueryRow(q).Scan(&id); err != nil {

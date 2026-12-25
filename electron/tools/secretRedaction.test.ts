@@ -1,7 +1,7 @@
 /**
  * Credentials must not reach the model, because reaching the model means
  * reaching the conversation history, the database, and the bug report the user
- * pastes it into. Reported: reading ~/.config/alma/mcp.json during
+ * pastes it into. Reported: reading ~/.config/astra-app/mcp.json during
  * troubleshooting put a GitHub PAT and a Brave key into the transcript.
  *
  * The other half matters just as much: redaction that fires on ordinary output

@@ -181,7 +181,7 @@ export type TaskRecord = {
     messages?: Array<{ role: string; content: string; timestamp: string }>;
 };
 
-const TASKS_DIR = join(homedir(), '.config', 'alma', 'tasks');
+const TASKS_DIR = join(homedir(), '.config', 'astra-app', 'tasks');
 const TASKS_FILE = join(TASKS_DIR, 'tasks.json');
 
 const tasks = new Map<string, TaskRecord>();
@@ -415,7 +415,7 @@ export function getTask(taskId: string): TaskRecord | undefined {
 }
 
 /**
- * Refresh a task record from ~/.config/alma/tasks/tasks.json when the Go server
+ * Refresh a task record from ~/.config/astra-app/tasks/tasks.json when the Go server
  * may have created or settled it without pushing into Node's in-memory Map
  * (e.g. a Node-less turn's subagent when Node was already up or woke mid-run).
  * Read-only with respect to disk: never overwrites a live Node run or newer

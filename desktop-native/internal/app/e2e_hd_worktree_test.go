@@ -136,14 +136,14 @@ func TestE2EHdWorktree(t *testing.T) {
 	e.wait(t, "the fetch step", func() bool { return tt.HasText("Pulling the latest from origin") })
 	e.idle(150 * time.Millisecond)
 	shot(t, tt, "hdwt-creating-fetch")
-	e.wait(t, "the folder step", func() bool { return tt.HasText("Creating folder ~/alma/worktrees/alma/brave-otter") })
+	e.wait(t, "the folder step", func() bool { return tt.HasText("Creating folder ~/astra-app/worktrees/alma/brave-otter") })
 	e.idle(300 * time.Millisecond)
 	if !tt.HasText("Checking repository alma") || !tt.HasText("Starting from origin/main") {
 		t.Fatalf("earlier steps gone; texts: %s", strings.Join(tt.Texts(), " | "))
 	}
 	shot(t, tt, "hdwt-creating-log")
 	e.wait(t, "the failure", func() bool { return tt.HasText("Couldn't create the worktree") })
-	if !tt.HasText("Creating folder ~/alma/worktrees/alma/brave-otter") {
+	if !tt.HasText("Creating folder ~/astra-app/worktrees/alma/brave-otter") {
 		t.Errorf("failed attempt's log disappeared on error")
 	}
 	e.idle(200 * time.Millisecond)
@@ -155,7 +155,7 @@ func TestE2EHdWorktree(t *testing.T) {
 	if !tt.HasText("Creating worktree…") {
 		t.Fatalf("no creating card on retry; texts: %s", strings.Join(tt.Texts(), " | "))
 	}
-	if tt.HasText("Creating folder ~/alma/worktrees/alma/brave-otter") {
+	if tt.HasText("Creating folder ~/astra-app/worktrees/alma/brave-otter") {
 		t.Errorf("the failed try's log stayed on the retry")
 	}
 	e.wait(t, "the opening step", func() bool { return tt.HasText("Opening the tab") })
