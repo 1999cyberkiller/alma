@@ -24,6 +24,11 @@ final class ThreadModel {
     /// row turns Lead mode on before the first message goes, so the first
     /// turn already leads.
     var startsLead = false
+    /// A private chat (chosen before its first message): Alma reads nothing
+    /// from her memory for it and learns nothing from it. Its row is marked
+    /// before that message goes, and no message goes until it is.
+    var startsPrivate = false
+    @ObservationIgnored private var markedPrivate = false
     /// Whether the chat has a stocking in it, and so snow.
     @ObservationIgnored let christmas = Christmas.Scan()
     private unowned let app: AppModel
@@ -287,6 +292,24 @@ final class ThreadModel {
             }
             lastError = nil
             onCreated?(t)
+            return await markPrivate()
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+    }
+
+    /// The server takes `isIncognito` on a row that exists, not with its
+    /// making. False: not marked, and the message that asked stays unsent.
+    private func markPrivate() async -> Bool {
+        guard startsPrivate, !markedPrivate else { return true }
+        guard let api, let id = thread?.id else {
+            lastError = RelayError.notConnected.localizedDescription
+            return false
+        }
+        do {
+            try await api.updateThread(id, fields: ["isIncognito": true])
+            markedPrivate = true
             return true
         } catch {
             lastError = error.localizedDescription
@@ -296,7 +319,7 @@ final class ThreadModel {
 
     /// True once the server row exists; a failed creation is retried here.
     private func ensureCreated() async -> Bool {
-        guard draftId != nil, thread == nil else { return true }
+        guard draftId != nil, thread == nil else { return await markPrivate() }
         if let creation, await creation.value { return true }
         let task = Task { await createOnServer() }
         creation = task

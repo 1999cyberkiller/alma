@@ -83,7 +83,7 @@ enum PersonalThread {
     @MainActor static func model(_ app: AppModel, _ id: String) -> ThreadModel {
         guard id.hasPrefix("draft-") else { return app.threadModel(for: id) }
         if let real = made[id] { return app.openThreadModel(id) ?? app.threadModel(for: real) }
-        return app.lazyDraftModel(id, title: "Alma") { m in
+        return app.lazyDraftModel(id, title: "Astra") { m in
             let pairing = app.pairing?.id
             m.onCreated = { t in
                 made[id] = t.id
@@ -286,7 +286,7 @@ struct PersonalHomeView: View {
                     row("r8", 6, "user", "And the dark stats?"),
                     row("r9", 5.5, "assistant", "Still close in dark mode; theme-dark-stats.png shows it."),
                 ].compactMap { $0 }
-                PersonalThread.model(app, threadId).devSeed(thread: ChatThread(["id": .string(threadId), "title": "Alma"])!, messages: rows, generating: false)
+                PersonalThread.model(app, threadId).devSeed(thread: ChatThread(["id": .string(threadId), "title": "Astra"])!, messages: rows, generating: false)
                 return
             }
             let n = Int(fill) ?? 0
@@ -302,7 +302,7 @@ struct PersonalHomeView: View {
                     ]]],
                 ]
             }
-            PersonalThread.model(app, threadId).devSeed(thread: ChatThread(["id": .string(threadId), "title": "Alma"])!,
+            PersonalThread.model(app, threadId).devSeed(thread: ChatThread(["id": .string(threadId), "title": "Astra"])!,
                                                         messages: rows.compactMap(ChatMessage.init), generating: false)
         }
         #endif

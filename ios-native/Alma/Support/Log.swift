@@ -23,7 +23,7 @@ enum Log {
     @MainActor static var deviceLine: String {
         let d = UIDevice.current
         let screen = AppWindow.size
-        return "Alma \(Bundle.main.versionString) · \(d.model) \(d.systemName) \(d.systemVersion) · \(Int(screen.width))×\(Int(screen.height))@\(Int(AppWindow.scale))x · \(hardwareModel)"
+        return "Astra \(Bundle.main.versionString) · \(d.model) \(d.systemName) \(d.systemVersion) · \(Int(screen.width))×\(Int(screen.height))@\(Int(AppWindow.scale))x · \(hardwareModel)"
     }
 
     private static var hardwareModel: String {

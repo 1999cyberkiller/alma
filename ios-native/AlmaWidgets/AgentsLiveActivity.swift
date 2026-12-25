@@ -53,7 +53,7 @@ struct AgentsLiveActivity: Widget {
 /// crops whatever is taller from the top and the bottom alike, so three
 /// agents each take one line; one or two keep the second line for who.
 /// Each row's mark stands in the header icon's column and its title starts
-/// where "Alma" does.
+/// where "Astra" does.
 private struct LockScreenView: View {
     let state: AgentsActivityAttributes.ContentState
 
@@ -67,7 +67,7 @@ private struct LockScreenView: View {
                     .interpolation(.high)
                     .frame(width: AgentRow.column, height: AgentRow.column)
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                Text("Alma").font(.footnote.weight(.medium)).foregroundStyle(.secondary)
+                Text("Astra").font(.footnote.weight(.medium)).foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 Counts(state: state, compact: true)
             }

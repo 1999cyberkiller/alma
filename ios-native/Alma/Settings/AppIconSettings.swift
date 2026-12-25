@@ -1,6 +1,6 @@
-// Settings → Appearance → App Icon (Discord: Alex): switch Alma's home-screen
-// icon between Default (Liquid Glass / adaptive), Colorful (matching desktop's
-// alt1), and Dark, and keep in-app icon surfaces (SideSwitch, PairingView) in
+// Settings → Appearance → App Icon (Discord: Alex): switch the home-screen
+// icon between Default (Liquid Glass / adaptive), Colorful (Astra's star in
+// white on orange), and Dark, and keep in-app icon surfaces (SideSwitch, PairingView) in
 // step with the active choice.
 
 import Observation
@@ -45,8 +45,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable, Sendable {
     var subtitle: String {
         switch self {
         case .default: String(localized: "Adapts to light, dark, and tinted home screens")
-        case .alt1: String(localized: "Full-color portrait, matching desktop")
-        case .dark: String(localized: "White portrait on a dark slate tile")
+        case .alt1: String(localized: "White star on an orange tile")
+        case .dark: String(localized: "Orange star on a dark tile")
         }
     }
 
@@ -202,7 +202,7 @@ struct AppIconPicker: View {
                 if !store.supportsAlternateIcons {
                     Text("This device doesn't support custom app icons.")
                 } else {
-                    Text("Changes Alma's icon on your Home Screen and in the app.")
+                    Text("Changes Astra's icon on your Home Screen and in the app.")
                 }
             }
         }

@@ -140,10 +140,10 @@ struct RoutinesView: View {
         if let error = model.error {
             TwoTone(lead: "Routines aren't reachable.", rest: error)
         } else if model.loaded && model.routines.isEmpty {
-            TwoTone(lead: "No routines yet.", rest: "Ask Alma to do something on a schedule and it shows up here.")
+            TwoTone(lead: "No routines yet.", rest: "Ask Astra to do something on a schedule and it shows up here.")
         } else if model.loaded {
             TwoTone(lead: on == 1 ? "1 routine." : "\(on) routines.",
-                    rest: "Alma tells you in the chat when one is done.")
+                    rest: "Astra tells you in the chat when one is done.")
         } else {
             TwoTone(lead: "Routines", rest: "")
         }

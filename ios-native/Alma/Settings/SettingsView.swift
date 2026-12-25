@@ -5,6 +5,8 @@ import UIKit
 import UserNotifications
 
 struct SettingsView: View {
+    /// A page of the simple interface's settings, in their stack.
+    var embedded = false
     @AppEnvironment private var app
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appearance") private var appearance = "system"
@@ -108,7 +110,29 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Group {
+            if embedded { page } else { NavigationStack { page } }
+        }
+        .presentationDetents([.large])
+        .task {
+            AppIconStore.shared.refresh()
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["ALMA_DEV_SCREEN"] == "addmac" { adding = true }
+            #endif
+            async let update: Void = app.refreshDesktopUpdate()
+            let agents = app.agents
+            async let sleep: Void? = agents?.loadSleepSetting()
+            await app.refreshNotificationStatus()
+            await update
+            _ = await sleep
+        }
+        // Restarts when a device is added, forgotten or switched to.
+        .task(id: app.pairings.map(\.id) + [app.pairing?.id ?? ""]) { await watchPresence() }
+        // No `.preferredColorScheme` here: the window's override (Appearance)
+        // already reaches this sheet, and a nil one would leave it pinned.
+    }
+
+    private var page: some View {
             List {
                 Section {
                     ForEach(app.pairings) { p in
@@ -272,7 +296,7 @@ struct SettingsView: View {
                             get: { shownNow == .alma && launchPage == .herdr ? .home : launchPage },
                             set: { launchPage = $0 }
                         )) {
-                            Text("Alma").tag(LaunchPage.home)
+                            Text("Astra").tag(LaunchPage.home)
                             Text("Chats").tag(LaunchPage.chats)
                             if shownNow == .both { Text("herdr").tag(LaunchPage.herdr) }
                         }
@@ -332,6 +356,7 @@ struct SettingsView: View {
                     }
                 }
                 Section("Appearance") {
+                    if SimplePrefs.offered, !embedded { SimpleInterfaceToggle() }
                     Picker("Theme", selection: $appearance) {
                         Text("System").tag("system")
                         Text("Light").tag("light")
@@ -490,10 +515,12 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.Surface.grouped)
             .listRowBackground(Theme.Surface.cell)
-            .navigationTitle("Settings")
+            .navigationTitle(Text(embedded ? "All Settings" : "Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                if !embedded {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                }
             }
             .confirmationDialog(
                 "Forget \(forgetting?.title ?? String(localized: "this device"))?",
@@ -512,24 +539,6 @@ struct SettingsView: View {
             .sheet(isPresented: $adding) {
                 PairingView(onDone: { adding = false; dismiss() })
             }
-        }
-        .presentationDetents([.large])
-        .task {
-            AppIconStore.shared.refresh()
-            #if DEBUG
-            if ProcessInfo.processInfo.environment["ALMA_DEV_SCREEN"] == "addmac" { adding = true }
-            #endif
-            async let update: Void = app.refreshDesktopUpdate()
-            let agents = app.agents
-            async let sleep: Void? = agents?.loadSleepSetting()
-            await app.refreshNotificationStatus()
-            await update
-            _ = await sleep
-        }
-        // Restarts when a device is added, forgotten or switched to.
-        .task(id: app.pairings.map(\.id) + [app.pairing?.id ?? ""]) { await watchPresence() }
-        // No `.preferredColorScheme` here: the window's override (Appearance)
-        // already reaches this sheet, and a nil one would leave it pinned.
     }
 }
 
@@ -593,7 +602,7 @@ private struct TerminalSchemePicker: View {
             Section {
                 row(.mac, title: String(localized: "Same as Computer"), subtitle: macSubtitle,
                     preview: TerminalScheme.base46(named: dark ? TerminalScheme.macDarkTheme : TerminalScheme.macLightTheme) ?? .alma(dark: dark))
-                row(.alma, title: "Alma", subtitle: String(localized: "Follows this device's appearance"), preview: .alma(dark: dark))
+                row(.alma, title: "Astra", subtitle: String(localized: "Follows this device's appearance"), preview: .alma(dark: dark))
             } footer: {
                 Text("Same as Computer paints the theme the computer has chosen for this appearance, so both terminals look alike.")
             }

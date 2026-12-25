@@ -20,11 +20,11 @@ struct TerminalScheme: Identifiable, Equatable, Sendable {
     /// The desktop's stock look with no base46 theme active
     /// (src/index.css `:root` / `.dark` fed through buildTerminalThemeFromCSS).
     static let almaLight = TerminalScheme(
-        id: "alma-light", title: "Alma", isDark: false, background: 0xffffff, foreground: 0x1a1a1a, selection: 0xadd6ff,
+        id: "alma-light", title: "Astra", isDark: false, background: 0xffffff, foreground: 0x1a1a1a, selection: 0xadd6ff,
         ansi: [0x000000, 0xe45649, 0x50a14f, 0xc18401, 0x4078f2, 0xa626a4, 0x0184bc, 0x1a1a1a,
                0xa0a1a7, 0xe45649, 0x50a14f, 0xc18401, 0x4078f2, 0xa626a4, 0x0184bc, 0x1a1a1a])
     static let almaDark = TerminalScheme(
-        id: "alma-dark", title: "Alma", isDark: true, background: 0x282c34, foreground: 0xdcdfe4, selection: 0x3e4451,
+        id: "alma-dark", title: "Astra", isDark: true, background: 0x282c34, foreground: 0xdcdfe4, selection: 0x3e4451,
         ansi: [0x282c34, 0xe06c75, 0x98c379, 0xe5c07b, 0x61afef, 0xc678dd, 0x56b6c2, 0xdcdfe4,
                0x5c6370, 0xe06c75, 0x98c379, 0xe5c07b, 0x61afef, 0xc678dd, 0x56b6c2, 0xffffff])
 
@@ -99,8 +99,8 @@ struct TerminalScheme: Identifiable, Equatable, Sendable {
     static func title(of choice: Choice) -> String {
         switch choice {
         case .mac: String(localized: "Same as Computer")
-        case .alma: "Alma"
-        case .scheme(let id): base46(named: id)?.title ?? "Alma"
+        case .alma: "Astra"
+        case .scheme(let id): base46(named: id)?.title ?? "Astra"
         }
     }
 

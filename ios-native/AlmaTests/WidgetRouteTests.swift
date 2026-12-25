@@ -6,29 +6,30 @@ final class WidgetRouteTests: XCTestCase {
         for action in AlmaWidgetAction.allCases {
             XCTAssertEqual(AlmaWidgetAction.parse(action.url), action, "failed round-trip for \(action)")
         }
-        XCTAssertEqual(AlmaWidgetAction.newChat.url.absoluteString, "alma://widget/new-chat")
-        XCTAssertEqual(AlmaWidgetAction.personalChat.url.absoluteString, "alma://widget/personal")
-        XCTAssertEqual(AlmaWidgetAction.voiceChat.url.absoluteString, "alma://widget/voice")
-        XCTAssertEqual(AlmaWidgetAction.agents.url.absoluteString, "alma://widget/agents")
+        XCTAssertEqual(AlmaWidgetAction.newChat.url.absoluteString, "astra-app://widget/new-chat")
+        XCTAssertEqual(AlmaWidgetAction.personalChat.url.absoluteString, "astra-app://widget/personal")
+        XCTAssertEqual(AlmaWidgetAction.voiceChat.url.absoluteString, "astra-app://widget/voice")
+        XCTAssertEqual(AlmaWidgetAction.agents.url.absoluteString, "astra-app://widget/agents")
     }
 
     func testWidgetActionParseNormalizesCaseAndTrailingSlash() throws {
-        let upper = try XCTUnwrap(URL(string: "ALMA://WIDGET/New-Chat/"))
+        let upper = try XCTUnwrap(URL(string: "ASTRA-APP://WIDGET/New-Chat/"))
         XCTAssertEqual(AlmaWidgetAction.parse(upper), .newChat)
 
-        let query = try XCTUnwrap(URL(string: "alma://widget/voice?source=lock"))
+        let query = try XCTUnwrap(URL(string: "astra-app://widget/voice?source=lock"))
         XCTAssertEqual(AlmaWidgetAction.parse(query), .voiceChat)
     }
 
     func testWidgetActionParseRejectsInvalidURLs() throws {
         let invalid = [
             "https://example.com/widget/new-chat",
-            "alma://thread/new-chat",
-            "alma://widget",
-            "alma://widget/",
-            "alma://widget/unknown",
-            "alma://widget/new-chat/extra",
-            "alma://share",
+            "alma://widget/new-chat",
+            "astra-app://thread/new-chat",
+            "astra-app://widget",
+            "astra-app://widget/",
+            "astra-app://widget/unknown",
+            "astra-app://widget/new-chat/extra",
+            "astra-app://share",
         ]
         for raw in invalid {
             let url = try XCTUnwrap(URL(string: raw))

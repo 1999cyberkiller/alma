@@ -1664,7 +1664,7 @@ private struct ReplyQuote: View {
                     // Your own words need no name over them: the bar marks
                     // the quote (Discord: Wakkana).
                     if reply.role != .user {
-                        Text("Alma").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
+                        Text("Astra").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                     }
                     Text(reply.excerpt.isEmpty ? String(localized: "Attachment") : reply.excerpt)
                         .font(.caption)
@@ -1682,7 +1682,7 @@ private struct ReplyQuote: View {
         }
         .buttonStyle(.plain)
         .disabled(!listed)
-        .accessibilityLabel("Reply to \(reply.role == .user ? String(localized: "your message") : "Alma"): \(reply.excerpt)")
+        .accessibilityLabel("Reply to \(reply.role == .user ? String(localized: "your message") : "Astra"): \(reply.excerpt)")
         .accessibilityHint(listed ? "Shows the original message" : "")
     }
 }

@@ -36,7 +36,7 @@ enum DictationEngine: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .alma: "Alma"
+        case .alma: "Astra"
         case .apple: "Apple"
         case .streaming: "Paraformer"
         case .senseVoice: "SenseVoice"

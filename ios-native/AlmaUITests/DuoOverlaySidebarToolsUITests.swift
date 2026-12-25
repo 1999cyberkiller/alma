@@ -51,7 +51,7 @@ final class DuoOverlaySidebarToolsUITests: XCTestCase {
         let add = app.buttons["Add a Device"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 5), "no Add a Device in the menu")
         add.tap()
-        let pairing = app.staticTexts["On your computer, open Alma → Settings → Remote Access."].firstMatch
+        let pairing = app.staticTexts["On your computer, open Astra → Settings → Remote Access."].firstMatch
         XCTAssertTrue(pairing.waitForExistence(timeout: 10), "the pairing sheet didn't open from the page")
         shot("duo-overlay-pairing")
     }

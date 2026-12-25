@@ -3,6 +3,8 @@
 //
 //   plaintext: alma://connect?u=<https relay connect URL>
 //   encrypted: alma://connect?u=<relay origin>&k=<connect code>&e2e=1
+//
+// A link tapped on the phone itself starts with astra-app:// (AppLink).
 
 import CryptoKit
 import Foundation
@@ -18,7 +20,7 @@ struct PairingLink: Equatable, Sendable {
     static func parse(_ raw: String) -> PairingLink? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let components = URLComponents(string: trimmed),
-              components.scheme?.lowercased() == "alma" else { return nil }
+              AppLink.reads(components.scheme) else { return nil }
         let route = components.host ?? components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard route == "connect" else { return nil }
         let items = components.queryItems ?? []

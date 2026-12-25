@@ -183,7 +183,7 @@ struct LoopbackOpensOnComputer: ViewModifier {
 /// the list: Back went to the list (Discord: Been).
 enum ThreadLink {
     static func id(_ url: URL) -> String? {
-        guard url.scheme == "alma", url.host == "thread",
+        guard AppLink.reads(url.scheme), url.host == "thread",
               let id = url.pathComponents.dropFirst().first, id != "new" else { return nil }
         return id
     }
@@ -241,7 +241,7 @@ struct ComposeLink: Equatable {
     let id = UUID()
 
     static func parse(_ url: URL) -> ComposeLink? {
-        guard url.scheme?.lowercased() == "alma" else { return nil }
+        guard AppLink.reads(url.scheme) else { return nil }
         let host = url.host?.lowercased()
         let parts = url.pathComponents.filter { $0 != "/" }
         if host == "thread", parts == ["new"] { return ComposeLink(target: .new, text: "") }

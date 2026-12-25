@@ -2289,7 +2289,7 @@ final class AgentsModel {
                 return path
             }
             // An older Alma saves each part as a file of its own.
-            guard r.json?["received"] != nil else { throw AgentError(message: "Update Alma on your computer to send videos.") }
+            guard r.json?["received"] != nil else { throw AgentError(message: "Update Astra on your computer to send videos.") }
             offset = end
         }
         throw AgentError(message: String(localized: "Upload failed."))

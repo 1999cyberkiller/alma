@@ -243,7 +243,7 @@ struct SideSwitch: View {
 
     private func title(_ s: SidebarSide) -> String {
         switch s {
-        case .alma: "Alma"
+        case .alma: "Astra"
         case .herdr: "herdr"
         case .screen: String(localized: "Remote Desktop")
         }

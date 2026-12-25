@@ -15,7 +15,8 @@ struct DevThreadsSurface: View {
 
     var body: some View {
         Group {
-            if ready { ThreadsView() } else { Color.clear }
+            // ALMA_DEV_SIMPLE=1: the simple interface over the same chats.
+            if !ready { Color.clear } else if SimplePrefs.shared.shown { SimpleRootView() } else { ThreadsView() }
         }
         .onAppear {
             guard !ready else { return }
@@ -39,6 +40,10 @@ struct DevThreadsSurface: View {
             // ALMA_DEV_THREADS_MANY=1: eight more projects of four chats
             // each, a Projects page several screens long.
             var threads = Self.threads
+            if DevSimpleFixture.enabled {
+                threads = DevSimpleFixture.retitled(threads)
+                workspaces = DevSimpleFixture.workspaces
+            }
             if ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_MANY"] == "1" {
                 for p in 0..<8 {
                     workspaces.append(["id": .string("m\(p)"), "name": .string("project-\(p)"), "path": .string("/Users/me/code/p\(p)"), "threadCount": 4])
@@ -90,6 +95,9 @@ struct DevThreadsSurface: View {
             // ALMA_DEV_THREADS_UNSEEN="c4,c6": replies that ended while those were closed.
             let unseen = (ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_UNSEEN"] ?? "").split(separator: ",").enumerated()
             app.devSeedUnseen(Dictionary(uniqueKeysWithValues: unseen.map { (String($1), Date().addingTimeInterval(-Double($0 + 1) * 240)) }))
+            if DevSimpleFixture.enabled {
+                DevSimpleFixture.seed(app, chats: FakeFarBackend(milliseconds: 0, pages: app.threads.map { ($0, Self.conversation($0.id)) }))
+            }
             if let trash = ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_TRASH"] {
                 app.useBackendForTesting(FakeTrashBackend(entries: trash == "empty" || trash == "old" ? [] : Self.deleted, known: Self.threads, old: trash == "old"))
                 Task {
@@ -316,7 +324,7 @@ struct DevThreadsSurface: View {
 }
 
 /// A Mac some milliseconds away that has every chat's page and nothing else.
-private final class FakeFarBackend: Backend, @unchecked Sendable {
+final class FakeFarBackend: Backend, @unchecked Sendable {
     private let wait: Duration
     private let pages: [String: Data]
 

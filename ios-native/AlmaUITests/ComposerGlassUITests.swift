@@ -56,7 +56,7 @@ final class ComposerGlassUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         let input = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
         // A draft left by an earlier run stays in the design chat.
-        input.empty(keeping: ["Message Alma", "Hold to talk"])
+        input.empty(keeping: ["Message Astra", "Hold to talk"])
         let keyboard = app.keyboards.firstMatch.frame
         input.typeText("Run the unit tests")
         _ = app.settle(keyboard: keyboard, [field, input])

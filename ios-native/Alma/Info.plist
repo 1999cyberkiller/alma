@@ -2,12 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AstraShareGroup</key>
+	<string>$(AppIdentifierPrefix)me.cyberkiller1999.astra.share</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Alma</string>
+	<string>Astra</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,10 +26,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>me.yetone.alma</string>
+			<string>me.cyberkiller1999.astra</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>alma</string>
+				<string>astra-app</string>
 			</array>
 		</dict>
 	</array>
@@ -41,17 +43,17 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Alma uses the camera to scan the pairing QR code shown on your Mac.</string>
+	<string>Astra uses the camera to scan the pairing QR code shown on your Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Alma connects to your Mac on the local network to sync chats and stream responses.</string>
+	<string>Astra connects to your Mac on the local network to sync chats and stream responses.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Alma listens so you can dictate text onto your Mac.</string>
+	<string>Astra listens so you can dictate text onto your Mac.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Alma saves images from chats to your photo library when you ask it to.</string>
+	<string>Astra saves images from chats to your photo library when you ask it to.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Alma attaches images from your photo library to chat messages.</string>
+	<string>Astra attaches images from your photo library to chat messages.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Alma turns your voice into text to type on your Mac.</string>
+	<string>Astra turns your voice into text to type on your Mac.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

@@ -79,8 +79,8 @@ enum IntentInbox {
 enum IntentWords {
     static var connectFirst: String { HoldToTalkWords.zh ? "先连上你的 Mac" : "Connect to your Mac first" }
     static var connectFirstDetail: String {
-        HoldToTalkWords.zh ? "在电脑上打开 Alma → 设置 → 远程访问，扫描配对二维码。"
-            : "On your computer, open Alma → Settings → Remote Access and scan the pairing code."
+        HoldToTalkWords.zh ? "在电脑上打开 Astra → 设置 → 远程访问，扫描配对二维码。"
+            : "On your computer, open Astra → Settings → Remote Access and scan the pairing code."
     }
     static var offline: String { HoldToTalkWords.zh ? "Mac 未连接，连上后会发出" : "Your Mac is offline; it sends once connected" }
 }

@@ -25,7 +25,7 @@ final class ThreadsSearchCollapseUITests: XCTestCase {
         if herdr { env["ALMA_DEV_THREADS_HERDR"] = "1" }
         app.launchEnvironment = env
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Alma"].firstMatch.waitForExistence(timeout: 30), "tab bar")
+        XCTAssertTrue(app.tabBars.buttons["Astra"].firstMatch.waitForExistence(timeout: 30), "tab bar")
         return app
     }
 

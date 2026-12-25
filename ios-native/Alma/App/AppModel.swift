@@ -1468,6 +1468,28 @@ final class AppModel {
     @ObservationIgnored private var backgroundModelEdits = 0
     @ObservationIgnored private var backgroundModelSave: Task<Void, Never>?
 
+    func setMemoryEnabled(_ on: Bool) {
+        settings.memoryEnabled = on
+        saveSwitch("memory", "enabled", on)
+    }
+
+    func setAutoApprove(_ on: Bool) {
+        settings.autoApprove = on
+        saveSwitch("security", "autoApproveToolRequests", on)
+    }
+
+    private func saveSwitch(_ part: String, _ key: String, _ on: Bool) {
+        settingsFresh = true
+        guard let api else { return }
+        Task {
+            if let updated = try? await api.setSwitch(part, key, on), self.api === api {
+                adoptSettings(updated)
+            } else {
+                await refreshSettings()
+            }
+        }
+    }
+
     private func saveUISwitch(_ key: String, _ on: Bool) {
         settingsFresh = true
         guard let api else { return }

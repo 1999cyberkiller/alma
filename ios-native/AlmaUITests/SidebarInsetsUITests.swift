@@ -27,7 +27,7 @@ final class SidebarInsetsUITests: XCTestCase {
         XCTAssertTrue(manage.exists, "Manage is on the Bots card")
         e.x["bots"] = (bots.frame.minX, manage.frame.maxX)
         let optional: [(String, XCUIElement)] = [
-            ("alma", app.buttons["Alma, your conversation"].firstMatch),
+            ("alma", app.buttons["Astra, your conversation"].firstMatch),
             ("switch", app.buttons["Recents"].firstMatch),
             ("search", app.descendants(matching: .any)["threadsSearch"].firstMatch),
         ]
