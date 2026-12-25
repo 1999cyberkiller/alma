@@ -110,6 +110,10 @@ struct ChatView: View {
     @Environment(\.personalChat) private var personalChat
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.chatHeaderInPage) private var chatHeaderInPage
+    /// Set in the simple interface (Simple/SimpleUI.swift): the messages and
+    /// the composer, without the rail, capsules and previews around them.
+    @Environment(\.simpleChat) private var simpleChat
+    private var simple: Bool { simpleChat != nil }
     @Environment(\.openOnComputer) private var openOnComputer
     @Environment(\.herdrComputer) private var herdrComputer
     @Environment(\.citeJumper) private var citeJumper
@@ -406,7 +410,7 @@ struct ChatView: View {
     /// Float the Mac's screen over the chat while the agent works the desktop.
     private var showsScreenPIP: Bool {
         if DevFlags.screenPIP { return true }
-        return agentOnScreen && !screenPIPDismissed && !showWorkspace
+        return !simple && agentOnScreen && !screenPIPDismissed && !showWorkspace
     }
 
     /// The agent is in the Mac's sidebar browser right now: its newest tool
@@ -421,7 +425,7 @@ struct ChatView: View {
     /// page there — and keep it after the turn, so the result can be reviewed.
     private var showsBrowserPIP: Bool {
         if DevFlags.browserPIP { return true }
-        return browserPIPArmed && !browserPIPDismissed && !showWorkspace && !showsScreenPIP
+        return !simple && browserPIPArmed && !browserPIPDismissed && !showWorkspace && !showsScreenPIP
     }
 
     /// Maximum messages in a single held exchange before releasing bottom hold.
@@ -564,7 +568,7 @@ struct ChatView: View {
     /// (see toEndButton for the two homes).
     @ViewBuilder
     private func statusRow(inBand: Bool) -> some View {
-        if !personalChat, inBand != Self.composerInBar {
+        if !personalChat, !simple, inBand != Self.composerInBar {
             // A bot's own status is the one entry for a running bot turn
             // (the speaking capsule over the composer, with the pulse on its
             // room chip): the "Working 0:10" capsule beside it would say the
@@ -594,7 +598,7 @@ struct ChatView: View {
         // A long thread is held a page at a time: the rail marks every
         // message sent on its path (ThreadModel.fetchTurns), not only those.
         let railData = railMarksCache.compute(
-            personalChat: personalChat,
+            personalChat: personalChat || simple,
             threadId: model.threadId,
             revision: model.userMarksRevision,
             messageCount: model.tail.count,
@@ -644,7 +648,7 @@ struct ChatView: View {
                 stoppedSteerCount: model.stoppedUnprocessedSteerCount,
                 closedGuides: BrowserGuide.Closed.shared.ids,
                 highlights: highlights,
-                statusExtraBottomInset: model.isGenerating && !personalChat ? 44 : 0,
+                statusExtraBottomInset: model.isGenerating && !personalChat && !simple ? 44 : 0,
                 railHeld: railHeld,
                 railGrip: railGrip,
                 touchRipples: touchRipples,
@@ -704,6 +708,8 @@ struct ChatView: View {
                         } else {
                             LoadingHint(status: app.status)
                         }
+                    } else if simple {
+                        SimpleGreeting()
                     } else {
                         EmptyThreadHint()
                     }
@@ -720,8 +726,8 @@ struct ChatView: View {
                 railRevealTask = Task { await model.reveal(id, pages: 100, top: true) }
             }
         }
-        .task(id: personalChat || model.earlierCount == 0 ? "" : (model.tail.lastUserId ?? "-")) {
-            if !personalChat { await model.fetchTurns() }
+        .task(id: personalChat || simple || model.earlierCount == 0 ? "" : (model.tail.lastUserId ?? "-")) {
+            if !personalChat, !simple { await model.fetchTurns() }
         }
         .modifier(TurnRailSync(marksKey: marksKey, atBottom: atBottom) {
             railReading.sync(marks, atEnd: atBottom, firstLoadedId: firstLoadedUserId)
@@ -901,7 +907,7 @@ struct ChatView: View {
             .overlay(alignment: .topTrailing) { toEndButton(inBand: true) }
             .overlay(alignment: .topLeading) { statusRow(inBand: true) }
         }
-        .overlay { ChristmasSnow(model: model) }
+        .overlay { if !simple { ChristmasSnow(model: model) } }
         // A send's words fly from the composer to their bubble, over both.
         .overlay {
             SendFlightLayer(flight: model.flight, bubble: SendFlightBubble(inset: CGSize(width: 15, height: 10), radius: 20, fill: Theme.Personal.glassLight)) { words in
@@ -957,7 +963,7 @@ struct ChatView: View {
         .navigationTitle(personalChat ? "" : ChatThread.displayTitle(model.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !headerInPage {
+            if !headerInPage, !simple {
                 // ChatGPT-style: the title is the model switch. Alma's own
                 // conversation has her at the top instead. The capsule is its
                 // own glass: no shared bar platter behind it.
@@ -1014,6 +1020,11 @@ struct ChatView: View {
                 }
             }
         }
+        .modifier(SimpleChatBar(simple: simpleChat, model: model, othersWaiting: simple && otherUnseenReplies > 0,
+                                actions: .init(rename: { rename.begin(model.threadId, title: model.title) },
+                                               pickModel: { showModelPicker = true },
+                                               files: { showWorkspace = true },
+                                               subagents: { showSubagents = true })))
         .toolbar(headerInPage ? .hidden : .automatic, for: .navigationBar)
         // …and a hidden bar takes the edge swipe back with it: keep it.
         .background { if headerInPage { EdgeSwipeBack().frame(width: 0, height: 0) } }

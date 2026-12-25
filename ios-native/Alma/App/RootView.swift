@@ -59,7 +59,7 @@ struct RootView: View {
             } else if app.pairing == nil {
                 PairingView()
             } else {
-                ThreadsView()
+                HomeRoot()
                     .id(app.pairing?.id)
             }
             #else
@@ -68,7 +68,7 @@ struct RootView: View {
             } else {
                 // A new identity per Mac: the stack and any sheet on it
                 // belong to the Mac being left.
-                ThreadsView()
+                HomeRoot()
                     .id(app.pairing?.id)
             }
             #endif
@@ -77,7 +77,7 @@ struct RootView: View {
         .background(Theme.Surface.background.ignoresSafeArea())
         // Above ThreadsView's per-computer identity, so a computer picked
         // in Settings switches under it and Settings stays where it was.
-        .sheet(isPresented: $app.settingsOpen) { SettingsView() }
+        .sheet(isPresented: $app.settingsOpen) { SettingsSheet() }
         .overlay(alignment: .top) {
             ZStack(alignment: .top) {
                 ReconnectingNote()

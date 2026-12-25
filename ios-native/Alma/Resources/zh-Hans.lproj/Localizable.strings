@@ -2397,3 +2397,15 @@
 "Reload the extension once" = "把扩展重新加载一次";
 "Press the reload button on Alma's card. After that it updates by itself." = "点一下 Alma 卡片上的重新加载按钮，以后它会自动更新。";
 "Open this chat in Alma on your computer: the steps and the folder are there." = "在电脑上打开 Alma 里的这个对话，那里有安装步骤和要拖的文件夹。";
+
+/* The simple interface (Alma/Simple) */
+"Ask anything" = "有什么想问的";
+"Good morning" = "早上好";
+"Good afternoon" = "下午好";
+"Good evening" = "晚上好";
+"Up late?" = "夜深了，还没睡？";
+"New replies" = "有新回复";
+"Simple interface" = "极简界面";
+"All Settings" = "全部设置";
+"One conversation and the list of chats. Turn it off to bring back Alma's page, bots, herdr, layouts and the computer's screen." = "只有对话和对话列表。关掉后，Alma 主页、机器人、herdr、列表布局和电脑屏幕会回来。";
+"The full interface is back when you close Settings." = "关闭设置后就会回到完整界面。";

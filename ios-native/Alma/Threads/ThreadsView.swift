@@ -4466,7 +4466,7 @@ private struct SidePager<Alma: View, Herdr: View>: View {
 /// opening one shows it at once without reading a file in the tap's frame
 /// (postmortem/378). Its own view: it reads every chat, and the list page's
 /// body must not (PM-374).
-private struct ThreadCacheWarmer: View {
+struct ThreadCacheWarmer: View {
     @AppEnvironment private var app
 
     var body: some View {

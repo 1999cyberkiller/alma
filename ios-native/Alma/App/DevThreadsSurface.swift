@@ -15,7 +15,8 @@ struct DevThreadsSurface: View {
 
     var body: some View {
         Group {
-            if ready { ThreadsView() } else { Color.clear }
+            // ALMA_DEV_SIMPLE=1: the simple interface over the same chats.
+            if !ready { Color.clear } else if SimplePrefs.shared.shown { SimpleRootView() } else { ThreadsView() }
         }
         .onAppear {
             guard !ready else { return }
