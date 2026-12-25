@@ -150,30 +150,52 @@ final class SimpleNav {
         if tab == self.tab { goHome() } else { self.tab = tab }
     }
 
+    /// Changes what the page shows. Picked in the drawer, it is put up first
+    /// and the page slides back over with it: a chat's first layout can take
+    /// most of the slide's time, and the page, started with it, was only seen
+    /// to jump into place.
+    private func place(_ change: () -> Void) {
+        guard drawer else { return change() }
+        let was = (home, tab, path)
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still, change)
+        guard was != (home, tab, path) else { return closeList() }
+        Task {
+            try? await Task.sleep(for: .milliseconds(60))
+            closeList()
+        }
+    }
+
     /// Makes `id` home and shows it.
     func open(_ id: String) {
-        if !holds(id) { home = id }
-        tab = .chat
-        goHome()
+        place {
+            if !holds(id) { home = id }
+            tab = .chat
+            path = []
+        }
     }
 
     /// One page over a tab's own.
     func show(_ page: String, in tab: SimpleTab) {
-        self.tab = tab
-        path = [page]
-        closeList()
+        place {
+            self.tab = tab
+            path = [page]
+        }
     }
 
     /// A new chat. One nothing was sent in yet is still new.
     func newChat(_ app: AppModel, in project: String? = nil, ask: ComposerAsk? = nil) {
         let model = app.openThreadModel(home)
         let blank = home.hasPrefix("draft-") && made[home] == nil && (model?.tail.count ?? 0) == 0
-        if !blank { home = Self.fresh() }
-        projects[home] = project
         if blank, let model, model.workspaceId != project { model.applyProject(project) }
-        self.ask = ask
-        tab = .chat
-        goHome()
+        place {
+            if !blank { home = Self.fresh() }
+            projects[home] = project
+            self.ask = ask
+            tab = .chat
+            path = []
+        }
     }
 
     /// The chat `id` was deleted: home, if it was there, is a new one.

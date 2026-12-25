@@ -183,13 +183,22 @@ private struct SimpleShell<Page: View>: View {
                     SimplePalette.page
                         .animation(motion) { $0.opacity(0.5 * progress) }
                         .ignoresSafeArea()
-                        .allowsHitTesting(open)
-                        .onTapGesture { nav.closeList() }
-                        .gesture(drag(closing: true))
-                        .accessibilityHidden(!open)
-                        .accessibilityElement()
-                        .accessibilityLabel("Close")
-                        .accessibilityAddTraits(.isButton)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                .overlay {
+                    // There only while the drawer is open: left in place and
+                    // hidden, VoiceOver still found it over every page.
+                    if open {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .ignoresSafeArea()
+                            .onTapGesture { nav.closeList() }
+                            .gesture(drag(closing: true))
+                            .accessibilityElement()
+                            .accessibilityLabel("Close")
+                            .accessibilityAddTraits(.isButton)
+                    }
                 }
                 .overlay(alignment: .leading) {
                     // Only a tab's own page: over it, the edge is Back's.
@@ -208,7 +217,7 @@ private struct SimpleShell<Page: View>: View {
                 }
                 .animation(motion) { $0.offset(x: shift) }
         }
-        .background(SimplePalette.page.ignoresSafeArea())
+        .background(SimplePalette.drawer.ignoresSafeArea())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: open) { _, now in
             if now { mounted = true } else { unmount() }

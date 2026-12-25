@@ -336,6 +336,7 @@ struct SimplePicturesPage: View {
             .padding(.bottom, 24)
         }
         .softScrollEdges()
+        .simpleTopFade()
         .background(SimplePalette.page.ignoresSafeArea())
         .barWithoutTitle(Text("All pictures"))
         .barYieldsToReading()

@@ -38,7 +38,7 @@ final class SimpleFlowUITests: XCTestCase {
         rows[4].tap()
         XCTAssertTrue(app.buttons["simpleMore.model"].firstMatch.waitForExistence(timeout: 5))
         shot("3-more-\(look)")
-        app.buttons["关闭"].firstMatch.tap()
+        app.navigationBars["更多"].buttons["关闭"].firstMatch.tap()
 
         for (i, name) in [(1, "projects"), (2, "code"), (3, "artifacts")] {
             tabs[i].tap()
@@ -76,7 +76,7 @@ final class SimpleFlowUITests: XCTestCase {
 
     /// Every tab's own page names itself on the page, never in the bar too.
     private func noTitle(_ app: XCUIApplication) {
-        XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable }.map(\.label), [])
+        XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable }.map { $0.label }, [])
     }
 
     private func shot(_ name: String) {

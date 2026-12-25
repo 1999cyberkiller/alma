@@ -135,9 +135,9 @@ struct SimpleDrawer: View {
                 .padding(.horizontal, Self.margin)
                 .accessibilityAddTraits(.isHeader)
         }
-        .bottomBand(page: SimplePalette.page) { foot }
+        .simpleFootBand(page: SimplePalette.drawer) { foot }
         .modifier(KeyboardDocked(docked: $keyboard))
-        .background(SimplePalette.page.ignoresSafeArea())
+        .background(SimplePalette.drawer.ignoresSafeArea())
         .renameThreadSheet($rename)
     }
 

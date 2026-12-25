@@ -26,13 +26,16 @@ final class SimpleUITests: XCTestCase {
         XCTAssertTrue(SimplePrefs(defaults: d, environment: ["ALMA_DEV_SCREEN": "threads", "ALMA_DEV_SIMPLE": "1"]).on)
     }
 
-    func testPickingAChatMakesItHomeAndClosesTheList() {
+    func testPickingAChatMakesItHomeAndClosesTheList() async {
         let nav = SimpleNav()
         nav.openList()
         XCTAssertTrue(nav.drawer)
         nav.open("c1")
         XCTAssertEqual(nav.home, "c1")
         XCTAssertEqual(nav.path, [])
+        // Once the chat is up, not with it (SimpleNav.place).
+        try? await Task.sleep(for: .milliseconds(400))
+        XCTAssertFalse(nav.drawer)
     }
 
     /// Tapped again with nothing written yet, New Chat stays on the same

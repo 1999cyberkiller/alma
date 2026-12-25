@@ -698,7 +698,7 @@ struct ChatView: View {
                     listController.safeArea = insets
                 }
         }
-        .background((simple ? SimplePalette.page : Theme.Personal.page).ignoresSafeArea())
+        .background(Theme.Personal.page.ignoresSafeArea())
         .overlay {
             // Empty states sit in the middle of the reading area, not
             // at the top of an empty scroll view.
@@ -860,7 +860,7 @@ struct ChatView: View {
             })
         }
         .legion(legion, context: personalChat ? nil : LegionContext.alma(model.threadId), sheetShown: $legionShown)
-        .bottomBand(page: simple ? SimplePalette.page : Theme.Personal.page) {
+        .bottomBand(page: Theme.Personal.page) {
             VStack(spacing: 8) {
                 // The squad this chat is in, over the composer; it says
                 // more than the threads it leads, so it stands for them.

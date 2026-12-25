@@ -611,7 +611,9 @@ struct ComposerView: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { wordsOrigin.rect = $0 }
                     .padding(.leading, pieces ? 14 : card ? 12 : 4)
                     .padding(.trailing, (pieces ? 10 : 0) + trailingAccessoryWidth)
-                    .padding(.vertical, 7)
+                    // The first word typed is a point or two taller than an
+                    // empty field: here the bar has room for both.
+                    .padding(.vertical, simple ? 5 : 7)
                     .frame(minHeight: 36)
                     .overlay(alignment: .leading) {
                         if text.isEmpty {

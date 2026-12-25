@@ -34,9 +34,10 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .softScrollEdges()
+        .simpleTopFade()
         .background(SimplePalette.page.ignoresSafeArea())
         .refreshable { await refresh() }
-        .bottomBand(page: SimplePalette.page) {
+        .simpleFootBand {
             if !keyboard { SimpleFoot(nav: nav) { foot } }
         }
         .modifier(KeyboardDocked(docked: $keyboard))
@@ -165,5 +166,55 @@ struct SimpleSearchField: View {
         .frame(height: 44)
         .background(SimplePalette.pill, in: Capsule())
         .onAppear { focused = true }
+    }
+}
+
+// MARK: - The page's ends
+
+extension View {
+    /// What a page has at its foot, over its rows: they fade into `page`
+    /// from a little above it, and are gone by the tabs. Not `bottomBand`:
+    /// there iOS 26's own edge effect left rows readable between the
+    /// composer and the tabs.
+    func simpleFootBand<Band: View>(page: Color = SimplePalette.page, @ViewBuilder _ band: () -> Band) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            band().frame(maxWidth: .infinity).background(alignment: .top) { SimpleFootFade(page: page) }
+        }
+    }
+
+    /// Rows leave under the clock the same way. The bar shrinks away as a
+    /// page is read (iOS 27), and with it the system's own effect.
+    func simpleTopFade() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 0).background(alignment: .bottom) {
+                LinearGradient(stops: [.init(color: SimplePalette.page, location: 0.6), .init(color: SimplePalette.page.opacity(0), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .top)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct SimpleFootFade: View {
+    let page: Color
+    private static let lead: CGFloat = 48
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(stops: [
+                .init(color: page.opacity(0), location: 0),
+                .init(color: page.opacity(0.3), location: 0.25),
+                .init(color: page.opacity(0.86), location: 0.75),
+                .init(color: page, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+                .frame(height: 104)
+            page
+        }
+        .padding(.top, -Self.lead)
+        .ignoresSafeArea(edges: [.bottom, .horizontal])
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

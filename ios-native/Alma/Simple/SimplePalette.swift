@@ -4,7 +4,11 @@ import SwiftUI
 /// grey for what is second, and colour only where it says something. The dark
 /// ones are the same steps on a dark page.
 enum SimplePalette {
-    static let page = Theme.dyn(0xffffff, 0x141414)
+    /// The chat's own, so nothing shifts from one tab to the next.
+    static let page = Theme.Personal.page
+    /// Under the page. On a dark screen a shadow doesn't show, so there the
+    /// drawer is a step darker than the page over it.
+    static let drawer = Theme.dyn(0xffffff, 0x0f0f11)
     static let ink = Theme.dyn(0x121212, 0xf2f2f2)
     static let title = Theme.dyn(0x000000, 0xffffff)
     static let greeting = Theme.dyn(0x303030, 0xe6e6e6)
@@ -13,13 +17,13 @@ enum SimplePalette {
     /// A placeholder, a tab not selected.
     static let faint = Theme.dyn(0x6f6f6f, 0x9a9a9a)
     /// The selected tab's pill, a card, the ground behind a picture.
-    static let pill = Theme.dyn(0xf2f2f2, 0x2a2a2a)
+    static let pill = Theme.dyn(0xf2f2f2, 0x2b2b30)
     /// The round buttons inside the composer.
-    static let round = Theme.dyn(0xf6f6f6, 0x2f2f2f)
-    static let line = Theme.dyn(0xe5e5e5, 0x303030)
-    static let cardEdge = Theme.dyn(0xd2d2d2, 0x3a3a3a)
-    static let sheet = Theme.dyn(0xf6f6f6, 0x1c1c1c)
-    static let sheetGroup = Theme.dyn(0xffffff, 0x2a2a2a)
+    static let round = Theme.dyn(0xf6f6f6, 0x323238)
+    static let line = Theme.dyn(0xe5e5e5, 0x434349)
+    static let cardEdge = Theme.dyn(0xd2d2d2, 0x3f3f45)
+    static let sheet = Theme.dyn(0xf6f6f6, 0x1a1a1e)
+    static let sheetGroup = Theme.dyn(0xffffff, 0x2b2b30)
     /// The one filled button on a page.
     static let button = Theme.dyn(0x191919, 0xf2f2f2)
     static let onButton = Theme.dyn(0xffffff, 0x191919)

@@ -203,9 +203,10 @@ struct SimpleProjectPage: View {
             .padding(.bottom, 24)
         }
         .softScrollEdges()
+        .simpleTopFade()
         .background(SimplePalette.page.ignoresSafeArea())
         .refreshable { await app.refreshThreads() }
-        .bottomBand(page: SimplePalette.page) {
+        .simpleFootBand {
             SimpleWideButton(title: "New Chat", icon: .plus) { nav.newChat(app, in: id, ask: .write) }
                 .padding(.top, 6)
                 .padding(.bottom, BottomLine.homeInset == 0 ? 8 : 0)

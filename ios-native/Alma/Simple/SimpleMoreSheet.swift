@@ -48,7 +48,7 @@ struct SimpleMoreSheet: View {
                 }
             }
         }
-        .presentationDetents([.height(469)])
+        .presentationDetents([.height(440)])
         .presentationDragIndicator(.visible)
         .presentationBackground(SimplePalette.sheet)
         .sheet(isPresented: $picking) {
@@ -74,6 +74,8 @@ struct SimpleMoreSheet: View {
     private func toggle(_ icon: AstraIcon, _ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
         SimpleGroupRow(icon: icon, title: title) {
             Toggle(title, isOn: isOn).labelsHidden().tint(SimplePalette.toggle)
+                // The arrows' own edge: they are drawn inside their box.
+                .padding(.trailing, 3)
                 .disabled(!app.settingsKnown || !app.status.isOnline)
         }
     }

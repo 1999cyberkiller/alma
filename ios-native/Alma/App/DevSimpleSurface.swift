@@ -37,6 +37,8 @@ enum DevSimpleFixture {
         let link = PairingLink(target: URL(string: "https://here.local")!, e2e: false, code: "")
         app.devSeedPairings(Pairing(id: "dev-here", link: link, pairedAt: .now, name: "MacBook Pro"))
         UserDefaults.standard.set(["w1", "w2"], forKey: MacScope.key(SimplePins.key, "dev-here"))
+        // Each run starts with nothing typed.
+        ComposerDrafts.save(SimpleUI.newChatDraft, "", mac: "dev-here")
         app.useBackendForTesting(FakeSimpleBackend(chats: chats))
         app.devSeedSettings(FakeSimpleBackend.settings)
         let models: [JSONValue] = [
