@@ -72,14 +72,12 @@ struct SimpleDrawer: View {
 
     @AppEnvironment private var app
     let nav: SimpleNav
-    let shown: Bool
     @State private var query = ""
     @State private var filter: Filter = .all
     @State private var rename = RenameDraft()
     @State private var keyboard = false
     @AppStorage("ui.simple.pinnedFolded") private var folded = false
     @FocusState private var searching: Bool
-    @Namespace private var glassSpace
     /// Worked out again only when the chats or the search change, not on
     /// every render (postmortem/374).
     @State private var memo = ObservedMemo<String, Contents>()
@@ -142,9 +140,11 @@ struct SimpleDrawer: View {
         .background(SimplePalette.drawer.ignoresSafeArea())
         .renameThreadSheet($rename)
         // It is kept while it is shut, but opens on every chat.
-        .onChange(of: shown) {
-            guard !shown else { return }
+        .task(id: nav.drawer) {
+            guard !nav.drawer else { return }
             searching = false
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled, !query.isEmpty || filter != .all else { return }
             query = ""
             filter = .all
         }
@@ -154,7 +154,6 @@ struct SimpleDrawer: View {
 
     private var alma: some View {
         Button {
-            Haptics.selection()
             nav.show(PersonalRoute.home, in: .chat)
         } label: {
             line { Image("AstraStar").resizable().frame(width: 27, height: 27).frame(width: 24) } title: { Text(verbatim: "Astra") } mark: { EmptyView() }
@@ -199,7 +198,6 @@ struct SimpleDrawer: View {
 
     private func project(_ p: Workspace) -> some View {
         Button {
-            Haptics.selection()
             nav.show(SimpleRoute.project(p.id), in: .projects)
         } label: {
             line { AstraGlyph(SimpleProjectMark.icon(p.id)).foregroundStyle(SimpleProjectMark.color(p.id)) }
@@ -222,7 +220,6 @@ struct SimpleDrawer: View {
 
     private func session(_ s: SimpleSession) -> some View {
         Button {
-            Haptics.selection()
             nav.show(s.route, in: .code)
         } label: {
             line { EmptyView() } title: { Text(verbatim: s.title) } mark: {
@@ -246,51 +243,18 @@ struct SimpleDrawer: View {
     private var foot: some View {
         HStack(spacing: 12) {
             if !searching {
-                Button {
-                    Haptics.selection()
-                    app.settingsOpen = true
-                } label: {
-                    AstraGlyph(.settings)
-                        .foregroundStyle(SimplePalette.ink)
-                        .frame(width: 48, height: 48)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.pressable)
-                .composerGlassPiece(Circle(), id: "settings", in: glassSpace)
-                .accessibilityLabel("Settings")
-                .accessibilityIdentifier("simpleSettings")
+                SimpleGlassButton(title: "Settings", icon: .settings, size: 48) { app.settingsOpen = true }
+                    .accessibilityIdentifier("simpleSettings")
             }
-            HStack(spacing: 4) {
-                TextField("Search", text: $query, prompt: Text("Search").foregroundStyle(SimplePalette.faint))
-                    .font(.body)
-                    .submitLabel(.search)
-                    .autocorrectionDisabled()
-                    .focused($searching)
-                    .accessibilityIdentifier("simpleDrawerSearch")
-                if searching || !query.isEmpty {
-                    Button {
-                        query = ""
-                        searching = false
-                    } label: {
-                        AstraGlyph(.x, size: 18).foregroundStyle(SimplePalette.faint)
-                            .frame(width: 32, height: 48)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.pressable)
-                    .accessibilityLabel("Close")
+            SimpleSearchField(query: $query, focused: $searching, height: 48)
+                .accessibilityIdentifier("simpleDrawerSearch")
+            if searching || !query.isEmpty {
+                SimpleGlassButton(title: "Close", icon: .x, size: 48) {
+                    query = ""
+                    searching = false
                 }
-            }
-            .padding(.leading, 17)
-            .padding(.trailing, 6)
-            .frame(height: 48)
-            .contentShape(Capsule())
-            .onTapGesture { searching = true }
-            .composerGlassPiece(Capsule(), id: "search", in: glassSpace)
-            if !searching {
-                Button {
-                    Haptics.impact(.light)
-                    nav.newChat(app)
-                } label: {
+            } else {
+                Button { nav.newChat(app) } label: {
                     AstraGlyph(.pencil, size: 23)
                         .foregroundStyle(SimplePalette.onButton)
                         .frame(width: 49, height: 49)
@@ -396,10 +360,7 @@ struct SimpleChatRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button {
-            Haptics.selection()
-            action()
-        } label: {
+        Button(action: action) {
             label.beforeTap { app.readyThread(thread.id) }
         }
         .buttonStyle(.pressableRow)

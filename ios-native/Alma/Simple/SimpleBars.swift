@@ -1,7 +1,7 @@
 // The simple interface's bars. The top is the system's own, so that it is
 // iOS 27's glass there, follows the Liquid Glass slider in the system's
 // settings, and is a plain bar before iOS 26. The foot is ours: four icons
-// on the page itself, no glass under them.
+// over every page, no glass under them.
 
 import SwiftUI
 
@@ -57,7 +57,6 @@ struct SimpleMenuButton: View {
 
     var body: some View {
         Button {
-            Haptics.selection()
             hideKeyboard()
             nav.openList()
         } label: {
@@ -182,51 +181,121 @@ struct SimpleChatBar: ViewModifier {
 
 // MARK: - The foot
 
-/// Views spread evenly, each on a fraction of the width: the first of four at
-/// a fifth of it.
-private struct EvenSpread: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        CGSize(width: proposal.width ?? 320, height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (i, view) in subviews.enumerated() {
-            let x = bounds.minX + bounds.width * CGFloat(i + 1) / CGFloat(subviews.count + 1)
-            view.place(at: CGPoint(x: x, y: bounds.midY), anchor: .center, proposal: .unspecified)
-        }
-    }
-}
-
-/// The four pages, along the foot of each one's own page.
+/// The four tabs, along the foot of every page. A tap picks one; a finger
+/// sliding along them turns the pages as it goes; held, a tab shows what was
+/// last open in it.
 struct SimpleTabBar: View {
+    /// Room for a finger over the icons.
+    static let over: CGFloat = 6
+
+    @AppEnvironment private var app
     let nav: SimpleNav
+    /// How far the sliding finger is from the middle of the tab it is on,
+    /// in tabs; nil once it lifts.
+    let scrub: (CGFloat?) -> Void
+    /// The tab a slide began on: it keeps its pill till the finger lifts.
+    @State private var from: SimpleTab?
+    @State private var hold: Task<Void, Never>?
+    @GestureState private var touching = false
 
     var body: some View {
-        EvenSpread {
-            ForEach(SimpleTab.allCases) { tab in
-                Button {
-                    Haptics.selection()
-                    nav.pick(tab)
-                } label: {
-                    let on = nav.tab == tab
-                    AstraTabGlyph(icon: tab.icon, selected: on)
-                        .overlay(alignment: .topTrailing) {
-                            if tab == .code, !on { CodeTabDot().offset(x: 3, y: -1.5) }
-                        }
-                        .frame(width: 68, height: SimpleMetrics.tabHeight)
-                        .background(on ? SimplePalette.pill : .clear, in: Capsule())
-                        // A finger's height, past the pill.
-                        .contentShape(Rectangle().inset(by: -5))
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(nav.tab == tab ? .isSelected : [])
-                .accessibilityIdentifier("simpleTab.\(tab.rawValue)")
+        GeometryReader { geo in
+            let step = geo.size.width / CGFloat(SimpleTab.allCases.count + 1)
+            HStack(spacing: 0) {
+                ForEach(SimpleTab.allCases) { icon($0).frame(maxWidth: .infinity) }
             }
+            .padding(.horizontal, step / 2)
+            .padding(.top, Self.over)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .contentShape(Rectangle())
+            .gesture(touch(step))
+            .overlay { name.position(x: step * CGFloat(nav.tab.index + 1), y: -20) }
         }
-        .frame(height: SimpleMetrics.tabHeight)
+        .onChange(of: touching) {
+            guard !touching else { return }
+            hold?.cancel()
+            hold = nil
+            guard from != nil else { return }
+            from = nil
+            scrub(nil)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
+    }
+
+    private func icon(_ tab: SimpleTab) -> some View {
+        let on = nav.tab == tab
+        return AstraTabGlyph(icon: tab.icon, selected: on)
+            .overlay(alignment: .topTrailing) {
+                if tab == .code, !on { CodeTabDot().offset(x: 3, y: -1.5) }
+            }
+            .frame(width: 68, height: SimpleMetrics.tabHeight)
+            .background(on || from == tab ? SimplePalette.pill : .clear, in: Capsule())
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(tab.title)
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { nav.pick(tab) }
+            .accessibilityIdentifier("simpleTab.\(tab.rawValue)")
+    }
+
+    /// The tab under a sliding finger, by name, clear of the finger.
+    private var name: some View {
+        ZStack {
+            if from != nil {
+                Text(nav.tab.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(SimplePalette.onButton)
+                    .padding(.horizontal, 14)
+                    .frame(minWidth: 56, minHeight: 27)
+                    .background(SimplePalette.button, in: Capsule())
+                    .fixedSize()
+                    .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(duration: 0.25, bounce: 0.2), value: from == nil)
+        .animation(.spring(duration: 0.25, bounce: 0.2), value: nav.tab)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func touch(_ step: CGFloat) -> some Gesture {
+        /// Where a finger is along the bar, counted in tabs.
+        func along(_ g: DragGesture.Value) -> CGFloat { min(CGFloat(SimpleTab.allCases.count - 1), max(0, g.location.x / step - 1)) }
+        func tab(_ g: DragGesture.Value) -> SimpleTab { SimpleTab.allCases[Int(along(g).rounded())] }
+        return DragGesture(minimumDistance: 0)
+            .updating($touching) { _, on, _ in on = true }
+            .onChanged { g in
+                if nav.plus != nil {
+                    nav.point(at: -g.location.y)
+                } else if from != nil || abs(g.translation.width) > 8 {
+                    hold?.cancel()
+                    if from == nil { from = nav.tab }
+                    // A little past the half-way line, so that a finger
+                    // resting on it doesn't turn the page back and forth.
+                    if abs(along(g) - CGFloat(nav.tab.index)) > 0.55 {
+                        Haptics.impact(.light)
+                        nav.tab = tab(g)
+                    }
+                    scrub(along(g) - CGFloat(nav.tab.index))
+                } else if hold == nil {
+                    Haptics.prepare(.light)
+                    let held = tab(g)
+                    hold = Task {
+                        try? await Task.sleep(for: .milliseconds(350))
+                        guard !Task.isCancelled else { return }
+                        Haptics.impact(.medium)
+                        nav.plus = SimplePlusMenu(rows: nav.recents(held, app), tab: held)
+                    }
+                }
+            }
+            .onEnded { g in
+                if nav.plus != nil {
+                    nav.pickPointed()
+                } else if from == nil {
+                    Haptics.impact(.light)
+                    nav.pick(tab(g))
+                }
+            }
     }
 }
 
@@ -243,31 +312,14 @@ private struct CodeTabDot: View {
     }
 }
 
-/// What a tab's own page has at its foot: its button or composer, and the
-/// tabs. The tabs go while the keyboard is up.
-struct SimpleFoot<Bar: View>: View {
-    let nav: SimpleNav
-    var keyboard = false
-    @ViewBuilder var bar: Bar
-
-    var body: some View {
-        VStack(spacing: SimpleMetrics.tabGap) {
-            bar
-            if !keyboard { SimpleTabBar(nav: nav) }
-        }
-        .padding(.top, 6)
-        // A phone with a home button has no band under the page.
-        .padding(.bottom, keyboard || BottomLine.homeInset == 0 ? 8 : 0)
-    }
-}
-
 /// The composer as another page shows it: the same bar, whose every part
 /// opens the real one.
 struct SimpleComposerLook<Plus: View>: View {
     let hint: LocalizedStringKey
     let write: () -> Void
     let dictate: () -> Void
-    let speak: () -> Void
+    /// Nil where words are only ever sent: an arrow, with nothing to send yet.
+    var speak: (() -> Void)?
     /// Its + and what that opens.
     @ViewBuilder var plus: Plus
     @Namespace private var glassSpace
@@ -290,9 +342,13 @@ struct SimpleComposerLook<Plus: View>: View {
             Button(action: dictate) { SimpleRoundGlyph { AstraGlyph(.mic, size: 22) } }
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Dictate")
-            Button(action: speak) { SimpleSpeakGlyph() }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Speak and send")
+            if let speak {
+                Button(action: speak) { SimpleSpeakGlyph() }
+                    .buttonStyle(.pressable)
+                    .accessibilityLabel("Speak and send")
+            } else {
+                SimpleRoundGlyph { AstraGlyph(.arrowRight, size: 22, turn: .degrees(-90)).opacity(0.5) }.accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, 10)
         .frame(height: SimpleMetrics.barHeight)

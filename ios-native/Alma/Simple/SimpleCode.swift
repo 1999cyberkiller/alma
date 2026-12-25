@@ -88,14 +88,18 @@ struct SimpleCodeView: View {
             }
             .accessibilityIdentifier("simpleCodeMore")
         } foot: {
-            SimpleComposerLook(hint: "Start a coding task", write: { start(fleet, sessions) },
-                               dictate: { start(fleet, sessions) }, speak: { start(fleet, sessions) }) {
+            SimpleComposerLook(hint: "Start a coding task", write: { start(fleet, sessions) }, dictate: { start(fleet, sessions) }) {
                 Menu { starters(fleet) } label: { SimpleRoundGlyph { AstraGlyph(.plus, size: 22) } }
                     .menuOrder(.fixed)
                     .accessibilityLabel("Start a coding task")
             }
             .disabled(!ready(fleet))
             .opacity(ready(fleet) ? 1 : 0.4)
+        }
+        .onChange(of: nav.start, initial: true) {
+            guard nav.start == .task else { return }
+            nav.start = nil
+            start(fleet, sessions)
         }
         .sheet(isPresented: $newWorkspace) {
             if let member = fleet?.primary {
@@ -261,7 +265,7 @@ struct SimpleSessionRow: View {
 
     @ViewBuilder private var mark: some View {
         switch session.mark {
-        case .none: Color.clear
+        case .none: Circle().strokeBorder(SimplePalette.faint, lineWidth: 1.5).frame(width: 9, height: 9)
         case .waiting: Circle().fill(SimplePalette.dot).frame(width: 8, height: 8)
         case .working: ProgressView().controlSize(.small)
         case .merged: AstraGlyph(.gitBranch, size: 21).foregroundStyle(SimplePalette.merged)

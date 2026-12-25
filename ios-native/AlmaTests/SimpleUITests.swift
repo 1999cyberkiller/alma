@@ -26,16 +26,38 @@ final class SimpleUITests: XCTestCase {
         XCTAssertTrue(SimplePrefs(defaults: d, environment: ["ALMA_DEV_SCREEN": "threads", "ALMA_DEV_SIMPLE": "1"]).on)
     }
 
-    func testPickingAChatMakesItHomeAndClosesTheList() async {
+    func testPickingAChatMakesItHomeAndClosesTheList() {
         let nav = SimpleNav()
         nav.openList()
         XCTAssertTrue(nav.drawer)
         nav.open("c1")
         XCTAssertEqual(nav.home, "c1")
         XCTAssertEqual(nav.path, [])
-        // Once the chat is up, not with it (SimpleNav.place).
-        try? await Task.sleep(for: .milliseconds(400))
         XCTAssertFalse(nav.drawer)
+    }
+
+    /// A held tab's menu: a finger still down picks the row it lifts on, and
+    /// leaves the menu open where there is none.
+    func testAHeldTabsMenu() {
+        let nav = SimpleNav()
+        var picked: [String] = []
+        let rows = [
+            SimplePlusRow(title: "a", icon: .message) { picked.append("a") },
+            SimplePlusRow(title: "b", icon: .message, disabled: true) { picked.append("b") },
+            SimplePlusRow(title: "c", icon: .plus, startsGroup: true) { picked.append("c") },
+        ]
+        let menu = SimplePlusMenu(rows: rows, tab: .chat)
+        XCTAssertEqual([4, 30, 62, 80, 140, 180].map { menu.row(at: $0)?.id }, [nil, rows[2].id, nil, nil, rows[0].id, nil])
+        nav.plus = menu
+        nav.point(at: 4)
+        nav.pickPointed()
+        XCTAssertNotNil(nav.plus)
+        nav.point(at: 30)
+        XCTAssertEqual(nav.pointed, rows[2].id)
+        nav.pickPointed()
+        XCTAssertNil(nav.plus)
+        XCTAssertNil(nav.pointed)
+        XCTAssertEqual(picked, ["c"])
     }
 
     /// Tapped again with nothing written yet, New Chat stays on the same

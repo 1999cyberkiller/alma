@@ -49,7 +49,7 @@ struct SimpleMoreSheet: View {
                 }
             }
         }
-        .presentationDetents([typeSize.isAccessibilitySize ? .large : .height(442)])
+        .presentationDetents([typeSize.isAccessibilitySize ? .large : .height(427)])
         .presentationDragIndicator(.visible)
         .presentationBackground(SimplePalette.sheet)
         .sheet(isPresented: $picking) {
@@ -85,7 +85,7 @@ struct SimpleGroup<Rows: View>: View {
 
     var body: some View {
         VStack(spacing: 0) { rows }
-            .background(SimplePalette.sheetGroup, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(SimplePalette.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
@@ -123,7 +123,7 @@ struct SimpleGroupRow<Trailing: View>: View {
         }
         .foregroundStyle(SimplePalette.ink)
         .padding(.horizontal, 18)
-        .frame(minHeight: 54)
+        .frame(minHeight: 51)
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) {
             // The last row's falls under the card's own edge.
@@ -133,7 +133,7 @@ struct SimpleGroupRow<Trailing: View>: View {
 }
 
 /// One of a few, ticked.
-private struct SimpleChoice: View {
+struct SimpleChoice: View {
     let title: LocalizedStringKey
     let on: Bool
     let pick: () -> Void
@@ -152,13 +152,14 @@ private struct SimpleChoice: View {
     }
 }
 
-private struct SimpleSheetPage<Content: View>: View {
+struct SimpleSheetPage<Content: View>: View {
     let title: LocalizedStringKey
+    var gap: CGFloat = 10
     @ViewBuilder var content: Content
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) { content }
+            VStack(alignment: .leading, spacing: gap) { content }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
         }
@@ -169,7 +170,7 @@ private struct SimpleSheetPage<Content: View>: View {
     }
 }
 
-private struct SimpleNote: View {
+struct SimpleNote: View {
     let words: LocalizedStringKey
 
     var body: some View {
@@ -218,7 +219,7 @@ private struct SimplePermissionPage: View {
     }
 }
 
-private struct SimpleDevicePage: View {
+struct SimpleDevicePage: View {
     @AppEnvironment private var app
     let picked: () -> Void
     @State private var adding = false

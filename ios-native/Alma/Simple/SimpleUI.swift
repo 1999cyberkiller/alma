@@ -60,6 +60,7 @@ enum SimpleTab: String, CaseIterable, Identifiable {
     case chat, projects, code, artifacts
 
     var id: String { rawValue }
+    var index: Int { Self.allCases.firstIndex(of: self)! }
 
     var icon: AstraIcon {
         switch self {
@@ -94,6 +95,8 @@ enum ComposerAsk: Equatable {
     case write, dictate, speak, camera, photos, files, skills, more
 }
 
+enum SimpleStart { case project, task }
+
 /// Where the simple interface is: the tab, the chat that is home, the pages
 /// over each tab, and whether the drawer is open. An object, so that picking
 /// a chat runs the home page and not the drawer it was picked in.
@@ -106,8 +109,14 @@ final class SimpleNav {
     private(set) var drawer = false
     /// Taken by the home composer, which clears it.
     var ask: ComposerAsk?
-    /// The + menu, while it is open.
-    var plus: SimplePlusMenu?
+    /// The + menu, or a held tab's, while it is open.
+    var plus: SimplePlusMenu? {
+        didSet { if plus == nil { pointed = nil } }
+    }
+    /// The row of it under a finger that has not lifted since it opened.
+    private(set) var pointed: UUID?
+    /// Asked for from another tab, taken by the page it is on.
+    var start: SimpleStart?
     @ObservationIgnored let gallery = SimpleGallery()
     private var paths: [SimpleTab: [String]] = [:]
     /// The real id of a new chat, once its row is on the computer.
@@ -153,21 +162,14 @@ final class SimpleNav {
         if tab == self.tab { goHome() } else { self.tab = tab }
     }
 
-    /// Changes what the page shows. Picked in the drawer, it is put up first
-    /// and the page then slides back over with it: a chat's first layout
-    /// holds up the main thread, and would eat the start of the slide.
+    /// Changes what the page shows. Picked in the drawer, it is put up as it
+    /// is, and the page slides back over with it.
     private func place(_ change: () -> Void) {
         plus = nil
-        guard drawer else { return change() }
-        let was = (home, tab, path)
-        var still = Transaction()
-        still.disablesAnimations = true
-        withTransaction(still, change)
-        guard was != (home, tab, path) else { return closeList() }
-        Task {
-            try? await Task.sleep(for: .milliseconds(60))
-            closeList()
-        }
+        var t = Transaction()
+        t.disablesAnimations = drawer
+        withTransaction(t, change)
+        closeList()
     }
 
     /// Makes `id` home and shows it.
@@ -201,6 +203,58 @@ final class SimpleNav {
         }
     }
 
+    // MARK: A held tab's menu
+
+    /// What was last open in `tab`, and a new one.
+    func recents(_ tab: SimpleTab, _ app: AppModel) -> [SimplePlusRow] {
+        var rows: [SimplePlusRow]
+        let last: SimplePlusRow
+        switch tab {
+        case .chat:
+            rows = app.recentChats.prefix(4).map { t in SimplePlusRow(title: "\(t.displayTitle)", icon: .message) { self.open(t.id) } }
+            last = SimplePlusRow(title: "New Chat", icon: .pencil) { self.newChat(app) }
+        case .projects:
+            rows = SimpleProjectsView.rows(app, pins: [], sort: .recent, search: "").rest.prefix(4).map { r in
+                SimplePlusRow(title: "\(r.project.displayName)", icon: SimpleProjectMark.icon(r.id)) { self.show(SimpleRoute.project(r.id), in: .projects) }
+            }
+            last = SimplePlusRow(title: "New Project", icon: .plus, disabled: !app.status.isOnline) { self.begin(.project, in: .projects) }
+        case .code:
+            rows = (app.agentFleet(only: app.pairing?.id ?? "").map { SimpleSession.all($0) } ?? []).prefix(4).map { s in
+                SimplePlusRow(title: "\(s.title)", icon: .codeXml) { self.show(s.route, in: .code) }
+            }
+            last = SimplePlusRow(title: "Start a coding task", icon: .plus, disabled: !app.status.isOnline) { self.begin(.task, in: .code) }
+        case .artifacts:
+            rows = gallery.images.prefix(4).map { i in
+                SimplePlusRow(title: "\(ChatThread.displayTitle(i.threadTitle))", icon: .image) { self.open(i.threadId) }
+            }
+            last = SimplePlusRow(title: "All pictures", icon: .layoutGrid) { self.show(SimpleRoute.pictures, in: .artifacts) }
+        }
+        rows.append(last)
+        rows[rows.count - 1].startsGroup = rows.count > 1
+        return rows
+    }
+
+    private func begin(_ what: SimpleStart, in tab: SimpleTab) {
+        self.tab = tab
+        path = []
+        start = what
+    }
+
+    /// The finger that opened the menu is `up` points above the tabs.
+    func point(at up: CGFloat) {
+        let row = plus?.row(at: up)?.id
+        guard row != pointed else { return }
+        pointed = row
+        if row != nil { Haptics.selection() }
+    }
+
+    /// It lifts: on a row, that one; else the menu stays, for a tap.
+    func pickPointed() {
+        guard let row = plus?.rows.first(where: { $0.id == pointed }) else { return }
+        plus = nil
+        row.action()
+    }
+
     /// The chat `id` was deleted: home, if it was there, is a new one.
     func left(_ id: String) {
         if holds(id) { home = Self.fresh() }
@@ -223,8 +277,8 @@ final class SimpleNav {
 
 /// Set on a chat page in the simple interface.
 struct SimpleChat: Equatable {
-    /// The page is home: its corner opens the drawer, and a new chat has the
-    /// tabs under it. Over another page it has the system's Back there.
+    /// The page is home: its corner opens the drawer. Over another page it
+    /// has the system's Back there.
     let isHome: Bool
     let nav: SimpleNav
 

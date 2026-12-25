@@ -87,7 +87,6 @@ struct SimpleProjectsView: View {
     let nav: SimpleNav
     @AppStorage("ui.simple.projects.sort") private var sort: Sort = .recent
     @State private var query = ""
-    @State private var creating = false
     @State private var memo = ObservedMemo<String, (pinned: [Row], rest: [Row])>()
 
     var body: some View {
@@ -123,12 +122,12 @@ struct SimpleProjectsView: View {
             }
             .accessibilityIdentifier("simpleProjectSort")
         } foot: {
-            SimpleWideButton(title: "New Project", icon: .plus) { creating = true }
+            SimpleWideButton(title: "New Project", icon: .plus) { nav.start = .project }
                 .disabled(!app.status.isOnline)
                 .opacity(app.status.isOnline ? 1 : 0.4)
                 .accessibilityIdentifier("simpleNewProject")
         }
-        .sheet(isPresented: $creating) {
+        .sheet(isPresented: Binding { nav.start == .project } set: { if !$0 { nav.start = nil } }) {
             NewProjectSheet { made in nav.show(SimpleRoute.project(made.id), in: .projects) }
         }
     }
@@ -236,9 +235,7 @@ struct SimpleProjectPage: View {
         .background(SimplePalette.page.ignoresSafeArea())
         .refreshable { await app.refreshThreads() }
         .simpleFootBand {
-            SimpleWideButton(title: "New Chat", icon: .plus) { nav.newChat(app, in: id, ask: .write) }
-                .padding(.top, 6)
-                .padding(.bottom, BottomLine.homeInset == 0 ? 8 : 0)
+            SimpleWideButton(title: "New Chat", icon: .plus) { nav.newChat(app, in: id, ask: .write) }.padding(.top, 6)
         }
         .barWithoutTitle(Text(verbatim: name))
         .barYieldsToReading()

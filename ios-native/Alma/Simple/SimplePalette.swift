@@ -2,34 +2,37 @@ import SwiftUI
 
 /// The simple interface's colours and measures. White page, near-black ink,
 /// grey for what is second, and colour only where it says something. The dark
-/// ones are the same steps on a dark page.
+/// ones are the same steps on a page of #191919.
 enum SimplePalette {
-    /// The chat's own, so nothing shifts from one tab to the next.
+    /// The chat's own, so nothing shifts from one tab to the next. The drawer
+    /// has it too: the page's edge tells them apart.
     static let page = Theme.Personal.page
-    /// Under the page. On a dark screen a shadow doesn't show, so there the
-    /// drawer is a step darker than the page over it.
-    static let drawer = Theme.dyn(0xffffff, 0x0f0f11)
-    static let ink = Theme.dyn(0x121212, 0xf2f2f2)
+    static let drawer = page
+    static let edge = Theme.dyn(0xe0e0e0, 0x414141)
+    static let ink = Theme.dyn(0x121212, 0xf5f5f5)
     static let title = Theme.dyn(0x000000, 0xffffff)
-    static let greeting = Theme.dyn(0x303030, 0xe6e6e6)
+    static let greeting = Theme.dyn(0x303030, 0xcacaca)
     /// A section's name, a time, a row's second line.
-    static let secondary = Theme.dyn(0x5e5e5e, 0xa3a3a3)
-    /// A placeholder, a tab not selected.
-    static let faint = Theme.dyn(0x6f6f6f, 0x9a9a9a)
-    /// The selected tab's pill, a card, the ground behind a picture.
-    static let pill = Theme.dyn(0xf2f2f2, 0x2b2b30)
+    static let secondary = Theme.dyn(0x5e5e5e, 0xa5a5a5)
+    /// A placeholder.
+    static let faint = Theme.dyn(0x6f6f6f, 0x9f9f9f)
+    /// A tab not selected.
+    static let tab = Theme.dyn(0x6f6f6f, 0x888888)
+    /// The selected tab's pill, the ground behind a picture.
+    static let pill = Theme.dyn(0xf2f2f2, 0x292929)
     /// The round buttons inside the composer.
-    static let round = Theme.dyn(0xf6f6f6, 0x323238)
-    static let line = Theme.dyn(0xe5e5e5, 0x434349)
-    static let cardEdge = Theme.dyn(0xd2d2d2, 0x3f3f45)
-    static let sheet = Theme.dyn(0xf6f6f6, 0x1a1a1e)
-    static let sheetGroup = Theme.dyn(0xffffff, 0x2b2b30)
-    /// The + menu: glass, but enough of a card to cover the composer it
-    /// lies on.
-    static let menu = Theme.dyn(0xffffff, 0x2b2b30).opacity(0.84)
+    static let round = Theme.dyn(0xf6f6f6, 0x2d2d2d)
+    static let line = Theme.dyn(0xe5e5e5, 0x343434)
+    static let card = Theme.dyn(0xffffff, 0x202020)
+    /// A card with no edge.
+    static let ground = Theme.dyn(0xf2f2f2, 0x202020)
+    static let cardEdge = Theme.dyn(0xd2d2d2, 0x343434)
+    static let sheet = Theme.dyn(0xf6f6f6, 0x191919)
+    /// A menu: glass, but enough of a card to cover what it lies on.
+    static let menu = Theme.dyn(0xffffff, 0x343434).opacity(0.84)
     static let menuLine = Color.primary.opacity(0.13)
     /// The one filled button on a page.
-    static let button = Theme.dyn(0x191919, 0xf2f2f2)
+    static let button = Theme.dyn(0x191919, 0xefefef)
     static let onButton = Theme.dyn(0xffffff, 0x191919)
     static let toggle = Theme.dyn(0x257de0, 0x3a8dea)
     /// Not read yet, or waiting on the reader.

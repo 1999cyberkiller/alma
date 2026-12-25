@@ -10,124 +10,148 @@ struct SettingsSheet: View {
     }
 }
 
-/// The settings a phone needs day to day: the computer, the look, and
-/// notifications. The rest is a page further in.
+/// The settings a phone needs day to day, on cards: who is asking, which
+/// computer, the look and notifications. The rest is a page further in.
 struct SimpleSettingsView: View {
     @AppEnvironment private var app
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("appearance") private var appearance = "system"
+    @AppStorage(Appearance.key) private var appearance = "system"
     @AppStorage(TextSize.defaultsKey) private var textSize = TextSize.standard.rawValue
     @AppStorage(NotifyPrefs.levelKey) private var notifyLevel: NotifyLevel = .all
     @AppStorage(SimpleUI.nameKey) private var name = ""
     @Bindable private var prefs = SimplePrefs.shared
-    @State private var adding = false
+
+    private static let looks: [(id: String, title: LocalizedStringKey)] = [("system", "System"), ("light", "Light"), ("dark", "Dark")]
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    ForEach(app.pairings) { computer($0) }
-                    Button { adding = true } label: { Label("Add a Device", systemImage: "plus") }
-                } header: {
-                    Text(app.pairings.count > 1 ? "Your Devices" : "Your Device")
+            SimpleSheetPage(title: "Settings", gap: 24) {
+                SimpleGroup { NavigationLink { namePage } label: { profile } }
+                SimpleGroup {
+                    NavigationLink { SimpleDevicePage { dismiss() } } label: { row(.monitor, "Device", app.pairing?.title) }
                 }
-                Section {
-                    LabeledContent("Your Name") {
-                        TextField("Your Name", text: $name, prompt: Text("Optional"))
-                            .multilineTextAlignment(.trailing)
-                            .textContentType(.nickname)
-                            .submitLabel(.done)
-                            .accessibilityIdentifier("settings.name")
-                    }
-                } footer: {
-                    Text("Shown in the greeting of a new chat. Kept on this phone.")
+                SimpleGroup {
+                    NavigationLink { lookPage } label: { row(.palette, "Appearance", nil) }
+                    NavigationLink { notifyPage } label: { row(.bell, "Notifications", notifies ? notifyLevel.title : String(localized: "Off")) }
                 }
-                Section("Appearance") {
-                    Picker("Theme", selection: $appearance) {
-                        Text("System").tag("system")
-                        Text("Light").tag("light")
-                        Text("Dark").tag("dark")
+                VStack(alignment: .leading, spacing: 10) {
+                    SimpleGroup {
+                        SimpleGroupRow(icon: .flower, title: "Simple interface") {
+                            Toggle("Simple interface", isOn: $prefs.on).labelsHidden().tint(SimplePalette.toggle).accessibilityIdentifier("settings.simple")
+                        }
+                        NavigationLink { SettingsView(embedded: true) } label: { row(.sliders, "All Settings", nil) }
+                            .accessibilityIdentifier("settings.all")
                     }
-                    .pickerStyle(.segmented)
-                    Picker("Text Size", selection: $textSize) {
-                        ForEach(TextSize.allCases) { Text($0.title).tag($0.rawValue) }
-                    }
-                }
-                Section { notifications }
-                    .onChange(of: notifyLevel) { app.notifyPrefsChanged() }
-                Section {
-                    SimpleInterfaceToggle()
-                    NavigationLink("All Settings") { SettingsView(embedded: true) }
-                        .accessibilityIdentifier("settings.all")
-                } footer: {
-                    Text(prefs.on
-                         ? "Chats, projects, coding agents and what was made. Turn it off to bring back bots, list layouts, routines and the computer's screen."
-                         : "The full interface is back when you close Settings.")
+                    SimpleNote(words: prefs.on
+                        ? "Chats, projects, coding agents and what was made. Turn it off to bring back bots, list layouts, routines and the computer's screen."
+                        : "The full interface is back when you close Settings.")
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Theme.Surface.grouped)
-            .listRowBackground(Theme.Surface.cell)
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
+            .buttonStyle(.pressableRow)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-            .sheet(isPresented: $adding) {
-                PairingView(onDone: { adding = false; dismiss() })
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { SimpleBarLabel("Close", .x) }
+                }
             }
         }
         .presentationDetents([.large])
+        .presentationBackground(SimplePalette.sheet)
         .task { await app.refreshNotificationStatus() }
     }
 
-    private func computer(_ p: Pairing) -> some View {
-        let current = p.id == app.pairing?.id
-        return Button {
-            guard !current else { return }
-            Haptics.selection()
-            app.switchTo(p.id)
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: SettingsGrid.subtitleGapY) {
-                    Text(p.title).foregroundStyle(Theme.Text.primary).lineLimit(1)
-                    if current { status.font(.footnote).lineLimit(2) }
-                }
-                Spacer(minLength: SettingsGrid.trailingMinX)
-                if current {
-                    Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Theme.accent)
-                }
+    private func row(_ icon: AstraIcon, _ title: LocalizedStringKey, _ value: String?) -> some View {
+        SimpleGroupRow(icon: icon, title: title, value: value, opens: true) {}
+    }
+
+    private var profile: some View {
+        HStack(spacing: 14) {
+            Image("AstraStar").resizable().frame(width: 28, height: 28)
+                .frame(width: 44, height: 44)
+                .background(SimplePalette.pill, in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                (name.isEmpty ? Text("Your Name") : Text(verbatim: name)).font(.body).foregroundStyle(SimplePalette.ink)
+                status.font(.subheadline).foregroundStyle(SimplePalette.secondary)
             }
-            .contentShape(Rectangle())
+            .lineLimit(1)
+            Spacer(minLength: 8)
+            AstraGlyph(.chevronDown, size: 16, turn: .degrees(-90)).foregroundStyle(SimplePalette.secondary)
         }
-        .accessibilityAddTraits(current ? .isSelected : [])
+        .padding(.horizontal, 18)
+        .frame(minHeight: 74)
+        .contentShape(Rectangle())
     }
 
     private var status: Text {
         switch app.status {
-        case .online: Text("Connected").foregroundStyle(.secondary)
-        case .connecting: Text("Connecting…").foregroundStyle(.secondary)
-        case .offline(let why): Text(why).foregroundStyle(Theme.Status.waiting)
-        case .unpaired: Text("Not paired").foregroundStyle(.secondary)
+        case .online: Text("Connected")
+        case .connecting: Text("Connecting…")
+        case .offline(let why): Text(why)
+        case .unpaired: Text("Not paired")
         }
     }
 
-    @ViewBuilder private var notifications: some View {
+    private var notifies: Bool {
         switch app.notificationStatus {
-        case .authorized, .provisional, .ephemeral:
-            Picker("Notify", selection: $notifyLevel) {
-                ForEach(NotifyLevel.allCases, id: \.self) { Text($0.title).tag($0) }
+        case .authorized, .provisional, .ephemeral: true
+        default: false
+        }
+    }
+
+    // MARK: Pages
+
+    private var namePage: some View {
+        SimpleSheetPage(title: "Your Name") {
+            SimpleGroup {
+                TextField("Your Name", text: $name, prompt: Text("Optional"))
+                    .textContentType(.nickname)
+                    .submitLabel(.done)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 51)
+                    .accessibilityIdentifier("settings.name")
             }
-        case .denied:
-            Button("Turn on in iOS Settings") { PushCenter.shared.openSystemSettings() }
-        default:
-            Button("Enable notifications") { Task { await app.requestNotifications() } }
+            SimpleNote(words: "Shown in the greeting of a new chat. Kept on this phone.")
+        }
+    }
+
+    private var lookPage: some View {
+        SimpleSheetPage(title: "Appearance", gap: 24) {
+            SimpleGroup {
+                ForEach(Self.looks, id: \.id) { look in
+                    SimpleChoice(title: look.title, on: appearance == look.id) { appearance = look.id }
+                }
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                SimpleNote(words: "Text Size")
+                SimpleGroup {
+                    ForEach(TextSize.allCases) { size in
+                        SimpleChoice(title: size.title, on: textSize == size.rawValue) { textSize = size.rawValue }
+                    }
+                }
+            }
+        }
+    }
+
+    private var notifyPage: some View {
+        SimpleSheetPage(title: "Notifications") {
+            SimpleGroup {
+                if notifies {
+                    ForEach(NotifyLevel.allCases, id: \.self) { level in
+                        SimpleChoice(title: "\(level.title)", on: notifyLevel == level) {
+                            notifyLevel = level
+                            app.notifyPrefsChanged()
+                        }
+                    }
+                } else if app.notificationStatus == .denied {
+                    Button { PushCenter.shared.openSystemSettings() } label: { SimpleGroupRow(title: "Turn on in iOS Settings", opens: true) {} }
+                } else {
+                    Button { Task { await app.requestNotifications() } } label: { SimpleGroupRow(title: "Enable notifications") {} }
+                }
+            }
         }
     }
 }
 
-/// The switch between the two interfaces, in both settings.
+/// The switch between the two interfaces, in the full settings.
 struct SimpleInterfaceToggle: View {
     @Bindable private var prefs = SimplePrefs.shared
 

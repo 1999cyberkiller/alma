@@ -371,7 +371,7 @@ struct ComposerView: View {
     /// draft crossed a line (X: @Alex540545947).
     private var card: Bool {
         guard hold == nil, !tapDictating else { return false }
-        return simple ? editing || !text.isEmpty : tools
+        return simple ? editing || !text.isEmpty || showPhotos : tools
     }
 
     private var barRadius: CGFloat { simple ? SimpleMetrics.barHeight / 2 : card ? 22 : 26 }
@@ -814,7 +814,8 @@ struct ComposerView: View {
         .animation(Motion.snappy, value: barAnimKey)
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .timingCurve(0.23, 1, 0.32, 1, duration: 0.28), value: card)
         .padding(.horizontal, Theme.Spacing.gutter)
-        .padding(.bottom, bottomGap)
+        .padding(.bottom, bottomGap + (simple && showPhotos ? SimplePhotos.lift : 0))
+        .animation(Motion.snappy, value: showPhotos)
         .padding(.top, attachments.isEmpty && model.editing == nil && model.replying == nil ? 6 : 0)
     }
 
@@ -935,7 +936,8 @@ struct ComposerView: View {
         .sheet(isPresented: $showModelPicker) {
             ModelPickerView(threadId: model.thread?.id, threadModel: model.thread?.model, threadEffort: model.thread?.reasoningEffort, threadFast: model.thread?.fastMode)
         }
-        .photosPicker(isPresented: $showPhotos, selection: $pickerItems, maxSelectionCount: 4, matching: .any(of: [.images, .videos]))
+        .sheet(isPresented: simple ? $showPhotos : .constant(false)) { SimplePhotos(items: $pickerItems) }
+        .photosPicker(isPresented: simple ? .constant(false) : $showPhotos, selection: $pickerItems, maxSelectionCount: 4, matching: .any(of: [.images, .videos]))
         .onChange(of: pickerItems) { _, items in
             Task {
                 for item in items {

@@ -2446,3 +2446,4 @@
 "Automatic lets Alma run commands and change files on your computer without asking first. It applies to every chat, on the computer too." = "选「自动」后，Astra 在你的电脑上运行命令、修改文件时不再先问你。对所有对话生效，电脑上也一样。";
 "Agents' replies, translated as they are written." = "Agent 回复时，边写边翻译。";
 "Chats, projects and files are those of the computer picked here." = "对话、项目和文件都来自这里选中的电脑。";
+"Attach %lld" = "添加 %lld 项";

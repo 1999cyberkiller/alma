@@ -55,6 +55,8 @@ enum AstraIcon: String, CaseIterable {
     case sailboat
     case lightbulb
     case umbrella
+    case bell
+    case sliders
 
     var symbol: String {
         switch self {
@@ -106,6 +108,8 @@ enum AstraIcon: String, CaseIterable {
         case .sailboat: "sailboat"
         case .lightbulb: "lightbulb"
         case .umbrella: "umbrella"
+        case .bell: "bell"
+        case .sliders: "slider.horizontal.3"
         }
     }
 
@@ -155,7 +159,7 @@ struct AstraTabGlyph: View {
     var body: some View {
         Group {
             if !selected {
-                AstraGlyph(icon, size: size).foregroundStyle(SimplePalette.faint)
+                AstraGlyph(icon, size: size).foregroundStyle(SimplePalette.tab)
             } else if AstraIcon.present {
                 ZStack {
                     layer("").foregroundStyle(SimplePalette.ink)

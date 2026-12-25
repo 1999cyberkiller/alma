@@ -54,24 +54,56 @@ final class SimpleFlowUITests: XCTestCase {
             shot("\(i + 3)-\(name)-\(look)")
         }
 
-        // The drawer: the page slides aside, and a tap on it brings it back.
+        // A finger along the tabs turns the pages; held, a tab shows what
+        // was last open in it.
+        tabs[3].press(forDuration: 0.05, thenDragTo: tabs[1], withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(settles { tabs[1].isSelected })
+        tabs[0].press(forDuration: 1)
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        shot("6b-held-\(look)")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.2)).tap()
+        XCTAssertTrue(menu.waitForNonExistence(timeout: 5))
+
+        // The drawer: a finger to the right anywhere on a page pulls it out,
+        // and is no tap on the row it began on; a tap on the page beside it
+        // puts it back.
+        let compose = app.buttons["simpleCompose"].firstMatch
+        let row = app.staticTexts["Astra-site"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.45)))
+        XCTAssertTrue(settles { compose.isHittable })
+        shot("7-drawer-\(look)")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(settles { !compose.isHittable && tabs[1].isHittable })
+        XCTAssertTrue(app.buttons["simpleNewProject"].firstMatch.isHittable, "a row was opened")
         tabs[0].tap()
         app.buttons["simpleList"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["simpleCompose"].firstMatch.waitForExistence(timeout: 5))
-        shot("7-drawer-\(look)")
+        XCTAssertTrue(settles { compose.isHittable })
         app.buttons["图标线宽检查"].firstMatch.tap()
 
-        // In a chat the tabs give way, and one bar is left at the foot.
+        // A chat keeps the tabs.
         let field = app.textViews["composerField"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         sleep(1)
-        XCTAssertFalse(tabs[1].isHittable)
+        XCTAssertTrue(tabs[1].isHittable)
         shot("8-chat-\(look)")
+        // From the middle of the chat too.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.45))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.45)))
+        XCTAssertTrue(settles { compose.isHittable })
+        app.buttons["simpleSettings"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["settings.all"].firstMatch.waitForExistence(timeout: 5))
+        shot("8b-settings-\(look)")
+        app.navigationBars["设置"].buttons["关闭"].firstMatch.tap()
+        XCTAssertTrue(settles { compose.isHittable })
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(settles { !compose.isHittable })
 
         app.buttons["simpleNewChat"].firstMatch.tap()
         XCTAssertTrue(tabs[1].waitForExistence(timeout: 5))
         field.tap()
-        XCTAssertTrue(settles { !tabs[1].isHittable })
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         sleep(1)
         shot("9-keyboard-\(look)")
         // The first word leaves the bar as tall as it was.
@@ -88,6 +120,15 @@ final class SimpleFlowUITests: XCTestCase {
         sleep(2)
         XCTAssertTrue(settles { abs(plus.frame.midY - still.midY) < 0.6 }, "\(still) \(plus.frame)")
         shot("10-typed-\(look)")
+
+        // Searching: the field rests on the keyboard.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        XCTAssertTrue(settles { tabs[3].isHittable })
+        tabs[3].tap()
+        app.buttons["simpleSearch"].firstMatch.tap()
+        XCTAssertTrue(app.textFields["simpleSearchField"].firstMatch.waitForExistence(timeout: 5))
+        sleep(1)
+        shot("11-search-\(look)")
         app.terminate()
     }
 

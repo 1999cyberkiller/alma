@@ -99,7 +99,7 @@ enum Theme {
     /// canvas, solid cards on it with a hairline edge, the reader's turn in
     /// the pill grey, ink as the only accent. No glass, no shadow.
     enum Personal {
-        static let page = dyn(0xffffff, 0x1a1a1e) // the canvas, as the chat pane on desktop
+        static let page = dyn(0xffffff, 0x191919)
         static let ink = dyn(0x1c1c21, 0xededf1) // --fg
         /// Secondary text on a card.
         static let muted = dyn(0x4b4b53, 0xb9b9c1) // --fg-2
@@ -108,9 +108,11 @@ enum Theme {
         /// The flat disc the mascot sits in.
         static let mascotDisc = dyn(0xe9e9ee, 0x2d2d33)
         /// A card, and the reader's own bubble (a pill a step down).
-        static let glass = dyn(0xffffff, 0x232327) // --card
-        static let glassLight = dyn(0xf1f1f4, 0x2d2d33) // --pill: the user's turn
-        static let glassEdge = dyn(0xe3e3e8, 0x333339) // --line
+        static let glass = dyn(0xffffff, 0x202020) // --card
+        static let glassLight = dyn(0xf1f1f4, 0x292929) // --pill
+        /// The reader's turn: a wash of blue.
+        static let turn = dyn(0xe6eefa, 0x1d2530)
+        static let glassEdge = dyn(0xe3e3e8, 0x363636) // --line
         static let shadow = Color.clear
         static let shadowNear = Color.clear
         /// A well inside a card (numbers, short lists), and the raised chip

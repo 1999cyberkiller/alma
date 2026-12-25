@@ -240,7 +240,7 @@ private struct SimplePicturesCard: View {
             .padding(.leading, 16)
             .padding(.trailing, 13)
             .frame(height: 63.5)
-            .background(SimplePalette.pill, in: RoundedRectangle(cornerRadius: SimpleMetrics.card, style: .continuous))
+            .background(SimplePalette.ground, in: RoundedRectangle(cornerRadius: SimpleMetrics.card, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: SimpleMetrics.card, style: .continuous))
         }
         .buttonStyle(.pressable)
@@ -288,6 +288,7 @@ private struct SimplePictureCard: View {
                     .padding(.horizontal, 24)
                     .padding(.bottom, 16.5)
             }
+            .background(SimplePalette.card, in: edge)
             .overlay { edge.strokeBorder(SimplePalette.cardEdge, lineWidth: 0.7) }
             .contentShape(edge)
         }

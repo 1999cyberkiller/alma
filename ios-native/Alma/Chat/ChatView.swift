@@ -482,19 +482,12 @@ struct ChatView: View {
     /// the keyboard part way down, SwiftUI laid the page out for ever;
     /// Discord: Ian). The guide's window knows nothing of the page.
     private var composerBottomGap: CGFloat {
-        // The tabs are what stands at the foot of the page.
-        if tabsNav != nil { return 0 }
         let keyboard = DevFlags.keyboardInset > 0 || devKeyboard > 0 || keyboardDocked
+        // The tabs are what stands at the foot of the page.
+        if simple, !keyboard { return 0 }
         let home = Self.windowBottomInset
         let rest = BottomLine.applies(sizeClass, rail: rail) ? BottomLine.gap(homeInset: home, keyboard: false) : 0
         return !keyboard && home > 0 && home < 50 ? rest : 8
-    }
-
-    /// The simple interface's four tabs, under the composer of a new chat at
-    /// rest. Gone once there is something to read, or the keyboard is up.
-    private var tabsNav: SimpleNav? {
-        guard let simpleChat, simpleChat.isHome, model.tail.count == 0, !keyboardDocked, devKeyboard == 0 else { return nil }
-        return simpleChat.nav
     }
 
     /// The key window's bottom safe area: the home indicator, never the keyboard.
@@ -905,19 +898,13 @@ struct ChatView: View {
                 ComposerView(model: model, bottomGap: max(0, composerBottomGap), placeholder: isLead ? Lead.placeholder : nil,
                              more: personalChat ? nil : { composerMoreItems() })
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { composerFrame = $0 }
-                if let nav = tabsNav {
-                    SimpleTabBar(nav: nav)
-                        .padding(.top, SimpleMetrics.tabGap - 8)
-                        .padding(.bottom, Self.windowBottomInset == 0 ? 8 : 0)
-                        .transition(.opacity)
-                }
             }
-            .animation(Motion.snappy, value: tabsNav == nil)
             .animation(Lead.enter, value: lead.showsStrip)
             .animation(Lead.enter, value: legion.shows)
             .animation(Lead.enter, value: model.thread?.scheduledSend)
             .animation(Lead.enter, value: personalChat ? app.personalRunApprovals(mainId: model.threadId).map(\.requestId) : [])
             .readableColumn()
+            .background(alignment: .top) { if simple { SimpleFootFade(page: SimplePalette.page) } }
             // On the band, not the scroll view: there the band's fade
             // is drawn over it and dims its lower half.
             .overlay(alignment: .topTrailing) { toEndButton(inBand: true) }
@@ -926,7 +913,7 @@ struct ChatView: View {
         .overlay { if !simple { ChristmasSnow(model: model) } }
         // A send's words fly from the composer to their bubble, over both.
         .overlay {
-            SendFlightLayer(flight: model.flight, bubble: SendFlightBubble(inset: CGSize(width: 15, height: 10), radius: 20, fill: Theme.Personal.glassLight)) { words in
+            SendFlightLayer(flight: model.flight, bubble: SendFlightBubble(inset: CGSize(width: 15, height: 10), radius: 20, fill: Theme.Personal.turn)) { words in
                 MentionWords(segments: [.text(words)])
                     .font(.message)
                     .foregroundStyle(Theme.Personal.ink)

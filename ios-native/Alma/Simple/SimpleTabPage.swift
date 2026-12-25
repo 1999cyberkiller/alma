@@ -2,7 +2,8 @@ import SwiftUI
 
 /// A tab's own page, chat aside: the drawer in one corner, search and a menu
 /// in the other, a title that scrolls away with the rows, and the page's
-/// button or composer over the tabs.
+/// button or composer over the tabs. Searching, the field is there instead,
+/// on the keyboard.
 struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
     let title: LocalizedStringKey
     let nav: SimpleNav
@@ -13,20 +14,11 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
     @ViewBuilder var more: More
     @ViewBuilder var foot: Foot
     @State private var searching = false
-    @State private var keyboard = false
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                if searching {
-                    SimpleSearchField(query: $query) {
-                        withAnimation(Motion.snappy) { searching = false }
-                    }
-                    .padding(.horizontal, SimpleMetrics.gutter)
-                    .padding(.top, 8)
-                } else {
-                    SimplePageTitle(Text(title)).padding(.bottom, 5.5)
-                }
+                SimplePageTitle(Text(title)).padding(.bottom, 5.5)
                 SimpleLinkNote()
                 content
             }
@@ -38,9 +30,17 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
         .background(SimplePalette.page.ignoresSafeArea())
         .refreshable { await refresh() }
         .simpleFootBand {
-            if !keyboard { SimpleFoot(nav: nav) { foot } }
+            Group {
+                if searching {
+                    SimpleSearchBar(query: $query) {
+                        withAnimation(Motion.snappy) { searching = false }
+                    }
+                } else {
+                    foot
+                }
+            }
+            .padding(.top, 6)
         }
-        .modifier(KeyboardDocked(docked: $keyboard))
         .barWithoutTitle(Text(title))
         .barYieldsToReading()
         .toolbar {
@@ -132,40 +132,72 @@ struct SimpleLinkNote: View {
     }
 }
 
-/// A search field that takes the keyboard as it comes, and goes when closed.
-struct SimpleSearchField: View {
+/// The search on a page: it takes the keyboard as it comes, and rests on it.
+private struct SimpleSearchBar: View {
     @Binding var query: String
     let close: () -> Void
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(spacing: 8) {
-            AstraGlyph(.search, size: 20).foregroundStyle(SimplePalette.faint)
-            TextField("Search", text: $query)
-                .font(.body)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .focused($focused)
+        HStack(spacing: 12) {
+            SimpleSearchField(query: $query, focused: $focused, height: 52)
                 .accessibilityIdentifier("simpleSearchField")
-            Button {
-                Haptics.selection()
+            SimpleGlassButton(title: "Close", icon: .x, size: 52) {
                 query = ""
                 focused = false
                 close()
-            } label: {
-                AstraGlyph(.x, size: 18)
-                    .foregroundStyle(SimplePalette.faint)
-                    .frame(width: 32, height: 44)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("Close")
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 6)
-        .frame(height: 44)
-        .background(SimplePalette.pill, in: Capsule())
+        .padding(.horizontal, SimpleMetrics.gutter)
+        .padding(.bottom, 8)
         .onAppear { focused = true }
+    }
+}
+
+struct SimpleSearchField: View {
+    @Binding var query: String
+    var focused: FocusState<Bool>.Binding
+    let height: CGFloat
+    @Namespace private var glassSpace
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if focused.wrappedValue || !query.isEmpty { AstraGlyph(.search, size: 22).foregroundStyle(SimplePalette.ink) }
+            TextField("Search", text: $query, prompt: Text("Search").foregroundStyle(SimplePalette.faint))
+                .font(.body)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .focused(focused)
+        }
+        .padding(.horizontal, 17)
+        .frame(height: height)
+        .contentShape(Capsule())
+        .onTapGesture { focused.wrappedValue = true }
+        .composerGlassPiece(Capsule(), id: "search", in: glassSpace)
+    }
+}
+
+/// A round of glass with an icon, away from the system's bars.
+struct SimpleGlassButton: View {
+    let title: LocalizedStringKey
+    let icon: AstraIcon
+    let size: CGFloat
+    let action: () -> Void
+    @Namespace private var glassSpace
+
+    var body: some View {
+        Button {
+            Haptics.selection()
+            action()
+        } label: {
+            AstraGlyph(icon)
+                .foregroundStyle(SimplePalette.ink)
+                .frame(width: size, height: size)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.pressable)
+        .composerGlassPiece(Circle(), id: "button", in: glassSpace)
+        .accessibilityLabel(title)
     }
 }
 
@@ -202,7 +234,7 @@ extension View {
     }
 }
 
-private struct SimpleFootFade: View {
+struct SimpleFootFade: View {
     let page: Color
     private static let lead: CGFloat = 48
 

@@ -23,38 +23,28 @@ struct SimpleRootView: View {
     @State private var nav = SimpleNav()
 
     var body: some View {
-        SimpleShell(nav: nav) {
-            // The system's tabs keep each page, and what is over it, as it
-            // was left, and tell a chat when it is off screen. The bar that
-            // picks one is SimpleTabBar, on the pages themselves.
-            TabView(selection: Bindable(nav).tab) {
-                ForEach(SimpleTab.allCases) { tab in
-                    SimpleStack(tab: tab, nav: nav)
-                        .toolbar(.hidden, for: .tabBar)
-                        .tag(tab)
-                }
+        SimpleShell(app: app, nav: nav, open: nav.drawer)
+            .ignoresSafeArea()
+            .overlay { SimplePlusOverlay(nav: nav) }
+            .tint(Theme.accent)
+            .background { ThreadCacheWarmer() }
+            .sheet(item: Binding(get: { app.pendingShare }, set: { if $0 == nil { app.pendingShare = nil } })) { p in
+                ShareTargetSheet(payload: p) { place(p, in: $0) }
             }
-        }
-        .overlay { SimplePlusOverlay(nav: nav) }
-        .tint(Theme.accent)
-        .background { ThreadCacheWarmer() }
-        .sheet(item: Binding(get: { app.pendingShare }, set: { if $0 == nil { app.pendingShare = nil } })) { p in
-            ShareTargetSheet(payload: p) { place(p, in: $0) }
-        }
-        // What asks for a page from outside: a notification, a link in a
-        // chat, a shortcut, the keyboard. A cold launch had them before this.
-        .task {
-            app.landOnChatList = false
-            openIntent()
-            openRequested()
+            // What asks for a page from outside: a notification, a link in a
+            // chat, a shortcut, the keyboard. A cold launch had them before this.
+            .task {
+                app.landOnChatList = false
+                openIntent()
+                openRequested()
             #if DEBUG
-            if DevSimpleFixture.enabled { DevSimpleFixture.open(nav) }
+                if DevSimpleFixture.enabled { DevSimpleFixture.open(nav) }
             #endif
-        }
-        .onChange(of: app.requestedThreadId) { _, _ in openRequested() }
-        .onChange(of: app.pendingIntent) { _, _ in openIntent() }
-        .onChange(of: app.composeLink) { _, _ in openComposeLink() }
-        .onChange(of: app.keyRequest) { _, r in if let r { key(r.command) } }
+            }
+            .onChange(of: app.requestedThreadId) { _, _ in openRequested() }
+            .onChange(of: app.pendingIntent) { _, _ in openIntent() }
+            .onChange(of: app.composeLink) { _, _ in openComposeLink() }
+            .onChange(of: app.keyRequest) { _, r in if let r { key(r.command) } }
     }
 
     private func openRequested() {
@@ -149,162 +139,18 @@ struct SimpleRootView: View {
     }
 }
 
-/// The page, and the drawer under it. Opening the drawer slides the page
-/// aside, corners rounded as the screen's are; its edge stays in view, and a
-/// tap or a push on it brings it back.
-private struct SimpleShell<Page: View>: View {
-    let nav: SimpleNav
-    @ViewBuilder var page: Page
-    @State private var width: CGFloat = 0
-    /// The drawer is built when it is first asked for, and kept: built anew
-    /// each time, it held up the first frames of the page's slide.
-    @State private var built = false
-    /// It is drawn, from the first pull on the page until the page is back.
-    @State private var shown = false
-    /// How far a finger has the page from where it rests.
-    @State private var pull: CGFloat = 0
-    @State private var pulling = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var reach: CGFloat { max(0, width - SimpleMetrics.drawerPeek) }
+/// The four tabs' pages. The system's tabs keep each one, and what is over
+/// it, as it was left, and tell a chat when it is off screen; the bar that
+/// picks one is SimpleTabBar.
+struct SimplePages: View {
+    @Bindable var nav: SimpleNav
 
     var body: some View {
-        let open = nav.drawer
-        let shift = min(reach, max(0, (open ? reach : 0) + pull))
-        let progress = reach > 0 ? shift / reach : 0
-        let motion: Animation? = pulling ? nil : reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.38, bounce: 0)
-        ZStack(alignment: .leading) {
-            if built || open {
-                SimpleDrawer(nav: nav, shown: shown || open)
-                    .frame(width: reach)
-                    .opacity(shown || open ? 1 : 0)
-                    .accessibilityHidden(!open)
-                    .transition(.identity)
+        TabView(selection: $nav.tab) {
+            ForEach(SimpleTab.allCases) { tab in
+                SimpleStack(tab: tab, nav: nav).toolbar(.hidden, for: .tabBar).tag(tab)
             }
-            page
-                .accessibilityHidden(open)
-                .overlay {
-                    SimplePalette.page
-                        .animation(motion) { $0.opacity(0.5 * progress) }
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-                .overlay {
-                    // There only while the drawer is open: left in place and
-                    // hidden, VoiceOver still found it over every page.
-                    if open {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .ignoresSafeArea()
-                            .onTapGesture { nav.closeList() }
-                            .gesture(drag(closing: true))
-                            .accessibilityElement()
-                            .accessibilityLabel("Close")
-                            .accessibilityAddTraits(.isButton)
-                    }
-                }
-                .overlay(alignment: .leading) {
-                    // Only a tab's own page: over it, the edge is Back's.
-                    if !open, nav.path.isEmpty {
-                        Color.clear.frame(width: 18).contentShape(Rectangle()).gesture(drag(closing: false))
-                    }
-                }
-                .animation(motion) { $0.clipShape(PageEdge(progress: progress, insets: Self.insets)) }
-                .background {
-                    if shown || open {
-                        PageEdge(progress: max(progress, 0.01), insets: Self.insets)
-                            .fill(SimplePalette.page)
-                            .shadow(color: .black.opacity(0.18), radius: 10, x: -1)
-                            .animation(motion) { $0.opacity(progress > 0 ? 1 : 0) }
-                    }
-                }
-                .animation(motion) { $0.modifier(SlideX(x: shift)) }
         }
-        .background(SimplePalette.drawer.ignoresSafeArea())
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onChange(of: open) { _, now in
-            if now { show() } else { settle() }
-        }
-        .accessibilityAction(.escape) { nav.closeList() }
-    }
-
-    private func drag(closing: Bool) -> some Gesture {
-        DragGesture(minimumDistance: 8, coordinateSpace: .global)
-            .onChanged { g in
-                if !pulling {
-                    pulling = true
-                    show()
-                    hideKeyboard()
-                }
-                pull = closing ? min(0, g.translation.width) : max(0, g.translation.width)
-            }
-            .onEnded { g in
-                pulling = false
-                pull = 0
-                let going = g.predictedEndTranslation.width
-                if closing {
-                    if going < -reach / 3 { nav.closeList() }
-                } else if going > reach / 3 {
-                    Haptics.selection()
-                    nav.openList()
-                } else {
-                    settle()
-                }
-            }
-    }
-
-    private func show() {
-        built = true
-        shown = true
-    }
-
-    /// Once the page is back over it.
-    private func settle() {
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            if !nav.drawer, !pulling { shown = false }
-        }
-    }
-
-    /// The window's own insets, never the keyboard's: the page's corners are
-    /// the screen's.
-    private static var insets: UIEdgeInsets {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        return (scenes.lazy.compactMap(\.keyWindow).first ?? scenes.first?.windows.first)?.safeAreaInsets ?? .zero
-    }
-}
-
-/// Moves the page aside. Not `offset`: animated on a page that holds the
-/// system's tabs, iOS 27.3 put it straight at its end.
-private struct SlideX: GeometryEffect {
-    var x: CGFloat
-
-    var animatableData: CGFloat {
-        get { x }
-        set { x = newValue }
-    }
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
-    }
-}
-
-/// The page's outline: the screen's, with its round corners, as soon as it
-/// has moved; at rest nothing is cut off, the keyboard's room included.
-private struct PageEdge: Shape {
-    var progress: CGFloat
-    let insets: UIEdgeInsets
-
-    var animatableData: CGFloat {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    func path(in rect: CGRect) -> Path {
-        guard progress > 0.001 else { return Path(rect.insetBy(dx: -rect.width, dy: -rect.height)) }
-        let screen = CGRect(x: rect.minX, y: rect.minY - insets.top, width: rect.width, height: rect.height + insets.top + insets.bottom)
-        return Path(roundedRect: screen, cornerRadius: insets.bottom > 0 ? SimpleMetrics.pageCorner : 0, style: .continuous)
     }
 }
 
