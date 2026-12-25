@@ -63,10 +63,7 @@ struct SimpleMoreSheet: View {
             Haptics.selection()
             action()
         } label: {
-            SimpleGroupRow(icon: icon, title: title) {
-                if let value { Text(verbatim: value).font(.callout).foregroundStyle(SimplePalette.secondary).lineLimit(1) }
-                AstraGlyph(.chevronDown, size: 16, turn: .degrees(-90)).foregroundStyle(SimplePalette.secondary)
-            }
+            SimpleGroupRow(icon: icon, title: title, value: value, opens: true) {}
         }
         .buttonStyle(.pressableRow)
         .accessibilityIdentifier(identifier)
@@ -93,28 +90,36 @@ struct SimpleGroup<Rows: View>: View {
     }
 }
 
+/// A name, what is set (`value`), and at the end a control or, on a row that
+/// opens a page, an arrow.
 struct SimpleGroupRow<Trailing: View>: View {
     var icon: AstraIcon? = nil
     let title: LocalizedStringKey
+    var value: String? = nil
+    var opens = false
     @ViewBuilder var trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var scaled: CGFloat = 24
 
     var body: some View {
+        let large = typeSize.isAccessibilitySize
+        let mark = min(scaled, 38)
         HStack(spacing: 8) {
-            if let icon { AstraGlyph(icon).padding(.trailing, 7) }
-            if typeSize.isAccessibilitySize {
+            if let icon { AstraGlyph(icon, size: mark).padding(.trailing, 7) }
+            if large {
                 // No room side by side: what is set goes under its name.
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.body)
-                    HStack(spacing: 8) { trailing }
+                    if let value { Text(verbatim: value).font(.callout).foregroundStyle(SimplePalette.secondary) }
                 }
                 .padding(.vertical, 10)
-                Spacer(minLength: 0)
             } else {
                 Text(title).font(.body).lineLimit(1).layoutPriority(1)
-                Spacer(minLength: 8)
-                trailing
             }
+            Spacer(minLength: 8)
+            if !large, let value { Text(verbatim: value).font(.callout).foregroundStyle(SimplePalette.secondary).lineLimit(1) }
+            trailing
+            if opens { AstraGlyph(.chevronDown, size: 16, turn: .degrees(-90)).foregroundStyle(SimplePalette.secondary) }
         }
         .foregroundStyle(SimplePalette.ink)
         .padding(.horizontal, 18)
@@ -122,7 +127,7 @@ struct SimpleGroupRow<Trailing: View>: View {
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) {
             // The last row's falls under the card's own edge.
-            SimplePalette.line.frame(height: 0.6).padding(.leading, icon == nil ? 18 : 57).padding(.trailing, 19).offset(y: 0.6)
+            SimplePalette.line.frame(height: 0.6).padding(.leading, icon == nil ? 18 : 33 + mark).padding(.trailing, 19).offset(y: 0.6)
         }
     }
 }

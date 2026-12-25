@@ -178,8 +178,13 @@ extension View {
     /// composer and the tabs.
     func simpleFootBand<Band: View>(page: Color = SimplePalette.page, @ViewBuilder _ band: () -> Band) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
-            band().frame(maxWidth: .infinity).background(alignment: .top) { SimpleFootFade(page: page) }
+            band().simpleFootFade(page)
         }
+    }
+
+    /// The fade alone, behind what lies over the rows' foot.
+    func simpleFootFade(_ page: Color) -> some View {
+        frame(maxWidth: .infinity).background(alignment: .top) { SimpleFootFade(page: page) }
     }
 
     /// Rows leave under the clock the same way. The bar shrinks away as a
