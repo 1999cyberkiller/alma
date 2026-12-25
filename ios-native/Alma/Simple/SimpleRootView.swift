@@ -156,9 +156,11 @@ private struct SimpleShell<Page: View>: View {
     let nav: SimpleNav
     @ViewBuilder var page: Page
     @State private var width: CGFloat = 0
-    /// The drawer is built when it is first asked for and let go once it is
-    /// shut: closed, a list of every chat has nothing to do.
-    @State private var mounted = false
+    /// The drawer is built when it is first asked for, and kept: built anew
+    /// each time, it held up the first frames of the page's slide.
+    @State private var built = false
+    /// It is drawn, from the first pull on the page until the page is back.
+    @State private var shown = false
     /// How far a finger has the page from where it rests.
     @State private var pull: CGFloat = 0
     @State private var pulling = false
@@ -172,9 +174,10 @@ private struct SimpleShell<Page: View>: View {
         let progress = reach > 0 ? shift / reach : 0
         let motion: Animation? = pulling ? nil : reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.38, bounce: 0)
         ZStack(alignment: .leading) {
-            if mounted || open {
-                SimpleDrawer(nav: nav)
+            if built || open {
+                SimpleDrawer(nav: nav, shown: shown || open)
                     .frame(width: reach)
+                    .opacity(shown || open ? 1 : 0)
                     .accessibilityHidden(!open)
                     .transition(.identity)
             }
@@ -209,7 +212,7 @@ private struct SimpleShell<Page: View>: View {
                 }
                 .animation(motion) { $0.clipShape(PageEdge(progress: progress, insets: Self.insets)) }
                 .background {
-                    if mounted || open {
+                    if shown || open {
                         PageEdge(progress: max(progress, 0.01), insets: Self.insets)
                             .fill(SimplePalette.page)
                             .shadow(color: .black.opacity(0.18), radius: 10, x: -1)
@@ -221,7 +224,7 @@ private struct SimpleShell<Page: View>: View {
         .background(SimplePalette.drawer.ignoresSafeArea())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: open) { _, now in
-            if now { mounted = true } else { unmount() }
+            if now { show() } else { settle() }
         }
         .accessibilityAction(.escape) { nav.closeList() }
     }
@@ -231,7 +234,7 @@ private struct SimpleShell<Page: View>: View {
             .onChanged { g in
                 if !pulling {
                     pulling = true
-                    mounted = true
+                    show()
                     hideKeyboard()
                 }
                 pull = closing ? min(0, g.translation.width) : max(0, g.translation.width)
@@ -246,16 +249,21 @@ private struct SimpleShell<Page: View>: View {
                     Haptics.selection()
                     nav.openList()
                 } else {
-                    unmount()
+                    settle()
                 }
             }
     }
 
+    private func show() {
+        built = true
+        shown = true
+    }
+
     /// Once the page is back over it.
-    private func unmount() {
+    private func settle() {
         Task {
             try? await Task.sleep(for: .milliseconds(450))
-            if !nav.drawer, !pulling { mounted = false }
+            if !nav.drawer, !pulling { shown = false }
         }
     }
 

@@ -280,6 +280,7 @@ struct SimpleComposerLook<Plus: View>: View {
                     .font(.message)
                     .foregroundStyle(SimplePalette.faint)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .padding(.leading, 5)
                     .frame(maxWidth: .infinity, minHeight: SimpleMetrics.round, alignment: .leading)
                     .contentShape(Rectangle())

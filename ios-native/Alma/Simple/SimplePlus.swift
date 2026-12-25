@@ -29,7 +29,7 @@ struct SimplePlusButton: View {
         Button {
             Haptics.selection()
             // From the button's foot to a little below the composer's.
-            nav.plus = SimplePlusMenu(rows: rows(), foot: foot + 12.5)
+            nav.plus = SimplePlusMenu(rows: rows(), foot: foot + 13.5)
         } label: {
             SimpleRoundGlyph { AstraGlyph(.plus, size: 22) }
         }
@@ -83,6 +83,7 @@ private struct SimplePlusCard: View {
     let rows: [SimplePlusRow]
     let close: () -> Void
     @Namespace private var glassSpace
+    @ScaledMetric(relativeTo: .title3) private var icon: CGFloat = 26
 
     private static let row: CGFloat = 52
     private static let line: CGFloat = 13
@@ -107,7 +108,7 @@ private struct SimplePlusCard: View {
                     r.action()
                 } label: {
                     HStack(spacing: 15.5) {
-                        AstraGlyph(r.icon, size: 26)
+                        AstraGlyph(r.icon, size: min(icon, 44))
                         Text(r.title).font(.title3).lineLimit(1)
                         Spacer(minLength: 0)
                     }

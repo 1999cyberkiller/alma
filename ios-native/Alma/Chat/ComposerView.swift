@@ -620,6 +620,7 @@ struct ComposerView: View {
                                 .font(.message)
                                 .foregroundStyle(simple ? SimplePalette.faint : Color(uiColor: .placeholderText))
                                 .lineLimit(1)
+                                .minimumScaleFactor(simple ? 0.5 : 1)
                                 .padding(.leading, pieces ? 14 : card ? 12 : 4)
                                 .padding(.trailing, (pieces ? 10 : 0) + trailingAccessoryWidth)
                                 .allowsHitTesting(false)

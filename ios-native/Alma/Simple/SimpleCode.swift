@@ -70,7 +70,7 @@ struct SimpleCodeView: View {
         let sessions = fleet.map { SimpleSession.all($0) } ?? []
         SimpleTabPage(title: "Code", nav: nav, query: $query, refresh: { fleet?.kick() }) {
             SimpleSectionLabel("Device")
-            device
+            device.padding(.bottom, 2)
             tasks(fleet, sessions)
         } more: {
             Menu {

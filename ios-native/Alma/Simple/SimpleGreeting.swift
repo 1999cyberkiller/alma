@@ -17,7 +17,7 @@ struct SimpleGreeting: View {
             // The hour turns while the page is open.
             TimelineView(.everyMinute) { context in
                 Text(Self.words(hour: Calendar.current.component(.hour, from: context.date), name: name))
-                    .font(.system(size: 22))
+                    .font(.title2)
                     .foregroundStyle(SimplePalette.greeting)
                     .multilineTextAlignment(.center)
             }

@@ -72,6 +72,7 @@ struct SimpleDrawer: View {
 
     @AppEnvironment private var app
     let nav: SimpleNav
+    let shown: Bool
     @State private var query = ""
     @State private var filter: Filter = .all
     @State private var rename = RenameDraft()
@@ -139,6 +140,13 @@ struct SimpleDrawer: View {
         .modifier(KeyboardDocked(docked: $keyboard))
         .background(SimplePalette.drawer.ignoresSafeArea())
         .renameThreadSheet($rename)
+        // It is kept while it is shut, but opens on every chat.
+        .onChange(of: shown) {
+            guard !shown else { return }
+            searching = false
+            query = ""
+            filter = .all
+        }
     }
 
     // MARK: Rows

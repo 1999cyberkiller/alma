@@ -7,6 +7,7 @@ struct SimpleMoreSheet: View {
 
     @AppEnvironment private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let model: ThreadModel
     @State private var picking = false
     @State private var path: [Page] = []
@@ -48,7 +49,7 @@ struct SimpleMoreSheet: View {
                 }
             }
         }
-        .presentationDetents([.height(410)])
+        .presentationDetents([typeSize.isAccessibilitySize ? .large : .height(442)])
         .presentationDragIndicator(.visible)
         .presentationBackground(SimplePalette.sheet)
         .sheet(isPresented: $picking) {
@@ -96,13 +97,24 @@ struct SimpleGroupRow<Trailing: View>: View {
     var icon: AstraIcon? = nil
     let title: LocalizedStringKey
     @ViewBuilder var trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 8) {
             if let icon { AstraGlyph(icon).padding(.trailing, 7) }
-            Text(title).font(.body).lineLimit(1).layoutPriority(1)
-            Spacer(minLength: 8)
-            trailing
+            if typeSize.isAccessibilitySize {
+                // No room side by side: what is set goes under its name.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.body)
+                    HStack(spacing: 8) { trailing }
+                }
+                .padding(.vertical, 10)
+                Spacer(minLength: 0)
+            } else {
+                Text(title).font(.body).lineLimit(1).layoutPriority(1)
+                Spacer(minLength: 8)
+                trailing
+            }
         }
         .foregroundStyle(SimplePalette.ink)
         .padding(.horizontal, 18)
