@@ -2079,9 +2079,9 @@
 "App Icon" = "应用图标";
 "Colorful" = "彩色";
 "Adapts to light, dark, and tinted home screens" = "适配浅色、深色与着色主屏幕";
-"Full-color portrait, matching desktop" = "彩色立体头像，与桌面端一致";
-"White portrait on a dark slate tile" = "深色底上的白色线稿头像";
-"Changes Alma's icon on your Home Screen and in the app." = "更改主屏幕和应用内的 Alma 图标。";
+"White star on an orange tile" = "橙色底上的白色星星";
+"Orange star on a dark tile" = "深色底上的橙色星星";
+"Changes Astra's icon on your Home Screen and in the app." = "更改主屏幕和应用内的 Astra 图标。";
 "This device doesn't support custom app icons." = "此设备不支持自定义应用图标。";
 "Couldn't change app icon" = "无法更改应用图标";
 

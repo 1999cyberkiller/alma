@@ -34,6 +34,10 @@ The simple interface (`Alma/Simple`) carries the mark and the icons of
   `Alma/Resources/Assets.xcassets`. They are the owner's mark and are not
   covered by this repository's MIT licence. A fork of this fork should replace
   them.
+- **App icon**: the same star, 800 of 1024 wide with its crossing in the
+  middle, on white, `#1a1a1e` or orange. iOS 26 and later draw
+  `Alma/Resources/AppIcon.icon`; earlier ones use the PNGs in the three
+  `AppIcon*.appiconset`, and the app shows the `AppIcon*-Display` copies.
 - **Line icons**: not in this repository, because the set is private. Copy the
   ones in use into the app before a build:
 
