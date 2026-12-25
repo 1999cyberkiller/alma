@@ -597,7 +597,7 @@ const TRUST_OPTION = /^([❯›>]\s*)?((?:Yes|No)\b.*)$/u;
 /**
  * Claude Code's "Do you trust this folder?" screen, whose two choices have
  * no numbers ("❯ No, exit" above "Yes, I trust this folder"): numbered here
- * in screen order, so `alma herdr answer --option` can pick one. Only with a
+ * in screen order, so `duruo herdr answer --option` can pick one. Only with a
  * question about trusting a folder above, a Yes and a No, and the cursor on one.
  */
 function trustChoice(lines: string[]): PendingPrompt | null {

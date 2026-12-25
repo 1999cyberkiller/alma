@@ -130,16 +130,16 @@ func TestStates(t *testing.T) {
 
 func TestBashRefusal(t *testing.T) {
 	for _, c := range []string{
-		"alma lead status",
-		"alma lead read #2 --limit 40 | tail -n 50",
-		"alma lead spawn --agent codex 'Fix it' --file - <<'EOF'\nrm -rf / > x\nEOF",
-		"alma lead wait 2>&1 | head",
+		"duruo lead status",
+		"duruo lead read #2 --limit 40 | tail -n 50",
+		"duruo lead spawn --agent codex 'Fix it' --file - <<'EOF'\nrm -rf / > x\nEOF",
+		"duruo lead wait 2>&1 | head",
 	} {
 		if why := BashRefusal(c); why != "" {
 			t.Errorf("BashRefusal(%q) = %q, want allowed", c, why)
 		}
 	}
-	for _, c := range []string{"rm -rf build", "echo hi > notes.md", "alma lead status; npm test", "echo $(touch x)", "sed -i s/a/b/ f", `alma run "make it"`} {
+	for _, c := range []string{"rm -rf build", "echo hi > notes.md", "duruo lead status; npm test", "echo $(touch x)", "sed -i s/a/b/ f", `alma run "make it"`} {
 		if BashRefusal(c) == "" {
 			t.Errorf("BashRefusal(%q) allowed, want refused", c)
 		}
@@ -649,7 +649,7 @@ func TestHandoffLinksBothEnds(t *testing.T) {
 	res := must(r.svc.Handoff(r.ctx, obj(t, `{"from":"alma:lead1","to":{"agent":"claude"},"note":"Implement step 1"}`)))
 	expectAt(t, res, map[string]any{"target.agent": "claude", "target.kind": "herdr", "target.title": "Release 2.0", "child": nil})
 	brief := str(r.f.starts()[0].Val("text"))
-	for _, w := range []string{"SUMMARY", "Implement step 1", "alma lead read alma:lead1"} {
+	for _, w := range []string{"SUMMARY", "Implement step 1", "duruo lead read alma:lead1"} {
 		if !strings.Contains(brief, w) {
 			t.Errorf("brief lacks %q:\n%s", w, brief)
 		}
@@ -716,7 +716,7 @@ func TestHandoffNamesSessionFile(t *testing.T) {
 	must(r.svc.Handoff(r.ctx, obj(t, `{"from":"herdr:w1:p5","to":{"agent":"codex"},"note":"Finish it"}`)))
 	ss := r.f.starts()
 	brief := str(ss[len(ss)-1].Val("text"))
-	for _, w := range []string{"Its full session file: `/home/me/.claude/projects/-code-app/session-w1p5.jsonl`\n", "in that session file, or with `alma lead read herdr:w1:p5 --limit 40`"} {
+	for _, w := range []string{"Its full session file: `/home/me/.claude/projects/-code-app/session-w1p5.jsonl`\n", "in that session file, or with `duruo lead read herdr:w1:p5 --limit 40`"} {
 		if !strings.Contains(brief, w) {
 			t.Errorf("brief lacks %q:\n%s", w, brief)
 		}
@@ -994,8 +994,8 @@ func TestHerdrLeadMode(t *testing.T) {
 	if why := svc.Gate("w1:p5", payload(`{"tool_name":"Bash","tool_input":{"command":"rm -rf build"}}`)); !strings.Contains(why, "Refused") {
 		t.Errorf("rm: %q", why)
 	}
-	if why := svc.Gate("w1:p5", payload(`{"tool_name":"Bash","tool_input":{"command":"alma lead status | head -5"}}`)); why != "" {
-		t.Errorf("alma lead status: %q", why)
+	if why := svc.Gate("w1:p5", payload(`{"tool_name":"Bash","tool_input":{"command":"duruo lead status | head -5"}}`)); why != "" {
+		t.Errorf("duruo lead status: %q", why)
 	}
 	if why := svc.Gate("w1:p6", payload(`{"tool_name":"Edit"}`)); why != "" {
 		t.Errorf("other pane: %q", why)
@@ -1023,7 +1023,7 @@ func TestHerdrLeadMode(t *testing.T) {
 	if ts := paneTexts(r.f, "w1:p5"); !strings.Contains(ts[len(ts)-1], "Lead mode is off") {
 		t.Fatalf("notes %q", ts)
 	}
-	// The chat switching itself (alma lead start) needs no note.
+	// The chat switching itself (duruo lead start) needs no note.
 	n := len(r.f.starts())
 	must(again.StartLead(r.ctx, obj(t, `{"ref":"herdr:w1:p5","self":true}`)))
 	again.Sweep(r.ctx)
@@ -1042,7 +1042,7 @@ func TestVersion1StoreTakesHerdrOutOfLeadMode(t *testing.T) {
 	}
 	svc := r.open(Options{})
 	if !svc.IsLeadThread("lead1") {
-		t.Fatal("alma lead lost")
+		t.Fatal("duruo lead lost")
 	}
 	if why := svc.Gate("w1:p1", obj(t, `{"tool_name":"Edit"}`)); why != "" {
 		t.Fatalf("herdr lead still gated: %q", why)
@@ -1075,12 +1075,12 @@ func TestHookRefusal(t *testing.T) {
 	for _, c := range []struct{ in, want string }{
 		{`{"tool_name":"Write","tool_input":{}}`, "`Write` is not available"},
 		{`{"tool_name":"mcp__x__y","tool_input":{}}`, "not available"},
-		{`{"tool_name":"Skill","tool_input":{"skill":"alma-lead"}}`, ""},
+		{`{"tool_name":"Skill","tool_input":{"skill":"duruo-lead"}}`, ""},
 		{`{"tool_name":"WebSearch","tool_input":{}}`, ""},
-		{`{"tool_name":"Bash","tool_input":{"command":"alma lead spawn \"Fix\" \"fix it\""}}`, ""},
+		{`{"tool_name":"Bash","tool_input":{"command":"duruo lead spawn \"Fix\" \"fix it\""}}`, ""},
 		{`{"tool_name":"Bash","tool_input":{"command":"echo hi > a.txt"}}`, "Refused"},
 		// Codex's shell, as an argv.
-		{`{"tool_name":"shell","tool_input":{"command":["bash","-lc","alma lead wait"]}}`, ""},
+		{`{"tool_name":"shell","tool_input":{"command":["bash","-lc","duruo lead wait"]}}`, ""},
 		{`{"tool_name":"shell","tool_input":{"command":["bash","-lc","cargo build"]}}`, "`cargo`"},
 		{`{"tool_name":"apply_patch","tool_input":{}}`, "not available"},
 	} {
@@ -1230,8 +1230,8 @@ func TestWindowsHookUpgradeInstallAndStartupRepair(t *testing.T) {
 	}
 	otherPre := `{"matcher":"*","hooks":[{"type":"command","command":"other-pre-hook"}]}`
 	otherStop := `{"matcher":"*","hooks":[{"type":"command","command":"other-stop-hook"}]}`
-	staleClaude := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\alma\\leads\\lead-gate.sh' claude","timeout":15}]}`
-	staleCodex := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\alma\\leads\\lead-gate.sh' codex","timeout":15}]}`
+	staleClaude := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' claude","timeout":15}]}`
+	staleCodex := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' codex","timeout":15}]}`
 
 	// 1. Direct installHooks upgrade.
 	home1 := filepath.Join(root, "home1")
@@ -1293,7 +1293,7 @@ func TestWindowsHookUpgradeInstallAndStartupRepair(t *testing.T) {
 		File:     filepath.Join(root, "leads2.json"),
 		Host:     newFake(),
 		Tick:     time.Hour,
-		APIURL:   func() string { return "http://127.0.0.1:23001" },
+		APIURL:   func() string { return "http://127.0.0.1:24001" },
 		HookDir:  hookDir2,
 		HookHome: home2,
 		hookEnv:  he,
@@ -1367,7 +1367,7 @@ func TestStartupRepairNoOpWithoutAlmaHook(t *testing.T) {
 		File:     filepath.Join(root, "leads.json"),
 		Host:     newFake(),
 		Tick:     time.Hour,
-		APIURL:   func() string { return "http://127.0.0.1:23001" },
+		APIURL:   func() string { return "http://127.0.0.1:24001" },
 		HookDir:  hookDir,
 		HookHome: home,
 		hookEnv:  he,
@@ -1393,8 +1393,8 @@ func TestWindowsNoPowerShellSkipsAndCleansStaleHook(t *testing.T) {
 		}
 	}
 	otherPre := `{"matcher":"*","hooks":[{"type":"command","command":"other-hook"}]}`
-	staleClaude := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\alma\\leads\\lead-gate.sh' claude","timeout":15}]}`
-	staleCodex := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\alma\\leads\\lead-gate.sh' codex","timeout":15}]}`
+	staleClaude := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' claude","timeout":15}]}`
+	staleCodex := `{"matcher":"*","hooks":[{"type":"command","command":"sh 'C:\\Users\\u\\AppData\\Roaming\\duruo\\leads\\lead-gate.sh' codex","timeout":15}]}`
 	if err := os.WriteFile(filepath.Join(home, ".claude", "settings.json"), []byte(`{"model":"x","hooks":{"PreToolUse":[`+otherPre+`,`+staleClaude+`]}}`), 0o644); err != nil {
 		t.Fatal(err)
 	}

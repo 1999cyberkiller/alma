@@ -1,6 +1,6 @@
 // Package people is the Go port of the people routes of electron/server.ts
 // (/api/people…): markdown profiles <name>.md with a quoted frontmatter in
-// ~/.config/alma/people, plus avatar files <name>.avatar[.platform].jpg.
+// ~/.config/duruo/people, plus avatar files <name>.avatar[.platform].jpg.
 // Node keeps no copy of them (its bots and the `alma people` CLI read and
 // write the files directly, as before).
 //
@@ -37,7 +37,7 @@ const Group = "people"
 
 // Service serves the group.
 type Service struct {
-	// Dir is the people folder (Node: os.homedir()/.config/alma/people).
+	// Dir is the people folder (Node: os.homedir()/.config/duruo/people).
 	Dir func() (string, error)
 	// Team is the team-state read (nil: from-team goes to Node).
 	Team TeamReadFunc
@@ -52,7 +52,7 @@ func DefaultDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".config", "alma", "people"), nil
+	return filepath.Join(home, ".config", "duruo", "people"), nil
 }
 
 // Register adds the group's routes, in Node's order.

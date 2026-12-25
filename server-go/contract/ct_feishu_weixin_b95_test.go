@@ -56,7 +56,7 @@ func TestCtFeishuWeixinB95(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { os.RemoveAll(state) })
-	groupState := filepath.Join(home, ".config", "alma", "groups", "feishu-state.json")
+	groupState := filepath.Join(home, ".config", "duruo", "groups", "feishu-state.json")
 	os.Remove(groupState)
 	t.Cleanup(func() { os.Remove(groupState) })
 	touch := func(name string) {

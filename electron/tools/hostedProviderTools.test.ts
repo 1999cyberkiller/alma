@@ -25,7 +25,7 @@ describe('sniffBase64ImageMediaType', () => {
 });
 
 describe('rewriteHostedImageResult', () => {
-    const persist = (base64: string, mediaType: string) => `http://localhost:23001/api/gallery/cache/${base64.length}.${mediaType.split('/')[1]}`;
+    const persist = (base64: string, mediaType: string) => `http://localhost:24001/api/gallery/cache/${base64.length}.${mediaType.split('/')[1]}`;
 
     it('swaps the base64 field for a persisted URL and keeps the rest', () => {
         const out = rewriteHostedImageResult({ result: PNG_BASE64, revised_prompt: 'a cat' }, persist);
@@ -120,7 +120,7 @@ describe('createHostedProviderToolMiddleware', () => {
             model: hostedImageGenerationModel(),
             middleware: createHostedProviderToolMiddleware((base64, mediaType) => {
                 persisted.push({ mediaType, length: base64.length });
-                return 'http://localhost:23001/api/gallery/cache/abc123.png';
+                return 'http://localhost:24001/api/gallery/cache/abc123.png';
             }) as Parameters<typeof wrapLanguageModel>[0]['middleware'],
         });
 
@@ -132,7 +132,7 @@ describe('createHostedProviderToolMiddleware', () => {
         const available = parts.filter(p => p.type === 'tool-output-available');
         expect(available).toHaveLength(1);
         expect(available[0].output).toMatchObject({
-            image_url: 'http://localhost:23001/api/gallery/cache/abc123.png',
+            image_url: 'http://localhost:24001/api/gallery/cache/abc123.png',
             mime_type: 'image/png',
         });
         expect(available[0].dynamic).toBe(true);

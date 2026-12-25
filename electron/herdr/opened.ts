@@ -1,11 +1,11 @@
 /**
- * The workspaces `alma herdr new` opened itself (it found none for the
- * folder), so `alma herdr close` may close the workspace along with its
+ * The workspaces `duruo herdr new` opened itself (it found none for the
+ * folder), so `duruo herdr close` may close the workspace along with its
  * last chat, and never one the user had open already. A bare array of
  * workspace ids in <DataDir>/herdr/opened-workspaces.json; the Go server's
  * task route (server-go/internal/herdr/task.go) adds to the same file.
  *
- * The same shape keeps the chats `alma herdr new` opened for a task
+ * The same shape keeps the chats `duruo herdr new` opened for a task
  * (spawned-chats.json, pane ids): their agents quit soon after the task is
  * over (sleep.ts reapLimit), where a chat the user opened waits longer.
  */
@@ -15,7 +15,7 @@ import path from 'path';
 /** At most this many ids are kept: the oldest go first. */
 const MAX = 200;
 
-/** The chats `alma herdr new` opened for a task, in the herdr data folder (Go's task route writes it too). */
+/** The chats `duruo herdr new` opened for a task, in the herdr data folder (Go's task route writes it too). */
 export const SPAWNED_FILE = 'spawned-chats.json';
 /** At most this many are remembered: the oldest go first. */
 export const SPAWNED_MAX = 500;

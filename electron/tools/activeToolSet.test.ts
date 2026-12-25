@@ -98,7 +98,7 @@ describe('buildInitialActiveTools (PM-011 regression)', () => {
 });
 
 describe('mentionsOverflowArchive', () => {
-    const dir = '/home/user/.config/alma/tool-overflow';
+    const dir = '/home/user/.config/duruo/tool-overflow';
     it('spots an archive pointer in a tool result, so Read gets activated', () => {
         const marker = `...[alma compacted 9000 chars — Full output saved to ${dir}/Bash-stdout-fa563fd97c30.log. Read this existing archive with offset/limit]...`;
         const messages = [
@@ -108,7 +108,7 @@ describe('mentionsOverflowArchive', () => {
         expect(mentionsOverflowArchive(messages, dir)).toBe(true);
     });
     it('matches a Windows directory inside JSON output', () => {
-        const winDir = 'C:\\Users\\a\\.config\\alma\\tool-overflow';
+        const winDir = 'C:\\Users\\a\\.config\\duruo\\tool-overflow';
         const messages = [{ role: 'tool', content: [{ type: 'tool-result', output: { type: 'json', value: { stdout: `saved to ${winDir}\\x.log` } } }] }];
         expect(mentionsOverflowArchive(messages, winDir)).toBe(true);
     });

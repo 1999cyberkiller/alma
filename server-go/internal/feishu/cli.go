@@ -102,8 +102,8 @@ func (c *CLI) home() string {
 	return h
 }
 
-// installDir is INSTALL_DIR (~/.config/alma/lark-cli).
-func (c *CLI) installDir() string { return filepath.Join(c.home(), ".config", "alma", "lark-cli") }
+// installDir is INSTALL_DIR (~/.config/duruo/lark-cli).
+func (c *CLI) installDir() string { return filepath.Join(c.home(), ".config", "duruo", "lark-cli") }
 
 func (c *CLI) managedBinary() string {
 	return filepath.Join(c.installDir(), "bin", "lark-cli"+exeExt())

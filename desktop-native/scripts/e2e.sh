@@ -21,8 +21,8 @@ shots=${ALMA_E2E_SHOTS:-$HOME/alma-e2e-shots}
 mkdir -p "$shots"
 # The plugin fixtures (TestE2EBrPl*, f2) load from the sandbox's plugin dir
 # when the server starts.
-mkdir -p "$sandbox/.config/alma/plugins"
-cp -R "$root/desktop-native/internal/app/testdata/plugins/." "$sandbox/.config/alma/plugins/"
+mkdir -p "$sandbox/.config/duruo/plugins"
+cp -R "$root/desktop-native/internal/app/testdata/plugins/." "$sandbox/.config/duruo/plugins/"
 case ${E2E_SERVER:-node} in
 node)
 	HOME=$sandbox ALMA_DATA_DIR=$sandbox/data ALMA_PORT=$port node bin/server.mjs >"$sandbox/server.log" 2>&1 &

@@ -56,7 +56,7 @@ func worktreeName() string {
 
 // worktreeBaseDir is server.ts getWorktreeBaseDir: Settings → Projects →
 // "Worktree folder" (general.worktreesDir), else $ALMA_WORKTREES_DIR, else
-// ~/alma/worktrees (worktreedir.Resolve).
+// ~/duruo/worktrees (worktreedir.Resolve).
 func worktreeBaseDir(ctx context.Context, db *sql.DB) string {
 	dir, _ := worktreedir.Dir(worktreedir.Stored(ctx, db))
 	return dir

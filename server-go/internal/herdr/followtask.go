@@ -293,7 +293,7 @@ func (f *TaskFollow) scheduleRetry(pane, err string, attempt int, delayMS float6
 }
 
 // sendRetry sends "继续" to a chat that stopped on a transport error, as
-// `alma herdr send --pane <pane> "继续"` does.
+// `duruo herdr send --pane <pane> "继续"` does.
 func (f *TaskFollow) sendRetry(pane string, attempt int) {
 	if f.o.Watches.Get(pane) == nil {
 		f.logRetry(pane, retryEntry{attempt: attempt, outcome: "skipped: no longer followed"})

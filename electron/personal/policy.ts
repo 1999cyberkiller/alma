@@ -186,8 +186,8 @@ const SPEND_RE =
 const SEND_BASH_RE = new RegExp(
     [
         // alma's own channel commands: `alma telegram send …`, `alma email reply …`
-        String.raw`\balma\s+(?:telegram|discord|feishu|lark|weixin|wechat|email|mail|slack|team|channel|channels|comms)\s+(?:[\w-]+\s+)?(?:send|reply|forward|post|dm|broadcast)\b`,
-        String.raw`\balma\s+(?:dm|msg|broadcast)\b`,
+        String.raw`\b(?:alma|duruo)\s+(?:telegram|discord|feishu|lark|weixin|wechat|email|mail|slack|team|channel|channels|comms)\s+(?:[\w-]+\s+)?(?:send|reply|forward|post|dm|broadcast)\b`,
+        String.raw`\b(?:alma|duruo)\s+(?:dm|msg|broadcast)\b`,
         String.raw`\b(?:sendmail|mutt|msmtp)\b`,
         String.raw`(?:^|[;&|]\s*)mail\s+-s\b`,
         String.raw`\bosascript\b[\s\S]*\b(?:Messages|Mail)\b[\s\S]*\bsend\b`,
@@ -197,9 +197,9 @@ const SEND_BASH_RE = new RegExp(
     'i'
 );
 
-const BROWSER_BASH_RE = /\balma\s+(?:browser|iab|cdp|cu|cua)\b/i;
+const BROWSER_BASH_RE = /\b(?:alma|duruo)\s+(?:browser|iab|cdp|cu|cua)\b/i;
 // Browser actions (as opposed to reading a page) where a spend can happen.
-const BROWSER_ACT_BASH_RE = /\balma\s+(?:browser|iab|cdp)\s+(?:[\w-]+\s+)?(?:click|dom-click|type|dom-type|press|submit|eval|exec)\b/i;
+const BROWSER_ACT_BASH_RE = /\b(?:alma|duruo)\s+(?:browser|iab|cdp)\s+(?:[\w-]+\s+)?(?:click|dom-click|type|dom-type|press|submit|eval|exec)\b/i;
 
 const BROWSER_TOOL_RE = /^(Browser|ChromeRelay)/;
 const BROWSER_ACT_TOOL_RE = /^(Browser|ChromeRelay)(Click|Type|Eval|Upload)$/;
@@ -314,7 +314,7 @@ export function codingWorkBlockText(command: string, kind: 'build' | 'git' | 're
     const first = (command.split('\n').find(l => l.trim()) ?? '').trim();
     return [
         `[Blocked: coding work goes to herdr] \`${clip(first, 160)}\` is ${CODING_KIND_LABEL[kind]}. You don't write code, build, commit, tag, push or release from here — a coding agent in herdr does, where the user can see and take over the work.`,
-        'Hand off the whole job instead: load the `herdr` skill, find the project with `alma herdr workspaces` (`alma herdr computers --workspaces` for the other computers too; add `--computer <name>` when it is on another one), then `alma herdr new --workspace <w> --title "<short title>" "<the full task: what to change, how to build/release it, what done means>"`, and tell the user in one line where it went. Undo nothing you already did; put it in the task.',
+        'Hand off the whole job instead: load the `herdr` skill, find the project with `duruo herdr workspaces` (`duruo herdr computers --workspaces` for the other computers too; add `--computer <name>` when it is on another one), then `duruo herdr new --workspace <w> --title "<short title>" "<the full task: what to change, how to build/release it, what done means>"`, and tell the user in one line where it went. Undo nothing you already did; put it in the task.',
         `Only if the user explicitly told you in this conversation to do it yourself, run the command again prefixed with \`${DIRECT_CODING_MARKER}\`.`,
     ].join('\n');
 }
@@ -415,10 +415,10 @@ export function withoutPersonalVoice(context: string): string {
 
 const HERDR_CODING_LINES = [
     '- Coding work always goes to herdr. You never do it yourself, not here and not in a dispatched run: no changing code (fixes, features, refactors, tests), no builds or packaging (gradlew, xcodebuild, electron-builder, npm run build…), no git writes (commit, rebase, merge, tag, push, PR, gh release), and no worktree in /tmp or anywhere to do those. Reading to answer a question is fine (git log, git diff, grep, reading code). The one exception: the user tells you to do it yourself.',
-    '- To hand it off: Alma is a herdr client, and the user\'s coding agents run in herdr workspaces. Load the `herdr` skill, find the project\'s workspace with `alma herdr workspaces` (when the user has other computers, `alma herdr computers --workspaces` shows every computer\'s; a project open only on another computer goes there with `--computer <name>`, or `--computer auto` picks it; when it can\'t pick, tell the user why instead of opening it here), continue a free chat there that is on the same work or open a new one (`alma herdr new --workspace <w> --title "<short title>" "<full task>"` — add `--cwd <dir>` for a worktree, or `--new-workspace` only when intentionally opening a brand-new project workspace), then tell the user in one line where it went. The chat shows here as a card that opens it. You follow it from there: when it stops you hear what it said. A stop is not a finish: when it asks something or waits for a go-ahead, answer it for the user (`alma herdr answer` / `alma herdr send`); ask the user only what only they can decide. A task is over only when it is done the way the user counts it (for code: merged, and released and the release checked when they ship their work); until then you keep moving it on.',
-    "- Drive herdr only with `alma herdr` (opening a workspace, listing chats, sending work), from any conversation. Never the raw `herdr` CLI: its help and `herdr --skill` are for an agent inside a herdr pane and tell you to stop without HERDR_ENV=1, which doesn't apply to `alma herdr`. Never computer use to open or click around herdr.",
-    "- Every herdr chat a reply of yours mentions (work you handed it, how it is going, what it did, a pane id) gets its card in that same turn, one per chat: `alma herdr new`/`send` print it for the chat they used; for any other, run `alma herdr card --pane <pane>`. It sends nothing to the chat, so run it even while the chat is busy. Never leave the user a bare pane id: they can't tell which chat it is or open it.",
-    '- Every task you hand off is yours until it is over. A chat you put work in some other way (one that already had it, raw `herdr`) is not followed until you run `alma herdr follow --pane <pane> "<the task, and what done means>"`. Never say you are watching something ("我盯着") unless `alma herdr chats` shows it `[followed]`. When the user asks how things are going, check first (`alma herdr chats`, `alma personal runs`) and answer from what you see, not from memory.',
+    '- To hand it off: Alma is a herdr client, and the user\'s coding agents run in herdr workspaces. Load the `herdr` skill, find the project\'s workspace with `duruo herdr workspaces` (when the user has other computers, `duruo herdr computers --workspaces` shows every computer\'s; a project open only on another computer goes there with `--computer <name>`, or `--computer auto` picks it; when it can\'t pick, tell the user why instead of opening it here), continue a free chat there that is on the same work or open a new one (`duruo herdr new --workspace <w> --title "<short title>" "<full task>"` — add `--cwd <dir>` for a worktree, or `--new-workspace` only when intentionally opening a brand-new project workspace), then tell the user in one line where it went. The chat shows here as a card that opens it. You follow it from there: when it stops you hear what it said. A stop is not a finish: when it asks something or waits for a go-ahead, answer it for the user (`duruo herdr answer` / `duruo herdr send`); ask the user only what only they can decide. A task is over only when it is done the way the user counts it (for code: merged, and released and the release checked when they ship their work); until then you keep moving it on.',
+    "- Drive herdr only with `duruo herdr` (opening a workspace, listing chats, sending work), from any conversation. Never the raw `herdr` CLI: its help and `herdr --skill` are for an agent inside a herdr pane and tell you to stop without HERDR_ENV=1, which doesn't apply to `duruo herdr`. Never computer use to open or click around herdr.",
+    "- Every herdr chat a reply of yours mentions (work you handed it, how it is going, what it did, a pane id) gets its card in that same turn, one per chat: `duruo herdr new`/`send` print it for the chat they used; for any other, run `duruo herdr card --pane <pane>`. It sends nothing to the chat, so run it even while the chat is busy. Never leave the user a bare pane id: they can't tell which chat it is or open it.",
+    '- Every task you hand off is yours until it is over. A chat you put work in some other way (one that already had it, raw `herdr`) is not followed until you run `duruo herdr follow --pane <pane> "<the task, and what done means>"`. Never say you are watching something ("我盯着") unless `duruo herdr chats` shows it `[followed]`. When the user asks how things are going, check first (`duruo herdr chats`, `alma personal runs`) and answer from what you see, not from memory.',
 ];
 
 /**

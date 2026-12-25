@@ -41,7 +41,7 @@ func TestVoiceDecodeEdges(t *testing.T) {
 		url, ext  string
 		n         int
 	}{
-		{"legacy loopback", `{"url":"http://localhost:23001/api/gallery/cache/a.wav","mediaType":"audio/wav"}`, true, "/api/gallery/cache/a.wav", ".wav", 0},
+		{"legacy loopback", `{"url":"http://localhost:24001/api/gallery/cache/a.wav","mediaType":"audio/wav"}`, true, "/api/gallery/cache/a.wav", ".wav", 0},
 		{"no url", `{"mediaType":"audio/mp4","durationMs":10}`, false, "", "", 0},
 		{"not an object", `"x"`, false, "", "", 0},
 		{"clipped waveform", `{"url":"/api/gallery/cache/b.mp3","mediaType":"audio/mpeg","waveform":` + string(lb) + `}`, true, "/api/gallery/cache/b.mp3", ".mp3", 64},

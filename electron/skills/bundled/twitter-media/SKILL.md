@@ -105,7 +105,7 @@ curl -sL -o /tmp/tweet_media.jpg "IMAGE_OR_THUMBNAIL_URL"
 
 1. Fetch tweet → get video URL (pick highest bitrate mp4 from `formats`)
 2. Download with curl
-3. Send with `alma send video`
+3. Send with `duruo send video`
 
 ## Tips
 

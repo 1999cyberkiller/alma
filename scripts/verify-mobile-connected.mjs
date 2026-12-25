@@ -1,5 +1,5 @@
 // Mobile Alma (WebKit / WKWebView engine) in CONNECTED mode, pointed at a real
-// headless Alma backend on 127.0.0.1:23001 — i.e. the phone remotely driving a
+// headless Alma backend on 127.0.0.1:24001 — i.e. the phone remotely driving a
 // real desktop backend. Screenshots the result.
 //
 // Prereq: a real backend running (ELECTRON_RUN_AS_NODE electron bin/server.mjs)
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'http://127.0.0.1:8899/';
-const BACKEND = 'http://127.0.0.1:23001';
+const BACKEND = 'http://127.0.0.1:24001';
 const OUT = path.join(ROOT, '.verify-shots');
 
 const iPhone = devices['iPhone 14 Pro'];

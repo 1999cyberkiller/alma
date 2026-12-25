@@ -18,16 +18,16 @@ import (
 const agentSkillsOffPath = "general.agentSkillsOff"
 
 // agentSkillItems are the skills in send-skill.ts AGENT_SKILL_NAMES order;
-// alma-computer-use only where Alma's helper runs.
+// duruo-computer-use only where Alma's helper runs.
 func agentSkillItems(cu bool) [][2]string {
 	items := [][2]string{
-		{"alma-send-file", i18n.T("settings.general.agentSkill.sendFile", "Send files and widgets to the chat")},
-		{"alma-swarm", i18n.T("settings.general.agentSkill.swarm", "Swarm")},
-		{"alma-lead", i18n.T("settings.general.agentSkill.lead", "Lead")},
-		{"alma-legion", i18n.T("settings.general.agentSkill.legion", "Legion")},
+		{"duruo-send-file", i18n.T("settings.general.agentSkill.sendFile", "Send files and widgets to the chat")},
+		{"duruo-swarm", i18n.T("settings.general.agentSkill.swarm", "Swarm")},
+		{"duruo-lead", i18n.T("settings.general.agentSkill.lead", "Lead")},
+		{"duruo-legion", i18n.T("settings.general.agentSkill.legion", "Legion")},
 	}
 	if cu {
-		items = append(items, [2]string{"alma-computer-use", i18n.T("settings.general.agentSkill.computerUse", "Computer use")})
+		items = append(items, [2]string{"duruo-computer-use", i18n.T("settings.general.agentSkill.computerUse", "Computer use")})
 	}
 	return items
 }

@@ -11,13 +11,13 @@ import (
 	"github.com/yetone/alma/server-go/internal/jsonx"
 )
 
-// ConfigPath is ~/.config/alma/mcp.json (MCPClientManager.configPath).
+// ConfigPath is ~/.config/duruo/mcp.json (MCPClientManager.configPath).
 func ConfigPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		home = ""
 	}
-	return filepath.Join(home, ".config", "alma", "mcp.json")
+	return filepath.Join(home, ".config", "duruo", "mcp.json")
 }
 
 // ErrConfigShape marks a config file this port does not read the way Node

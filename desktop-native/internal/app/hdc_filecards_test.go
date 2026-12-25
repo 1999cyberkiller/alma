@@ -58,7 +58,7 @@ func TestHdcReplyFiles(t *testing.T) {
 	}
 }
 
-// TestHdcSentFiles: the files `alma send` gave the user, read from the
+// TestHdcSentFiles: the files `duruo send` gave the user, read from the
 // shell call as the agent wrote it.
 func TestHdcSentFiles(t *testing.T) {
 	call := func(cmd string) *herdr.ToolCall {
@@ -68,11 +68,11 @@ func TestHdcSentFiles(t *testing.T) {
 		cmd  string
 		want []string
 	}{
-		{`alma send file "/Users/me/out/Magpie 赞助合作方案 2026（11 月版）.pdf" "更新后的版本"`, []string{"/Users/me/out/Magpie 赞助合作方案 2026（11 月版）.pdf"}},
-		{`cd /tmp && ~/.local/bin/alma send photo '/tmp/a b.png'; alma send file /tmp/x\ y.zip`, []string{"/tmp/a b.png", "/tmp/x y.zip"}},
-		{`alma send file --thread t1 /tmp/r.pdf`, []string{"/tmp/r.pdf"}},
-		{`alma send file report.pdf`, nil},
-		{`echo alma send file /tmp/r.pdf`, nil},
+		{`duruo send file "/Users/me/out/Magpie 赞助合作方案 2026（11 月版）.pdf" "更新后的版本"`, []string{"/Users/me/out/Magpie 赞助合作方案 2026（11 月版）.pdf"}},
+		{`cd /tmp && ~/.local/bin/duruo send photo '/tmp/a b.png'; duruo send file /tmp/x\ y.zip`, []string{"/tmp/a b.png", "/tmp/x y.zip"}},
+		{`duruo send file --thread t1 /tmp/r.pdf`, []string{"/tmp/r.pdf"}},
+		{`duruo send file report.pdf`, nil},
+		{`echo duruo send file /tmp/r.pdf`, nil},
 		{`alma mail send /tmp/r.pdf`, nil},
 	}
 	for _, tc := range cases {
@@ -80,12 +80,12 @@ func TestHdcSentFiles(t *testing.T) {
 			t.Errorf("%s: got %q, want %q", tc.cmd, got, tc.want)
 		}
 	}
-	if got := hdcSentCalls(call(`alma send widget "/tmp/w/sales.html" Q3 sales && alma send file /tmp/r.pdf`)); !reflect.DeepEqual(got, []hdcSent{
+	if got := hdcSentCalls(call(`duruo send widget "/tmp/w/sales.html" Q3 sales && duruo send file /tmp/r.pdf`)); !reflect.DeepEqual(got, []hdcSent{
 		{path: "/tmp/w/sales.html", widget: true, title: "Q3 sales"}, {path: "/tmp/r.pdf"},
 	}) {
 		t.Errorf("a widget and a file: got %+v", got)
 	}
-	failed := call(`alma send file /tmp/r.pdf`)
+	failed := call(`duruo send file /tmp/r.pdf`)
 	failed.IsError = true
 	if got := hdcSentFiles(failed); got != nil {
 		t.Errorf("a failed send: got %q", got)
@@ -104,8 +104,8 @@ func TestHdcSentFromOutput(t *testing.T) {
 		return &herdr.ToolCall{ID: id, Name: "Bash", Done: true, HasResult: true, Input: map[string]any{"command": cmd}, Result: out}
 	}
 	for _, tc := range []struct{ cmd, path string }{
-		{`F=/tmp/w10.html; cp /tmp/w2.html "$F" && alma send widget "$F"`, "/tmp/w10.html"},
-		{`cd /tmp/ww && alma send widget "$(pwd)/chart.html"`, "/tmp/ww/chart.html"},
+		{`F=/tmp/w10.html; cp /tmp/w2.html "$F" && duruo send widget "$F"`, "/tmp/w10.html"},
+		{`cd /tmp/ww && duruo send widget "$(pwd)/chart.html"`, "/tmp/ww/chart.html"},
 		{"cat > /tmp/c.html <<'EOF'\n<p>Don't panic</p>\nEOF\nalma send widget /tmp/c.html Chart", "/tmp/c.html"},
 	} {
 		got := hdcSentCalls(call("c1", tc.cmd, widget(tc.path)))
@@ -114,24 +114,24 @@ func TestHdcSentFromOutput(t *testing.T) {
 		}
 	}
 	// The title still comes from the command line when it names the file.
-	got := hdcSentCalls(call("c2", `alma send widget /tmp/w/s.html Q3 sales && alma send file /tmp/r.pdf`,
+	got := hdcSentCalls(call("c2", `duruo send widget /tmp/w/s.html Q3 sales && duruo send file /tmp/r.pdf`,
 		widget("/tmp/w/s.html")+"✅ Sent /tmp/r.pdf to the user: it shows in their Alma chat as a file they can open.\n"))
 	if !reflect.DeepEqual(got, []hdcSent{{path: "/tmp/w/s.html", widget: true, title: "Q3 sales", call: "c2"}, {path: "/tmp/r.pdf", call: "c2"}}) {
 		t.Errorf("a widget and a file: got %+v", got)
 	}
 	// Sent, then a later step of the same command failed: it was still sent.
-	failed := call("c3", `alma send widget "$F" && false`, widget("/tmp/x.html"))
+	failed := call("c3", `duruo send widget "$F" && false`, widget("/tmp/x.html"))
 	failed.IsError = true
 	if got := hdcSentCalls(failed); len(got) != 1 || got[0].path != "/tmp/x.html" {
 		t.Errorf("sent before a failure: got %+v", got)
 	}
 	// The same file sent by two calls is two widgets.
-	a, b := hdcSentCalls(call("c4", `alma send widget /tmp/w.html`, widget("/tmp/w.html"))), hdcSentCalls(call("c5", `alma send widget /tmp/w.html`, widget("/tmp/w.html")))
+	a, b := hdcSentCalls(call("c4", `duruo send widget /tmp/w.html`, widget("/tmp/w.html"))), hdcSentCalls(call("c5", `duruo send widget /tmp/w.html`, widget("/tmp/w.html")))
 	if len(a) != 1 || len(b) != 1 || a[0].call == b[0].call {
 		t.Errorf("one file, two sends: %+v %+v", a, b)
 	}
 	// An older CLI printed the bare name: the command line still counts.
-	if got := hdcSentFiles(call("c6", `alma send file /tmp/r.pdf`, "✅ Sent r.pdf to the user: it shows in their Alma chat as a file they can open.\n")); !reflect.DeepEqual(got, []string{"/tmp/r.pdf"}) {
+	if got := hdcSentFiles(call("c6", `duruo send file /tmp/r.pdf`, "✅ Sent r.pdf to the user: it shows in their Alma chat as a file they can open.\n")); !reflect.DeepEqual(got, []string{"/tmp/r.pdf"}) {
 		t.Errorf("older CLI: got %q", got)
 	}
 	// Not finished: nothing yet.

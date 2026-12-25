@@ -29,9 +29,9 @@ func GatherPrompt(b *Board, cards []GatherCard) string {
 	}
 	lines = append(lines,
 		"",
-		"For each card: read its chat with `alma herdr read --pane <chat> --lines 200`, then run",
-		"`alma board edit <card> --title \"<its task, 3-8 words>\" --body \"<2-4 short lines: what it is doing, where it stands, what it waits on>\"`.",
-		"Write both in the language the user writes to that chat in. (If `alma` is not found, it is `~/.local/bin/alma`.)",
+		"For each card: read its chat with `duruo herdr read --pane <chat> --lines 200`, then run",
+		"`duruo board edit <card> --title \"<its task, 3-8 words>\" --body \"<2-4 short lines: what it is doing, where it stands, what it waits on>\"`.",
+		"Write both in the language the user writes to that chat in. (If `alma` is not found, it is `~/.local/bin/duruo`.)",
 		"",
 		"Only edit these cards: do not add, move or delete cards, and send nothing to the chats. Running this again edits the same cards. When done, answer with one line: how many cards you filled in.",
 	)

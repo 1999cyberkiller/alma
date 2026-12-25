@@ -142,7 +142,7 @@ export interface ActivityRecorderConfig {
 
 const DEFAULT_CONFIG: ActivityRecorderConfig = {
     enabled: true,
-    outputDir: path.join(os.homedir(), '.alma', 'activity-records'),
+    outputDir: path.join(os.homedir(), '.duruo', 'activity-records'),
     snapshotDebounceMs: 8_000,
     heartbeatIntervalMs: 120_000,
     idleThresholdMs: 30_000,
@@ -459,7 +459,7 @@ export class ActivityRecorderService {
     constructor(store: ActivityStore, config?: Partial<ActivityRecorderConfig>) {
         this.store = store;
         this.config = normalizeConfig({ ...DEFAULT_CONFIG, ...config });
-        this.cacheDir = path.join(os.homedir(), '.alma', 'cache', 'activity-recorder');
+        this.cacheDir = path.join(os.homedir(), '.duruo', 'cache', 'activity-recorder');
         this.rotator = new ActivityRotator(
             this.store,
             {

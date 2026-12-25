@@ -237,7 +237,7 @@ func extensionFolders(t *testing.T, old, now string) (cfg Config, src string) {
 	write(src, "manifest.json", `{"version":"`+now+`"}`)
 	write(src, "agent.js", "new")
 	write(src, "reload.html", "<p>")
-	stable := filepath.Join(home, "alma", "chrome-extension")
+	stable := filepath.Join(home, "duruo", "chrome-extension")
 	write(stable, "manifest.json", `{"version":"`+old+`"}`)
 	write(stable, "options.html", "old")
 	write(stable, "options.js", "old")

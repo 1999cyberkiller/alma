@@ -21,9 +21,9 @@ func TestG247ComposeFiles(t *testing.T) {
 	env := map[string]string{"ALMA_GO_BRIDGE_SECRET": "s", "ALMA_GO_TURN_HISTORY_IN_RUNNER": "1",
 		"ALMA_GO_TURN_PROVIDER_OPTIONS_IN_RUNNER": "1", "ALMA_GO_TURN_CONTEXTS": "1", "ALMA_GO_TURN_PROMPT_CACHE": "1",
 		"ALMA_GO_TURN_HISTORY_IMAGES": "1", "ALMA_GO_TURN_HISTORY_FILES": "1"}
-	user := historyMsg(historyPart("text"), g247File("http://localhost:23001/api/gallery/cache/upload-1", "image/jpeg"))
+	user := historyMsg(historyPart("text"), g247File("http://localhost:24001/api/gallery/cache/upload-1", "image/jpeg"))
 	user.Set("role", "user")
-	asst := historyMsg(g247File("http://localhost:23001/api/gallery/cache/inline-2", "image/png"))
+	asst := historyMsg(g247File("http://localhost:24001/api/gallery/cache/inline-2", "image/png"))
 	at := 16
 	q := &Request{Native: &NativeInputs{Getenv: func(k string) string { return env[k] }}, Tail: &nodebridge.TurnSystemTail{},
 		Messages: []any{asst, user}, Tools: []string{"Read"}, GalleryDir: "/d/gallery_cache", ImageOffloadAt: &at, AttachmentsDir: "/d/attachments"}
@@ -75,17 +75,17 @@ func TestG247ComposeFiles(t *testing.T) {
 	notComposed("G247 off")
 	env["ALMA_GO_TURN_HISTORY_FILES"] = "1"
 	for _, bad := range []*jsonx.Object{
-		g247File("http://localhost:23001/api/gallery/cache/x", "application/pdf"),
-		g247File("http://localhost:23001/api/gallery/cache/x", ""),
+		g247File("http://localhost:24001/api/gallery/cache/x", "application/pdf"),
+		g247File("http://localhost:24001/api/gallery/cache/x", ""),
 		g247File("data:image/png;base64,aGk=", "image/png"),
 		g247File("http://example.invalid/api/gallery/cache/x", "image/png"),
-		g247File("http://localhost:23001/api/gallery/cache/..", "image/png"),
+		g247File("http://localhost:24001/api/gallery/cache/..", "image/png"),
 		historyPart("reasoning-file"),
 	} {
 		q.Messages = []any{historyMsg(bad)}
 		notComposed("a part Go does not process")
 	}
-	ref := g247File("http://localhost:23001/api/gallery/cache/x", "image/png")
+	ref := g247File("http://localhost:24001/api/gallery/cache/x", "image/png")
 	ref.Set("providerReference", "r")
 	q.Messages = []any{historyMsg(ref)}
 	notComposed("a provider reference")

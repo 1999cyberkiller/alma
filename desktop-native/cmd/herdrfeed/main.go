@@ -42,7 +42,7 @@ func envInt(k string, def int) int {
 }
 
 func main() {
-	port := envInt("ALMA_PORT", 23001)
+	port := envInt("ALMA_PORT", 24001)
 	back := port + 50
 	if srv := os.Getenv("HERDRFEED_SERVER"); srv != "" {
 		cmd := exec.Command(srv, os.Args[1:]...)

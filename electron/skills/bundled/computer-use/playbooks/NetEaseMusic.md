@@ -1,19 +1,19 @@
 # 网易云音乐 Playbook
 
 Bundle id: `com.netease.163music` (may vary by version — check
-`alma cu list_apps | grep -i netease`).
+`duruo cu list_apps | grep -i netease`).
 
 ## Why this playbook exists
 
 NetEase Cloud Music is a Qt-based app that exposes **no usable AX tree**.
-`alma cu get_app_state com.netease.163music` returns `elements: []` but
+`duruo cu get_app_state com.netease.163music` returns `elements: []` but
 still captures a window screenshot and the window's pixel bounds. Drive the
 app entirely via pixel-coordinate clicks and keyboard shortcuts.
 
 ## Start-of-turn
 
 ```bash
-alma cu get_app_state com.netease.163music
+duruo cu get_app_state com.netease.163music
 # Read the screenshot at the `screenshot.path` location.
 ```
 
@@ -35,21 +35,21 @@ theme / version updates.
 
 ## Play "今日推荐" / "每日推荐"
 
-1. `alma cu get_app_state com.netease.163music`
+1. `duruo cu get_app_state com.netease.163music`
 2. Read the screenshot. Locate "每日推荐" in the sidebar.
-3. `alma cu click --pixel <x> <y> --pid <netease-pid>` on it.
+3. `duruo cu click --pixel <x> <y> --pid <netease-pid>` on it.
 4. Re-`get_app_state`. The main area now shows the daily recommendation
    list.
 5. Locate the play-all button (usually top-left of the track list) and
    click it by pixel. Or double-click the first track:
-   `alma cu click --pixel <x> <y> --pid <pid> --clicks=2`.
+   `duruo cu click --pixel <x> <y> --pid <pid> --clicks=2`.
 
 ## Play/pause, next, previous
 
 These are in the bottom bar of the window. Once focus is on the app (click
 anywhere neutral first), the media keys also work:
-- `alma cu press_key space --pid <pid>` — play/pause
-- `alma cu press_key right --pid <pid>` — next track (varies by version;
+- `duruo cu press_key space --pid <pid>` — play/pause
+- `duruo cu press_key right --pid <pid>` — next track (varies by version;
   may need the bottom-bar next button instead)
 
 ## Search

@@ -174,8 +174,8 @@ type windowRow struct {
 	focused  bool
 }
 
-var ownBundle = regexp.MustCompile(`(?i)^com\.yetone\.alma`)
-var ownApp = regexp.MustCompile(`(?i)^alma$`)
+var ownBundle = regexp.MustCompile(`(?i)^app\.duruo\.desktop`)
+var ownApp = regexp.MustCompile(`(?i)^duruo$`)
 
 func (w windowRow) own() bool {
 	if w.bundleID != "" {

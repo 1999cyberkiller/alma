@@ -13,7 +13,7 @@ import (
 
 // TestCtWorktrunkB59 runs GET /api/worktrunk/status and POST
 // /api/worktrunk/install (B59) against fake wt binaries in the sandbox
-// HOME (~/.alma/bin/wt, then ~/.cargo/bin/wt). Install only ever finds
+// HOME (~/.duruo/bin/wt, then ~/.cargo/bin/wt). Install only ever finds
 // one already there: a real download would reach GitHub, so the unit
 // tests cover that path against a local server.
 func TestCtWorktrunkB59(t *testing.T) {
@@ -22,7 +22,7 @@ func TestCtWorktrunkB59(t *testing.T) {
 	}
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	managed := filepath.Join(home, ".alma", "bin", "wt")
+	managed := filepath.Join(home, ".duruo", "bin", "wt")
 	cargo := filepath.Join(home, ".cargo", "bin", "wt")
 	n := newB22Norm()
 	n.sub(home, "<home>")

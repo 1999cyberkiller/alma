@@ -53,10 +53,10 @@ func k2File(name string, b []byte) File {
 
 func TestK2PickFile(t *testing.T) {
 	f := &Feed{Files: []File{
-		{URL: "alma-1.1.0-win-x64.zip", SHA512: "z"},
-		{URL: "alma-1.1.0-win-x64.exe", SHA512: "e"},
-		{URL: "alma-1.1.0-linux-x64.zip", SHA512: "lz"},
-		{URL: "sub/alma-1.1.0-linux-x86_64.AppImage", SHA512: "a"},
+		{URL: "duruo-1.1.0-win-x64.zip", SHA512: "z"},
+		{URL: "duruo-1.1.0-win-x64.exe", SHA512: "e"},
+		{URL: "duruo-1.1.0-linux-x64.zip", SHA512: "lz"},
+		{URL: "sub/duruo-1.1.0-linux-x86_64.AppImage", SHA512: "a"},
 	}}
 	for _, tc := range []struct {
 		goos, kind, want, wantKind string
@@ -75,7 +75,7 @@ func TestK2PickFile(t *testing.T) {
 	}
 	// An NSIS install without an installer in the feed takes the zip; an
 	// AppImage has nothing else to take.
-	zipOnly := &Feed{Files: []File{{URL: "alma-1.1.0-win-x64.zip", SHA512: "z"}, {URL: "alma-1.1.0-linux-x64.zip", SHA512: "lz"}}}
+	zipOnly := &Feed{Files: []File{{URL: "duruo-1.1.0-win-x64.zip", SHA512: "z"}, {URL: "duruo-1.1.0-linux-x64.zip", SHA512: "lz"}}}
 	if file, kind, ok := k2PickFile(zipOnly, &Config{GOOS: "windows", GOARCH: "amd64", K2Kind: K2KindNSIS}); !ok || kind != "" || file.SHA512 != "z" {
 		t.Errorf("nsis fallback: %q %q %v", file.SHA512, kind, ok)
 	}
@@ -92,7 +92,7 @@ func TestK2AppImageDest(t *testing.T) {
 	dir := filepath.Join("home", "u", "Apps")
 	for _, tc := range []struct{ in, want string }{
 		{"Alma.AppImage", "Alma.AppImage"},
-		{"alma-1.0.0-linux-x86_64.AppImage", "alma-1.1.0-linux-x86_64.AppImage"},
+		{"duruo-1.0.0-linux-x86_64.AppImage", "duruo-1.1.0-linux-x86_64.AppImage"},
 		{"Alma-1.0.0.AppImage", "Alma-1.1.0.AppImage"},
 	} {
 		if got := K2AppImageDest(filepath.Join(dir, tc.in), "1.0.0", "1.1.0"); got != filepath.Join(dir, tc.want) {
@@ -309,7 +309,7 @@ func TestK2NSISInstall(t *testing.T) {
 
 	installDir := filepath.Join(t.TempDir(), "Alma Native")
 	must(t, os.MkdirAll(installDir, 0o755))
-	exe := filepath.Join(installDir, "Alma.exe")
+	exe := filepath.Join(installDir, "Duruo.exe")
 	must(t, os.WriteFile(exe, []byte("MZ not really"), 0o755))
 	must(t, os.WriteFile(filepath.Join(installDir, "Uninstall.exe"), []byte("MZ"), 0o755))
 	must(t, os.WriteFile(filepath.Join(installDir, "VERSION"), []byte("1.0.0"), 0o644))

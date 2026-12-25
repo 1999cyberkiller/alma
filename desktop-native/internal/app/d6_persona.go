@@ -16,18 +16,18 @@ import (
 
 // Alma's persona and her main conversation, from Settings → Personal agent
 // and the sidebar card's menu (Lifesign): the files she is made of
-// (SOUL.md, USER.md, MEMORY.md and the daily notes in ~/.config/alma,
+// (SOUL.md, USER.md, MEMORY.md and the daily notes in ~/.config/duruo,
 // persona.go on the server), a new main conversation, and the ones that
 // were main before (GET /api/personal/past).
 
-// d6PersonaDir is ~/.config/alma, where the server reads the persona
+// d6PersonaDir is ~/.config/duruo, where the server reads the persona
 // (server-go/internal/persona). A var: tests point it elsewhere.
 var d6PersonaDir = func() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "duruo")
 }
 
 // d6PersonaOpen opens a persona file or folder with the system; a file

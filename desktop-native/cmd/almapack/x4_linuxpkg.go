@@ -24,7 +24,7 @@ import (
 // reads that file to update the install through the package manager.
 
 // x4Entry is one entry of a package's data: a directory, a file or a
-// symlink, its name relative to the root ("opt/alma/alma").
+// symlink, its name relative to the root ("opt/duruo/duruo").
 type x4Entry struct {
 	name string
 	mode int64 // permission bits
@@ -80,7 +80,7 @@ func (p *packer) x4LinuxPackages(app, rel string) ([]string, error) {
 			summary:     ctl["Description"],
 			description: ctl["Description"] + " is a desktop application.",
 			license:     "MIT",
-			url:         "https://alma.now",
+			url:         "https://github.com/1999cyberkiller/alma",
 			group:       "Utility",
 			z1Post:      [2]string{p.z1RPMPostIn(), p.z1RPMPostUn()},
 			z1PostTrans: p.z1RPMPostTrans(),
@@ -183,18 +183,18 @@ func x4HasEntry(entries []x4Entry, name string) bool {
 	return false
 }
 
-// x4DesktopMimeTypes are the MIME types Alma's Linux .desktop entry declares
-// so file managers offer "Open with Alma" for folders and files alongside
-// alma:// deep links.
+// x4DesktopMimeTypes are the MIME types Duruo's Linux .desktop entry declares
+// so file managers offer "Open with Duruo" for folders and files alongside
+// duruo:// deep links.
 var x4DesktopMimeTypes = []string{
 	"inode/directory",
 	"text/plain",
-	"x-scheme-handler/alma",
+	"x-scheme-handler/" + appSlug,
 }
 
 // x4PatchDesktopEntry updates a FreeDesktop .desktop file so Exec passes %U
 // (if no file/URL placeholder is already present) and MimeType includes
-// inode/directory, text/plain, and x-scheme-handler/alma.
+// inode/directory, text/plain, and x-scheme-handler/duruo.
 func x4PatchDesktopEntry(raw string) string {
 	lines := strings.Split(strings.ReplaceAll(raw, "\r\n", "\n"), "\n")
 	hasTrailingNewline := len(lines) > 0 && lines[len(lines)-1] == ""

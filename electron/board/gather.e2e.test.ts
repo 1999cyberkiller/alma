@@ -1,7 +1,7 @@
 /**
- * Sync from agents, end to end (X: @Orz_C): `alma board gather` → the REST
+ * Sync from agents, end to end (X: @Orz_C): `duruo board gather` → the REST
  * route → BoardService → herdr (faked), then the sent chat's own
- * `alma board edit`, then the same sync again: every agent chat is one card,
+ * `duruo board edit`, then the same sync again: every agent chat is one card,
  * in the column of its state, and stays one card.
  */
 import { execFile } from 'node:child_process';
@@ -21,7 +21,7 @@ const cliPath = path.resolve(process.cwd(), 'bin/alma');
 
 type Pane = { pane_id: string; workspace_id: string; agent: string | null; agent_status: string; turn_title?: string };
 
-describe('alma board gather', () => {
+describe('duruo board gather', () => {
     let dir: string;
     let server: Server;
     let url: string;

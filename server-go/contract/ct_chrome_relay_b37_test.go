@@ -87,10 +87,10 @@ func TestCtChromeRelayB37(t *testing.T) {
 	// These bodies carry the sandbox and the token, so their ETag changes
 	// from run to run.
 	noEtag := func(res *ctResp) *ctResp { res.Header.Del("Etag"); return res }
-	// chromeExtensionDir: ~/alma/chrome-extension on macOS and Windows,
+	// chromeExtensionDir: ~/duruo/chrome-extension on macOS and Windows,
 	// Alma's data dir on Linux (no legacy copy in this sandbox). A body that
 	// carries it is as long as the sandbox path, so its length is masked.
-	extDir := filepath.Join(sandbox, "alma", "chrome-extension")
+	extDir := filepath.Join(sandbox, "duruo", "chrome-extension")
 	if runtime.GOOS != "darwin" && runtime.GOOS != "windows" {
 		extDir = filepath.Join(os.Getenv("ALMA_CT_DATA"), "chrome-extension")
 	}
@@ -114,10 +114,10 @@ func TestCtChromeRelayB37(t *testing.T) {
 	var cfgv struct{ Token string }
 	_ = json.Unmarshal(cfg, &cfgv)
 	rec.line("config.json token is the current one: %v", cfgv.Token == tok)
-	// Go writes the port this server is on; Node always wrote 23001.
+	// Go writes the port this server is on; Node always wrote 24001.
 	wantPort := port
 	if ctServer() != "go" {
-		wantPort = "23001"
+		wantPort = "24001"
 	}
 	rec.line("config.json %s", strings.NewReplacer(`"token": "`+cfgv.Token+`"`, `"token": "<CFGTOKEN>"`,
 		`"port": `+wantPort+`,`, `"port": <PORT>,`).Replace(string(cfg)))

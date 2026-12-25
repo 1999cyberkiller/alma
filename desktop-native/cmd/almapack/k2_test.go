@@ -269,8 +269,8 @@ func TestK2Publish(t *testing.T) {
 	}
 	sort.Strings(names)
 	want := []string{
-		"alma-1.2.0-win-x64.exe", "alma-1.2.0-win-x64.exe.blockmap",
-		"alma-1.2.0-win-x64.zip", "alma-1.2.0-win-x64.zip.blockmap",
+		"duruo-1.2.0-win-x64.exe", "duruo-1.2.0-win-x64.exe.blockmap",
+		"duruo-1.2.0-win-x64.zip", "duruo-1.2.0-win-x64.zip.blockmap",
 		"native.yml",
 	}
 	if strings.Join(names, " ") != strings.Join(want, " ") {
@@ -287,7 +287,7 @@ func TestK2Publish(t *testing.T) {
 	if f, err := nupdate.ParseFeed(string(b)); err != nil || f.Version != "1.2.0" {
 		t.Fatalf("feed after publishing 1.1.0: %v %v", f, err)
 	}
-	if !exists(filepath.Join(served, "alma-1.1.0-win-x64.zip")) {
+	if !exists(filepath.Join(served, "duruo-1.1.0-win-x64.zip")) {
 		t.Fatal("1.1.0 artifacts not uploaded")
 	}
 

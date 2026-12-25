@@ -1,4 +1,4 @@
-// G453: `alma send photo` inside a Node-less turn splices the photo into
+// G453: `duruo send photo` inside a Node-less turn splices the photo into
 // the message the turn is streaming, as Node's
 // tryInjectImageIntoInflightMessage does for its own turns; it used to wake
 // Node ("proxy POST /api/threads/:id/send-photo"), whose inflight map knows

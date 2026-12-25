@@ -20,13 +20,13 @@ var ErrDaemonKeyNotFound = errors.New("secrets: daemon key not found in credenti
 
 // defaultDaemonServices lists the mygo.Secrets service names desktop-native
 // may have stored DaemonKeyAccount under, in priority order:
-//   - com.yetone.alma: packaged release builds (almapack/stage.go)
-//   - com.yetone.alma.native: local mygo.json dev builds
-//   - Alma: go run fallback (mygo App.Name())
+//   - app.duruo.desktop: packaged release builds (almapack/stage.go)
+//   - app.duruo.desktop.native: local mygo.json dev builds
+//   - Duruo: go run fallback (mygo App.Name())
 var defaultDaemonServices = []string{
-	"com.yetone.alma",
-	"com.yetone.alma.native",
-	"Alma",
+	"app.duruo.desktop",
+	"app.duruo.desktop.native",
+	"Duruo",
 }
 
 // daemonKeyTimeout bounds the OS credential store lookup (allowing time for
@@ -121,13 +121,13 @@ func mirroredKeyFilePaths(dataDir string) []string {
 	name := "." + DaemonKeyAccount + ".key"
 	var dirs []string
 	if cfg, err := os.UserConfigDir(); err == nil && cfg != "" {
-		dirs = append(dirs, filepath.Join(cfg, "Alma"), filepath.Join(cfg, "alma"))
+		dirs = append(dirs, filepath.Join(cfg, "Duruo"), filepath.Join(cfg, "duruo"))
 	}
 	if home, err := os.UserHomeDir(); err == nil && home != "" {
 		if x := os.Getenv("XDG_CONFIG_HOME"); x != "" {
-			dirs = append(dirs, filepath.Join(x, "Alma"))
+			dirs = append(dirs, filepath.Join(x, "Duruo"))
 		}
-		dirs = append(dirs, filepath.Join(home, ".config", "Alma"))
+		dirs = append(dirs, filepath.Join(home, ".config", "Duruo"))
 	}
 	if dataDir != "" {
 		dirs = append(dirs, dataDir)

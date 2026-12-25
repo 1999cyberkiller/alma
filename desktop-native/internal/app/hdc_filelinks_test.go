@@ -84,7 +84,7 @@ func TestHdcImageVersioned(t *testing.T) {
 	v := int64(5)
 	hdcFileVer = func(string) int64 { return v }
 	t.Cleanup(func() { hdcFileVer = old })
-	u := "http://127.0.0.1:23001/api/herdr/file?path=%2Fa%2Fb.png"
+	u := "http://127.0.0.1:24001/api/herdr/file?path=%2Fa%2Fb.png"
 	a := hdcImageVersioned(u, "/a/b.png", "/h")
 	v = 6
 	b := hdcImageVersioned(u, "/a/b.png", "/h")

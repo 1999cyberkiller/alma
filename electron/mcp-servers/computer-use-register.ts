@@ -4,7 +4,7 @@ import { app } from '../headless/electron-shim';
 
 /**
  * Ensure the bundled computer-use MCP server is registered in
- * `~/.config/alma/mcp.json`. Run once on app startup — if the user has already
+ * `~/.config/duruo/mcp.json`. Run once on app startup — if the user has already
  * configured it (same name or a different one pointing at the same script),
  * we leave their config alone.
  *
@@ -30,7 +30,7 @@ interface MCPServerEntry {
 }
 
 function configPath(): string {
-    return path.join(app.getPath('home'), '.config', 'alma', 'mcp.json');
+    return path.join(app.getPath('home'), '.config', 'duruo', 'mcp.json');
 }
 
 /**

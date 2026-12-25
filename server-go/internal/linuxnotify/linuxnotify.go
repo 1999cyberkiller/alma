@@ -288,7 +288,7 @@ func IsOwnApp(raw RawNotification) bool {
 		if s == "alma" || s == "alma-desktop" || s == "alma desktop" || s == "alma-server" || s == "alma.appimage" || s == "com.github.electron" {
 			return true
 		}
-		if strings.HasPrefix(s, "com.yetone.alma") || strings.HasPrefix(s, "me.yetone.alma") || strings.Contains(s, "yetone.alma") {
+		if strings.HasPrefix(s, "app.duruo.desktop") || strings.HasPrefix(s, "me.yetone.alma") || strings.Contains(s, "yetone.alma") {
 			return true
 		}
 	}

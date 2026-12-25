@@ -40,7 +40,7 @@ func TestCtG22IdleReads(t *testing.T) {
 	// the test puts its own settled records there (and the seed back after).
 	fresh := os.Getenv("ALMA_GO_LAZY_NODE") == "1" && os.Getenv("ALMA_CT_LAZY_FRESH") == "1"
 	if fresh {
-		tasks := filepath.Join(filepath.Dir(data), ".config", "alma", "tasks", "tasks.json")
+		tasks := filepath.Join(filepath.Dir(data), ".config", "duruo", "tasks", "tasks.json")
 		rec := `[{"id":"g22-a","status":"completed","prompt":"say hi","subagentType":"general","2":"two","result":{"success":true,"result":"hi \u2603","completedAt":"2026-11-25T00:00:00.000Z"},"messages":[{"role":"user","content":"say hi"}],"createdAt":1764028800000,"updatedAt":"2026-11-25T00:00:01.000Z"},` +
 			`{"id":"g22-b","status":"failed","n":1.5e300,"neg":-0,"updatedAt":1764028900000.7,"messages":[]},{"id":""},{"other":true},` +
 			`{"id":"g22-a","status":"completed","prompt":"replaced","updatedAt":"2026-11-25T00:00:02.000Z","messages":[]}]`
@@ -112,10 +112,10 @@ func TestCtG22IdleReads(t *testing.T) {
 			t.Fatalf("%s: %d %s, want %s", p, first[p].Status, got, want)
 		}
 	}
-	// G23: `alma herdr close` on that machine, the hub's offline answer.
+	// G23: `duruo herdr close` on that machine, the hub's offline answer.
 	closeBody := map[string]any{"pane": "g22-pane"}
 	closed := c.post("/api/herdr/close", closeBody)
-	// G23: `alma herdr put` there: its body check, then no such pane.
+	// G23: `duruo herdr put` there: its body check, then no such pane.
 	putBodies := []any{
 		map[string]any{"pane": " g22-pane ", "name": "sub/a 1.txt", "data": "aGk="},
 		map[string]any{"pane": "g22-pane", "name": "..", "data": ""},
@@ -183,7 +183,7 @@ func ctG22SettledTasks(t *testing.T) {
 	if data == "" {
 		return
 	}
-	p := filepath.Join(filepath.Dir(data), ".config", "alma", "tasks", "tasks.json")
+	p := filepath.Join(filepath.Dir(data), ".config", "duruo", "tasks", "tasks.json")
 	b, err := os.ReadFile(p)
 	if err != nil {
 		return

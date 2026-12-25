@@ -8,7 +8,7 @@ import fs from 'fs';
  * @param port The port number the API server is running on
  */
 export function generateApiSpec(port: number): string {
-    const specPath = path.join(app.getPath('home'), '.config', 'alma', 'api-spec.md');
+    const specPath = path.join(app.getPath('home'), '.config', 'duruo', 'api-spec.md');
 
     const spec = `# Alma API Specification
 
@@ -575,5 +575,5 @@ interface StoredProviderModel {
  * Get the path to the API spec file.
  */
 export function getApiSpecPath(): string {
-    return path.join(app.getPath('home'), '.config', 'alma', 'api-spec.md');
+    return path.join(app.getPath('home'), '.config', 'duruo', 'api-spec.md');
 }

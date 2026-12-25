@@ -804,10 +804,10 @@ func syncPaneMarkers(dir string, want map[string]string) error {
 func ModeNote(on bool) string {
 	if on {
 		return "Lead mode is on for this conversation. You lead: plan, split the goal into threads and start them with " +
-			"`alma lead spawn [--agent claude|codex|alma] [--workspace WS] [--cwd DIR] \"<title>\" \"<everything it needs>\"`, follow up with " +
-			"`alma lead send`, `alma lead wait` and `alma lead read`, and report to me. Do not edit files or run programs " +
+			"`duruo lead spawn [--agent claude|codex|alma] [--workspace WS] [--cwd DIR] \"<title>\" \"<everything it needs>\"`, follow up with " +
+			"`duruo lead send`, `duruo lead wait` and `duruo lead read`, and report to me. Do not edit files or run programs " +
 			"yourself: your shell runs `alma` and text filters only, and other tools that do the work are refused. " +
-			"The alma-lead skill has the details. Reply in one line that you are ready."
+			"The duruo-lead skill has the details. Reply in one line that you are ready."
 	}
 	return "Lead mode is off for this conversation: you can do the work yourself again. Threads you started keep reporting here. Reply in one line."
 }

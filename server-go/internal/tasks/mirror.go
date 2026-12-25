@@ -2,7 +2,7 @@
 // (electron/tools/taskManager.ts).
 //
 // Node still runs the subagents (executeAgent) and keeps the records in its
-// memory, persisted to ~/.config/alma/tasks/tasks.json. When Go spawns the
+// memory, persisted to ~/.config/duruo/tasks/tasks.json. When Go spawns the
 // Node child it sets ALMA_GO_TASKS_URL, and Node pushes every change here in
 // order (electron/go-tasks-mirror.ts): a snapshot first, then each record it
 // creates or changes, with whether its background agent is still running.
@@ -41,7 +41,7 @@ type rec struct {
 
 // Mirror is the copy. The zero value is ready to receive.
 type Mirror struct {
-	// Dir is ~/.config/alma/tasks when Go writes the records to disk
+	// Dir is ~/.config/duruo/tasks when Go writes the records to disk
 	// (store.go); empty, pushes are only kept in memory.
 	Dir string
 

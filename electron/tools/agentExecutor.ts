@@ -239,7 +239,7 @@ export async function resolvePreferredBuiltinModel(
 }
 
 function getLocalApiServerPort(): number | null {
-    const specPath = path.join(os.homedir(), '.config', 'alma', 'api-spec.md');
+    const specPath = path.join(os.homedir(), '.config', 'duruo', 'api-spec.md');
     if (!fs.existsSync(specPath)) {
         return null;
     }
@@ -527,11 +527,11 @@ Your goal is to read and modify Alma's runtime configuration via its REST API.
 
 ## API Specification
 
-The complete API specification is available at: ~/.config/alma/api-spec.md
+The complete API specification is available at: ~/.config/duruo/api-spec.md
 
 **IMPORTANT:** Before performing any operation, you MUST first read the API spec file using the Read tool:
 \`\`\`
-Read ~/.config/alma/api-spec.md
+Read ~/.config/duruo/api-spec.md
 \`\`\`
 
 The spec file contains:
@@ -556,7 +556,7 @@ The spec file contains:
 
 ## Workflow
 
-1. **First:** Read ~/.config/alma/api-spec.md to understand the complete API
+1. **First:** Read ~/.config/duruo/api-spec.md to understand the complete API
 2. **Then:** Use curl commands via Bash to interact with the API
 3. **Always:** Use \`| jq\` to format JSON responses for readability
 4. **Important:** For settings updates, GET current settings first, modify, then PUT the complete object`,

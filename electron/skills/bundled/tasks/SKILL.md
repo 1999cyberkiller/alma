@@ -100,4 +100,4 @@ alma tasks done t1abc
 
 ## Storage
 
-Tasks are stored at `~/.config/alma/tasks.json` and injected into your context automatically. You can always see your active tasks.
+Tasks are stored at `~/.config/duruo/tasks.json` and injected into your context automatically. You can always see your active tasks.

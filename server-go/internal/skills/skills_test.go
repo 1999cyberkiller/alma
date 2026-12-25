@@ -93,7 +93,7 @@ func write(t *testing.T, root, dir, content string) string {
 	return p
 }
 
-func (e *env) personal() string { return filepath.Join(e.home, ".config", "alma", "skills") }
+func (e *env) personal() string { return filepath.Join(e.home, ".config", "duruo", "skills") }
 
 func names(t *testing.T, v any) []string {
 	t.Helper()

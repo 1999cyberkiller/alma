@@ -49,7 +49,7 @@ func TestInstallNeedsAdmin(t *testing.T) {
 	}
 	must(t, up.Install(context.Background(), nil))
 	entries, _ := os.ReadDir(filepath.Join(root, "updates"))
-	if len(entries) != 1 || !strings.HasPrefix(entries[0].Name(), ".Alma.app.update-") {
+	if len(entries) != 1 || !strings.HasPrefix(entries[0].Name(), ".Duruo.app.update-") {
 		t.Fatalf("staged in %v, want one work dir under the caches", entries)
 	}
 	app.Process.Kill()
@@ -82,7 +82,7 @@ func TestInstallNeedsAdmin(t *testing.T) {
 }
 
 func TestDisabledReason(t *testing.T) {
-	c := &Config{GOOS: "darwin", Target: "/private/var/folders/x/AppTranslocation/ABC/d/Alma.app"}
+	c := &Config{GOOS: "darwin", Target: "/private/var/folders/x/AppTranslocation/ABC/d/Duruo.app"}
 	if r := c.DisabledReason(); !strings.Contains(r, "translocated") {
 		t.Fatalf("translocated app: %q", r)
 	}
@@ -92,10 +92,10 @@ func TestDisabledReason(t *testing.T) {
 	if (&Config{GOOS: "linux", Target: "/opt/x"}).ad1CanElevate(os.ErrPermission) {
 		t.Fatal("Linux asks for an administrator")
 	}
-	if !(&Config{GOOS: "darwin", Target: "/Applications/Alma.app"}).ad1CanElevate(os.ErrPermission) {
+	if !(&Config{GOOS: "darwin", Target: "/Applications/Duruo.app"}).ad1CanElevate(os.ErrPermission) {
 		t.Fatal("a Mac app in an unwritable folder does not ask for an administrator")
 	}
-	if (&Config{GOOS: "darwin", Target: "/Volumes/Alma/Alma.app"}).ad1CanElevate(os.ErrInvalid) {
+	if (&Config{GOOS: "darwin", Target: "/Volumes/Alma/Duruo.app"}).ad1CanElevate(os.ErrInvalid) {
 		t.Fatal("a read-only image asks for an administrator")
 	}
 }

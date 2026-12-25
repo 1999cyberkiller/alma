@@ -25,7 +25,7 @@ await context.addInitScript(
             localStorage.setItem('alma.hasLaunchedBefore', 'true');
             if (connected) {
                 localStorage.setItem('CapacitorStorage.alma.ios.backendMode', 'remote');
-                localStorage.setItem('CapacitorStorage.alma.ios.apiBaseURL', 'http://127.0.0.1:23001');
+                localStorage.setItem('CapacitorStorage.alma.ios.apiBaseURL', 'http://127.0.0.1:24001');
             }
         } catch {
             /* ignore */

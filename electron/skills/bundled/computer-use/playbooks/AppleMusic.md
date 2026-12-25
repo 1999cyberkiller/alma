@@ -18,7 +18,7 @@ search results) or scroll the sidebar down.
 ## Navigation
 
 Scroll elements with their `Scroll Up` / `Scroll Down` AX actions, or
-`alma cu scroll <ref> down --pages=N`. For speed, dispatch multiple scroll
+`duruo cu scroll <ref> down --pages=N`. For speed, dispatch multiple scroll
 calls in parallel.
 
 After selecting a sidebar item, you may be drilled into a sub-view. Use the
@@ -26,9 +26,9 @@ After selecting a sidebar item, you may be drilled into a sub-view. Use the
 
 ## Playback
 
-- **Play a track**: double-click it (`alma cu click <ref> --clicks=2`).
+- **Play a track**: double-click it (`duruo cu click <ref> --clicks=2`).
 - **Queue ("Playing Next")**: click the `More` button, then `Play Next` or
   `Play Last`. If `More` isn't available, `perform_secondary_action` (right
   click) on the track.
-- **Play/pause toggle**: `alma cu press_key space --pid <music-pid>` after a
+- **Play/pause toggle**: `duruo cu press_key space --pid <music-pid>` after a
   click on any track has established focus.

@@ -455,7 +455,7 @@ var (
 	voiceFileRe     = regexp.MustCompile(`\.(wav|ogg|mp3|opus)`)
 )
 
-var toolSendCommands = []string{"alma group send", "alma discord send", "alma feishu send", "alma dm", "alma send", "alma msg sticker", "alma msg react"}
+var toolSendCommands = []string{"alma group send", "alma discord send", "alma feishu send", "alma dm", "duruo send", "alma msg sticker", "alma msg react"}
 
 // deliverResponse is MessageBridge.deliverResponse.
 func (b *Bot) deliverResponse(g *gen, threadID, assistantMessageID string) error {
@@ -506,7 +506,7 @@ func (b *Bot) deliverResponse(g *gen, threadID, assistantMessageID string) error
 					toolSentToChat = true
 				}
 			}
-			if strings.Contains(cmd, "alma tts") || strings.Contains(cmd, "alma msg voice") || (strings.Contains(cmd, "alma send") && voiceFileRe.MatchString(cmd)) {
+			if strings.Contains(cmd, "alma tts") || strings.Contains(cmd, "alma msg voice") || (strings.Contains(cmd, "duruo send") && voiceFileRe.MatchString(cmd)) {
 				toolSentVoice = true
 			}
 		}

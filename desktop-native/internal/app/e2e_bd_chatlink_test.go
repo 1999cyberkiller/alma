@@ -27,7 +27,7 @@ import (
 const bdLinkCtx = "[Board context] Added by Alma; the person sees only the task above.\n" +
 	"- Board: Alma 0.5 (b_1) · this card: c_2, In progress\n" +
 	"- Also In progress: “Raise the upload limit to 50 MB”; To do: “Write the 0.5 release notes”\n" +
-	"- When you're done: alma board move c_2 review · more work: alma board add \"<title>\" · this card: alma board card c_2"
+	"- When you're done: duruo board move c_2 review · more work: duruo board add \"<title>\" · this card: duruo board card c_2"
 
 func bdLinkFake(t *testing.T, fb *bdFake) string {
 	t.Helper()
@@ -198,7 +198,7 @@ func TestE2EBdChatLink(t *testing.T) {
 		t.Fatal("the card's task is not shown")
 	}
 	for _, s := range tt.Texts() {
-		if strings.Contains(s, "alma board") || strings.Contains(s, "[Board context]") {
+		if strings.Contains(s, "duruo board") || strings.Contains(s, "[Board context]") {
 			t.Fatalf("the board context shows folded: %q", s)
 		}
 	}
@@ -207,7 +207,7 @@ func TestE2EBdChatLink(t *testing.T) {
 	click("Board context")
 	away()
 	e.idle(500 * time.Millisecond)
-	if !tt.HasText("alma board move c_2 review") {
+	if !tt.HasText("duruo board move c_2 review") {
 		t.Fatalf("the board context did not unfold; texts: %s", strings.Join(tt.Texts(), " | "))
 	}
 	shot(t, tt, "bdlink-3-context")

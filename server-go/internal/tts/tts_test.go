@@ -107,7 +107,7 @@ func newEnv(t *testing.T) *env {
 }
 
 func (e *env) tts(p ...string) string {
-	return filepath.Join(append([]string{e.home, ".config", "alma", "tts"}, p...)...)
+	return filepath.Join(append([]string{e.home, ".config", "duruo", "tts"}, p...)...)
 }
 
 func write(t *testing.T, p, data string) {

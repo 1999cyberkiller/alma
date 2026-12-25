@@ -26,7 +26,7 @@ package server
 //     marks the sweep done as Node does when there are none.
 //
 // Done by Go at a lazy boot instead (no wake):
-//   - the alma-send-file, alma-swarm, alma-lead and alma-legion skills (herdr P1): Node's
+//   - the duruo-send-file, duruo-swarm, duruo-lead and duruo-legion skills (herdr P1): Node's
 //     registerHerdrRoutes installs them into the agents' skills folders at
 //     every boot, herdr or not; Go installs them the same way
 //     (herdr.InstallBootSkills), and a woken Node finds them current.
@@ -80,7 +80,7 @@ func (s *Server) bootNeedMore(ctx context.Context, db *sql.DB, now time.Time) st
 	if home == "" { // os.homedir(): USERPROFILE on Windows
 		return "hooks.json unknown (no HOME)"
 	}
-	hooksPath := filepath.Join(home, ".config", "alma", "hooks.json")
+	hooksPath := filepath.Join(home, ".config", "duruo", "hooks.json")
 	if s.appReadyInGo() {
 		// G52: Go runs hooks.json's app.ready rules (lazyBootWork).
 	} else if hooksHas(hooksPath, "app.ready") {
@@ -417,7 +417,7 @@ func (s *Server) registerComputerUse() {
 	if !ok {
 		return
 	}
-	computerUseEntry(filepath.Join(home, ".config", "alma", "mcp.json"), command, script)
+	computerUseEntry(filepath.Join(home, ".config", "duruo", "mcp.json"), command, script)
 }
 
 // execPath is the child's process.execPath: the binary's real path.

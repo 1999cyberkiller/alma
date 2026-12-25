@@ -45,7 +45,7 @@ const (
 	portalPoll      = 200 * time.Millisecond
 	// PortalAppID is the name the helper registers with the portal: KDE
 	// titles its notice from <id>.desktop.
-	PortalAppID       = "com.yetone.alma"
+	PortalAppID       = "app.duruo.desktop"
 	portalLogMaxBytes = 1_000_000
 	// portalMaxSpanWidth is the widest picture asked of a stream that
 	// spans monitors, before one is cut out of it.

@@ -1,9 +1,9 @@
 /**
  * Installs a CosyVoice engine for Read Aloud:
  *
- *   1. a Python 3.12 venv at ~/.config/alma/tts/mlx/.venv (uv fetches Python),
+ *   1. a Python 3.12 venv at ~/.config/duruo/tts/mlx/.venv (uv fetches Python),
  *      packages from requirements-cosyvoice.txt installed --no-deps (no torch);
- *   2. the engine's model repos into ~/.config/alma/tts/mlx/hf;
+ *   2. the engine's model repos into ~/.config/duruo/tts/mlx/hf;
  *   3. a marker file, so a half-finished install never counts as installed.
  *
  * Progress goes out on `events` as `engine-progress` / `engine-ready` /

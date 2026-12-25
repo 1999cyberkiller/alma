@@ -220,7 +220,7 @@ func TestDetailAndResume(t *testing.T) {
 		"ctx":  `{"id":"ctx","status":"failed","parentThreadId":"t","parentMessageId":"m"}`,
 	}})
 	home, _ := s.Home()
-	logs := filepath.Join(home, ".config", "alma", "tasks", "logs")
+	logs := filepath.Join(home, ".config", "duruo", "tasks", "logs")
 	os.MkdirAll(logs, 0o755)
 	os.WriteFile(filepath.Join(logs, "disk.jsonl"), []byte(`{"role":"assistant","content":null,"timestamp":1}`+"\n\n"), 0o644)
 	os.WriteFile(filepath.Join(logs, "mem.jsonl"), []byte("{broken\n"), 0o644)

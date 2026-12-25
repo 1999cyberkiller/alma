@@ -91,7 +91,7 @@ describe('compaction archive', () => {
         const refs = parseArchiveRefs(result.summary);
         expect(refs).toHaveLength(1);
         expect(refs[0].messageCount).toBe(4);
-        expect(path.dirname(refs[0].path)).toBe(path.join(os.homedir(), '.config', 'alma', 'compaction-archive', 'thread-abc'));
+        expect(path.dirname(refs[0].path)).toBe(path.join(os.homedir(), '.config', 'duruo', 'compaction-archive', 'thread-abc'));
         expect(path.basename(refs[0].path)).toMatch(/^0001-.*\.md$/);
 
         const dump = fs.readFileSync(refs[0].path, 'utf8');

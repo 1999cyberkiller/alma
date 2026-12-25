@@ -138,18 +138,18 @@ sandbox=$(mktemp -d)
 # the same file (Node caches it on first load): TestCtPTCStatsSeeded.
 ptcdir=
 case $(uname) in
-Darwin) ptcdir="$sandbox/Library/Application Support/alma" ;;
-Linux) [ -z "${XDG_DATA_HOME:-}" ] && ptcdir="$sandbox/.local/share/alma" ;;
+Darwin) ptcdir="$sandbox/Library/Application Support/duruo" ;;
+Linux) [ -z "${XDG_DATA_HOME:-}" ] && ptcdir="$sandbox/.local/share/duruo" ;;
 esac
 if [ -n "$ptcdir" ]; then
 	mkdir -p "$ptcdir"
 	printf '%s' '{"totalRuns":3,"totalToolCalls":7,"totalResultTokens":900,"totalStdoutTokens":100,"totalSavedTokens":800,"daily":{"2026-01-02":{"date":"2026-01-02","runs":1,"toolCalls":2,"savedTokens":300},"2026-01-03":{"date":"2026-01-03","runs":2,"toolCalls":5,"savedTokens":500}},"updatedAt":"2026-01-03T00:00:00.000Z","legacy":true}' >"$ptcdir/ptc-stats.json"
 fi
-# B35: taskManager loads ~/.config/alma/tasks/tasks.json once, at module
+# B35: taskManager loads ~/.config/duruo/tasks/tasks.json once, at module
 # init, and marks running/created tasks completed; the JSONL logs sit next to
 # it. Seed both before boot for TestCtAgentsB35 (ids ct-agent-*). No task has
 # a parent thread, so nothing is auto-resumed.
-taskdir="$sandbox/.config/alma/tasks"
+taskdir="$sandbox/.config/duruo/tasks"
 mkdir -p "$taskdir/logs"
 long=$(printf '%2100s' '' | tr ' ' b)
 a999=$(printf '%999s' '' | tr ' ' a)
@@ -183,15 +183,15 @@ printf '%s\n%s\n' '{"role":"user","content":"fine"}' '{broken' >"$taskdir/logs/c
 # G22: CT_G22_SCHED=1 seeds a cron job and the heartbeat on before boot,
 # for TestCtG22Sched (run alone: no other test expects them).
 if [ "${CT_G22_SCHED:-}" = 1 ]; then
-	mkdir -p "$sandbox/.config/alma/cron" "$sandbox/data"
-	printf '%s' '[{"id":"ct-g22-sched","name":"ct g22 sched","scheduleType":"every","schedule":"12h","executionMode":"main","payload":{"agentTurn":"x"},"enabled":true,"createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z","lastRunAt":null,"lastRunResult":null,"runCount":0}]' >"$sandbox/.config/alma/cron/jobs.json"
+	mkdir -p "$sandbox/.config/duruo/cron" "$sandbox/data"
+	printf '%s' '[{"id":"ct-g22-sched","name":"ct g22 sched","scheduleType":"every","schedule":"12h","executionMode":"main","payload":{"agentTurn":"x"},"enabled":true,"createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z","lastRunAt":null,"lastRunResult":null,"runCount":0}]' >"$sandbox/.config/duruo/cron/jobs.json"
 	sqlite3 "$sandbox/data/chat_threads.db" "CREATE TABLE IF NOT EXISTS app_settings (id TEXT PRIMARY KEY DEFAULT 'default', settings_data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL); INSERT INTO app_settings VALUES ('default', '{\"heartbeat\":{\"enabled\":true,\"intervalMinutes\":2}}', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');"
 fi
 # G23: CT_G23_PLUGINS=1 seeds a disabled plugin before boot (its row, with an installUrl, and
 # a denied record of one of its two permissions; loadPlugins grants the
 # other), for TestCtPluginsDisabledIdleG23 (run alone).
 if [ "${CT_G23_PLUGINS:-}" = 1 ]; then
-	pd="$sandbox/.config/alma/plugins/ct-g23-off"
+	pd="$sandbox/.config/duruo/plugins/ct-g23-off"
 	mkdir -p "$pd" "$sandbox/data"
 	printf '%s' '{"id":"ct-g23-off","name":"CT G23 Off","version":"1.2.3","description":"disabled at boot","author":{"name":"CT"},"main":"main.js","engines":{"alma":">=0.1.0"},"type":"tool","permissions":["settings:read","network:fetch"]}' >"$pd/manifest.json"
 	printf '%s' 'module.exports = { activate() {} };' >"$pd/main.js"
@@ -341,10 +341,10 @@ core)
 	;;
 skills)
 	# herdr P1 (TestCtHerdrSkillsBoot): agents' folders for the boot's skill
-	# installs; pi holds the user's own alma-swarm, omp an old managed copy.
-	mkdir -p "$sandbox/.claude" "$sandbox/.agents" "$sandbox/.pi/agent/skills/alma-swarm" "$sandbox/.omp/agent/skills/alma-send-file"
-	printf 'my swarm\n' >"$sandbox/.pi/agent/skills/alma-swarm/SKILL.md"
-	printf 'old\n<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n' >"$sandbox/.omp/agent/skills/alma-send-file/SKILL.md"
+	# installs; pi holds the user's own duruo-swarm, omp an old managed copy.
+	mkdir -p "$sandbox/.claude" "$sandbox/.agents" "$sandbox/.pi/agent/skills/duruo-swarm" "$sandbox/.omp/agent/skills/duruo-send-file"
+	printf 'my swarm\n' >"$sandbox/.pi/agent/skills/duruo-swarm/SKILL.md"
+	printf 'old\n<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n' >"$sandbox/.omp/agent/skills/duruo-send-file/SKILL.md"
 	;;
 skills-off)
 	# herdr P1 drift (TestCtHerdrSkillsSetting): the skills seed with
@@ -353,9 +353,9 @@ skills-off)
 	# installs nothing.
 	mkdir -p "$sandbox/data"
 	[ "$mode" = node ] || g23bpre
-	mkdir -p "$sandbox/.claude" "$sandbox/.agents" "$sandbox/.pi/agent/skills/alma-swarm" "$sandbox/.omp/agent/skills/alma-send-file"
-	printf 'my swarm\n' >"$sandbox/.pi/agent/skills/alma-swarm/SKILL.md"
-	printf 'old\n<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n' >"$sandbox/.omp/agent/skills/alma-send-file/SKILL.md"
+	mkdir -p "$sandbox/.claude" "$sandbox/.agents" "$sandbox/.pi/agent/skills/duruo-swarm" "$sandbox/.omp/agent/skills/duruo-send-file"
+	printf 'my swarm\n' >"$sandbox/.pi/agent/skills/duruo-swarm/SKILL.md"
+	printf 'old\n<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n' >"$sandbox/.omp/agent/skills/duruo-send-file/SKILL.md"
 	sqlite3 "$sandbox/data/chat_threads.db" "CREATE TABLE IF NOT EXISTS app_settings (id TEXT PRIMARY KEY DEFAULT 'default', settings_data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL); INSERT OR REPLACE INTO app_settings (id, settings_data, created_at, updated_at) VALUES ('default', '{\"general\":{\"installAgentSkills\":false}}', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');"
 	;;
 resume)
@@ -369,8 +369,8 @@ secrets)
 	sqlite3 "$sandbox/data/chat_threads.db" "CREATE TABLE IF NOT EXISTS secrets (name TEXT PRIMARY KEY, encrypted_value TEXT NOT NULL, note TEXT, env INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL); INSERT INTO secrets VALUES ('CT_G23', 'plain:Y3Q=', NULL, 1, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');"
 	;;
 hooks)
-	mkdir -p "$sandbox/.config/alma"
-	printf '%s' '{"hooks":{"app.ready":[{"hooks":[{"type":"command","command":"true"}]}]}}' >"$sandbox/.config/alma/hooks.json"
+	mkdir -p "$sandbox/.config/duruo"
+	printf '%s' '{"hooks":{"app.ready":[{"hooks":[{"type":"command","command":"true"}]}]}}' >"$sandbox/.config/duruo/hooks.json"
 	;;
 image)
 	mkdir -p "$sandbox/data"
@@ -414,8 +414,8 @@ fi
 # runs), one matching "" and one that does not. Each run command appends
 # to $HOME/ct-g52.log; the first saves its stdin.
 if [ "${CT_G52_APPREADY:-}" = 1 ]; then
-	mkdir -p "$sandbox/.config/alma"
-	cat >"$sandbox/.config/alma/hooks.json" <<'G52EOF'
+	mkdir -p "$sandbox/.config/duruo"
+	cat >"$sandbox/.config/duruo/hooks.json" <<'G52EOF'
 {"hooks":{"app.ready":[
  {"hooks":[
   {"type":"command","command":"cat >\"$HOME/ct-g52.in\"; echo \"a $ALMA_HOOK\" >>\"$HOME/ct-g52.log\""},

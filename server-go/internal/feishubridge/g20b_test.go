@@ -171,7 +171,7 @@ func TestTurnInputLocal(t *testing.T) {
 	f := &fakeRT{}
 	b := goSendBot(t, f)
 	home, _ := os.UserHomeDir()
-	alma := filepath.Join(home, ".config", "alma")
+	alma := filepath.Join(home, ".config", "duruo")
 	os.MkdirAll(filepath.Join(alma, "people"), 0o755)
 	os.WriteFile(filepath.Join(alma, "USER.md"), []byte("---\nname: \"Yet One\"\nfeishu_id: ou_owner\n---\n"), 0o644)
 	os.WriteFile(filepath.Join(alma, "people", "Zed.md"), []byte("  feishu_id: ou_zed\nlikes tea\n"), 0o644)

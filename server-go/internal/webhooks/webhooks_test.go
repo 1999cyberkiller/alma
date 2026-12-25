@@ -158,7 +158,7 @@ type fixture struct {
 func newFixture(t *testing.T) *fixture {
 	f := &fixture{now: now0}
 	f.s = &Service{Path: t.TempDir() + "/webhooks.json", Now: func() time.Time { return f.now },
-		LocalURL: func() string { return "http://127.0.0.1:23001" },
+		LocalURL: func() string { return "http://127.0.0.1:24001" },
 		Deliver: func(_ context.Context, w Work) (string, error) {
 			f.mu.Lock()
 			f.work = append(f.work, w)

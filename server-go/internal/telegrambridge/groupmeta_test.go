@@ -17,7 +17,7 @@ func TestGroupMetaG13f(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	g := newGroupMeta(func(string, ...any) {})
-	dir := filepath.Join(home, ".config", "alma", "groups")
+	dir := filepath.Join(home, ".config", "duruo", "groups")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

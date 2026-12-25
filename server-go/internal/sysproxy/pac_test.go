@@ -86,7 +86,7 @@ func TestResolverPAC(t *testing.T) {
 	if g := got("https://x.cn/"); g != "" {
 		t.Fatal(g)
 	}
-	if g := got("http://localhost:23001/api"); g != "" || evals.Load() != 2 {
+	if g := got("http://localhost:24001/api"); g != "" || evals.Load() != 2 {
 		t.Fatal("localhost:", g, evals.Load())
 	}
 	// The script broken: the manual proxies (SOCKS here).

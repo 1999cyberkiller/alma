@@ -124,7 +124,7 @@ func TestC6ManualCompaction(t *testing.T) {
 			pretty, _ := json.MarshalIndent(msgs, "", "  ")
 			r.line("request %s %s", label, pretty)
 		}
-		files, _ := filepath.Glob(filepath.Join(home, ".config", "alma", "compaction-archive", tid, "*.md"))
+		files, _ := filepath.Glob(filepath.Join(home, ".config", "duruo", "compaction-archive", tid, "*.md"))
 		sort.Strings(files)
 		for i, f := range files {
 			b, err := os.ReadFile(f)

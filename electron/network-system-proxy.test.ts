@@ -63,7 +63,7 @@ describe('resolveSystemProxyFor (go-bridge turns B10)', () => {
         try {
             expect(await resolveSystemProxyFor('https://api.g359.example/v1')).toBe('http://127.0.0.1:7890');
             expect(await resolveSystemProxyFor('https://api.g359-direct.example/')).toBeNull();
-            expect(await resolveSystemProxyFor('http://localhost:23001/x')).toBeNull();
+            expect(await resolveSystemProxyFor('http://localhost:24001/x')).toBeNull();
             expect(go.mock.calls).toEqual([['https://api.g359.example'], ['https://api.g359-direct.example']]);
             go.mockRejectedValueOnce(new Error('go down'));
             expect(await resolveSystemProxyFor('https://api.g359-fail.example/')).toBeNull();

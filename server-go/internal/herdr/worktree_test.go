@@ -328,7 +328,7 @@ func TestMakeWorktreeGit(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
-	t.Setenv("ALMA_WORKTREES_DIR", filepath.Join(home, "alma", "worktrees"))
+	t.Setenv("ALMA_WORKTREES_DIR", filepath.Join(home, "duruo", "worktrees"))
 	for _, k := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
 		t.Setenv(k, "t")
 	}
@@ -383,10 +383,10 @@ func TestMakeWorktreeGit(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Each step as the script took it, the folder under ~.
-	if want := "repo app|fetch origin|base origin/main|dir ~/alma/worktrees/app/brave-otter|branch brave-otter"; strings.Join(steps, "|") != want {
+	if want := "repo app|fetch origin|base origin/main|dir ~/duruo/worktrees/app/brave-otter|branch brave-otter"; strings.Join(steps, "|") != want {
 		t.Errorf("steps %q, want %q", strings.Join(steps, "|"), want)
 	}
-	if made.Branch != "brave-otter" || made.Path != filepath.Join(home, "alma", "worktrees", "app", "brave-otter") || made.Cwd != filepath.Join(made.Path, "src") {
+	if made.Branch != "brave-otter" || made.Path != filepath.Join(home, "duruo", "worktrees", "app", "brave-otter") || made.Cwd != filepath.Join(made.Path, "src") {
 		t.Fatalf("made %+v", made)
 	}
 	if got := read(filepath.Join(made.Cwd, "a.txt")); got != "two" {
@@ -412,7 +412,7 @@ func TestMakeWorktreeGit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m3.Path != filepath.Join(home, "alma", "worktrees", "app", "quick-owl") || read(filepath.Join(m3.Path, "src", "a.txt")) != "feature" {
+	if m3.Path != filepath.Join(home, "duruo", "worktrees", "app", "quick-owl") || read(filepath.Join(m3.Path, "src", "a.txt")) != "feature" {
 		t.Errorf("nested worktree %+v", m3)
 	}
 

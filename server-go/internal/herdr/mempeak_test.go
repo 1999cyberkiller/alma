@@ -29,7 +29,7 @@ import (
 // skips (attachments, request blobs).
 
 // synthClaude writes about size bytes of Claude Code session lines to
-// path, with a finished `alma send file` for each of sends spread through
+// path, with a finished `duruo send file` for each of sends spread through
 // it, and returns the number of lines.
 func synthClaude(t testing.TB, path string, size int64, sends []string) int {
 	t.Helper()
@@ -64,7 +64,7 @@ func synthClaude(t testing.TB, path string, size int64, sends []string) int {
 		ts := "2026-12-21T01:00:00.000Z"
 		cmd := "go test ./internal/pkg/"
 		if len(sends) > 0 && sendEvery > 0 && n >= nextSend {
-			cmd = `cd /w && alma send file "` + sends[0] + `"`
+			cmd = `cd /w && duruo send file "` + sends[0] + `"`
 			sends = sends[1:]
 			nextSend += sendEvery
 		}
@@ -151,7 +151,7 @@ func TestSentPeakMem(t *testing.T) {
 	defer debug.SetGCPercent(old)
 	peak, alloc := memPeak(func() { want(t, reg, "GET", sentURL("p1", report), "", "", 200) })
 	t.Logf("sent first read: transcript %d MB (%d lines): peak heap %d MB, allocated %d MB", st.Size()>>20, lines, peak>>20, alloc>>20)
-	appendTo(t, transcript, bashCall(t, "x1", "alma send file "+report)+bashResult(t, "x1", false))
+	appendTo(t, transcript, bashCall(t, "x1", "duruo send file "+report)+bashResult(t, "x1", false))
 	peak, alloc = memPeak(func() { want(t, reg, "GET", sentURL("p1", report), "", "", 200) })
 	t.Logf("sent next read: peak heap %d KB, allocated %d KB", peak>>10, alloc>>10)
 }

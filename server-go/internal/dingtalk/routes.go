@@ -1,7 +1,7 @@
 package dingtalk
 
 // routes.go is /api/dingtalk/*, the settings page's test, and the sends
-// of `alma send` (chatsend) and cron delivery.
+// of `duruo send` (chatsend) and cron delivery.
 
 import (
 	"context"

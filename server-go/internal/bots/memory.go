@@ -15,7 +15,7 @@ import (
 )
 
 // A bot's file memory is its own, the way the default Alma agent's is
-// ~/.config/alma: MEMORY.md (long-term), memory/YYYY-MM-DD.md (daily
+// ~/.config/duruo: MEMORY.md (long-term), memory/YYYY-MM-DD.md (daily
 // notes) and people/<name>.md, in the folder that holds its SOUL.md.
 
 // BotMemoryNote is one daily note.

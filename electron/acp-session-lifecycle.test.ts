@@ -406,7 +406,7 @@ describe("the agent's commands know their conversation (ALMA_THREAD_ID)", () => 
         await acpSessionManager.getOrCreateSession('main-thread', 'codex', config());
         const env = lastSpawnEnv();
         expect(env.ALMA_THREAD_ID).toBe('main-thread');
-        expect(env.ALMA_TURN_FILE).toMatch(/alma-acp-turns.+\.json$/);
+        expect(env.ALMA_TURN_FILE).toMatch(/duruo-acp-turns.+\.json$/);
         expect(turnFiles.writes[0]).toEqual([env.ALMA_TURN_FILE, { threadId: 'main-thread' }]);
     });
 

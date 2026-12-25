@@ -265,7 +265,7 @@ func TestCtHerdrFollow(t *testing.T) {
 	r = c.post("/api/herdr/follow", map[string]any{"pane": "p1", "thread_id": main}).Want(400).Obj()
 	assertShape(t, "follow no task", r, obj{"error": obj{"code": "bad_request", "message": "say what the chat is doing and what done means"}})
 	r = c.post("/api/herdr/follow", map[string]any{"pane": "p1", "thread_id": main, "task": "fix the build; done when CI is green"}).Want(200).Obj()
-	assertShape(t, "follow unknown pane", r, obj{"error": obj{"code": "pane_not_found", "message": "no chat p1; see alma herdr chats"}})
+	assertShape(t, "follow unknown pane", r, obj{"error": obj{"code": "pane_not_found", "message": "no chat p1; see duruo herdr chats"}})
 }
 
 func TestCtHerdrTranscripts(t *testing.T) {

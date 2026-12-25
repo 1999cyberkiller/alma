@@ -10,12 +10,12 @@ import (
 // so an installed Electron app moves to the native one through its own
 // electron-updater. The artifacts therefore carry electron-builder's names
 // as origin's electron-builder.yml spells them (`${name}-${version}-${os}-
-// ${arch}.${ext}`, name "alma"), with each target's own arch spelling:
+// ${arch}.${ext}`, name "duruo"), with each target's own arch spelling:
 // zip, dmg and exe x64/arm64, AppImage x86_64/arm64, deb amd64/arm64,
 // rpm x86_64/aarch64.
 
 // z1ArtifactPrefix is the `${name}` of electron-builder's artifactName.
-const z1ArtifactPrefix = "alma"
+const z1ArtifactPrefix = "duruo"
 
 // z1ArtifactName is ArtifactName.
 func z1ArtifactName(version, goos, goarch, ext string) string {

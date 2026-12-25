@@ -303,7 +303,7 @@ var imageTypes = map[string]string{
 	".bmp":  "image/bmp",
 	".avif": "image/avif",
 	".svg":  "image/svg+xml",
-	// `alma send video` in an Alma chat: the clip plays in the message
+	// `duruo send video` in an Alma chat: the clip plays in the message
 	// (Discord: NIZIX).
 	".mp4":  "video/mp4",
 	".m4v":  "video/mp4",

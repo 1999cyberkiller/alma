@@ -35,7 +35,7 @@ type k2Opts struct {
 func (p *packer) k2Flags() {
 	flag.StringVar(&p.k2.vendor, "vendor", envOr("ALMA_VENDOR", "fetch"), "bun, uv, rtk and lark-cli: fetch (download the pinned, SHA-256 checked builds, as origin's package script does; also builds bin/tui.mjs and bin/alma-computer-use-mcp.mjs when missing), repo (the checkout's vendor/ as it is) or none")
 	flag.StringVar(&p.k2.fetchNode, "fetch-node", os.Getenv("ALMA_FETCH_NODE"), "download this Node version (e.g. 22.22.0) for the target from nodejs.org, checked against its SHASUMS256.txt, instead of -node (for cross builds such as darwin/amd64 on an arm64 Mac)")
-	flag.StringVar(&p.k2.winInstallDir, "win-install-dir", envOr("ALMA_WIN_INSTALL_DIR", "Alma"), "Windows: the NSIS install folder under %LOCALAPPDATA%\\Programs (Electron Alma's, which the installer takes over)")
+	flag.StringVar(&p.k2.winInstallDir, "win-install-dir", envOr("ALMA_WIN_INSTALL_DIR", appName), "Windows: the NSIS install folder under %LOCALAPPDATA%\\Programs (Electron Alma's, which the installer takes over)")
 	flag.BoolVar(&p.k2.appImage, "appimage", true, "Linux: also make <product>-<v>-linux-<arch>.AppImage (needs mksquashfs; skipped without it unless given explicitly)")
 	flag.StringVar(&p.k2.verifyDir, "verify", "", "only verify a release folder: every file its feeds list is there with the size and sha512 they say, and blockmaps match")
 	flag.StringVar(&p.k2.publishDir, "publish", "", "only publish a release folder: verify it, hold back feeds -publish-url already serves a newer version of, upload artifacts and then feeds with -upload-cmd, and check -publish-url serves them")

@@ -5139,12 +5139,12 @@
   {
    "name": "strip quoted upload with text",
    "fn": "strip",
-   "text": "\"/Users/me/Library/Application Support/alma/herdr/uploads/20261214-125612-e9b76d3a.png\" 这个命名规则特别垃圾"
+   "text": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214-125612-e9b76d3a.png\" 这个命名规则特别垃圾"
   },
   {
    "name": "strip media only upload",
    "fn": "strip",
-   "text": "\"/Users/me/Library/Application Support/alma/herdr/uploads/20261214-125612-e9b76d3a.png\""
+   "text": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214-125612-e9b76d3a.png\""
   },
   {
    "name": "strip unquoted windows upload",
@@ -5154,7 +5154,7 @@
   {
    "name": "strip keeps markdown doc upload",
    "fn": "strip",
-   "text": "\"/Users/me/Library/Application Support/alma/herdr/uploads/20261214/report.md\" 分析一下"
+   "text": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214/report.md\" 分析一下"
   },
   {
    "name": "followup zh continue",
@@ -5189,7 +5189,7 @@
   {
    "name": "followup media plus nudge",
    "fn": "followup",
-   "text": "\"/Users/me/Library/Application Support/alma/herdr/uploads/a.png\" 继续"
+   "text": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/a.png\" 继续"
   },
   {
    "name": "followup false concrete zh",
@@ -5243,7 +5243,7 @@
     {
      "id": "u1",
      "kind": "user",
-     "text": "\"/Users/me/Library/Application Support/alma/herdr/uploads/20261214-125612-e9b76d3a.png\" 修复自动命名规则"
+     "text": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214-125612-e9b76d3a.png\" 修复自动命名规则"
     },
     {
      "id": "a1",
@@ -5274,7 +5274,7 @@
     {
      "id": "u1",
      "kind": "user",
-     "text": "\"/Users/me/Library/Application Support/alma/herdr/uploads/a.png\""
+     "text": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/a.png\""
     },
     {
      "id": "u2",
@@ -5295,7 +5295,7 @@
     {
      "id": "u1",
      "kind": "user",
-     "text": "\"/Users/me/Library/Application Support/alma/herdr/uploads/a.png\""
+     "text": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/a.png\""
     },
     {
      "id": "u2",
@@ -5493,7 +5493,7 @@
   {
    "name": "ask strips upload path",
    "fn": "ask",
-   "asked": "\"/Users/me/Library/Application Support/alma/herdr/uploads/shot.png\" 自动命名规则太垃圾"
+   "asked": "\"/Users/me/Library/Application Support/duruo/herdr/uploads/shot.png\" 自动命名规则太垃圾"
   },
   {
    "name": "ask drops followup",

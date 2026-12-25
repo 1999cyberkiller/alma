@@ -1,5 +1,38 @@
 # CLAUDE.md
 
+## This is Duruo（杜若）, a fork of yetone/alma (READ FIRST)
+
+Duruo installs beside Alma and shares nothing with it: its own folders
+(`~/.config/duruo`, `~/.duruo`, `Application Support/duruo`), port (24001),
+bundle id (`app.duruo.desktop`), command (`duruo`), link scheme (`duruo://`)
+and package names. Never point a build of this repo at Alma's.
+
+- Upstream spells those names out in hundreds of places. They are rules in
+  `scripts/duruo/identity.mjs`. **After every merge from upstream** run
+  `node scripts/duruo/identity.mjs`, and `--check` before a pull request.
+  A new place that touches the user's computer under Alma's name gets a rule
+  there, not a hand edit.
+- Taking upstream's changes: `git fetch https://github.com/yetone/alma main`,
+  merge `FETCH_HEAD` on a branch, run the script, build, run the tests.
+  On a conflict in a line the script owns, take upstream's side and rerun it.
+- Some tests compare with files recorded from the TypeScript code. When a merge
+  changes prompts or tools, record them again after the script, and read the
+  diff: it should hold only renamed text and upstream's own change.
+  `TURN_TOOLS_GOLDEN_UPDATE=1 pnpm exec vitest run electron/turn-tools.golden.test.ts`,
+  `TOOL_TOKENS_GOLDEN_UPDATE=1 TURN_PROMPT_GOLDEN_UPDATE=1 pnpm exec vitest run electron/turn-tool-tokens.golden.test.ts electron/turn-prompt.golden.test.ts electron/turn-channel.golden.test.ts electron/turn-guide.golden.test.ts`,
+  `CT_UPDATE_GOLDEN=1 pnpm exec vitest run electron/go-b96-bridge.test.ts -t "Windows Firewall scripts golden"`.
+- To try a checkout without touching the installed Duruo's data, use
+  `scripts/dev-isolated.sh` (own home folder, port 25001).
+- Left as Alma's on purpose: `ALMA_*` variables, Go module and folder names, a
+  project's `.alma` folder, the `alma` command inside the agent's own shell
+  (it is Duruo's, next to `duruo`), `alma://` references in conversations and
+  the phone pairing link, which Alma's phone apps read.
+- Where the text below says Alma, it means this app unless it is about upstream.
+- Duruo has no update feed: a build looks for updates only when it was
+  packaged with `-feed-url`. Never use `https://updates.alma.now/` for it,
+  which would replace Duruo with Alma.
+- Keep `LICENSE` and yetone's copyright line.
+
 **Note**: This project uses [bd (beads)](https://github.com/steveyegge/beads) for issue tracking. Use `bd` commands instead of markdown TODOs. See AGENTS.md for workflow details.
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
@@ -113,7 +146,7 @@ port and the mobile herdr view, each time by a new path. Rules for every client:
 
 Desktop app (native, `desktop-native/`):
 
-- `cd desktop-native && go run .` - Run the app; it attaches to a healthy server on 23001, else starts `alma-server` (`pnpm build:server` first)
+- `cd desktop-native && go run .` - Run the app; it attaches to a healthy server on 24001, else starts `alma-server` (`pnpm build:server` first)
 - `cd desktop-native && go test ./...` - Unit tests; `scripts/e2e.sh` - E2E against a headless server
 - `cd desktop-native && scripts/package.sh` - Build a distributable app (see `PACKAGING.md`)
 
@@ -126,14 +159,10 @@ Backend and Web UI (repo root):
 
 ## Releasing (MUST follow)
 
-**写完就发版，不要等确认**——攒着不发会漏掉改动。
-
-**所有改动都要立刻提交并发版，中途不要停**：改完一处就提交、合进 `main`、发版、核对线上，一口气走完整个流程。不要停下来问"要不要提交/发版"，不要把改动留在工作区或分支上等下一轮，也不要做完一半就汇报收工。
-
-1. 改动先合进 `main`（PR 的 CI 必须全绿：Unit tests / Native-runtime tests / Workers Builds）；
-2. 升 `package.json` 的 `version`，提交信息直接用版本号（例如 `0.4.239`）；
-3. `git push origin main && git tag vX.Y.Z && git push origin vX.Y.Z`——tag 触发 `.github/workflows/release.yml`，它 dispatch 到 `yetone/alma-releases` 构建四平台并发布；
-4. 发完必须**独立核对**线上，不以 CI 绿灯为准：`pnpm verify:release --version X.Y.Z`（四份 feed 版本一致、每个 url 200 且字节数与 feed 一致），再确认 mac dmg 可挂载、`spctl` 公证通过。
+This fork does not follow upstream's "ship every change at once" rule. Work on
+a branch, open a draft pull request, and stop there: merging, tagging and
+releasing wait for the owner's word. Upstream's release and website workflows
+are removed here; they publish yetone's Alma, not Duruo.
 
 ## Credit who reported it
 
@@ -153,7 +182,7 @@ regeneration (`node scripts/contributors/cli.mjs`):
 
 The desktop app is a native Go program (`desktop-native/`, UI drawn with
 MyGo) with a Node backend (`alma-server`, built from `electron/`) as its
-sidecar; they talk over the HTTP and WebSocket API on port 23001. The
+sidecar; they talk over the HTTP and WebSocket API on port 24001. The
 backend's code still lives in `electron/` for history's sake: it runs under
 Node with `ALMA_HEADLESS=1`, not inside Electron.
 
@@ -187,7 +216,7 @@ This application serves as an AI provider management desktop app that provides u
 
 ### Backend Architecture
 
-- **Express API Server**: `alma-server`, started (or attached to) by the native app, on port 23001
+- **Express API Server**: `alma-server`, started (or attached to) by the native app, on port 24001
 - **Database**: SQLite with Better-SQLite3 and Drizzle ORM
 - **WebSocket Support**: For real-time chat thread synchronization
 - **AI SDK Integration**: Uses Vercel AI SDK (@ai-sdk/\*) for provider integrations
@@ -236,7 +265,7 @@ Electron window chrome, preload bridges and IPC are retired.
 
 ### API Endpoints & WebSocket Architecture
 
-The Express API server (port 23001) provides the following key endpoints:
+The Express API server (port 24001) provides the following key endpoints:
 
 #### Provider Management
 

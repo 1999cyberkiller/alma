@@ -20,19 +20,19 @@ import (
 // electron-builder's names (nupdate/z1_latest.go), and each package is
 // made to install over the Electron one:
 //
-//   - macOS: the same bundle identifier (com.yetone.alma), Alma.app, signed
+//   - macOS: the same bundle identifier (app.duruo.desktop), Alma.app, signed
 //     by the same team, so Squirrel.Mac's designated requirement check
 //     passes; ShipIt replaces the whole bundle.
 //   - Windows: NsisUpdater runs the installer with `--updated /S
 //     --force-run`. The installer uses Electron's uninstall entry (the
-//     electron-builder GUID of com.yetone.alma), installs into Electron's
+//     electron-builder GUID of app.duruo.desktop), installs into Electron's
 //     folder, removes Electron's files there and starts the app on
 //     --force-run (z1NSIS).
 //   - Linux: the AppImage replaces the running one; the deb and rpm are the
 //     same package "alma", whose scripts move /usr/bin/alma from
 //     Electron's /opt/Alma/alma (an update-alternatives link) to
-//     /opt/alma/alma; the package also owns /opt/Alma/alma, a link to
-//     /opt/alma/alma, which DebUpdater and RpmUpdater relaunch.
+//     /opt/duruo/duruo; the package also owns /opt/Alma/alma, a link to
+//     /opt/duruo/duruo, which DebUpdater and RpmUpdater relaunch.
 //
 // The bundled Node is shipped as runtime/alma-server[.exe], so the server
 // shows as Alma's in Activity Monitor, Task Manager and ps: on Windows with
@@ -42,7 +42,7 @@ import (
 // starts the server (sidecar/z1_runtime.go).
 
 // z1ElectronGUID is the GUID electron-builder derives from the appId
-// com.yetone.alma: its NSIS uninstall entry and HKCU\Software key.
+// app.duruo.desktop: its NSIS uninstall entry and HKCU\Software key.
 const z1ElectronGUID = "53efb302-dbc3-52a1-8bb5-041beae96976"
 
 // z1ServerName is the bundled Node's name, without .exe.
@@ -55,7 +55,7 @@ type z1Opts struct {
 
 // z1Flags registers the z1 flags (before flag.Parse).
 func (p *packer) z1Flags() {
-	flag.BoolVar(&p.z1.takeover, "electron-takeover", os.Getenv("ALMA_ELECTRON_TAKEOVER") != "0", "install over Electron Alma: Windows uses its uninstall entry and folder and removes its files; deb/rpm move /usr/bin/alma from /opt/Alma (default on; ALMA_ELECTRON_TAKEOVER=0 turns it off)")
+	flag.BoolVar(&p.z1.takeover, "electron-takeover", os.Getenv("ALMA_ELECTRON_TAKEOVER") == "1", "install over Electron Alma (never for Duruo, which installs beside it): Windows uses its uninstall entry and folder and removes its files; deb/rpm move /usr/bin/alma from /opt/Alma (default off; ALMA_ELECTRON_TAKEOVER=1 turns it on)")
 }
 
 // z1RuntimeRel is the bundled Node of a target, relative to the resources.
@@ -136,7 +136,7 @@ func z1PatchExe(src, dst, ver, iconPNG string) error {
 	var vi version.Info
 	for k, v := range map[string]string{
 		version.FileDescription:  "Alma Server",
-		version.ProductName:      "Alma",
+		version.ProductName:      appName,
 		version.CompanyName:      "yetone",
 		version.OriginalFilename: filepath.Base(dst),
 		version.InternalName:     z1ServerName,
@@ -227,8 +227,8 @@ func (p *packer) z1Config(cfg map[string]any) error {
 // Electron install in a folder the user chose (HKCU\Software\<guid>
 // InstallLocation; Electron's uninstall entry has none) is installed over
 // there. z1Install: Electron's files and key go; its desktop and
-// taskbar shortcuts stay (they point at $INSTDIR\Alma.exe and carry
-// Electron's AppUserModelID, com.yetone.alma, which the native app sets
+// taskbar shortcuts stay (they point at $INSTDIR\Duruo.exe and carry
+// Electron's AppUserModelID, app.duruo.desktop, which the native app sets
 // too: internal/app/fa6_aumid_windows.go); on
 // --force-run (NsisUpdater's quitAndInstall(isSilent, isForceRunAfter))
 // the app starts, as electron-builder's installer does. The app's own
@@ -278,7 +278,7 @@ const z1NSIS = `
   ClearErrors
   ${GetOptions} $R0 "--force-run" $R1
   IfErrors z1_no_run
-  Exec '"$INSTDIR\Alma.exe"'
+  Exec '"$INSTDIR\Duruo.exe"'
   z1_no_run:
   Pop $R1
   Pop $R0
@@ -290,13 +290,13 @@ const z1NSIS = `
 // upgrade removes.
 const z1LinkScript = `if command -v update-alternatives >/dev/null 2>&1; then update-alternatives --remove alma /opt/Alma/alma >/dev/null 2>&1 || true; fi
 if command -v alternatives >/dev/null 2>&1; then alternatives --remove alma /opt/Alma/alma >/dev/null 2>&1 || true; fi
-if [ -L /usr/bin/alma ] || [ ! -e /usr/bin/alma ]; then ln -sf /opt/alma/alma /usr/bin/alma; fi
+if [ -L /usr/bin/alma ] || [ ! -e /usr/bin/alma ]; then ln -sf /opt/duruo/duruo /usr/bin/alma; fi
 `
 
 // z1CompatDir and z1CompatLink keep Electron's executable path working:
 // the old app's updater (DebUpdater, RpmUpdater) relaunches
 // /opt/Alma/alma once the package manager returns, so the native package
-// owns /opt/Alma/alma as a link to /opt/alma/alma. It is a file of the
+// owns /opt/Alma/alma as a link to /opt/duruo/duruo. It is a file of the
 // package (not made by a script), so neither dpkg nor rpm removes it with
 // the old package's files: both keep a path the new package also ships.
 const (
@@ -340,7 +340,7 @@ func (p *packer) z1RPMPostTrans() string {
 
 // z1UnlinkScript removes the link when the package goes ($1: deb remove
 // or purge, rpm 0).
-const z1UnlinkScript = `case "$1" in remove|purge|0) if [ "$(readlink /usr/bin/alma 2>/dev/null)" = /opt/alma/alma ]; then rm -f /usr/bin/alma; fi ;; esac
+const z1UnlinkScript = `case "$1" in remove|purge|0) if [ "$(readlink /usr/bin/alma 2>/dev/null)" = /opt/duruo/duruo ]; then rm -f /usr/bin/alma; fi ;; esac
 `
 
 // z1RPMPostIn and z1RPMPostUn are the rpm's scripts.
@@ -455,7 +455,7 @@ const z1SquirrelPlist = `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.yetone.alma.squirrel-relaunch</string>
+	<string>app.duruo.desktop.squirrel-relaunch</string>
 	<key>CFBundleName</key>
 	<string>Squirrel</string>
 	<key>CFBundlePackageType</key>

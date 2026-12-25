@@ -10,15 +10,15 @@ import (
 )
 
 func TestDarwinHelperEnvStripsBundleID(t *testing.T) {
-	got := darwinHelperEnv([]string{"PATH=/usr/bin", "__CFBundleIdentifier=com.yetone.alma", "HOME=/tmp"})
-	if slices.Contains(got, "__CFBundleIdentifier=com.yetone.alma") {
+	got := darwinHelperEnv([]string{"PATH=/usr/bin", "__CFBundleIdentifier=app.duruo.desktop", "HOME=/tmp"})
+	if slices.Contains(got, "__CFBundleIdentifier=app.duruo.desktop") {
 		t.Fatalf("bundle id survived: %v", got)
 	}
 	if !slices.Contains(got, "PATH=/usr/bin") || !slices.Contains(got, "HOME=/tmp") {
 		t.Fatalf("other vars lost: %v", got)
 	}
 
-	t.Setenv("__CFBundleIdentifier", "com.yetone.alma")
+	t.Setenv("__CFBundleIdentifier", "app.duruo.desktop")
 	out, ok := hbRun(3*time.Second, "/bin/sh", "-c", "printf '%s' \"${__CFBundleIdentifier:-unset}\"")
 	if !ok {
 		t.Fatal("hbRun failed")

@@ -128,7 +128,7 @@ async function rig(from, name) {
         // default port is all they have to go by.
         const bg = path.join(it.ext, 'background.js');
         const was = readFileSync(bg, 'utf8');
-        const now = was.replace(/(port: |PORT = )23001/, `$1${server.address().port}`);
+        const now = was.replace(/(port: |PORT = )24001/, `$1${server.address().port}`);
         if (now === was) throw new Error('no default port in background.js');
         writeFileSync(bg, now);
     }

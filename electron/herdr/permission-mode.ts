@@ -588,9 +588,9 @@ export function applyPermissionMode(agent: string, flags: readonly string[], mod
     }
 }
 
-/** Directory where per-pane pi permission state files live (`~/.cache/alma/pi-permissions`). */
+/** Directory where per-pane pi permission state files live (`~/.cache/duruo/pi-permissions`). */
 export function piPermissionsDir(home = os.homedir()): string {
-    return path.join(home, '.cache', 'alma', 'pi-permissions');
+    return path.join(home, '.cache', 'duruo', 'pi-permissions');
 }
 
 function piPermissionKey(paneOrTerminalId: string): string {

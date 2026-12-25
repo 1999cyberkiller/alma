@@ -67,7 +67,7 @@ func TestRequestRewrite(t *testing.T) {
 		w.WriteHeader(204)
 	}))
 	req, _ := http.NewRequest("GET", f.URL+"/api/x?q=1", nil)
-	req.Host = "alma.example:23001"
+	req.Host = "alma.example:24001"
 	req.Header.Set("X-Alma-Go-Secret", "client-forged")
 	req.Header.Set(LiveMessageHeader, "forged-msg")
 	req.Header.Set("X-Forwarded-For", "10.0.0.9")
@@ -78,7 +78,7 @@ func TestRequestRewrite(t *testing.T) {
 	}
 	resp.Body.Close()
 	r := <-seen
-	if r.Host != "alma.example:23001" {
+	if r.Host != "alma.example:24001" {
 		t.Errorf("Host = %q", r.Host)
 	}
 	if r.Header.Get("X-Alma-Go-Secret") != "" {

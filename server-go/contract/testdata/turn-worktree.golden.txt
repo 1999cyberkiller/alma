@@ -1,6 +1,6 @@
 == rename
 workspace_created keys: archivedAt,autoWorktree,autoWorktreeBaseBranch,createdAt,icon,id,isSession,isTemporary,isWorktree,name,parentWorkspaceId,path,pinnedReferences,prBaseBranch,prNumber,prState,prUrl,projectCard,projectConfig,remoteHostId,showInList,updatedAt,worktreeBranch
-path: ~/alma/worktrees/<project>/<wt>
+path: ~/duruo/worktrees/<project>/<wt>
 name: <project> (<wt>)
 worktreeBranch: <wt>
 isWorktree: true
@@ -22,7 +22,7 @@ thread workspace: the first case's worktree
 branch requests: 0
 == too-short
 workspace_created keys: archivedAt,autoWorktree,autoWorktreeBaseBranch,createdAt,icon,id,isSession,isTemporary,isWorktree,name,parentWorkspaceId,path,pinnedReferences,prBaseBranch,prNumber,prState,prUrl,projectCard,projectConfig,remoteHostId,showInList,updatedAt,worktreeBranch
-path: ~/alma/worktrees/<project>/<wt>
+path: ~/duruo/worktrees/<project>/<wt>
 name: <project> (<wt>)
 worktreeBranch: <wt>
 isWorktree: true
@@ -40,7 +40,7 @@ workspace_updated: none
 branch now: <wt>
 == error
 workspace_created keys: archivedAt,autoWorktree,autoWorktreeBaseBranch,createdAt,icon,id,isSession,isTemporary,isWorktree,name,parentWorkspaceId,path,pinnedReferences,prBaseBranch,prNumber,prState,prUrl,projectCard,projectConfig,remoteHostId,showInList,updatedAt,worktreeBranch
-path: ~/alma/worktrees/<project>/<wt>
+path: ~/duruo/worktrees/<project>/<wt>
 name: <project> (<wt>)
 worktreeBranch: <wt>
 isWorktree: true
@@ -58,7 +58,7 @@ workspace_updated: none
 branch now: <wt>
 == base-branch
 workspace_created keys: archivedAt,autoWorktree,autoWorktreeBaseBranch,createdAt,icon,id,isSession,isTemporary,isWorktree,name,parentWorkspaceId,path,pinnedReferences,prBaseBranch,prNumber,prState,prUrl,projectCard,projectConfig,remoteHostId,showInList,updatedAt,worktreeBranch
-path: ~/alma/worktrees/<project>/<wt>
+path: ~/duruo/worktrees/<project>/<wt>
 name: <project> (<wt>)
 worktreeBranch: <wt>
 isWorktree: true
@@ -76,7 +76,7 @@ workspace_updated: name=<project> (dev-work-TAG) worktreeBranch=dev-work-TAG
 branch now: dev-work-TAG
 == no-remote
 workspace_created keys: archivedAt,autoWorktree,autoWorktreeBaseBranch,createdAt,icon,id,isSession,isTemporary,isWorktree,name,parentWorkspaceId,path,pinnedReferences,prBaseBranch,prNumber,prState,prUrl,projectCard,projectConfig,remoteHostId,showInList,updatedAt,worktreeBranch
-path: ~/alma/worktrees/<project>/<wt>
+path: ~/duruo/worktrees/<project>/<wt>
 name: <project> (<wt>)
 worktreeBranch: <wt>
 isWorktree: true
@@ -102,7 +102,7 @@ thread workspace: parent
 branch requests: 0
 == all-projects
 workspace_created keys: archivedAt,autoWorktree,autoWorktreeBaseBranch,createdAt,icon,id,isSession,isTemporary,isWorktree,name,parentWorkspaceId,path,pinnedReferences,prBaseBranch,prNumber,prState,prUrl,projectCard,projectConfig,remoteHostId,showInList,updatedAt,worktreeBranch
-path: ~/alma/worktrees/<project>/<wt>
+path: ~/duruo/worktrees/<project>/<wt>
 name: <project> (<wt>)
 worktreeBranch: <wt>
 isWorktree: true

@@ -14,7 +14,7 @@ import (
 var riPNG, _ = base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 
 func TestPrepareImageRow(t *testing.T) {
-	r := &Runner{DataDir: t.TempDir(), PublicPort: 23001}
+	r := &Runner{DataDir: t.TempDir(), PublicPort: 24001}
 	b64 := base64.StdEncoding.EncodeToString(riPNG)
 	const name = "inline-6b7fa434f92a8b80.png" // sha256(riPNG)[:16]
 	in := `{"id":"m","role":"assistant","parts":[` +
@@ -26,7 +26,7 @@ func TestPrepareImageRow(t *testing.T) {
 		t.Fatal("row left to Node")
 	}
 	want := `{"id":"m","role":"assistant","parts":[` +
-		`{"type":"file","mediaType":"image/png","filename":"a.png","url":"http://localhost:23001/api/gallery/cache/` + name + `"},` +
+		`{"type":"file","mediaType":"image/png","filename":"a.png","url":"http://localhost:24001/api/gallery/cache/` + name + `"},` +
 		`{"type":"tool-Read","toolCallId":"c","state":"output-available","input":{"file_path":"/x/shot.png"},"output":{"is_image":true,"mime_type":"image/png","content":"Image","image_cache_file":"` + name + `"}},` +
 		`{"type":"text","text":"hi"}]}`
 	if string(row.stored) != want {
@@ -67,9 +67,9 @@ func TestPrepareImageRow(t *testing.T) {
 // and the answer gave way to it within a second (email feedback, Windows,
 // 2026-12-12).
 func TestPrepareImageRowWindowsReadPath(t *testing.T) {
-	r := &Runner{DataDir: t.TempDir(), PublicPort: 23001}
+	r := &Runner{DataDir: t.TempDir(), PublicPort: 24001}
 	b64 := base64.StdEncoding.EncodeToString(riPNG)
-	fp := `C:\\Users\\u\\AppData\\Roaming\\alma\\attachments\\2026-12-12\\pic.png`
+	fp := `C:\\Users\\u\\AppData\\Roaming\\duruo\\attachments\\2026-12-12\\pic.png`
 	in := `{"id":"m","role":"assistant","parts":[` +
 		`{"type":"reasoning","text":"look","state":"done"},` +
 		`{"type":"tool-Read","toolCallId":"c","state":"output-available","input":{"file_path":"` + fp + `"},"output":{"is_image":true,"image_base64":"` + b64 + `","mime_type":"image/png","content":"Image"}},` +
@@ -80,7 +80,7 @@ func TestPrepareImageRowWindowsReadPath(t *testing.T) {
 	}
 	want := "pic.png"
 	if runtime.GOOS != "windows" {
-		want = `C:\Users\u\AppData\Roaming\alma\attachments\2026-12-12\pic.png` // path.posix.basename
+		want = `C:\Users\u\AppData\Roaming\duruo\attachments\2026-12-12\pic.png` // path.posix.basename
 	}
 	if len(row.items) != 1 || *row.items[0].filename != want {
 		t.Fatalf("gallery items %+v", row.items)
@@ -94,7 +94,7 @@ func TestPrepareImageRowWindowsReadPath(t *testing.T) {
 // lenient base64, lone surrogates, non-base64 data URLs, and un-sizeable
 // gallery files must all persist/degrade in Go rather than returning nil.
 func TestPrepareImageRowNodeLess(t *testing.T) {
-	r := &Runner{DataDir: t.TempDir(), PublicPort: 23001}
+	r := &Runner{DataDir: t.TempDir(), PublicPort: 24001}
 	b64 := base64.StdEncoding.EncodeToString(riPNG)
 	// Lenient base64: embedded newline (JSON-escaped \n) and stripped '=' padding.
 	lenient := strings.TrimRight(b64[:12]+`\n`+b64[12:], "=")
@@ -130,7 +130,7 @@ func TestPrepareImageRowNodeLess(t *testing.T) {
 	if err := os.WriteFile(badFile, []byte("not-a-valid-image"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	badURL := "http://localhost:23001/api/gallery/cache/inline-deadbeef.webp"
+	badURL := "http://localhost:24001/api/gallery/cache/inline-deadbeef.webp"
 	meta, err := row.metadata(galleryItem{mediaType: "image/webp", url: &badURL}, priorGalleryRow{})
 	if err != nil {
 		t.Fatalf("Node-less metadata failed on un-sizeable file: %v", err)

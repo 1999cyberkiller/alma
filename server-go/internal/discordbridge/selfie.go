@@ -19,7 +19,7 @@ import (
 const EnvNodeSelfie = "ALMA_NODE_DC_SELFIE"
 
 const (
-	selfieBinary  = "/usr/local/bin/alma"
+	selfieBinary  = "/usr/local/bin/duruo"
 	selfieWait    = 180 * time.Second
 	selfieDefault = "woman in black lace lingerie, sensual pose, soft warm bedroom lighting, candid photo, real skin texture, shot on iphone"
 )

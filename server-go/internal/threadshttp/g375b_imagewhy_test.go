@@ -22,7 +22,7 @@ INSERT INTO gallery_cache_meta VALUES ('schema_version', '2');`)
 	if _, err := db.Exec(`INSERT INTO gallery_images VALUES ('stale-0', 'stale', ?)`, f); err != nil {
 		t.Fatal(err)
 	}
-	s := &Service{PublicPort: 23001}
+	s := &Service{PublicPort: 24001}
 	row := func(id, parts string) *jsonx.Object {
 		v, err := jsonx.Parse([]byte(`{"id":"` + id + `","message":{"role":"assistant","parts":[` + parts + `]}}`))
 		if err != nil {
@@ -32,7 +32,7 @@ INSERT INTO gallery_cache_meta VALUES ('schema_version', '2');`)
 	}
 	img := func(url string) string { return `{"type":"file","mediaType":"image/png","url":"` + url + `"}` }
 	for _, c := range []struct{ id, parts, why string }{
-		{"m", img("http://localhost:23001/api/gallery/cache/a.png"), ""},
+		{"m", img("http://localhost:24001/api/gallery/cache/a.png"), ""},
 		{"m", img("https://example.invalid/a.png"), ""},
 		{"m", img("data:image/png;base64,aGk="), "image data URL"},
 		{"stale", img("http://localhost:9/api/gallery/cache/m-0.png"), "stale gallery URL"},

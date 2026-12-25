@@ -19,7 +19,7 @@ import (
 
 // pi-live.ts: pi's session identity and reply while it streams, through the
 // Alma-managed pi extension (alma-live.ts), which writes
-// ~/.cache/alma/pi-sessions/<pid>.json and ~/.cache/alma/pi-live/<id>.json.
+// ~/.cache/duruo/pi-sessions/<pid>.json and ~/.cache/duruo/pi-live/<id>.json.
 
 // PiLiveExtensionName is PI_LIVE_EXTENSION_NAME.
 const PiLiveExtensionName = "alma-live.ts"
@@ -59,12 +59,12 @@ func homeOr(home string) string {
 
 // PiLiveDir is piLiveDir: one file per session with the message being written.
 func PiLiveDir(home string) string {
-	return filepath.Join(homeOr(home), ".cache", "alma", "pi-live")
+	return filepath.Join(homeOr(home), ".cache", "duruo", "pi-live")
 }
 
 // PiSessionsDir is piSessionsDir: one file per live pi TUI process.
 func PiSessionsDir(home string) string {
-	return filepath.Join(homeOr(home), ".cache", "alma", "pi-sessions")
+	return filepath.Join(homeOr(home), ".cache", "duruo", "pi-sessions")
 }
 
 // PiExtLabel is piExtLabel: `alma.session.by` for a session pid reported.

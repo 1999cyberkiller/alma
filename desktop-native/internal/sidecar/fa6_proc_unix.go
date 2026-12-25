@@ -30,7 +30,7 @@ func fa6PidFile(port int) string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(d, "alma")
+		dir = filepath.Join(d, "duruo")
 	}
 	return filepath.Join(dir, fmt.Sprintf("native-server-%d.pid", port))
 }

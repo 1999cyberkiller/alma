@@ -141,11 +141,11 @@ describe('legion core', () => {
         });
         expect(text).toContain('Task: Add dark mode');
         expect(text).toContain('<legion-op id="op_1">');
-        expect(text).toContain('alma legion spawn <callsign>');
-        expect(text).toContain('alma legion plan --file -');
+        expect(text).toContain('duruo legion spawn <callsign>');
+        expect(text).toContain('duruo legion plan --file -');
         expect(text).toContain('Bravo — engineer, Codex · gpt-5, owns server');
         expect(text).toContain('`(cd server && go test ./...)`');
-        expect(text).toContain('alma legion debrief');
+        expect(text).toContain('duruo legion debrief');
         expect(text).not.toContain('Alpha —');
     });
 
@@ -436,7 +436,7 @@ describe('LegionService: the battle', () => {
 
         expect(svc.round({ op: d.op.id })).toMatchObject({ round: 1, title: 'Interfaces' });
         await svc.spawn({ op: d.op.id, callsign: 'charlie', text: 'API types' });
-        expect(String(spawned.at(-1)!.brief)).toContain('alma legion report "<one line>"');
+        expect(String(spawned.at(-1)!.brief)).toContain('duruo legion report "<one line>"');
         svc.report({ ref: 'herdr:p2', text: 'Halfway through API types', dir: 'server', progress: 0.5 });
         svc.report({ lead: 'herdr:p2', callsign: 'Charlie', text: 'Schema done' });
         svc.report({ op: d.op.id, ref: 'herdr:p2', text: 'Tests written' });

@@ -38,7 +38,7 @@ func touch(t *testing.T, p string) {
 func TestGoPTCSetupBaseURL(t *testing.T) {
 	s, _ := g33Server(t, "ALMA_PORT=23005")
 	p, why := s.goPTCSetup()
-	if p == nil || p.APIBaseURL != "http://localhost:23005" || p.Preamble != turntools.PTCPreamble() || p.AlmaBin != "alma" || p.WorkingDirectory != "" {
+	if p == nil || p.APIBaseURL != "http://localhost:23005" || p.Preamble != turntools.PTCPreamble() || p.AlmaBin != "duruo" || p.WorkingDirectory != "" {
 		t.Fatalf("setup %+v (%s)", p, why)
 	}
 	s, _ = g33Server(t, "ALMA_PORT=23005", "ALMA_API_URL=http://127.0.0.1:9/x")
@@ -55,10 +55,10 @@ func TestGoPTCSetupBaseURL(t *testing.T) {
 }
 
 // resolveAlmaBin's order: ALMA_BIN, <cwd>/bin/alma, the bundle's
-// ../../bin/alma, then ../../../bin/alma; 'alma' when none exists.
+// ../../bin/alma, then ../../../bin/alma; 'duruo' when none exists.
 func TestGoPTCAlmaBin(t *testing.T) {
 	s, dir := g33Server(t, "ALMA_PORT=1", "ALMA_BIN="+filepath.Join(t.TempDir(), "missing"))
-	if b, _ := s.almaBin(); b != "alma" {
+	if b, _ := s.almaBin(); b != "duruo" {
 		t.Fatalf("none: %s", b)
 	}
 	far := filepath.Join(dir, "bin", "alma")
@@ -84,7 +84,7 @@ func TestComparePTCSetup(t *testing.T) {
 	root := "/w"
 	node := func(api, wd string) *nodebridge.TurnPrepareResponse {
 		return &nodebridge.TurnPrepareResponse{WorkspacePath: &root, NativeTools: &nodebridge.TurnNativeTools{RunScript: &nodebridge.TurnNativeRunScript{
-			PTC: &nodebridge.TurnNativePTC{Preamble: turntools.PTCPreamble(), APIBaseURL: api, AlmaBin: "alma", WorkingDirectory: wd}}}}
+			PTC: &nodebridge.TurnNativePTC{Preamble: turntools.PTCPreamble(), APIBaseURL: api, AlmaBin: "duruo", WorkingDirectory: wd}}}}
 	}
 	said := func(th string) string {
 		v, _ := ptcCompared.Load(th)

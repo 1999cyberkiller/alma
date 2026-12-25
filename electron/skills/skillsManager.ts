@@ -183,8 +183,8 @@ class SkillsManager {
     private static readonly CACHE_TTL_MS = 30_000; // 30 seconds
 
     constructor() {
-        // Personal skills location: ~/.config/alma/skills/
-        this.personalSkillsPath = path.join(app.getPath('home'), '.config', 'alma', 'skills');
+        // Personal skills location: ~/.config/duruo/skills/
+        this.personalSkillsPath = path.join(app.getPath('home'), '.config', 'duruo', 'skills');
         // Claude Code skills location: ~/.claude/skills/
         this.claudeCodeSkillsPath = path.join(app.getPath('home'), '.claude', 'skills');
         // OpenAI Codex CLI skills location: ~/.codex/skills/
@@ -426,7 +426,7 @@ class SkillsManager {
                 }
                 if (!isDir) continue;
                 // herdr/send-skill.ts: written for the agents in herdr panes; Alma's own is send-file.
-                if (entry.name === 'alma-send-file' || entry.name === 'alma-swarm' || entry.name === 'alma-computer-use') continue; // Alma's own: computer-use
+                if (entry.name === 'duruo-send-file' || entry.name === 'duruo-swarm' || entry.name === 'duruo-computer-use') continue; // Alma's own: computer-use
                 const skillMdPath = path.join(skillDir, 'SKILL.md');
 
                 try {
@@ -555,7 +555,7 @@ class SkillsManager {
         console.log(`[Skills] Found ${bundledSkills.length} bundled skills`);
 
         // Migration: remove old bundled skill copies from personal directory.
-        // Previously bundled skills were copied into ~/.config/alma/skills/, which mixed
+        // Previously bundled skills were copied into ~/.config/duruo/skills/, which mixed
         // them with user skills and prevented bundled updates from taking effect.
         await this.cleanupLegacyBundledSkills(bundledSkills);
 
@@ -609,7 +609,7 @@ class SkillsManager {
 
         // Combine all filesystem skills (dedupe by name).
         // Bundled skills are authoritative against user-managed installs under
-        // ~/.config/alma, ~/.claude (skills + plugins), and ~/.agents — these
+        // ~/.config/duruo, ~/.claude (skills + plugins), and ~/.agents — these
         // sources cannot shadow a same-named bundled skill. Codex (~/.codex) and
         // project (<workspace>/.alma) skills can still override bundled.
         // Within the non-bundled tier the priority is:
@@ -957,7 +957,7 @@ class SkillsManager {
     /**
      * Scan bundled skills directly from their source directory.
      * These are read-only and always reflect the current app version. Bundled
-     * skills are authoritative against same-named skills in ~/.config/alma,
+     * skills are authoritative against same-named skills in ~/.config/duruo,
      * ~/.claude (skills + plugins), and ~/.agents — those sources cannot
      * shadow a bundled skill. Project (<workspace>/.alma) and Codex (~/.codex)
      * skills can still override.

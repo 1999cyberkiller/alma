@@ -252,7 +252,7 @@ describe('opencode history', () => {
         expect(opencodeTool('webfetch', { url: 'https://a.b' }).name).toBe('WebFetch');
         expect(opencodeTool('todowrite', { todos: [{ content: 'a', status: 'pending' }] })).toEqual({ name: 'TodoWrite', input: { todos: [{ content: 'a', status: 'pending' }] } });
         expect(opencodeTool('mystery', { a: 1 })).toEqual({ name: 'mystery', input: { a: 1 } });
-        expect(isOpencodeCopy(path.join(os.tmpdir(), 'alma-opencode-history', 'ses_x.jsonl'))).toBe(true);
+        expect(isOpencodeCopy(path.join(os.tmpdir(), 'duruo-opencode-history', 'ses_x.jsonl'))).toBe(true);
     });
 
     it('reads OpenCode 2.4+ assistant parts from session_part and skips streaming tool calls (Discord: talefu)', () => {

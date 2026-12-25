@@ -49,7 +49,7 @@ func (s *Server) goPTCSetup() (*nodebridge.TurnNativePTC, string) {
 
 // almaBin is ptcExecutorTool.ts resolveAlmaBin(undefined): the first of
 // ALMA_BIN, <cwd>/bin/alma and the bundle's ../../bin/alma and
-// ../../../bin/alma that exists, else 'alma'. Node's cwd is this process's.
+// ../../../bin/alma that exists, else 'duruo'. Node's cwd is this process's.
 func (s *Server) almaBin() (string, string) {
 	paths, getenv, ok := s.nodePathsOS() // G296: Windows too
 	if !ok {
@@ -68,7 +68,7 @@ func (s *Server) almaBin() (string, string) {
 			return p, ""
 		}
 	}
-	return "alma", ""
+	return "duruo", ""
 }
 
 // defaultWorkspaceRoot is DEFAULT_WORKSPACE_ROOT: APP_ROOT, else Node's cwd.

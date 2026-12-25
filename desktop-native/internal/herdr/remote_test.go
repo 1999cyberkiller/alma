@@ -437,7 +437,7 @@ func TestRemoteClientWebSocket(t *testing.T) {
 
 func TestRemoteParseLan(t *testing.T) {
 	cases := map[string]bool{
-		`{"port":23001,"hosts":["192.168.1.2",""]}`: true,
+		`{"port":24001,"hosts":["192.168.1.2",""]}`: true,
 		`{"port":0,"hosts":["a"]}`:                  false,
 		`{"port":70000,"hosts":["a"]}`:              false,
 		`{"port":1.5,"hosts":["a"]}`:                false,
@@ -451,7 +451,7 @@ func TestRemoteParseLan(t *testing.T) {
 			t.Errorf("%s: %v", in, got)
 		}
 	}
-	if got := RemoteParseLan([]byte(`{"port":23001,"hosts":["192.168.1.2",""]}`)); len(got.Hosts) != 1 {
+	if got := RemoteParseLan([]byte(`{"port":24001,"hosts":["192.168.1.2",""]}`)); len(got.Hosts) != 1 {
 		t.Fatalf("hosts %v", got.Hosts)
 	}
 	if RemoteLanURL("fe80::1", 80) != "ws://[fe80::1]:80/__alma_e2e__" || RemoteLanURL("10.0.0.2", 9) != "ws://10.0.0.2:9/__alma_e2e__" {

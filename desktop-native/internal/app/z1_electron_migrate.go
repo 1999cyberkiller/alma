@@ -40,7 +40,7 @@ var z1ElectronUserData = func() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "alma")
+	return filepath.Join(d, "duruo")
 }
 
 // z1NativeUserData is mygo's PathUserData (UserConfigDir/Alma): the same
@@ -59,7 +59,7 @@ var z1MarkerPath = func() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "alma-native", "electron-imported")
+	return filepath.Join(d, "duruo-native", "electron-imported")
 }
 
 // z1LSMaxValue skips values larger than this (caches, drafts of whole
@@ -435,7 +435,7 @@ func z1RemoveUpdaterCache() {
 		if home, err := os.UserHomeDir(); err == nil {
 			dirs = append(dirs,
 				filepath.Join(home, "Library", "Caches", "alma-updater"),
-				filepath.Join(home, "Library", "Caches", "com.yetone.alma.ShipIt"))
+				filepath.Join(home, "Library", "Caches", "app.duruo.desktop.ShipIt"))
 		}
 	case "windows":
 		if d := os.Getenv("LOCALAPPDATA"); d != "" {
@@ -453,7 +453,7 @@ func z1RemoveUpdaterCache() {
 
 // Z1AfterReady carries over Electron's open-at-login entry, once the app
 // is ready: on Windows Electron's Run value has the same name (the
-// AppUserModelId com.yetone.alma, mygo's identifier) but no mygo login
+// AppUserModelId app.duruo.desktop, mygo's identifier) but no mygo login
 // argument, so the setting would read as off.
 func Z1AfterReady() {
 	if z1ElectronLoginItem() && !mygo.App.OpenAtLogin() {

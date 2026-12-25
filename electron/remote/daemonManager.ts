@@ -15,7 +15,7 @@ import { FIND_RUNTIME, PROVISION_RUNTIME } from './findRuntime';
  */
 
 const DAEMON_VERSION = createHash('sha256').update(daemonSource).digest('hex').slice(0, 12);
-const REMOTE_DAEMON_PATH = `"$HOME"/.cache/alma/alma-remote-daemon-${DAEMON_VERSION}.mjs`;
+const REMOTE_DAEMON_PATH = `"$HOME"/.cache/duruo/alma-remote-daemon-${DAEMON_VERSION}.mjs`;
 const CALL_TIMEOUT_MS = 60_000;
 
 export interface DaemonError extends Error {
@@ -90,7 +90,7 @@ class RemoteDaemon {
             // fresh connection cannot change it. Everything else (timeouts, drops,
             // exec failures) is most often a wedged ControlMaster: reset it and
             // give the whole sequence one fresh-handshake retry.
-            // A host with no runtime gets a private Node in ~/.cache/alma
+            // A host with no runtime gets a private Node in ~/.cache/duruo
             // (PROVISION_RUNTIME) and one more start; when that cannot be done
             // the no-runtime message stands.
             if (error instanceof Error && error.message.includes('no Node.js or Bun runtime')) {
@@ -212,7 +212,7 @@ class RemoteDaemon {
 
     private async provisionRuntime(): Promise<boolean> {
         const host = getRemoteHost(this.hostId);
-        console.log(`[Remote] "${host.name}" has no Node.js or Bun — installing a private Node into ~/.cache/alma/node`);
+        console.log(`[Remote] "${host.name}" has no Node.js or Bun — installing a private Node into ~/.cache/duruo/node`);
         try {
             const result = await execOnHost(this.hostId, PROVISION_RUNTIME, { timeoutMs: 600_000 });
             if (result.exitCode === 0) return true;
@@ -228,7 +228,7 @@ class RemoteDaemon {
         if (check.stdout.includes('__ALMA_PRESENT__')) return;
         const upload = await execOnHost(
             this.hostId,
-            `mkdir -p "$HOME"/.cache/alma && cat > ${REMOTE_DAEMON_PATH}.tmp && mv ${REMOTE_DAEMON_PATH}.tmp ${REMOTE_DAEMON_PATH}`,
+            `mkdir -p "$HOME"/.cache/duruo && cat > ${REMOTE_DAEMON_PATH}.tmp && mv ${REMOTE_DAEMON_PATH}.tmp ${REMOTE_DAEMON_PATH}`,
             {
                 stdin: daemonSource,
                 timeoutMs: 30_000,

@@ -973,11 +973,11 @@ func TestDeferredToolsCalled(t *testing.T) {
 
 func TestMentionsOverflowArchive(t *testing.T) {
 	var msgs []ai.ModelMessage
-	raw := `[{"role":"tool","content":[{"type":"tool-result","toolCallId":"c","toolName":"Bash","output":{"type":"json","value":{"note":"full output in /home/u/.config/alma/tool-overflow/x.txt"}}}]}]`
+	raw := `[{"role":"tool","content":[{"type":"tool-result","toolCallId":"c","toolName":"Bash","output":{"type":"json","value":{"note":"full output in /home/u/.config/duruo/tool-overflow/x.txt"}}}]}]`
 	if err := json.Unmarshal([]byte(raw), &msgs); err != nil {
 		t.Fatal(err)
 	}
-	if !mentionsOverflowArchive(msgs, "/home/u/.config/alma/tool-overflow") {
+	if !mentionsOverflowArchive(msgs, "/home/u/.config/duruo/tool-overflow") {
 		t.Fatal("pointer not found")
 	}
 	if mentionsOverflowArchive(msgs, "/elsewhere") || mentionsOverflowArchive(msgs, "") {

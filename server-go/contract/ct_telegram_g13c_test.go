@@ -46,8 +46,8 @@ func TestCtTelegramTurnInputG13c(t *testing.T) {
 	defer page.Close()
 
 	// Files the turn input reads, removed afterwards (the HOME is shared).
-	userMD := filepath.Join(home, ".config", "alma", "USER.md")
-	peopleDir := filepath.Join(home, ".config", "alma", "people")
+	userMD := filepath.Join(home, ".config", "duruo", "USER.md")
+	peopleDir := filepath.Join(home, ".config", "duruo", "people")
 	tiaMD := filepath.Join(peopleDir, "G13cTia.md")
 	zedMD := filepath.Join(peopleDir, "G13cZed.md")
 	oldUser, userErr := os.ReadFile(userMD)

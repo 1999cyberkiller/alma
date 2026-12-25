@@ -78,7 +78,7 @@ Each heartbeat while traveling advances your journey. On each "day":
 At the end of each travel day (or when you feel like it), write a diary entry:
 
 ```bash
-cat > ~/.config/alma/travels/$(date +%Y-%m-%d)-<destination>.md << 'DIARY'
+cat > ~/.config/duruo/travels/$(date +%Y-%m-%d)-<destination>.md << 'DIARY'
 # Day X in <Destination>
 
 ## What I Did
@@ -148,6 +148,6 @@ While traveling:
 
 ## Storage
 
-- Status: `~/.config/alma/travels/status.json`
-- History: `~/.config/alma/travels/history.json`
-- Diaries: `~/.config/alma/travels/{date}-{destination}.md`
+- Status: `~/.config/duruo/travels/status.json`
+- History: `~/.config/duruo/travels/history.json`
+- Diaries: `~/.config/duruo/travels/{date}-{destination}.md`

@@ -21,7 +21,7 @@ import (
 // Headless Background Daemon setting (Settings → General → System):
 // manages the OS service (launchd LaunchAgent on macOS, systemd --user unit on
 // Linux) and performs live, zero-restart handoff between the app-owned sidecar
-// and the persistent background daemon on port 23001.
+// and the persistent background daemon on port 24001.
 
 type daemonAppState struct {
 	mu      sync.Mutex

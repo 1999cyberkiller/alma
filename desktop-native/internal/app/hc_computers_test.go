@@ -76,7 +76,7 @@ func TestHcComputersAndForward(t *testing.T) {
 	}
 }
 
-// The card line of `alma herdr new --computer` names the computer, so the
+// The card line of `duruo herdr new --computer` names the computer, so the
 // card opens the chat there; the plain line still parses as before.
 func TestHcCardLineComputer(t *testing.T) {
 	m := n3aHerdrLine.FindStringSubmatch(`✅ Herdr chat started: w2:p31 [claude] in "alma" on "Home PC" (aaaaaaaaaaaaaaaa)`)

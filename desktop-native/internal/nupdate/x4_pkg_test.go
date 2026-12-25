@@ -69,7 +69,7 @@ func TestX4SudoAndInstallCommands(t *testing.T) {
 		t.Error("enabled")
 	}
 	x4FakeTools(t, "dpkg")
-	if (&Config{Target: "/opt/alma", GOOS: "linux", K2Kind: X4KindDeb}).Enabled() {
+	if (&Config{Target: "/opt/duruo", GOOS: "linux", K2Kind: X4KindDeb}).Enabled() {
 		t.Error("enabled without a sudo tool")
 	}
 }
@@ -89,10 +89,10 @@ func TestX4DetectAndPick(t *testing.T) {
 		t.Fatalf("%+v", c)
 	}
 	f := &Feed{Files: []File{
-		{URL: "alma-1.1.0-linux-x64.zip", SHA512: "z"},
-		{URL: "alma-1.1.0-linux-x86_64.AppImage", SHA512: "a"},
-		{URL: "alma-1.1.0-linux-amd64.deb", SHA512: "d"},
-		{URL: "alma-1.1.0-linux-x86_64.rpm", SHA512: "r"},
+		{URL: "duruo-1.1.0-linux-x64.zip", SHA512: "z"},
+		{URL: "duruo-1.1.0-linux-x86_64.AppImage", SHA512: "a"},
+		{URL: "duruo-1.1.0-linux-amd64.deb", SHA512: "d"},
+		{URL: "duruo-1.1.0-linux-x86_64.rpm", SHA512: "r"},
 	}}
 	if file, kind, ok := k2PickFile(f, c); !ok || kind != X4KindRPM || file.SHA512 != "r" {
 		t.Errorf("rpm pick %q %q %v", file.SHA512, kind, ok)

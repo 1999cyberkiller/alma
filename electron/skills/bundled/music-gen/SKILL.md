@@ -37,7 +37,7 @@ alma sing generate "style description" [--lyrics "lyrics text"] [--duration 60] 
 
 Prints the saved MP3 file path to stdout. Send it with:
 ```bash
-alma send file <chatId> <path>
+duruo send file <chatId> <path>
 ```
 
 ## Examples
@@ -108,6 +108,6 @@ With neither, the command prints these two options and exits 1: tell the user, d
 
 ## Technical Notes
 
-- Audio format: MP3, saved to `~/.config/alma/music/`
+- Audio format: MP3, saved to `~/.config/duruo/music/`
 - ACE-Step: ~35-40s for 60s of audio; when the server isn't answering and a start command is set, it runs it and waits up to 120s for the models to load
 - PiAPI: polls the task for up to 10 minutes

@@ -29,8 +29,8 @@ func TestG149HerdrSkills(t *testing.T) {
 	t.Setenv(herdrSkillsKill, "")
 	s := &Server{nodeEnv: []string{k + "=" + home}}
 	ctx := context.Background()
-	send := filepath.Join(home, ".claude", "skills", "alma-send-file", "SKILL.md")
-	piSend := filepath.Join(home, ".pi", "agent", "skills", "alma-send-file", "SKILL.md")
+	send := filepath.Join(home, ".claude", "skills", "duruo-send-file", "SKILL.md")
+	piSend := filepath.Join(home, ".pi", "agent", "skills", "duruo-send-file", "SKILL.md")
 	ext := filepath.Join(home, ".pi", "agent", "extensions", "alma-live.ts")
 	ompExt := filepath.Join(home, ".omp", "agent", "extensions", "alma-live.ts")
 	exists := func(f string) bool { _, err := os.Stat(f); return err == nil }

@@ -29,7 +29,7 @@ func TestSpawnGivesHerdrLeadAsParentPane(t *testing.T) {
 	}
 }
 
-// Two servers on one data folder (0.4.2950's update: the daemon on 23001,
+// Two servers on one data folder (0.4.2950's update: the daemon on 24001,
 // the window's own on 23002): a lead spawned through one is seen by the
 // other, and the other's next save keeps it.
 func TestLeadsJSONWrittenElsewhereIsRead(t *testing.T) {

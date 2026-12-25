@@ -106,7 +106,7 @@ func TestG293WinBashBlock(t *testing.T) {
 	roaming := filepath.Join(root, "roaming")
 	s := &Server{nodeScript: script, nodeBin: "node", nodeEnv: []string{
 		"Path=" + gitCmd + `;C:\Windows`, "UserProfile=" + home, "ALMA_USER_DATA_DIR=" + data, "LOCALAPPDATA=" + local,
-		"AppData=" + roaming, "API_SERVER_PORT=23001", "ALMA_VERSION=1.2.3", "ALMA_GO_MCP_URL=u",
+		"AppData=" + roaming, "API_SERVER_PORT=24001", "ALMA_VERSION=1.2.3", "ALMA_GO_MCP_URL=u",
 	}}
 
 	b, why := s.goBashBlock(ctx, db, "t1")
@@ -131,7 +131,7 @@ func TestG293WinBashBlock(t *testing.T) {
 	if b.Env["PATH"] != wantPath || b.Env["Path"] != gitCmd+`;C:\Windows` {
 		t.Fatalf("PATH %q, Path %q", b.Env["PATH"], b.Env["Path"])
 	}
-	for k, v := range map[string]string{"TEMP": scratch, "TMP": scratch, "TMPDIR": scratch, "ALMA_API_URL": "http://localhost:23001",
+	for k, v := range map[string]string{"TEMP": scratch, "TMP": scratch, "TMPDIR": scratch, "ALMA_API_URL": "http://localhost:24001",
 		"CI": "1", "DEBIAN_FRONTEND": "noninteractive", "ALMA_HEADLESS": "1"} {
 		if b.Env[k] != v {
 			t.Fatalf("env %s = %q", k, b.Env[k])

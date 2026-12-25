@@ -28,7 +28,7 @@ func TestCtDiscordG21cPicker(t *testing.T) {
 	gw := ctDiscordGateway(t)
 	llm := ctLLM(t)
 
-	people := filepath.Join(home, ".config", "alma", "people")
+	people := filepath.Join(home, ".config", "duruo", "people")
 	if err := os.MkdirAll(people, 0o755); err != nil {
 		t.Fatal(err)
 	}

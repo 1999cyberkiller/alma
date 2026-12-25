@@ -19,7 +19,7 @@ import (
 // Turn begin S3: a thread's first turn in a project with Auto Worktree on
 // gets a worktree of its own (server.ts prepareTurn; Go's
 // internal/threadshttp/turn_worktree.go when ALMA_GO_WORKTREE_URL is
-// handed to Node): ~/alma/worktrees/<project>/<adjective-animal>, branched
+// handed to Node): ~/duruo/worktrees/<project>/<adjective-animal>, branched
 // from the remote's default branch after a fetch (or the project's base
 // branch, or HEAD without a remote), a workspaces row the thread moves to,
 // and a background rename of the branch to what the tool model calls it.

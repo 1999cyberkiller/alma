@@ -47,8 +47,8 @@ describe('HerdrWorktreeSettings', () => {
 
 describe('parseWorktreeOutput', () => {
     it('reads the OK line and the errors', () => {
-        expect(parseWorktreeOutput('noise\nOK\t/h/alma/worktrees/app/brave-otter\tbrave-otter\tsrc/\n', null)).toEqual({
-            path: '/h/alma/worktrees/app/brave-otter',
+        expect(parseWorktreeOutput('noise\nOK\t/h/duruo/worktrees/app/brave-otter\tbrave-otter\tsrc/\n', null)).toEqual({
+            path: '/h/duruo/worktrees/app/brave-otter',
             branch: 'brave-otter',
             prefix: 'src/',
         });
@@ -64,7 +64,7 @@ describe('parseWorktreeOutput', () => {
     });
 
     it('MSYS paths become Windows ones', () => {
-        expect(windowsPathOfMsys('/c/Users/x/alma/worktrees/app/a-b')).toBe('C:\\Users\\x\\alma\\worktrees\\app\\a-b');
+        expect(windowsPathOfMsys('/c/Users/x/duruo/worktrees/app/a-b')).toBe('C:\\Users\\x\\duruo\\worktrees\\app\\a-b');
     });
 });
 
@@ -79,7 +79,7 @@ describe.skipIf(process.platform === 'win32')('makeWorktree (sh + git)', () => {
         root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wt-make-')));
         home = path.join(root, 'home');
         fs.mkdirSync(home);
-        process.env.ALMA_WORKTREES_DIR = path.join(home, 'alma', 'worktrees');
+        process.env.ALMA_WORKTREES_DIR = path.join(home, 'duruo', 'worktrees');
         process.env.GIT_AUTHOR_NAME = process.env.GIT_COMMITTER_NAME = 't';
         process.env.GIT_AUTHOR_EMAIL = process.env.GIT_COMMITTER_EMAIL = 't@t';
         origin = path.join(root, 'origin.git');
@@ -110,7 +110,7 @@ describe.skipIf(process.platform === 'win32')('makeWorktree (sh + git)', () => {
 
         const made = await makeWorktree({ cwd: path.join(repo, 'src'), base: null, names: ['brave-otter'] });
         expect(made.branch).toBe('brave-otter');
-        expect(made.path).toBe(path.join(home, 'alma', 'worktrees', 'app', 'brave-otter'));
+        expect(made.path).toBe(path.join(home, 'duruo', 'worktrees', 'app', 'brave-otter'));
         expect(made.cwd).toBe(path.join(made.path, 'src'));
         expect(fs.readFileSync(path.join(made.cwd, 'a.txt'), 'utf8')).toBe('two');
         expect(git(made.path, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('brave-otter');
@@ -145,7 +145,7 @@ describe.skipIf(process.platform === 'win32')('makeWorktree (sh + git)', () => {
         expect(fs.readFileSync(path.join(made.path, 'src', 'a.txt'), 'utf8')).toBe('feature');
         // From inside that worktree, the next one is still filed under the repo's name.
         const next = await makeWorktree({ cwd: made.path, base: 'feature', names: ['quick-owl'] });
-        expect(next.path).toBe(path.join(home, 'alma', 'worktrees', 'app', 'quick-owl'));
+        expect(next.path).toBe(path.join(home, 'duruo', 'worktrees', 'app', 'quick-owl'));
         expect(fs.readFileSync(path.join(next.path, 'src', 'a.txt'), 'utf8')).toBe('feature');
     });
 

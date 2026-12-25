@@ -140,7 +140,7 @@ export async function detectLinuxFirewall(): Promise<LinuxFirewall | null> {
 }
 
 /** The Windows rule this app adds when the user asks to allow the phone in. */
-export const WINDOWS_RULE_NAME = 'Alma LAN direct';
+export const WINDOWS_RULE_NAME = 'Duruo LAN direct';
 
 function psString(value: string): string {
     return `'${value.replace(/'/g, "''")}'`;
@@ -150,7 +150,7 @@ function psString(value: string): string {
  * PowerShell that prints `blocked` when Windows Defender Firewall drops an
  * inbound TCP connect to `port` from the current network, `unknown` when it
  * may not read the rules (only `blocked` shows the hint), `stale` when the
- * LAN gets through but our own "Alma LAN direct" rule predates the tailnet
+ * LAN gets through but our own "Duruo LAN direct" rule predates the tailnet
  * (LocalSubnet only) and this machine is on one, `ok` otherwise.
  * Home Wi-Fi is often a Public network, where the default is to block, and
  * the first-run "allow access" prompt only covers Private networks (a

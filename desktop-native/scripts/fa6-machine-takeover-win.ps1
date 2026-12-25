@@ -16,7 +16,7 @@
 #   4. checks: no HKLM keys, Program Files\Alma or all-users shortcuts are
 #      left; the HKCU entry is the native app; the pin and a desktop
 #      shortcut point at the native Alma.exe; the shortcuts carry the
-#      AppUserModelID com.yetone.alma and so does the process (--self-test
+#      AppUserModelID app.duruo.desktop and so does the process (--self-test
 #      --aumid); Alma.exe, alma-server.exe, the uninstaller and the
 #      installer are signed by the throwaway certificate;
 #   5. uninstalls the native app: the Run value (the carried-over login
@@ -26,7 +26,7 @@
 #     -File scripts\fa6-machine-takeover-win.ps1'
 #
 # The old app is installed under its own identity (appId
-# com.yetone.alma.fa6e2e, productName AlmaFa6, scheme almafa6e2e;
+# app.duruo.desktop.fa6e2e, productName AlmaFa6, scheme almafa6e2e;
 # almapack takes it from ALMA_E2E_FA6_MACHINE_ID), so a real per-machine
 # Alma (Program Files\Alma, its HKLM keys, all-users shortcuts and alma://
 # class) is never touched.
@@ -56,8 +56,8 @@ function BuilderGUID($appId) {
     $x = -join ($h[0..15] | ForEach-Object { $_.ToString('x2') })
     '{0}-{1}-{2}-{3}-{4}' -f $x.Substring(0, 8), $x.Substring(8, 4), $x.Substring(12, 4), $x.Substring(16, 4), $x.Substring(20)
 }
-if ((BuilderGUID 'com.yetone.alma') -ne $guid) { throw "FAIL: BuilderGUID com.yetone.alma = $(BuilderGUID 'com.yetone.alma')" }
-$mAppId = 'com.yetone.alma.fa6e2e'
+if ((BuilderGUID 'app.duruo.desktop') -ne $guid) { throw "FAIL: BuilderGUID app.duruo.desktop = $(BuilderGUID 'app.duruo.desktop')" }
+$mAppId = 'app.duruo.desktop.fa6e2e'
 $mProduct = 'AlmaFa6'
 $mScheme = 'almafa6e2e'
 $mguid = BuilderGUID $mAppId
@@ -79,7 +79,7 @@ function AlmaPaths {
         links = @(
             (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alma.lnk'),
             (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alma.lnk'),
-            (Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Alma.lnk'))
+            (Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Duruo.lnk'))
     }
 }
 $real = AlmaPaths
@@ -100,8 +100,8 @@ function LinkID($path) {
 foreach ($k in @($uninstKey, $swKey) + $machineKeys) { if (Test-Path $k) { Fail "$k exists: not touching it" } }
 if (Test-Path $inst) { Fail "$inst exists: not touching it" }
 if (Test-Path $machineDir) { Fail "$machineDir exists: not touching it" }
-$hadRun = $null -ne (Get-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue)
-if ($hadRun) { Fail 'this user has a Run\com.yetone.alma value: not touching it' }
+$hadRun = $null -ne (Get-ItemProperty $runKey -Name 'app.duruo.desktop' -ErrorAction SilentlyContinue)
+if ($hadRun) { Fail 'this user has a Run\app.duruo.desktop value: not touching it' }
 $hadLinks = @(@($links) + $machineLinks | Where-Object { Test-Path $_ })
 if ($hadLinks) { Fail "Alma shortcuts exist: $hadLinks" }
 $elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -184,7 +184,7 @@ Add-Content -Path (Join-Path $PSScriptRoot 'signed.log') -Value $f
     $env:ALMA_PORT = "$ServerPort"
     $env:ALMA_DATA_DIR = "$sb\data"
     $env:Z1_SERVER_LOG = "$t\server.log"
-    $env:Z1_USERDATA = "$sb\Roaming\alma"
+    $env:Z1_USERDATA = "$sb\Roaming\duruo"
     $env:Z1_LOG = "$t\old.log"
     $swap = { param($p) if ($p.StartsWith($realProfile, 'OrdinalIgnoreCase')) { "$sb\home" + $p.Substring($realProfile.Length) } else { $p } }
     $inst = & $swap $real.inst
@@ -222,10 +222,10 @@ http.createServer((req, res) => {
     $server = Start-Process node -ArgumentList "`"$t\serve.js`" `"$rel`" $Port `"$t\http.log`"" -PassThru -WindowStyle Hidden
     Start-Sleep 1
     $feed = ''; $why = ''
-    for ($i = 0; $i -lt 40 -and $feed -notmatch 'alma-native'; $i++) {
+    for ($i = 0; $i -lt 40 -and $feed -notmatch 'duruo-native'; $i++) {
         try { $feed = (New-Object Net.WebClient).DownloadString("http://127.0.0.1:$Port/latest.yml") } catch { $why = "$_"; Start-Sleep -Milliseconds 500 }
     }
-    if ($feed -notmatch 'alma-native') { Fail "our feed is not on :$Port ($why; server exited: $($server.HasExited))" }
+    if ($feed -notmatch 'duruo-native') { Fail "our feed is not on :$Port ($why; server exited: $($server.HasExited))" }
 
     Step "run ${old}: seed its state, then update"
     $env:Z1_SEED = '1'
@@ -255,26 +255,26 @@ http.createServer((req, res) => {
     foreach ($l in $links) {
         if (-not (Test-Path $l)) { Fail "no $l" }
         $target = $sh.CreateShortcut($l).TargetPath
-        if ($target -ne "$inst\Alma.exe") { Fail "$l -> $target" }
+        if ($target -ne "$inst\Duruo.exe") { Fail "$l -> $target" }
     }
     Ok 'Start menu, desktop and the taskbar pin point at the native Alma.exe'
 
     $deadline = (Get-Date).AddSeconds(60)
     while ($true) {
-        $running = @(Get-Process -Name Alma -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$inst\Alma.exe" })
+        $running = @(Get-Process -Name Alma -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$inst\Duruo.exe" })
         $ids = @($links | ForEach-Object { LinkID $_ })
-        if ($running -and -not ($ids | Where-Object { $_ -ne 'com.yetone.alma' })) { break }
+        if ($running -and -not ($ids | Where-Object { $_ -ne 'app.duruo.desktop' })) { break }
         if ((Get-Date) -gt $deadline) { Fail "running $($running.Count); shortcut IDs: $($ids -join ', ')" }
         Start-Sleep -Milliseconds 500
     }
     Ok "native app running; shortcut AppUserModelIDs: $($ids -join ', ')"
     $env:ALMA_SELFTEST_REPORT = "$t\aumid.json"
-    Start-Process -FilePath "$inst\Alma.exe" -ArgumentList '--self-test --aumid' -Wait
+    Start-Process -FilePath "$inst\Duruo.exe" -ArgumentList '--self-test --aumid' -Wait
     $aumid = (Get-Content "$t\aumid.json" -Raw | ConvertFrom-Json).aumid
-    if ($aumid -ne 'com.yetone.alma') { Fail "process AppUserModelID '$aumid'" }
+    if ($aumid -ne 'app.duruo.desktop') { Fail "process AppUserModelID '$aumid'" }
     Ok "process AppUserModelID $aumid"
 
-    foreach ($f in "$inst\Alma.exe", "$inst\Uninstall.exe", $setupNew, (Get-ChildItem -Recurse $inst -Filter 'alma-server.exe' | Select-Object -First 1).FullName) {
+    foreach ($f in "$inst\Duruo.exe", "$inst\Uninstall.exe", $setupNew, (Get-ChildItem -Recurse $inst -Filter 'alma-server.exe' | Select-Object -First 1).FullName) {
         $s = Get-AuthenticodeSignature $f
         if (-not $s.SignerCertificate -or $s.SignerCertificate.Thumbprint -ne $cert.Thumbprint) { Fail "$f not signed by the throwaway certificate ($($s.Status))" }
         Ok "signed: $f"
@@ -282,15 +282,15 @@ http.createServer((req, res) => {
 
     Step 'uninstall the native app'
     $deadline = (Get-Date).AddSeconds(20)
-    while (-not (Get-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue)) {
+    while (-not (Get-ItemProperty $runKey -Name 'app.duruo.desktop' -ErrorAction SilentlyContinue)) {
         if ((Get-Date) -gt $deadline) { Fail 'the login item was not carried over (no Run value to remove)' }
         Start-Sleep -Milliseconds 500
     }
-    Ok "Run value: $((Get-ItemProperty $runKey -Name 'com.yetone.alma').'com.yetone.alma')"
+    Ok "Run value: $((Get-ItemProperty $runKey -Name 'app.duruo.desktop').'app.duruo.desktop')"
     $un = Start-Process -FilePath "$inst\Uninstall.exe" -ArgumentList "/S _?=$inst" -Wait -PassThru
     if ($un.ExitCode) { Fail "uninstaller exit $($un.ExitCode)" }
-    if (Get-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue) { Fail 'the Run value is left' }
-    if (Get-ItemProperty $approvedKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue) { Fail 'the StartupApproved value is left' }
+    if (Get-ItemProperty $runKey -Name 'app.duruo.desktop' -ErrorAction SilentlyContinue) { Fail 'the Run value is left' }
+    if (Get-ItemProperty $approvedKey -Name 'app.duruo.desktop' -ErrorAction SilentlyContinue) { Fail 'the StartupApproved value is left' }
     if (Test-Path $uninstKey) { Fail 'the uninstall entry is left' }
     Ok 'uninstalled: no Run or StartupApproved value, no uninstall entry'
     $pass = $true
@@ -308,8 +308,8 @@ http.createServer((req, res) => {
     Get-Process | Where-Object { & $ours $_ } | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
     Start-Sleep 1
     foreach ($k in @($uninstKey, $swKey) + $machineKeys) { if (Test-Path $k) { Remove-Item $k -Recurse -Force; Write-Host "removed $k" } }
-    Remove-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue
-    Remove-ItemProperty $approvedKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue
+    Remove-ItemProperty $runKey -Name 'app.duruo.desktop' -ErrorAction SilentlyContinue
+    Remove-ItemProperty $approvedKey -Name 'app.duruo.desktop' -ErrorAction SilentlyContinue
     foreach ($l in @($links) + $real.links + $machineLinks | Select-Object -Unique) { if (Test-Path $l) { Remove-Item $l -Force; Write-Host "removed $l" } }
     foreach ($d in @($inst, $real.inst, $machineDir) | Select-Object -Unique) { if (Test-Path $d) { Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue } }
     Remove-Item 'HKCU:\Software\Classes\alma' -Recurse -Force -ErrorAction SilentlyContinue
@@ -330,7 +330,7 @@ http.createServer((req, res) => {
     foreach ($d in @($inst, $real.inst, $machineDir, $t) | Select-Object -Unique) { if (Test-Path $d) { $left += $d } }
     foreach ($k in @($uninstKey, $swKey) + $machineKeys) { if (Test-Path $k) { $left += $k } }
     foreach ($l in @($links) + $real.links + $machineLinks | Select-Object -Unique) { if (Test-Path $l) { $left += $l } }
-    if (Get-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue) { $left += 'Run\com.yetone.alma' }
+    if (Get-ItemProperty $runKey -Name 'app.duruo.desktop' -ErrorAction SilentlyContinue) { $left += 'Run\app.duruo.desktop' }
     if ($cert -and (Test-Path "Cert:\LocalMachine\My\$($cert.Thumbprint)")) { $left += 'certificate' }
     if ($left) { Write-Host "LEFT BEHIND: $($left -join '; ')" } else { Write-Host 'clean: no install, keys, shortcuts, certificate or temp folder left' }
 }

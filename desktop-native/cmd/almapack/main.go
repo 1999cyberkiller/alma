@@ -66,7 +66,7 @@ func run() error {
 	flag.StringVar(&p.node, "node", os.Getenv("ALMA_NODE"), "the Node binary to bundle (default $ALMA_NODE, else node on PATH); its ABI is the one the native modules are built for")
 	flag.StringVar(&p.version, "version", os.Getenv("ALMA_NATIVE_VERSION"), "app version (default: the repo's package.json)")
 	flag.StringVar(&p.channel, "channel", envOr("ALMA_UPDATE_CHANNEL", "latest"), "update channel: feeds are <channel>-mac.yml, <channel>.yml, <channel>-linux.yml")
-	flag.StringVar(&p.feedURL, "feed-url", envOr("ALMA_UPDATE_URL", "https://updates.alma.now/"), "base URL of feeds and artifacts")
+	flag.StringVar(&p.feedURL, "feed-url", os.Getenv("ALMA_UPDATE_URL"), "base URL of feeds and artifacts (default none: the app does not look for updates)")
 	flag.StringVar(&p.out, "out", "", "output directory (default <desktop-native>/build/package)")
 	flag.StringVar(&notesFile, "notes", "", "release notes (Markdown file) for the feed")
 	flag.BoolVar(&p.rebuildServer, "rebuild-server", false, "run `pnpm build:server` in the repo first (otherwise only when bin/server.mjs is missing)")
@@ -301,7 +301,7 @@ func (p *packer) build() (string, error) {
 	}
 	dir := filepath.Join(appOut, p.goos+"-"+p.goarch)
 	if p.goos == "darwin" {
-		app := filepath.Join(dir, "Alma.app")
+		app := filepath.Join(dir, appName+".app")
 		if !exists(app) {
 			return "", fmt.Errorf("mygo made no %s", app)
 		}
@@ -314,11 +314,11 @@ func (p *packer) build() (string, error) {
 func (p *packer) exeIn(app string) string {
 	switch p.goos {
 	case "darwin":
-		return filepath.Join(app, "Contents", "MacOS", "Alma")
+		return filepath.Join(app, "Contents", "MacOS", appName)
 	case "windows":
-		return filepath.Join(app, "Alma.exe")
+		return filepath.Join(app, appName+".exe")
 	}
-	return filepath.Join(app, "alma")
+	return filepath.Join(app, appSlug)
 }
 
 func (p *packer) runSelfTest(app string) error {

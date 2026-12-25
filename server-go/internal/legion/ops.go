@@ -1129,16 +1129,16 @@ func (s *Service) Spawn(ctx context.Context, b *jsonx.Object) (any, error) {
 	T := titleCase(m.Callsign)
 	switch {
 	case s.host.LeadSpawn == nil:
-		return nil, lerr(503, "use alma lead spawn on this computer")
+		return nil, lerr(503, "use duruo lead spawn on this computer")
 	case m.State == "withdrawn":
 		return nil, lerr(409, T+" was withdrawn by the user")
 	case op.Paused:
 		return nil, lerr(409, "the user paused the squad; wait for resume")
 	case op.Phase == "briefing" && m.Role != "sco":
-		return nil, lerr(409, "the briefing is not confirmed yet: file the plan (alma legion plan) and wait for the user’s go")
+		return nil, lerr(409, "the briefing is not confirmed yet: file the plan (duruo legion plan) and wait for the user’s go")
 	case m.Ref != "" && slices.Contains(liveStates, m.State):
 		n := strconv.Itoa(m.N)
-		return nil, lerr(409, T+" is already at work as #"+n+"; send it more with alma lead send #"+n)
+		return nil, lerr(409, T+" is already at work as #"+n+"; send it more with duruo lead send #"+n)
 	}
 	x := s.squadOf(op)
 	what := str(b.Val("title"))
@@ -1153,7 +1153,7 @@ func (s *Service) Spawn(ctx context.Context, b *jsonx.Object) (any, error) {
 			brief = text + "\n\n" + extra
 		}
 	}
-	brief += "\n\nReport notable progress directly to the battle panel from this session: `alma legion report \"<one line>\"` (optional: `--dir <folder> --progress 0..1`)."
+	brief += "\n\nReport notable progress directly to the battle panel from this session: `duruo legion report \"<one line>\"` (optional: `--dir <folder> --progress 0..1`)."
 	sb := jsonx.NewObject()
 	sb.Set("lead", op.Lead)
 	sb.Set("title", title)
@@ -1393,9 +1393,9 @@ func (s *Service) NextRound(b *jsonx.Object) (any, error) {
 	if cur >= len(op.Rounds) {
 		s.save()
 		if len(op.Rounds) > 0 {
-			return nil, lerr(409, "that was the last round: debrief (alma legion debrief)")
+			return nil, lerr(409, "that was the last round: debrief (duruo legion debrief)")
 		}
-		return nil, lerr(409, "no plan yet (alma legion plan)")
+		return nil, lerr(409, "no plan yet (duruo legion plan)")
 	}
 	op.Round = cur + 1
 	r := op.Rounds[cur]
@@ -1702,7 +1702,7 @@ func (s *Service) Confirm(b *jsonx.Object) (any, error) {
 	op.Phase = "battle"
 	op.ScoutOnly = false
 	s.feed(op, "go", "", "", nil, "")
-	lines := []string{"GO: the user confirmed the briefing. Start round 1 (`alma legion round`)."}
+	lines := []string{"GO: the user confirmed the briefing. Start round 1 (`duruo legion round`)."}
 	if len(op.Conflicts) > 0 {
 		lines = append(lines, "Conflicts:")
 		for _, c := range op.Conflicts {
@@ -1785,7 +1785,7 @@ func (s *Service) Answer(ctx context.Context, b *jsonx.Object) (any, error) {
 			op.BudgetAsked = false
 			s.setPaused(op, false, true)
 		} else if answer == "end" {
-			s.tell(op, "The user ends the operation over budget: stop every member and run `alma legion debrief --end \"over budget\"`.")
+			s.tell(op, "The user ends the operation over budget: stop every member and run `duruo legion debrief --end \"over budget\"`.")
 		}
 	case a.Kind == "rework" && m != nil:
 		if answer == "withdraw" {
@@ -1899,13 +1899,13 @@ func (s *Service) Swap(b *jsonx.Object) (any, error) {
 		if n.Model != "" {
 			with += " · " + n.Model
 		}
-		s.tell(op, "The user swapped "+T+" for "+N+" ("+with+"). "+T+" is out; start "+N+" on its part with `alma legion spawn "+n.Callsign+"`, telling it what "+T+" left.")
+		s.tell(op, "The user swapped "+T+" for "+N+" ("+with+"). "+T+" is out; start "+N+" on its part with `duruo legion spawn "+n.Callsign+"`, telling it what "+T+" left.")
 	case model != "":
 		m.Model = cut(model, 80)
 		s.feed(op, "swap", m.Callsign, "", dataOf("model", m.Model), "")
 		next := ""
 		if m.Ref != "" {
-			next = "Its next start (`alma legion spawn " + m.Callsign + "`) uses it; let its current thread finish first."
+			next = "Its next start (`duruo legion spawn " + m.Callsign + "`) uses it; let its current thread finish first."
 		}
 		s.tell(op, jsonx.TrimJS("The user moved "+T+" to model "+m.Model+". "+next))
 	default:
@@ -1979,7 +1979,7 @@ func (s *Service) Reinforce(b *jsonx.Object) (any, error) {
 		in = " in " + m.Area
 	}
 	N := titleCase(n.Callsign)
-	s.tell(op, "Reinforcement: the user sent "+N+" ("+label(agentLabels, n.Agent)+") to help "+titleCase(m.Callsign)+in+". Split what is left of its part and start "+N+" with `alma legion spawn "+n.Callsign+"`.")
+	s.tell(op, "Reinforcement: the user sent "+N+" ("+label(agentLabels, n.Agent)+") to help "+titleCase(m.Callsign)+in+". Split what is left of its part and start "+N+" with `duruo legion spawn "+n.Callsign+"`.")
 	s.save()
 	return s.opView(op), nil
 }
@@ -2109,7 +2109,7 @@ func (s *Service) Followup(b *jsonx.Object) (any, error) {
 		}
 		s.tell(op, "The user asks you to land the squad's work"+which+": rebase each onto main, run the objectives, merge, and remove the worktrees.")
 	case "retro":
-		s.tell(op, "The user asks for a retrospective: in five lines or fewer, what went well, what was sent back and why, and what each member should do differently next time. Record each lesson with `alma legion lesson <callsign> \"<text>\" --op "+op.ID+"`.")
+		s.tell(op, "The user asks for a retrospective: in five lines or fewer, what went well, what was sent back and why, and what each member should do differently next time. Record each lesson with `duruo legion lesson <callsign> \"<text>\" --op "+op.ID+"`.")
 	default:
 		return nil, lerr(400, "kind is merge or retro")
 	}

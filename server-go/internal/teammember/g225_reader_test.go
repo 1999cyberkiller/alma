@@ -53,7 +53,7 @@ func (f *fakeClues) take() []string {
 func TestG225ReadDelivered(t *testing.T) {
 	ctx := context.Background()
 	db := routetest.DB(t, schema)
-	join(t, db, "http://192.168.1.9:23001")
+	join(t, db, "http://192.168.1.9:24001")
 	rec := newRecorder()
 	fake := &fakeClues{gate: map[string]chan struct{}{}, fail: map[string]bool{"m5": true}}
 	cfg := rec.config(db)

@@ -154,7 +154,7 @@ func TestLiveVoiceAndDocumentSurviveNodeLessGoTurn(t *testing.T) {
 	ths := &threadshttp.Service{
 		DB:           func() *sql.DB { return db },
 		DataDir:      dataDir,
-		PublicPort:   23001,
+		PublicPort:   24001,
 		Busy:         reg.Busy,
 		LocalGen:     reg.Local,
 		NodeLessTurn: runner.NodeLessTurn,

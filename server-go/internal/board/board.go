@@ -466,13 +466,13 @@ func pick(run *string, vals ...string) string {
 
 // CardPrompt is what a card's chat is told: the task, then under
 // ContextMarker its board, column, the cards beside it, where it runs and
-// the `alma board` commands. cards is the board's cards in order.
+// the `duruo board` commands. cards is the board's cards in order.
 func CardPrompt(c *Card, b *Board, cards []*Card, column string, run Run) string {
 	q := func(s string) string { return `"` + trim(collapse(s)) + `"` }
 	lines := []string{
 		"Added by Alma; the task is everything above the line.",
 		fmt.Sprintf("You are the chat of card %s %s on the board %s (%s); when this chat started, the card stood in %s.", c.ID, q(c.Title), q(b.Name), b.ID, ColumnPlace(column)),
-		"The card moves while you work — Alma moves it to Review when this chat stops, and the user moves cards too — so when asked where it is now, run `alma board card` first and answer from that.",
+		"The card moves while you work — Alma moves it to Review when this chat stops, and the user moves cards too — so when asked where it is now, run `duruo board card` first and answer from that.",
 	}
 	workspace := pick(run.Workspace, c.Workspace, b.Workspace)
 	cwd := pick(run.Cwd, c.Cwd, b.Cwd)
@@ -525,12 +525,12 @@ func CardPrompt(c *Card, b *Board, cards []*Card, column string, run Run) string
 		auto = " (auto-run is on: it may start at once in a chat of its own)"
 	}
 	lines = append(lines,
-		"The board, through the `alma board` CLI (run it in your shell; if `alma` is not found, `~/.local/bin/alma`):",
-		"- `alma board card "+c.ID+"` — this card: its board, column, chat and history (`alma board card` alone works from this chat too)",
-		"- `alma board show "+b.ID+"` — the whole board",
-		"- `alma board move "+c.ID+" review` — when your work is done, move this card to Review (Alma also does it when this chat stops)",
-		"- `alma board add "+b.ID+" \"<title>\" --body \"<what to do, and what done means>\"` — split off a sub-task as its own card"+auto,
-		"- `alma board edit <card> --body \"…\"`, `alma board send <card> \"<more work>\"` — other cards; leave Done to the user.",
+		"The board, through the `duruo board` CLI (run it in your shell; if `alma` is not found, `~/.local/bin/duruo`):",
+		"- `duruo board card "+c.ID+"` — this card: its board, column, chat and history (`duruo board card` alone works from this chat too)",
+		"- `duruo board show "+b.ID+"` — the whole board",
+		"- `duruo board move "+c.ID+" review` — when your work is done, move this card to Review (Alma also does it when this chat stops)",
+		"- `duruo board add "+b.ID+" \"<title>\" --body \"<what to do, and what done means>\"` — split off a sub-task as its own card"+auto,
+		"- `duruo board edit <card> --body \"…\"`, `duruo board send <card> \"<more work>\"` — other cards; leave Done to the user.",
 	)
 	return TaskText(c) + ContextMarker + " " + strings.Join(lines, "\n")
 }
@@ -542,7 +542,7 @@ func SendText(c *Card, b *Board, note string) string {
 	if b != nil {
 		on = fmt.Sprintf(` on the board "%s" (%s)`, b.Name, b.ID)
 	}
-	return fmt.Sprintf("%s%s Card %s \"%s\"%s is back in %s. `alma board card %s` shows where it is now; `alma board move %s review` when done.", note, ContextMarker, c.ID, c.Title, on, ColumnPlace("doing"), c.ID, c.ID)
+	return fmt.Sprintf("%s%s Card %s \"%s\"%s is back in %s. `duruo board card %s` shows where it is now; `duruo board move %s review` when done.", note, ContextMarker, c.ID, c.Title, on, ColumnPlace("doing"), c.ID, c.ID)
 }
 
 // ── Pause hours ─────────────────────────────────────────────────────

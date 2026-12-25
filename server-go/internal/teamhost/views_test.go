@@ -54,7 +54,7 @@ func newViewsFake(t *testing.T, busyIDs ...string) (*fakeNode, *Runtime, *sql.DB
 	}
 	rt.cfg.DB = func() *sql.DB { return db }
 	rt.cfg.DataDir = t.TempDir()
-	rt.cfg.PublicPort = 23001
+	rt.cfg.PublicPort = 24001
 	rt.cfg.Settings = func(context.Context) (*jsonx.Object, error) {
 		v, _ := jsonx.Parse([]byte(`{"team":{"host":{"name":"Org","email":"org@example.test"}}}`))
 		o, _ := jsonx.AsObject(v)
@@ -86,8 +86,8 @@ func teamThread(t *testing.T, db *sql.DB, id, name, kind, created, userMsg, user
 
 func TestGoChannelViews(t *testing.T) {
 	f, rt, db := newViewsFake(t, "c2")
-	teamThread(t, db, "c1", "general", "channel", "2026-01-01", `{"role":"user","parts":[{"type":"text","text":"Hello Deploy"},{"type":"file","url":"http://localhost:23001/api/gallery/cache/a%20b.png","mediaType":"image/png"}]}`, `{"source":"team","teamAuthor":{"memberId":"m1","name":"Ann"}}`,
-		`{"role":"assistant","parts":[{"type":"text","text":"ok"},{"type":"tool-x","output":{"image_url":"http://localhost:23001/api/gallery/cache/z.png?x#y"}}]}`)
+	teamThread(t, db, "c1", "general", "channel", "2026-01-01", `{"role":"user","parts":[{"type":"text","text":"Hello Deploy"},{"type":"file","url":"http://localhost:24001/api/gallery/cache/a%20b.png","mediaType":"image/png"}]}`, `{"source":"team","teamAuthor":{"memberId":"m1","name":"Ann"}}`,
+		`{"role":"assistant","parts":[{"type":"text","text":"ok"},{"type":"tool-x","output":{"image_url":"http://localhost:24001/api/gallery/cache/z.png?x#y"}}]}`)
 	teamThread(t, db, "c2", "shared", "thread", "2026-01-02", `{"role":"user","parts":[{"type":"text","text":"deploy now"}]}`, `{}`,
 		`{"role":"assistant","parts":[{"type":"file","url":"http://localhost:9/api/gallery/cache/q.png"}]}`)
 

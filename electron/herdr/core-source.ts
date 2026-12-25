@@ -722,7 +722,7 @@ export class HerdrCoreSource {
     private machine(name: string): RemoteMachine {
         let m = this.machines.get(name);
         if (!m) {
-            m = new RemoteMachine(name, this.execOn, this.options.mirrorDir ?? path.join(os.tmpdir(), 'alma-herdr-machines'));
+            m = new RemoteMachine(name, this.execOn, this.options.mirrorDir ?? path.join(os.tmpdir(), 'duruo-herdr-machines'));
             this.machines.set(name, m);
         }
         return m;

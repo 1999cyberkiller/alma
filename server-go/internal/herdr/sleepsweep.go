@@ -26,7 +26,7 @@ type SleepPrefs struct {
 type SleepSweep struct {
 	Calls *SleepCalls
 	Exits *AgentExits
-	// SpawnedFile is spawned-chats.json: the chats `alma herdr new` opened
+	// SpawnedFile is spawned-chats.json: the chats `duruo herdr new` opened
 	// for a task ("": none).
 	SpawnedFile string
 	Prefs       func() SleepPrefs
@@ -432,7 +432,7 @@ func (w *SleepSweep) follow(id string) *FollowState {
 	return w.Follow(id)
 }
 
-// spawnedChats is the chats `alma herdr new` opened for a task that are
+// spawnedChats is the chats `duruo herdr new` opened for a task that are
 // still open. One gone from the snapshot for five minutes (its tab closed)
 // is forgotten, so a pane id herdr hands out again later isn't taken for it.
 func (w *SleepSweep) spawnedChats(snapshot any, now float64) []string {

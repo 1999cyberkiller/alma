@@ -61,7 +61,7 @@ describe('latestTurn', () => {
         const turn = latestTurn([
             user(
                 'u1',
-                '"/Users/me/Library/Application Support/alma/herdr/uploads/20261214-125612-e9b76d3a.png" 这个自动命名规则特别垃圾，我说了句请继续它就命名成请继续'
+                '"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214-125612-e9b76d3a.png" 这个自动命名规则特别垃圾，我说了句请继续它就命名成请继续'
             ),
             said('a1', '我先查一下 turn-title.ts'),
             user('u2', '请继续'),
@@ -86,7 +86,7 @@ describe('latestTurn', () => {
     });
 
     it('falls back to the agent reply when every user message is a media upload or follow-up', () => {
-        const uploadOnly = '"/Users/me/Library/Application Support/alma/herdr/uploads/20261214-130947-66ff6ad0.png"';
+        const uploadOnly = '"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214-130947-66ff6ad0.png"';
         expect(latestTurn([user('u1', uploadOnly), user('u2', '继续')])).toBeNull();
         expect(latestTurn([user('u1', uploadOnly), user('u2', '继续'), said('a1', '已修复 macOS .app bundle 预览问题')])).toEqual({
             id: 'u1',
@@ -259,12 +259,12 @@ describe('readLatestTurn', () => {
 
 describe('follow-up & upload helpers', () => {
     it('strips uploaded media paths while leaving non-upload text intact', () => {
-        expect(stripUploadPaths('"/Users/me/Library/Application Support/alma/herdr/uploads/20261214-125612-e9b76d3a.png" 修复自动命名')).toBe(
+        expect(stripUploadPaths('"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214-125612-e9b76d3a.png" 修复自动命名')).toBe(
             '修复自动命名'
         );
-        expect(stripUploadPaths('"/Users/me/Library/Application Support/alma/herdr/uploads/20261214-125612-e9b76d3a.png"')).toBe('');
-        expect(stripUploadPaths('"/Users/me/Library/Application Support/alma/herdr/uploads/20261214/report.md" 看一下')).toBe(
-            '"/Users/me/Library/Application Support/alma/herdr/uploads/20261214/report.md" 看一下'
+        expect(stripUploadPaths('"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214-125612-e9b76d3a.png"')).toBe('');
+        expect(stripUploadPaths('"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214/report.md" 看一下')).toBe(
+            '"/Users/me/Library/Application Support/duruo/herdr/uploads/20261214/report.md" 看一下'
         );
         expect(
             stripUploadPaths(
@@ -314,8 +314,8 @@ describe('askTitle', () => {
         expect(askTitle('/compact\nthen fix the login bug')).toBe('then fix the login bug');
         expect(askTitle('/compact')).toBeNull();
         expect(askTitle('请继续')).toBeNull();
-        expect(askTitle('"/Users/me/Library/Application Support/alma/herdr/uploads/a.png"')).toBeNull();
-        expect(askTitle('"/Users/me/Library/Application Support/alma/herdr/uploads/a.png" 自动命名规则太垃圾')).toBe('自动命名规则太垃圾');
+        expect(askTitle('"/Users/me/Library/Application Support/duruo/herdr/uploads/a.png"')).toBeNull();
+        expect(askTitle('"/Users/me/Library/Application Support/duruo/herdr/uploads/a.png" 自动命名规则太垃圾')).toBe('自动命名规则太垃圾');
         expect(askTitle('/var/folders/xz/T/pi-clipboard-abc.png这两个可以删掉')).toBe('这两个可以删掉');
         expect(askTitle('/etc/hosts配置错了')).toBe('/etc/hosts配置错了');
         expect(askTitle('a'.repeat(50))).toBe(`${'a'.repeat(40)}…`);

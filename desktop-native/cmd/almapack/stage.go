@@ -556,22 +556,24 @@ func (p *packer) stage() error {
 		logf("warning: THIRD_PARTY_NOTICES.md: %v", err)
 	}
 
-	// Update feed of the native app.
-	if err := os.WriteFile(filepath.Join(res, nupdate.ConfigFile), []byte(nupdate.ConfigText(p.feedURL, p.channel)), 0o644); err != nil {
-		return err
+	// Update feed of the native app; without one the app has no updater.
+	if p.feedURL != "" {
+		if err := os.WriteFile(filepath.Join(res, nupdate.ConfigFile), []byte(nupdate.ConfigText(p.feedURL, p.channel)), 0o644); err != nil {
+			return err
+		}
 	}
 
 	// mygo.json: desktop-native's, with what packaging adds.
 	ent := filepath.Join(p.wt, "packaging", "entitlements.mac.plist")
 	cfg := map[string]any{
-		"name":       "Alma",
-		"slug":       "alma",
-		"identifier": envOr("ALMA_NATIVE_IDENTIFIER", "com.yetone.alma"),
+		"name":       appName,
+		"slug":       appSlug,
+		"identifier": envOr("ALMA_NATIVE_IDENTIFIER", "app.duruo.desktop"),
 		"version":    p.version,
 		"main":       "github.com/yetone/alma/desktop-native",
 		"icon":       filepath.Join(p.wt, "resources", "icon.png"),
 		"out":        filepath.Join(p.out, "app"),
-		"urlSchemes": []string{"alma"},
+		"urlSchemes": []string{appSlug},
 		"macos": map[string]any{
 			"minimumSystemVersion": macMinimumSystemVersion, // m12_macos12.go
 			"entitlements":         ent,

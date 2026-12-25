@@ -32,7 +32,7 @@ func TestDetectGroupBoostRate(t *testing.T) {
 	if r := groupBoostRate(-1); r != 0.2 {
 		t.Fatalf("no file: %v", r)
 	}
-	p := filepath.Join(home, ".config", "alma", "group-settings.json")
+	p := filepath.Join(home, ".config", "duruo", "group-settings.json")
 	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	for _, c := range []struct {
 		json string
@@ -60,7 +60,7 @@ func TestDetectReadMood(t *testing.T) {
 	if !ok || mood != "neutral" || e != 7 || v != 7 {
 		t.Fatalf("defaults: %q %v %v %v", mood, e, v, ok)
 	}
-	dir := filepath.Join(home, ".config", "alma", "emotions")
+	dir := filepath.Join(home, ".config", "duruo", "emotions")
 	_ = os.MkdirAll(filepath.Join(dir, "context"), 0o755)
 	_ = os.WriteFile(filepath.Join(dir, "base.md"), []byte("---\nmood: calm\nenergy: 2\nvalence: 8\n---\nbody"), 0o644)
 	_ = os.WriteFile(filepath.Join(dir, "context", "-5.md"), []byte("---\n mood : tense \nvalence: x\n---\n"), 0o644)
@@ -108,7 +108,7 @@ func TestDetectContinueWindow(t *testing.T) {
 	if w := win(-1); w != 120_000 {
 		t.Fatalf("no file: %v", w)
 	}
-	p := filepath.Join(home, ".config", "alma", "group-settings.json")
+	p := filepath.Join(home, ".config", "duruo", "group-settings.json")
 	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	for _, c := range []struct {
 		json string

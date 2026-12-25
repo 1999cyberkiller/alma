@@ -4,7 +4,7 @@
 // pushCloudSyncSnapshot in electron/server.ts, over
 // electron/cloud-sync/cloudSyncService.ts).
 //
-// The service's whole state is ~/.config/alma/cloud-sync.json; nothing else
+// The service's whole state is ~/.config/duruo/cloud-sync.json; nothing else
 // in Node reads it. Node's CloudSyncService re-reads that file on every
 // call (it used to keep a boot-time copy), so the file is the single source
 // of truth and a request Go defers sees what Go wrote. Go defers only before
@@ -49,13 +49,13 @@ type service struct {
 	mu sync.Mutex // one read-modify-write of the config at a time
 }
 
-// configPath is CLOUD_SYNC_CONFIG_PATH: os.homedir()/.config/alma/cloud-sync.json.
+// configPath is CLOUD_SYNC_CONFIG_PATH: os.homedir()/.config/duruo/cloud-sync.json.
 func configPath() (string, bool) {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return "", false
 	}
-	return filepath.Join(home, ".config", "alma", "cloud-sync.json"), true
+	return filepath.Join(home, ".config", "duruo", "cloud-sync.json"), true
 }
 
 // defaultSyncDir is getDefaultCloudSyncDir() (cloud-sync/constants.ts).

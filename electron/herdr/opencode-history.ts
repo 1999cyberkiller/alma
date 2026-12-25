@@ -441,7 +441,7 @@ export function opencodeSessionIn(db: string, cwd: string, platform: NodeJS.Plat
 
 /** Where the copies are written. */
 export function opencodeCopiesDir(): string {
-    return path.join(os.tmpdir(), 'alma-opencode-history');
+    return path.join(os.tmpdir(), 'duruo-opencode-history');
 }
 
 /** The database's state each copy was last brought up to, by file. */

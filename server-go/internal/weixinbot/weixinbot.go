@@ -107,7 +107,7 @@ type Bot struct {
 
 // LogDir is os.tmpdir()/alma-logs, where the bot's and the bridge's day
 // logs go.
-func LogDir() string { return filepath.Join(os.TempDir(), "alma-logs") }
+func LogDir() string { return filepath.Join(os.TempDir(), "duruo-logs") }
 
 // New is new WeixinBot(onMessage): the saved login and its context tokens.
 func New(cfg Config) *Bot {

@@ -159,12 +159,12 @@ func TestAsDaemonCommands(t *testing.T) {
 	if err := c.MonitorStop(ctx); err != nil {
 		t.Fatal(err)
 	}
-	fm, err := c.Frontmost(ctx, "com.yetone.alma.native")
+	fm, err := c.Frontmost(ctx, "app.duruo.desktop.native")
 	if err != nil || !fm.Found || fm.BundleIdentifier != "com.apple.Safari" || fm.WindowID == nil || *fm.WindowID != 42 ||
 		fm.WindowFrame == nil || fm.WindowFrame.Width != 800 || fm.ScaleFactor != 2 {
 		t.Fatalf("frontmost: %+v %v", fm, err)
 	}
-	if a := f.lastReq()["args"].(map[string]any); a["exclude_bundle_id"] != "com.yetone.alma.native" {
+	if a := f.lastReq()["args"].(map[string]any); a["exclude_bundle_id"] != "app.duruo.desktop.native" {
 		t.Fatalf("exclude: %v", a)
 	}
 	cap, err := c.Capture(ctx, CaptureArgs{Bundle: "com.apple.Safari", PID: 7, WindowID: &wid, OutDir: "/tmp/out"})
@@ -342,11 +342,11 @@ func TestDataDirPerPlatform(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"darwin", map[string]string{"HOME": "/h"}, filepath.Join("/h", "Library", "Application Support", "alma")},
-		{"linux", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "alma")},
-		{"linux", map[string]string{"HOME": "/h", "XDG_CONFIG_HOME": "/x"}, filepath.Join("/x", "alma")},
-		{"freebsd", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "alma")},
-		{"windows", map[string]string{"HOME": "/h", "APPDATA": "/ad"}, filepath.Join("/ad", "alma")},
+		{"darwin", map[string]string{"HOME": "/h"}, filepath.Join("/h", "Library", "Application Support", "duruo")},
+		{"linux", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "duruo")},
+		{"linux", map[string]string{"HOME": "/h", "XDG_CONFIG_HOME": "/x"}, filepath.Join("/x", "duruo")},
+		{"freebsd", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "duruo")},
+		{"windows", map[string]string{"HOME": "/h", "APPDATA": "/ad"}, filepath.Join("/ad", "duruo")},
 		{"linux", map[string]string{"HOME": "/h", "ALMA_DATA_DIR": "/d"}, "/d"},
 	}
 	for _, c := range cases {

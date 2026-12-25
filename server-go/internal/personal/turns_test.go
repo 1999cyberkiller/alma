@@ -699,12 +699,12 @@ func TestMainThreadTextSendsToRuns(t *testing.T) {
 // not (TS: personalAgent.test.ts 'gives every herdr chat it mentions a card').
 func TestMainThreadTextCardsEveryHerdrChat(t *testing.T) {
 	got := MainThreadContextText(nil, true)
-	for _, want := range []string{"gets its card in that same turn, one per chat", "run `alma herdr card --pane <pane>`", "run it even while the chat is busy"} {
+	for _, want := range []string{"gets its card in that same turn, one per chat", "run `duruo herdr card --pane <pane>`", "run it even while the chat is busy"} {
 		if !strings.Contains(got, want) {
 			t.Fatal(want)
 		}
 	}
-	if strings.Contains(MainThreadContextText(nil, false), "alma herdr card") {
+	if strings.Contains(MainThreadContextText(nil, false), "duruo herdr card") {
 		t.Fatal("no herdr, no card rule")
 	}
 }

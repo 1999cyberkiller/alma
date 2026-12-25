@@ -259,12 +259,12 @@ function isHomeOrRoot(dir: string, home: string): boolean {
 
 /**
  * True when `dir` is an Alma-managed linked worktree path rather than a
- * space's project root: under ~/alma/worktrees, or the Worktree folder
+ * space's project root: under ~/duruo/worktrees, or the Worktree folder
  * setting's folder or $ALMA_WORKTREES_DIR (worktrees-dir.ts).
  */
 export function isManagedWorktreeDir(dir: string): boolean {
     const d = normPath(dir).toLowerCase();
-    if (d.includes('/alma/worktrees/') || d.includes('/.alma/worktrees/')) return true;
+    if (d.includes('/duruo/worktrees/') || d.includes('/.duruo/worktrees/')) return true;
     return managedWorktreesDirs().some(b => {
         const nb = normPath(b).toLowerCase();
         return !nb.endsWith('/') && d.startsWith(nb + '/');

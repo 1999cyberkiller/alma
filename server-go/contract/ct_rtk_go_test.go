@@ -22,7 +22,7 @@ func TestCtRTKStatsSeeded(t *testing.T) {
 	}
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, "Library", "Application Support", "alma")
+	dir := filepath.Join(home, "Library", "Application Support", "duruo")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

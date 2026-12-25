@@ -24,11 +24,11 @@ import (
 
 const (
 	// LaunchdLabel is the macOS LaunchAgent label and plist basename.
-	LaunchdLabel = "com.yetone.alma.server"
+	LaunchdLabel = "app.duruo.desktop.server"
 	// SystemdUnitName is the Linux systemd user unit filename.
-	SystemdUnitName = "alma-server.service"
+	SystemdUnitName = "duruo-server.service"
 	// DefaultPort is the default Alma API port.
-	DefaultPort = 23001
+	DefaultPort = 24001
 )
 
 // ErrUnsupported is returned on platforms without a managed background daemon
@@ -49,7 +49,7 @@ type Spec struct {
 	Program string
 	// Args are optional arguments passed before "serve" (e.g. lib/server.mjs when running Node directly).
 	Args []string
-	// Port is the loopback TCP port (default 23001).
+	// Port is the loopback TCP port (default 24001).
 	Port int
 	// DataDir is the desktop user data directory (default DefaultDataDir()).
 	DataDir string
@@ -120,17 +120,17 @@ func defaultDataDirFor(goos, home string, getenv func(string) string) string {
 	}
 	switch goos {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "duruo")
 	case "windows":
 		if a := getenv("APPDATA"); a != "" {
-			return filepath.Join(a, "alma")
+			return filepath.Join(a, "duruo")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "duruo")
 	default:
 		if x := getenv("XDG_CONFIG_HOME"); x != "" {
-			return filepath.Join(x, "alma")
+			return filepath.Join(x, "duruo")
 		}
-		return filepath.Join(home, ".config", "alma")
+		return filepath.Join(home, ".config", "duruo")
 	}
 }
 
@@ -664,7 +664,7 @@ func writeFileAtomic(path string, content []byte, perm os.FileMode) error {
 	return nil
 }
 
-// parseLaunchctlPrint parses `launchctl print gui/<uid>/com.yetone.alma.server` output.
+// parseLaunchctlPrint parses `launchctl print gui/<uid>/app.duruo.desktop.server` output.
 func parseLaunchctlPrint(out string) (loaded, running bool, pid int) {
 	if strings.TrimSpace(out) == "" {
 		return false, false, 0

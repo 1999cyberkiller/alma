@@ -28,7 +28,7 @@ type Client struct {
 	reval *revalidateCache // shared by copies of the Client (y1.go)
 }
 
-// NewClient returns a client for base, e.g. http://127.0.0.1:23001.
+// NewClient returns a client for base, e.g. http://127.0.0.1:24001.
 func NewClient(base string) *Client {
 	return &Client{Base: strings.TrimRight(base, "/"), HTTP: &http.Client{Timeout: 60 * time.Second}, reval: &revalidateCache{}}
 }

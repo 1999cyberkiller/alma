@@ -53,7 +53,7 @@ func main() {
 	app.Fa6Logs()            // fa6_logs.go: userData/logs/native.log, main-crash.log
 	app.LcInstall()          // lc_lifecycle.go: userData/lifecycle.log
 	app.Z1MigrateElectron()  // z1_electron_migrate.go
-	app.Fa6WindowsIdentity() // fa6_aumid_windows.go: com.yetone.alma, before any window
+	app.Fa6WindowsIdentity() // fa6_aumid_windows.go: app.duruo.desktop, before any window
 	app.InitMemoryPolicy()   // mem_cache.go: default GOMEMLIMIT + periodic heap release (Discord: xiaoyumuxi)
 	// A frame that stalls goes to native.log with what it did — how long
 	// text layout took and the largest text it laid out — so a reported
@@ -69,7 +69,7 @@ func main() {
 		app.N1ProbeWindowRadius()             // n1_wincorners.go: the system's corners on macOS 26+
 		app.N1LaunchCorners(launchSettings()) // n1_wincorners.go: or the large ones the user keeps
 		opts := mygo.WindowOptions{
-			Title:                "Alma",
+			Title:                "Duruo",
 			Width:                1200,
 			Height:               800,
 			MinWidth:             500, // a third of the screen in Split View; the sidebar steps aside (sidebar_narrow.go)

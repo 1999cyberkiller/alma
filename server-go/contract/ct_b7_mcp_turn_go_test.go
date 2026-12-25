@@ -160,7 +160,7 @@ func b7Turn(t *testing.T, c *ctClient, llm *mockllm.Server, model, server, tag s
 }
 
 // b7Preview keeps 40 runes of a compacted result's head and tail. The
-// compaction marker carries the overflow path (<HOME>/.config/alma/
+// compaction marker carries the overflow path (<HOME>/.config/duruo/
 // tool-overflow, HOME the run's mktemp -d sandbox), so the preview's budget
 // and its cut points move with the sandbox's length (/var/folders/… on
 // macOS, /tmp on Linux); the counts in the marker do not.

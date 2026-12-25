@@ -45,7 +45,7 @@ func RunService() error {
 
 // logTo sends log output to %ProgramData%\Alma Screen\service.log.
 func logTo() {
-	dir := filepath.Join(os.Getenv("ProgramData"), "Alma Screen")
+	dir := filepath.Join(os.Getenv("ProgramData"), "Duruo Screen")
 	if os.MkdirAll(dir, 0o755) != nil {
 		return
 	}

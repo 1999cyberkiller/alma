@@ -16,7 +16,7 @@ import Security
 ///   `notifications/initialized`. Other MCP methods (prompts/*,
 ///   resources/*) return method-not-found.
 /// - Auth: static bearer token written to a 0600 file (default
-///   `~/.alma/cu/mcp-token`). Every request must send
+///   `~/.duruo/cu/mcp-token`). Every request must send
 ///   `Authorization: Bearer <token>` or gets 401.
 /// - Tool registry: a curated subset of Daemon verbs — ping, apps,
 ///   list_apps, windows, snap, get_app_state, click, type_text,
@@ -40,7 +40,7 @@ import Security
 final class MCPServer {
     static let shared = MCPServer()
 
-    private let queue = DispatchQueue(label: "com.yetone.alma.cu.mcp", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "app.duruo.desktop.cu.mcp", qos: .userInitiated)
     private var listener: NWListener?
     private weak var daemon: Daemon?
     private var bearerToken: String = ""
@@ -377,7 +377,7 @@ final class MCPServer {
                     "resources": ["listChanged": true, "subscribe": false],
                 ],
                 "serverInfo": [
-                    "name": "alma-computer-use",
+                    "name": "duruo-computer-use",
                     "version": "0.2",
                 ],
                 "instructions": "Drive macOS apps entirely in the BACKGROUND. HARD RULE: never take the user's "

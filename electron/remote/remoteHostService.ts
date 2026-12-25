@@ -38,7 +38,7 @@ const hostStatus = new Map<string, RemoteHostStatus>();
 const CONTROL_PERSIST_SECONDS = 600;
 
 function controlSocketDir(): string {
-    const base = process.env.ALMA_USER_DATA_DIR || path.join(os.homedir(), '.config', 'alma');
+    const base = process.env.ALMA_USER_DATA_DIR || path.join(os.homedir(), '.config', 'duruo');
     const dir = path.join(base, 'ssh-cm');
     try {
         fs.mkdirSync(dir, { recursive: true, mode: 0o700 });

@@ -69,7 +69,7 @@ func TestG279c2dCopilotCodex(t *testing.T) {
 	}
 
 	// Node owns the accounts.
-	s := &Server{cfg: Config{PublicPort: 23001}}
+	s := &Server{cfg: Config{PublicPort: 24001}}
 	if _, why := s.acpSessionConfig(ctx, db, row, "gpt-x", wsDir); why != "an agent config Node builds" {
 		t.Fatalf("no Go accounts: %q", why)
 	}
@@ -83,7 +83,7 @@ func TestG279c2dCopilotCodex(t *testing.T) {
 	if key == nil || *key != "tid-test" || cfg.LinkedProviderID != "cp" || calls.Load() != 1 {
 		t.Fatalf("key %v linked %q calls %d", key, cfg.LinkedProviderID, calls.Load())
 	}
-	if u := cfg.APIProviderEnv["OPENAI_BASE_URL"]; u == nil || *u != "http://localhost:23001/proxy/cp" {
+	if u := cfg.APIProviderEnv["OPENAI_BASE_URL"]; u == nil || *u != "http://localhost:24001/proxy/cp" {
 		t.Fatalf("base %v", u)
 	}
 	// The cached token serves the next session.

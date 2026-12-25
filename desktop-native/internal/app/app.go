@@ -157,7 +157,7 @@ type App struct {
 	hdcChangedShown, hdcChangedAll, hdcChangedFlip map[string]bool
 
 	gd1        gd1State        // the launch target and client-only mode (gd1_launch.go)
-	openPath   openPathState   // single-folder / single-file "Open with Alma" queue (open_path.go)
+	openPath   openPathState   // single-folder / single-file "Open with Duruo" queue (open_path.go)
 	updRestore updRestoreState // post-update route/view restore (upd_restore.go)
 
 	cvs cvSplitState // split panes (chatview_split.go)

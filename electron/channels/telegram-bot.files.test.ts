@@ -163,7 +163,7 @@ describe('Telegram inbound file handling (Node)', () => {
             },
         });
 
-        const mediaDir = path.join(tmpHome, '.config', 'alma', 'chats', 'media');
+        const mediaDir = path.join(tmpHome, '.config', 'duruo', 'chats', 'media');
         const written = fs.existsSync(mediaDir) ? fs.readdirSync(mediaDir) : [];
         expect(written.some(f => f.includes('bad.pdf'))).toBe(false);
         expect(onMessage).not.toHaveBeenCalled();

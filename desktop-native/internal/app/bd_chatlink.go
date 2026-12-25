@@ -3,7 +3,7 @@ package app
 // A board card's chat and its board, both ways: the chat knows the card it
 // works on (GET /api/boards/by-pane/<pane>), so its title leads back to the
 // board, and the context Alma adds to a card's message — the board, its
-// columns, the `alma board` commands — folds away under the message, which
+// columns, the `duruo board` commands — folds away under the message, which
 // shows only the card's task.
 
 import (

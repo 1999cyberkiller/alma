@@ -111,7 +111,7 @@ func TestSettingsDetectTelegramUsers(t *testing.T) {
 	assertShape(t, "detect", base, obj{"ok": true, "users": arr{obj{"id": "string", "firstName": "string"}}})
 
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "alma", "people")
+	dir := filepath.Join(home, ".config", "duruo", "people")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

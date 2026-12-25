@@ -18,13 +18,13 @@ func TestReopenRetriesUntilAppRuns(t *testing.T) {
 		t.Skip("sh helper")
 	}
 	dir := t.TempDir()
-	target := filepath.Join(dir, "Alma.app")
-	work := filepath.Join(dir, ".Alma.app.update-1")
+	target := filepath.Join(dir, "Duruo.app")
+	work := filepath.Join(dir, ".Duruo.app.update-1")
 	newApp := filepath.Join(work, "new")
 	must(t, os.MkdirAll(target, 0o755))
 	must(t, os.MkdirAll(filepath.Join(newApp, "Contents", "MacOS"), 0o755))
 	// The app: a short-lived process whose command line names its bundle.
-	must(t, os.WriteFile(filepath.Join(newApp, "Contents", "MacOS", "Alma"), []byte("#!/bin/sh\nsleep 4\n"), 0o755))
+	must(t, os.WriteFile(filepath.Join(newApp, "Contents", "MacOS", "Duruo"), []byte("#!/bin/sh\nsleep 4\n"), 0o755))
 	must(t, os.WriteFile(filepath.Join(work, "relaunch"), nil, 0o644))
 	script := filepath.Join(work, "swap.sh")
 	must(t, os.WriteFile(script, []byte(unixHelper), 0o755))
@@ -41,7 +41,7 @@ case "$n" in
 1|2) echo "LSOpenURLsWithRole() failed with error -600" >&2; exit 1 ;;
 3) exit 0 ;;
 esac
-"$1/Contents/MacOS/Alma" >/dev/null 2>&1 &
+"$1/Contents/MacOS/Duruo" >/dev/null 2>&1 &
 exit 0
 `
 	open := filepath.Join(bin, "open")

@@ -273,7 +273,7 @@ func updParseProcStatPPID(stat string) int {
 
 func updLooksLikeAlma(fields ...string) bool {
 	for _, f := range fields {
-		if strings.Contains(strings.ToLower(f), "alma") {
+		if strings.Contains(strings.ToLower(f), "duruo") {
 			return true
 		}
 	}

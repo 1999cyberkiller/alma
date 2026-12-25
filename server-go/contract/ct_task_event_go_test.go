@@ -28,7 +28,7 @@ func ctEnvOff(name string) bool { return os.Getenv(name) != "1" }
 func TestCtTaskEventPush(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "alma", "tasks")
+	dir := filepath.Join(home, ".config", "duruo", "tasks")
 	llm := ctLLM(t)
 	model := b5Provider(t, c, llm, "openai", nil, nil)
 	logFrom := 0

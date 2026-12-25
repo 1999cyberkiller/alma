@@ -1,6 +1,6 @@
 package herdr
 
-// The chats `alma herdr new` opened for a task: their agents quit soon after
+// The chats `duruo herdr new` opened for a task: their agents quit soon after
 // the task is over, where a chat the user opened waits the usual idle time
 // (electron/herdr/sleep.ts sleepLimit; Node's sleep sweep reads the list and
 // forgets chats whose tab closed). A bare array of pane ids in

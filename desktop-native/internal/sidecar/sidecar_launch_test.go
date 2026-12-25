@@ -149,7 +149,7 @@ func TestResolveBundle(t *testing.T) {
 
 func TestBundleDir(t *testing.T) {
 	if runtime.GOOS == "darwin" {
-		if got := BundleDir("/Applications/Alma.app/Contents/MacOS/Alma"); got != "/Applications/Alma.app/Contents/Resources/alma-server" {
+		if got := BundleDir("/Applications/Duruo.app/Contents/MacOS/Duruo"); got != "/Applications/Duruo.app/Contents/Resources/alma-server" {
 			t.Fatal(got)
 		}
 		return
@@ -196,14 +196,14 @@ func TestStartWithoutAttach(t *testing.T) {
 }
 
 func TestCommandStripsBundleIdentifier(t *testing.T) {
-	t.Setenv("__CFBundleIdentifier", "com.yetone.alma")
-	cmd := command(&Launch{Name: "node", Args: []string{"server.mjs"}, Env: []string{"EXTRA=1"}}, 23001, Options{})
+	t.Setenv("__CFBundleIdentifier", "app.duruo.desktop")
+	cmd := command(&Launch{Name: "node", Args: []string{"server.mjs"}, Env: []string{"EXTRA=1"}}, 24001, Options{})
 	for _, kv := range cmd.Env {
 		if strings.HasPrefix(kv, "__CFBundleIdentifier=") {
 			t.Fatalf("sidecar command inherited %q", kv)
 		}
 	}
-	if !slices.Contains(cmd.Env, "ALMA_PORT=23001") || !slices.Contains(cmd.Env, "EXTRA=1") {
+	if !slices.Contains(cmd.Env, "ALMA_PORT=24001") || !slices.Contains(cmd.Env, "EXTRA=1") {
 		t.Fatalf("missing expected env entries: %v", cmd.Env)
 	}
 }

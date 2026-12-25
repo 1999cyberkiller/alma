@@ -35,7 +35,7 @@ func TestSettingsWorktreesDir(t *testing.T) {
 		t.Fatalf("Advanced didn't open on the row: %q", sh.tt.Texts())
 	}
 	wtdShot(t, sh.tt, "settings-worktrees-dir")
-	if def := sh.a.wsDirDefault("alma", "worktrees"); filepath.Base(def) != "worktrees" || !filepath.IsAbs(def) {
+	if def := sh.a.wsDirDefault("duruo", "worktrees"); filepath.Base(def) != "worktrees" || !filepath.IsAbs(def) {
 		t.Errorf("placeholder %q", def)
 	}
 	picked := filepath.Join(t.TempDir(), "big", "worktrees")

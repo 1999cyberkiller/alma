@@ -148,7 +148,7 @@ func scanDirDepth(dir, source string, depth int) []*jsonx.Object {
 		}
 		// electron/herdr/send-skill.ts and electron/swarm/skill.ts write
 		// these for the agents in herdr panes; Alma's own is send-file.
-		if e.Name() == "alma-send-file" || e.Name() == "alma-swarm" || e.Name() == "alma-computer-use" { // Alma's own: computer-use
+		if e.Name() == "duruo-send-file" || e.Name() == "duruo-swarm" || e.Name() == "duruo-computer-use" { // Alma's own: computer-use
 			continue
 		}
 		md, ok := readSkillMd(filepath.Join(skillDir, "SKILL.md"))

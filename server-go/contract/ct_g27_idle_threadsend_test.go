@@ -31,7 +31,7 @@ func TestCtG27IdleThreadSend(t *testing.T) {
 	// contract.sh seeds tasks.json with cut-off subagents for B35, which
 	// only Node's startup cleanup settles; run-status leaves them to Node
 	// (loadIdleTasks), so they wait aside while this test reads it.
-	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "alma", "tasks", "tasks.json")
+	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "duruo", "tasks", "tasks.json")
 	if err := os.Rename(tasksFile, tasksFile+".ct-g27t"); err == nil {
 		t.Cleanup(func() { os.Rename(tasksFile+".ct-g27t", tasksFile) })
 	}

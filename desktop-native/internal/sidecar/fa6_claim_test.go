@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-// X: DgdOahd58462: with port 23001 held by a server that did not answer,
-// the app started its own, which moved up a port, and waited on 23001 for
+// X: DgdOahd58462: with port 24001 held by a server that did not answer,
+// the app started its own, which moved up a port, and waited on 24001 for
 // as long as the other lived: a spinner until a reboot.
 
 // fa6StartBound is StartWith that must return within d.

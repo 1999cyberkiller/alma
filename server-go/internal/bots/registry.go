@@ -24,7 +24,7 @@ import (
 )
 
 // DefaultBotID is the built-in primary personal agent (backward-compatible 1:1
-// with ~/.config/alma/SOUL.md and PersonalAgent's main thread).
+// with ~/.config/duruo/SOUL.md and PersonalAgent's main thread).
 const DefaultBotID = "alma"
 
 // Error is an HTTP-status-bearing bots error.
@@ -385,13 +385,13 @@ type Registry struct {
 	ensured  bool
 }
 
-// DefaultConfigDir returns ~/.config/alma (or ALMA_USER_DATA_DIR if set).
+// DefaultConfigDir returns ~/.config/duruo (or ALMA_USER_DATA_DIR if set).
 func DefaultConfigDir() string {
 	if d := strings.TrimSpace(os.Getenv("ALMA_USER_DATA_DIR")); d != "" {
 		return d
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "duruo")
 }
 
 // NewRegistry builds a Registry backed by getDB and configDir.

@@ -98,7 +98,7 @@ type RuntimeOptions struct {
 	// → New workspaces open in the herdr TUI (nil: off).
 	NewWorkspacesOnTui func() bool
 	// WorktreesDir is options.worktreesDir, Settings → Projects → "Worktree
-	// folder" on this computer ("" or nil: the script's ~/alma/worktrees).
+	// folder" on this computer ("" or nil: the script's ~/duruo/worktrees).
 	WorktreesDir func() string
 	// WriteReplies is options.writeReplies, the tool model writing the
 	// replies a finished turn suggests (replies.go; nil: none, and clients

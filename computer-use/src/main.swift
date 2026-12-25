@@ -66,7 +66,7 @@ case "daemon":
     }
 
 case "version", "--version", "-v":
-    print("alma-computer-use 0.1.0")
+    print("duruo-computer-use 0.1.0")
 
 case "help", "--help", "-h":
     printUsage()

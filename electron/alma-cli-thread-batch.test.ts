@@ -99,7 +99,7 @@ describe('alma thread archive/unarchive/delete', () => {
     });
 });
 
-describe('alma herdr archive/delete', () => {
+describe('duruo herdr archive/delete', () => {
     async function fakeHerdr() {
         const calls: { path: string; body: any }[] = [];
         server = createServer((req, res) => {

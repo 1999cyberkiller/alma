@@ -68,7 +68,7 @@ func TestGroupSettingNum(t *testing.T) {
 	if got := groupSettingNum(-1, "reactionRate", 0.6); got != 0.6 {
 		t.Fatalf("no file: %v", got)
 	}
-	dir := filepath.Join(home, ".config", "alma")
+	dir := filepath.Join(home, ".config", "duruo")
 	_ = os.MkdirAll(dir, 0o755)
 	_ = os.WriteFile(filepath.Join(dir, "group-settings.json"), []byte(`{"defaults":{"reactionRate":0.3,"randomBoostRate":"x"},"groups":{"-5":{"reactionRate":null},"-6":{"reactionRate":"0.9"}}}`), 0o644)
 	if got := groupSettingNum(-1, "reactionRate", 0.6); got != 0.3 {

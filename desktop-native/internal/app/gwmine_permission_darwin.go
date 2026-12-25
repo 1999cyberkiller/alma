@@ -99,13 +99,13 @@ var (
 	gwmLocNoSwift bool
 )
 
-// gwmLocDir is the native app's own cache (not Electron's ~/.alma/cache).
+// gwmLocDir is the native app's own cache (not Electron's ~/.duruo/cache).
 func gwmLocDir() string {
 	d, err := os.UserCacheDir()
 	if err != nil {
 		d = os.TempDir()
 	}
-	return filepath.Join(d, "alma-native", "settings-window-locator")
+	return filepath.Join(d, "duruo-native", "settings-window-locator")
 }
 
 func gwmLocEnsureBinary() string {
@@ -147,7 +147,7 @@ func gwmLocEnsureBinary() string {
 
 // darwinHelperEnv drops Alma's LaunchServices bundle identifier so unbundled
 // macOS helpers (osascript, swiftc probes, screencapture) do not check in under
-// com.yetone.alma and flash extra Alma icons in the Dock.
+// app.duruo.desktop and flash extra Alma icons in the Dock.
 func darwinHelperEnv(base []string) []string {
 	if base == nil {
 		base = os.Environ()
@@ -208,7 +208,7 @@ func gwmPermLocateOS() (mygo.Rectangle, bool) {
 	return gwmLocParse(out)
 }
 
-// gwmOwnBundlePath is resolveOwnBundlePath: .../Alma.app from the
+// gwmOwnBundlePath is resolveOwnBundlePath: .../Duruo.app from the
 // executable, or "" when not running from a bundle.
 func gwmOwnBundlePath() string {
 	exe, err := os.Executable()

@@ -51,7 +51,7 @@ func (s *Service) PersonalDir() (string, error) {
 	if err != nil || home == "" {
 		return "", errors.New("skills: no home directory")
 	}
-	p := filepath.Join(home, ".config", "alma", "skills")
+	p := filepath.Join(home, ".config", "duruo", "skills")
 	if _, err := os.Stat(p); err != nil {
 		if err := os.MkdirAll(p, 0o777); err != nil {
 			return "", err

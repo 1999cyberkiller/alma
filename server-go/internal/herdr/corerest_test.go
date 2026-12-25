@@ -103,7 +103,7 @@ func TestRestShellAndResting(t *testing.T) {
 			t.Errorf("restShell(%q) = %q, want %q", c.argv, got, c.want)
 		}
 	}
-	if !IsRestingTerminal(restTerm("t", "/bin/sh", "/home/a/.local/state/alma/herdr/alma-rest.sh", "zsh")) {
+	if !IsRestingTerminal(restTerm("t", "/bin/sh", "/home/a/.local/state/duruo/herdr/alma-rest.sh", "zsh")) {
 		t.Error("a terminal running the rest script is resting")
 	}
 	if IsRestingTerminal(restTerm("t", "-zsh")) || IsRestingTerminal(nil) {

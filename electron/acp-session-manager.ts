@@ -1251,7 +1251,7 @@ class ACPSessionManager {
         // Claude adapter: run the user's installed Claude Code when it's newer than the bundled one.
         Object.assign(env, claudeExecutableEnv);
         // Which conversation the agent's commands belong to: they inherit this env
-        // (codex-acp → codex app-server → zsh -lc …), so `alma herdr new/follow`
+        // (codex-acp → codex app-server → zsh -lc …), so `duruo herdr new/follow`
         // run by the agent know their thread. The per-turn message id is in the
         // turn file, rewritten at each prompt (acp-thread-env.ts). A subagent
         // session's commands belong to the conversation that asked for it.

@@ -265,7 +265,7 @@ describe('cleanToolResult', () => {
     });
 
     it('keeps the whole spill marker when the scaled budget is shorter than it (Discord: Wakkana)', () => {
-        const spill = vi.spyOn(overflowStore, 'spillOverflow').mockImplementation(({ content }) => ({ path: `/home/u/.config/alma/tool-overflow/srv__echo-text-${content[0]}abcdef.txt`, lines: 1, bytes: content.length }));
+        const spill = vi.spyOn(overflowStore, 'spillOverflow').mockImplementation(({ content }) => ({ path: `/home/u/.config/duruo/tool-overflow/srv__echo-text-${content[0]}abcdef.txt`, lines: 1, bytes: content.length }));
         try {
             const content = Array.from({ length: 8 }, (_, i) => ({ type: 'text', text: String.fromCharCode(97 + i).repeat(2500) }));
             const out = JSON.stringify(cleanToolResult('srv__echo', { content }));

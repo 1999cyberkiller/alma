@@ -13,10 +13,10 @@ func TestPresendCheckBytes(t *testing.T) {
 		parseObj(t, `{"id":"r2","uiId":"a1","role":"assistant","metadata":{"isCompacted":null,"usage":{"inputTokens":3}}}`)}
 	q := &Request{ThreadID: "t1", Head: &Head{SystemPrompt: "abcdefgh"},
 		Compact: &Compact{Settings: parseObj(t, `{"enabled":true,"threshold":0,"keepRecentMessages":6}`), Window: &win},
-		Presend: &PresendInputs{Rows: rows, Model: "p1:m1", ArchiveRoot: "/h/.config/alma/compaction-archive", ArchiveEnabled: true, StoredWireRatio: 1.1}}
+		Presend: &PresendInputs{Rows: rows, Model: "p1:m1", ArchiveRoot: "/h/.config/duruo/compaction-archive", ArchiveEnabled: true, StoredWireRatio: 1.1}}
 	node := `{"decide":{"threadId":"t1","rows":[{"id":"r1","uiId":"u1","role":"user","metadata":{}},{"id":"r2","uiId":"a1","role":"assistant","metadata":{"isCompacted":null,"usage":{"inputTokens":3}}}],` +
 		`"systemPrompt":"abcdefgh","toolDefinitionTokens":10,"fixedOverheadTokens":12,"contextWindow":200000,"threshold":80,"configuredKeepRecentMessages":6,"wireRatio":1.1,"thrash":null},` +
-		`"summary":{"providerId":"p1","modelId":"m1"},"archive":{"root":"/h/.config/alma/compaction-archive","enabled":true},"model":"p1:m1"}`
+		`"summary":{"providerId":"p1","modelId":"m1"},"archive":{"root":"/h/.config/duruo/compaction-archive","enabled":true},"model":"p1:m1"}`
 	p := &nodebridge.TurnPrepareResponse{PresendInGo: json.RawMessage(node)}
 	if o := checkPresend(q, p); !o.Agrees {
 		t.Fatalf("%+v", o)

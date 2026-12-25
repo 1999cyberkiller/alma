@@ -29,7 +29,7 @@ func TestG184ContextImages(t *testing.T) {
 	}
 	// The same cache file in both messages is one row, at its latest place.
 	exec(t, db, `UPDATE chat_messages SET message = ? WHERE id = 'u'`,
-		`{"id":"u","role":"user","parts":[{"type":"text","text":"look"},{"type":"file","mediaType":"image/png","url":"http://localhost:23001/api/gallery/cache/inline-aaaa.png"},{"type":"file","mediaType":"image/png","url":"https://example.invalid/b.png"}]}`)
+		`{"id":"u","role":"user","parts":[{"type":"text","text":"look"},{"type":"file","mediaType":"image/png","url":"http://localhost:24001/api/gallery/cache/inline-aaaa.png"},{"type":"file","mediaType":"image/png","url":"https://example.invalid/b.png"}]}`)
 	exec(t, db, `UPDATE chat_messages SET message = ? WHERE id = 'a'`,
 		`{"id":"a","role":"assistant","parts":[{"type":"tool-Screenshot","state":"output-available","output":{"image_cache_file":"inline-aaaa.png"}},{"type":"text","text":"hi"}]}`)
 	got := routetest.Obj(t, reg, "GET", p, "", 200)

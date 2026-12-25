@@ -71,7 +71,7 @@ func TestG279c2cACPSummaryBlock(t *testing.T) {
 	compact := &turnprep.Compact{Settings: g279c2Obj(t, `{"enabled":true,"summaryModel":"a:m1"}`), Window: &window}
 
 	// Node owns the agents: the block and the turn's summary stay Node's.
-	s := &Server{cfg: Config{PublicPort: 23001}}
+	s := &Server{cfg: Config{PublicPort: 24001}}
 	if _, why := s.acpSummaryBlock(ctx, db, "t1", sum("a", "m1")); why == "" {
 		t.Fatal("no Go host")
 	}

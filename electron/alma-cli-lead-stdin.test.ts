@@ -1,5 +1,5 @@
 /**
- * `alma lead spawn "<title>" --file -` takes the brief on stdin. Windows
+ * `duruo lead spawn "<title>" --file -` takes the brief on stdin. Windows
  * PowerShell pipes text to a program in ASCII unless $OutputEncoding says
  * otherwise, so a lead's Chinese brief reached its thread with every
  * character a '?' (X: @lingran7031). A UTF-8 pipe keeps it; an ASCII one
@@ -51,7 +51,7 @@ function run(cmd: string, args: string[], env: NodeJS.ProcessEnv, stdin?: Buffer
     });
 }
 
-describe('alma lead spawn --file -', () => {
+describe('duruo lead spawn --file -', () => {
     it('sends a UTF-8 brief as it is, a BOM dropped', async () => {
         const alma = await fakeAlma();
         const env = { ...process.env, ALMA_API_URL: alma.url };

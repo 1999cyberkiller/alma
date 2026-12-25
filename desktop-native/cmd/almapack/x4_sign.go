@@ -202,9 +202,9 @@ func x4SignToolArgs(windows bool, hash, cert, password, in, out string) []string
 		args = append(args, "-h", hash)
 	}
 	if windows {
-		args = append(args, "/d", "Alma")
+		args = append(args, "/d", appName)
 	} else {
-		args = append(args, "-n", "Alma")
+		args = append(args, "-n", appName)
 	}
 	if nest {
 		if windows {
@@ -277,7 +277,7 @@ func (p *packer) x4PrintSignPlan() {
 			id = "<ALMA_MAC_SIGN_IDENTITY: unset>"
 		}
 		ent := filepath.Join(p.wt, "packaging", "entitlements.mac.plist")
-		app = filepath.Join(app, "Alma.app")
+		app = filepath.Join(app, "Duruo.app")
 		add("security find-identity -v -p codesigning   # must list %q", id)
 		add("codesign --force --sign %q --options runtime --timestamp --entitlements %s <each Mach-O file and code bundle in Alma.app/Contents/Resources, innermost first>", id, ent)
 		add("codesign --force --deep --sign %q --options runtime --timestamp --entitlements %s %s", id, ent, app)
@@ -286,8 +286,8 @@ func (p *packer) x4PrintSignPlan() {
 		if a := notaryArgs(); a != nil {
 			creds = x4Redact(a)
 		}
-		add("ditto -c -k --sequesterRsrc --keepParent %s Alma.zip", app)
-		add("xcrun notarytool submit Alma.zip --wait %s", creds)
+		add("ditto -c -k --sequesterRsrc --keepParent %s "+appName+".zip", app)
+		add("xcrun notarytool submit "+appName+".zip --wait %s", creds)
 		add("xcrun stapler staple %s", app)
 		if p.dmg {
 			add("codesign --force --sign %q --timestamp %s", id, nupdate.ArtifactName(p.version, p.goos, p.goarch, "dmg"))
@@ -305,7 +305,7 @@ func (p *packer) x4PrintSignPlan() {
 		if firstEnv("WIN_CSC_KEY_PASSWORD", "CSC_KEY_PASSWORD") != "" {
 			password = "<redacted>"
 		}
-		files := []string{p.fa6SignPlan(), filepath.Join(app, "Alma.exe")} // fa6_win.go: the bundled Node first
+		files := []string{p.fa6SignPlan(), filepath.Join(app, "Duruo.exe")} // fa6_win.go: the bundled Node first
 		if p.installer {
 			files = append(files, "<the uninstaller, as makensis writes it>", "<the NSIS installer>")
 		}

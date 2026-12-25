@@ -6,7 +6,7 @@
  * feed is published before its artifacts exist on the CDN, every "Download"
  * button on the site answers 404 and mac auto-update fails with a checksum
  * error — which is exactly what v0.4.231 shipped: `latest-mac.yml` advertised
- * `alma-0.4.231-mac-arm64.dmg` at 23:24Z while that object only reached R2 at
+ * `duruo-0.4.231-mac-arm64.dmg` at 23:24Z while that object only reached R2 at
  * 02:35Z, so Apple Silicon downloads 404'd for 3h11m (postmortem 291).
  *
  * The helpers here keep the check in one place so the publish workflow, CI and

@@ -6,7 +6,7 @@
  *              with a transcript    → zero-shot (closest to the clip)
  *              without a transcript → cross-lingual (timbre only)
  *
- * Uploaded clips are copied under ~/.config/alma/tts/voices, so the setting never
+ * Uploaded clips are copied under ~/.config/duruo/tts/voices, so the setting never
  * points at a file the user later moves, and removing an engine (which may wipe
  * the MLX root) keeps the clip.
  */

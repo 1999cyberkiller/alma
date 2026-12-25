@@ -65,7 +65,7 @@ func TestChatLogAppends(t *testing.T) {
 			t.Fatal("not written in Go")
 		}
 	}
-	got, err := os.ReadFile(filepath.Join(home, ".config", "alma", "chats", "9_2025-11-19.log"))
+	got, err := os.ReadFile(filepath.Join(home, ".config", "duruo", "chats", "9_2025-11-19.log"))
 	if err != nil {
 		t.Fatal(err)
 	}

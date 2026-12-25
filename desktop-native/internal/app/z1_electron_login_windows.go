@@ -12,6 +12,6 @@ func z1ElectronLoginItem() bool {
 		return false
 	}
 	defer k.Close()
-	_, _, err = k.GetStringValue("com.yetone.alma")
+	_, _, err = k.GetStringValue("app.duruo.desktop")
 	return err == nil
 }

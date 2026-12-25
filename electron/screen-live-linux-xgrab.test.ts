@@ -140,7 +140,7 @@ beforeEach(() => {
     process.env.DISPLAY = ':987';
     warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    iabRtcBridge.configure(23001);
+    iabRtcBridge.configure(24001);
 });
 
 afterEach(() => {

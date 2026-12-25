@@ -132,7 +132,7 @@ func gb1NewPH(key, host string, hc *http.Client) *gb1PH {
 	p.static = map[string]any{
 		"$os":                            gb1OSName(),
 		"$device_type":                   "Desktop",
-		"$lib":                           "alma-native",
+		"$lib":                           "duruo-native",
 		"$lib_version":                   gb1AppVersion(),
 		"$timezone":                      ianaZone(),
 		"$configured_session_timeout_ms": gb1PHSessionIdle.Milliseconds(),

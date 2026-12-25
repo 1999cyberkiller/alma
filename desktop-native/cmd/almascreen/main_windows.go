@@ -3,7 +3,7 @@
 // alma-screen.exe: the Windows service that lets Alma's phone app see and
 // unlock the lock screen and answer UAC prompts (see internal/secdesk).
 //
-//	alma-screen service    run as the AlmaScreen service (the SCM starts it)
+//	alma-screen service    run as the DuruoScreen service (the SCM starts it)
 //	alma-screen agent      the service's helper in the console session
 //	alma-screen install    (administrator) install or update the service
 //	alma-screen uninstall  (administrator) remove it

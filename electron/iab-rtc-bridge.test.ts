@@ -22,7 +22,7 @@ class FakeHostSocket extends EventEmitter {
 
 describe('native bridge (the desktop app over /ws/iab-host)', () => {
     it('takes sessions once ready, relays both ways, and fails them when the host goes', async () => {
-        iabRtcBridge.configure(23001);
+        iabRtcBridge.configure(24001);
         const host = new FakeHostSocket();
         iabRtcBridge.attachNativeHost(host as unknown as WebSocket);
         // Other host traffic (live_*, responses) is not the bridge's.
@@ -90,7 +90,7 @@ describe('native bridge (the desktop app over /ws/iab-host)', () => {
 
 describe('virtual display (Fit to phone screen) over the native bridge', () => {
     it('asks for it, hears where it is, takes it away, and refuses where the bridge cannot', async () => {
-        iabRtcBridge.configure(23001);
+        iabRtcBridge.configure(24001);
         const host = new FakeHostSocket();
         iabRtcBridge.attachNativeHost(host as unknown as WebSocket);
         host.bridge({ t: 'ready', codecs: ['video/H264'] });
@@ -121,7 +121,7 @@ describe('virtual display (Fit to phone screen) over the native bridge', () => {
     });
 
     it('passes a capture that could not move displays to the session', async () => {
-        iabRtcBridge.configure(23001);
+        iabRtcBridge.configure(24001);
         const host = new FakeHostSocket();
         iabRtcBridge.attachNativeHost(host as unknown as WebSocket);
         host.bridge({ t: 'ready', codecs: ['video/H264'], virtualDisplay: true });
@@ -161,7 +161,7 @@ describe('alma-server without the native app', () => {
         const was = process.env.ALMA_HEADLESS;
         process.env.ALMA_HEADLESS = '1';
         try {
-            iabRtcBridge.configure(23001);
+            iabRtcBridge.configure(24001);
             const old = new FakeHostSocket();
             iabRtcBridge.attachNativeHost(old as unknown as WebSocket);
             old.bridge({ t: 'ready', codecs: [] });

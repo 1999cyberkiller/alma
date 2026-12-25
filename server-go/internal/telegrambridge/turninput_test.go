@@ -16,7 +16,7 @@ func TestOwnerInfoG13c(t *testing.T) {
 	if got := readOwnerInfo(home); got != (ownerInfo{}) {
 		t.Fatalf("no USER.md: %+v", got)
 	}
-	dir := filepath.Join(home, ".config", "alma")
+	dir := filepath.Join(home, ".config", "duruo")
 	os.MkdirAll(dir, 0o755)
 	os.WriteFile(filepath.Join(dir, "USER.md"), []byte("---\nname:   'Ann Lee'  \ntelegram_id: \"123\"\ndiscord_id: 456\n---\nbody\n"), 0o644)
 	got := readOwnerInfo(home)
@@ -40,7 +40,7 @@ func TestOwnerHintTextG13c(t *testing.T) {
 	if !strings.HasPrefix(p, "[System: The user is chatting with you via Telegram (username: @bob). But remember — you live on the user's Linux computer,") ||
 		!strings.Contains(p, "desktop AI agent can do.<OH>\n\nLANGUAGE MATCHING") ||
 		!strings.Contains(p, "Use `alma dm 77 \"message\"` to send") || !strings.HasSuffix(p, "Do this naturally and frequently.]") ||
-		!strings.Contains(p, "`alma send photo/file/audio/video <path>`") {
+		!strings.Contains(p, "`duruo send photo/file/audio/video <path>`") {
 		t.Fatalf("%.400q … %.200q", p, p[len(p)-200:])
 	}
 	if strings.Contains(p, "${") || strings.Contains(p, "\\`") {
@@ -53,7 +53,7 @@ func TestSenderProfileG13c(t *testing.T) {
 	if got := senderProfile(home, 5, "hi", "ann"); got != "" {
 		t.Fatalf("no dir: %q", got)
 	}
-	dir := filepath.Join(home, ".config", "alma", "people")
+	dir := filepath.Join(home, ".config", "duruo", "people")
 	os.MkdirAll(dir, 0o755)
 	os.WriteFile(filepath.Join(dir, "Ann.md"), []byte("  likes tea  \n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "Bob.md"), []byte("telegram_id: \"5\"\nBob\n"), 0o644)
@@ -148,11 +148,11 @@ func TestLogSentLocalG13c(t *testing.T) {
 		t.Fatal("not handled")
 	}
 	reply(902)
-	ents, _ := os.ReadDir(filepath.Join(home, ".config", "alma", "chats"))
+	ents, _ := os.ReadDir(filepath.Join(home, ".config", "duruo", "chats"))
 	if len(ents) != 1 || !strings.HasPrefix(ents[0].Name(), "77_") {
 		t.Fatalf("%v", ents)
 	}
-	data, _ := os.ReadFile(filepath.Join(home, ".config", "alma", "chats", ents[0].Name()))
+	data, _ := os.ReadFile(filepath.Join(home, ".config", "duruo", "chats", ents[0].Name()))
 	var tags []string
 	for _, l := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
 		tags = append(tags, l[strings.Index(l, "]")+2:])
@@ -235,12 +235,12 @@ func TestTurnInputGroupG13f(t *testing.T) {
 	t.Setenv("HOME", home)
 	s := New(Config{Logf: func(string, ...any) {}})
 	b := newBot(s, "x")
-	people := filepath.Join(home, ".config", "alma", "people")
+	people := filepath.Join(home, ".config", "duruo", "people")
 	os.MkdirAll(people, 0o755)
 	os.WriteFile(filepath.Join(people, "Bob.md"), []byte("\n  Bob likes tea.  \n"), 0o644)
 	os.WriteFile(filepath.Join(people, "zed.md"), []byte("z"), 0o644)
-	os.MkdirAll(filepath.Join(home, ".config", "alma", "groups"), 0o755)
-	os.WriteFile(filepath.Join(home, ".config", "alma", "groups", "-42.rules.md"), []byte("  no spam \n"), 0o644)
+	os.MkdirAll(filepath.Join(home, ".config", "duruo", "groups"), 0o755)
+	os.WriteFile(filepath.Join(home, ".config", "duruo", "groups", "-42.rules.md"), []byte("  no spam \n"), 0o644)
 	b.groups.op(obj("call", "meta", "chatId", float64(-42), "title", "Tea Club", "type", "supergroup"))
 	l := s.ledger()
 	l.add(-42, obj("from", "Bob", "text", "hello https://x.y", "isBot", false))

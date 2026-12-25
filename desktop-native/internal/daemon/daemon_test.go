@@ -10,7 +10,7 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 	spec := Spec{
 		Program: "/Applications/Alma & Friends.app/Contents/Resources/alma-server/go/alma-server",
 		Port:    23009,
-		DataDir: "/Users/alice/Library/Application Support/alma",
+		DataDir: "/Users/alice/Library/Application Support/duruo",
 		Env: map[string]string{
 			"HOME":                               "/Users/alice",
 			"ALMA_RESOURCES_PATH":                "/Applications/Alma & Friends.app/Contents/Resources/alma-server/resources",
@@ -18,7 +18,7 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 			"ALMA_NODE_BIN":                      "/Applications/Alma & Friends.app/Contents/Resources/alma-server/runtime/alma-server",
 			"ALMA_NODE_SERVER":                   "/Applications/Alma & Friends.app/Contents/Resources/alma-server/lib/server.mjs",
 			"ALMA_NATIVE_BUNDLE":                 "1",
-			"ALMA_KEYCHAIN_SERVICE":              "com.yetone.alma",
+			"ALMA_KEYCHAIN_SERVICE":              "app.duruo.desktop",
 			"PATH":                               "/custom/bin:/opt/homebrew/bin",
 			"ALMA_SAFE_STORAGE_KEY":              "SUPER_SECRET_MUST_NEVER_BE_WRITTEN",
 			"ALMA_SAFE_STORAGE_ELECTRON_KEY":     "ELECTRON_SECRET_MUST_NEVER_BE_WRITTEN",
@@ -53,18 +53,18 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 
 	// Must contain required launchd keys & XML-escaped paths.
 	for _, want := range []string{
-		"<string>com.yetone.alma.server</string>",
+		"<string>app.duruo.desktop.server</string>",
 		"Alma &amp; Friends.app",
 		"<key>RunAtLoad</key>\n\t<true/>",
 		"<key>SuccessfulExit</key>\n\t\t<false/>",
 		"<key>ALMA_DAEMON</key>\n\t\t<string>1</string>",
 		"<key>ALMA_PORT</key>\n\t\t<string>23009</string>",
-		"<key>ALMA_DATA_DIR</key>\n\t\t<string>/Users/alice/Library/Application Support/alma</string>",
+		"<key>ALMA_DATA_DIR</key>\n\t\t<string>/Users/alice/Library/Application Support/duruo</string>",
 		"<key>ALMA_TOOL_APPROVAL</key>\n\t\t<string>ask</string>",
-		"<key>ALMA_KEYCHAIN_SERVICE</key>\n\t\t<string>com.yetone.alma</string>",
+		"<key>ALMA_KEYCHAIN_SERVICE</key>\n\t\t<string>app.duruo.desktop</string>",
 		"/opt/homebrew/bin",
 		"/Users/alice/.local/bin",
-		"/Users/alice/Library/Application Support/alma/logs/daemon.log",
+		"/Users/alice/Library/Application Support/duruo/logs/daemon.log",
 	} {
 		if !strings.Contains(plist, want) {
 			t.Errorf("plist missing %q:\n%s", want, plist)
@@ -82,7 +82,7 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 	if dataDir != spec.DataDir {
 		t.Errorf("parsed dataDir = %q, want %q", dataDir, spec.DataDir)
 	}
-	wantLog := "/Users/alice/Library/Application Support/alma/logs/daemon.log"
+	wantLog := "/Users/alice/Library/Application Support/duruo/logs/daemon.log"
 	if logPath != wantLog {
 		t.Errorf("parsed logPath = %q, want %q", logPath, wantLog)
 	}
@@ -90,15 +90,15 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 
 func TestRenderAndParseSystemdUnit(t *testing.T) {
 	spec := Spec{
-		Program: "/opt/alma/alma-server/go/alma-server",
-		Port:    23001,
-		DataDir: "/home/alice/.config/alma 100%",
+		Program: "/opt/duruo/alma-server/go/alma-server",
+		Port:    24001,
+		DataDir: "/home/alice/.config/duruo 100%",
 		Env: map[string]string{
 			"HOME":                  "/home/alice",
-			"ALMA_RESOURCES_PATH":   "/opt/alma/alma-server/resources",
-			"ALMA_APP_PATH":         "/opt/alma/alma-server",
-			"ALMA_NODE_BIN":         "/opt/alma/alma-server/runtime/alma-server",
-			"ALMA_NODE_SERVER":      "/opt/alma/alma-server/lib/server.mjs",
+			"ALMA_RESOURCES_PATH":   "/opt/duruo/alma-server/resources",
+			"ALMA_APP_PATH":         "/opt/duruo/alma-server",
+			"ALMA_NODE_BIN":         "/opt/duruo/alma-server/runtime/alma-server",
+			"ALMA_NODE_SERVER":      "/opt/duruo/alma-server/lib/server.mjs",
 			"ALMA_NATIVE_BUNDLE":    "1",
 			"ALMA_SAFE_STORAGE_KEY": "DO_NOT_WRITE_TO_UNIT",
 		},
@@ -118,14 +118,14 @@ func TestRenderAndParseSystemdUnit(t *testing.T) {
 		"[Service]",
 		"Type=simple",
 		"\nWorkingDirectory=/home/alice\n",
-		`ExecStart="/opt/alma/alma-server/go/alma-server" "serve" "--daemon" "--port" "23001" "--data-dir" "/home/alice/.config/alma 100%%"`,
+		`ExecStart="/opt/duruo/alma-server/go/alma-server" "serve" "--daemon" "--port" "24001" "--data-dir" "/home/alice/.config/duruo 100%%"`,
 		`Environment="ALMA_DAEMON=1"`,
-		`Environment="ALMA_DATA_DIR=/home/alice/.config/alma 100%%"`,
-		`Environment="ALMA_PORT=23001"`,
+		`Environment="ALMA_DATA_DIR=/home/alice/.config/duruo 100%%"`,
+		`Environment="ALMA_PORT=24001"`,
 		"Restart=on-failure",
 		"RestartSec=3",
-		"StandardOutput=append:/home/alice/.config/alma 100%%/logs/daemon.log",
-		"StandardError=append:/home/alice/.config/alma 100%%/logs/daemon.log",
+		"StandardOutput=append:/home/alice/.config/duruo 100%%/logs/daemon.log",
+		"StandardError=append:/home/alice/.config/duruo 100%%/logs/daemon.log",
 		"[Install]",
 		"WantedBy=default.target",
 	} {
@@ -142,13 +142,13 @@ func TestRenderAndParseSystemdUnit(t *testing.T) {
 	if prog != spec.Program {
 		t.Errorf("parsed program = %q, want %q", prog, spec.Program)
 	}
-	if port != 23001 {
-		t.Errorf("parsed port = %d, want 23001", port)
+	if port != 24001 {
+		t.Errorf("parsed port = %d, want 24001", port)
 	}
 	if dataDir != spec.DataDir {
 		t.Errorf("parsed dataDir = %q, want %q", dataDir, spec.DataDir)
 	}
-	wantLog := "/home/alice/.config/alma 100%/logs/daemon.log"
+	wantLog := "/home/alice/.config/duruo 100%/logs/daemon.log"
 	if logPath != wantLog {
 		t.Errorf("parsed logPath = %q, want %q", logPath, wantLog)
 	}
@@ -156,10 +156,10 @@ func TestRenderAndParseSystemdUnit(t *testing.T) {
 
 func TestRenderSystemdUnitSpecialPaths(t *testing.T) {
 	spec := Spec{
-		Program:    "/opt/alma app/alma-server",
-		Port:       23001,
+		Program:    "/opt/duruo app/alma-server",
+		Port:       24001,
 		WorkingDir: "/home/chen y/work 50%/$dir",
-		DataDir:    "/home/chen y/.config/alma $100%",
+		DataDir:    "/home/chen y/.config/duruo $100%",
 		Env: map[string]string{
 			"HOME": "/home/chen y",
 		},
@@ -172,10 +172,10 @@ func TestRenderSystemdUnitSpecialPaths(t *testing.T) {
 
 	for _, want := range []string{
 		"\nWorkingDirectory=/home/chen y/work 50%%/$dir\n",
-		`ExecStart="/opt/alma app/alma-server" "serve" "--daemon" "--port" "23001" "--data-dir" "/home/chen y/.config/alma $$100%%"`,
-		`Environment="ALMA_DATA_DIR=/home/chen y/.config/alma $100%%"`,
-		"\nStandardOutput=append:/home/chen y/.config/alma $100%%/logs/daemon.log\n",
-		"\nStandardError=append:/home/chen y/.config/alma $100%%/logs/daemon.log\n",
+		`ExecStart="/opt/duruo app/alma-server" "serve" "--daemon" "--port" "24001" "--data-dir" "/home/chen y/.config/duruo $$100%%"`,
+		`Environment="ALMA_DATA_DIR=/home/chen y/.config/duruo $100%%"`,
+		"\nStandardOutput=append:/home/chen y/.config/duruo $100%%/logs/daemon.log\n",
+		"\nStandardError=append:/home/chen y/.config/duruo $100%%/logs/daemon.log\n",
 	} {
 		if !strings.Contains(unit, want) {
 			t.Errorf("systemd unit missing %q:\n%s", want, unit)
@@ -189,22 +189,22 @@ func TestRenderSystemdUnitSpecialPaths(t *testing.T) {
 	if prog != spec.Program {
 		t.Errorf("parsed program = %q, want %q", prog, spec.Program)
 	}
-	if port != 23001 {
-		t.Errorf("parsed port = %d, want 23001", port)
+	if port != 24001 {
+		t.Errorf("parsed port = %d, want 24001", port)
 	}
 	if dataDir != spec.DataDir {
 		t.Errorf("parsed dataDir = %q, want %q", dataDir, spec.DataDir)
 	}
-	wantLog := "/home/chen y/.config/alma $100%/logs/daemon.log"
+	wantLog := "/home/chen y/.config/duruo $100%/logs/daemon.log"
 	if logPath != wantLog {
 		t.Errorf("parsed logPath = %q, want %q", logPath, wantLog)
 	}
 }
 
 func TestParseLaunchctlPrint(t *testing.T) {
-	runningOut := `gui/501/com.yetone.alma.server = {
+	runningOut := `gui/501/app.duruo.desktop.server = {
 	active count = 1
-	path = /Users/alice/Library/LaunchAgents/com.yetone.alma.server.plist
+	path = /Users/alice/Library/LaunchAgents/app.duruo.desktop.server.plist
 	state = running
 	pid = 48123
 }`
@@ -213,7 +213,7 @@ func TestParseLaunchctlPrint(t *testing.T) {
 		t.Fatalf("running: got (%v, %v, %d), want (true, true, 48123)", loaded, running, pid)
 	}
 
-	stoppedOut := `gui/501/com.yetone.alma.server = {
+	stoppedOut := `gui/501/app.duruo.desktop.server = {
 	active count = 0
 	state = not running
 }`
@@ -243,7 +243,7 @@ func TestParseSystemctlShow(t *testing.T) {
 }
 
 func TestMergePathDedupAndDefaults(t *testing.T) {
-	got := MergePath("darwin", "/Users/alice", "/Applications/Alma.app/runtime:/opt/homebrew/bin", "/usr/bin:/opt/homebrew/bin")
+	got := MergePath("darwin", "/Users/alice", "/Applications/Duruo.app/runtime:/opt/homebrew/bin", "/usr/bin:/opt/homebrew/bin")
 	parts := strings.Split(got, ":")
 	seen := map[string]bool{}
 	for _, p := range parts {
@@ -252,7 +252,7 @@ func TestMergePathDedupAndDefaults(t *testing.T) {
 		}
 		seen[p] = true
 	}
-	if parts[0] != "/Applications/Alma.app/runtime" {
+	if parts[0] != "/Applications/Duruo.app/runtime" {
 		t.Fatalf("runtime dir should come first, got %q", got)
 	}
 	for _, want := range []string{"/opt/homebrew/bin", "/usr/local/bin", "/Users/alice/.local/bin", "/usr/bin"} {
@@ -266,7 +266,7 @@ func TestIsAppImagePath(t *testing.T) {
 	if !IsAppImagePath("/tmp/.mount_AlmaXYZ/usr/bin/alma-server") {
 		t.Fatal("expected true for /tmp/.mount_ path")
 	}
-	if IsAppImagePath("/opt/alma/alma-server/go/alma-server") {
-		t.Fatal("expected false for /opt/alma path")
+	if IsAppImagePath("/opt/duruo/alma-server/go/alma-server") {
+		t.Fatal("expected false for /opt/duruo path")
 	}
 }

@@ -4,7 +4,7 @@
  * worktree script's ALMA_WORKTREES_DIR, herdr/worktree.ts). Settings →
  * Projects → Advanced → "Worktree folder" (general.worktreesDir) comes
  * first, then an ALMA_WORKTREES_DIR already in the environment, then
- * ~/alma/worktrees; a folder that can't be made is logged and the next one
+ * ~/duruo/worktrees; a folder that can't be made is logged and the next one
  * is taken (X: @lingran7031, whose C drive filled up on Windows).
  * server-go/internal/worktreedir is the same.
  */
@@ -23,9 +23,9 @@ export function worktreesDirSetting(settings: unknown): string {
     return typeof v === 'string' ? v.trim() : '';
 }
 
-/** ~/alma/worktrees. */
+/** ~/duruo/worktrees. */
 export function defaultWorktreesDir(home: string, pathImpl: path.PlatformPath = path): string {
-    return pathImpl.join(home, 'alma', 'worktrees');
+    return pathImpl.join(home, 'duruo', 'worktrees');
 }
 
 /**
@@ -89,7 +89,7 @@ export function resolveWorktreesDir(opts: ResolveWorktreesDirOptions = {}): { di
 
 /**
  * resolveWorktreesDir for a script that has its own default
- * ($HOME/alma/worktrees, which Git for Windows' sh names /c/Users/…): ''
+ * ($HOME/duruo/worktrees, which Git for Windows' sh names /c/Users/…): ''
  * when the default is what it came to.
  */
 export function worktreesDirOverride(setting: string | null | undefined, opts: Omit<ResolveWorktreesDirOptions, 'setting'> = {}): string {
@@ -113,7 +113,7 @@ export function setWorktreesDirSettingSource(fn: (() => string) | null): void {
 }
 
 /**
- * The folders besides ~/alma/worktrees that Alma's worktrees are in on this
+ * The folders besides ~/duruo/worktrees that Alma's worktrees are in on this
  * computer, for herdr's "is this a worktree folder" checks: the Worktree
  * folder setting (read at most every 5s, and every folder it has been since
  * the server started, so worktrees made before a change still count) and

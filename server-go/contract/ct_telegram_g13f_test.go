@@ -31,7 +31,7 @@ func TestCtTelegramG13f(t *testing.T) {
 	pre := newClient(t)
 	c := pre
 	home := ctSandboxHome(t, pre)
-	cfg := filepath.Join(home, ".config", "alma")
+	cfg := filepath.Join(home, ".config", "duruo")
 	groups := filepath.Join(cfg, "groups")
 	people := filepath.Join(cfg, "people")
 	readme := filepath.Join(groups, "README.md")

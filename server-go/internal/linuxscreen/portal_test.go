@@ -330,7 +330,7 @@ func TestG202ePortalSession(t *testing.T) {
 		t.Fatal("asked", asked)
 	}
 	if h.name != "python3" || len(h.args) != 6 || h.args[0] != "-I" || h.args[1] != "-c" || h.args[2] != portalSource ||
-		h.args[3] != o.TokenFile || h.args[4] != "com.yetone.alma" || h.args[5] != `[{"x":0,"y":0,"width":1920,"height":1080}]` {
+		h.args[3] != o.TokenFile || h.args[4] != "app.duruo.desktop" || h.args[5] != `[{"x":0,"y":0,"width":1920,"height":1080}]` {
 		t.Fatalf("%q", h.args[3:])
 	}
 	if env := strings.Join(h.env, "\n"); !strings.Contains(env, "\nGST_DEBUG=2\n") || !strings.HasSuffix(env, "\nGST_DEBUG_NO_COLOR=1") {
@@ -430,7 +430,7 @@ func TestG202ePortalSession(t *testing.T) {
 	}
 
 	// The desktop entry and the log.
-	entry, err := os.ReadFile(filepath.Join(o.Getenv("XDG_DATA_HOME"), "applications", "com.yetone.alma.desktop"))
+	entry, err := os.ReadFile(filepath.Join(o.Getenv("XDG_DATA_HOME"), "applications", "app.duruo.desktop.desktop"))
 	if err != nil || string(entry) != "[Desktop Entry]\nType=Application\nName=Alma\nExec=\"/opt/Alma/alma\" %U\nIcon=alma\nNoDisplay=true\n" {
 		t.Fatal(string(entry), err)
 	}
@@ -660,7 +660,7 @@ func TestG202ePortalLogRotates(t *testing.T) {
 	if err := ensureDesktopEntry(func(k string) string { return env[k] }, home, "/x"); err != nil {
 		t.Fatal(err)
 	}
-	b, _ := os.ReadFile(filepath.Join(home, ".local", "share", "applications", "com.yetone.alma.desktop"))
+	b, _ := os.ReadFile(filepath.Join(home, ".local", "share", "applications", "app.duruo.desktop.desktop"))
 	if !strings.Contains(string(b), "Exec=\"/home/u/Alma.AppImage\" %U\n") {
 		t.Fatal(string(b))
 	}

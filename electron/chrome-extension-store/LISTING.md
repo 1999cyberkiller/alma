@@ -113,7 +113,7 @@ The extension works with the Alma desktop app. No account, payment or AI model i
 3. In a terminal, run:
    alma browser open https://example.com
    A tab group named "Alma" opens behind the current tab, and the page is printed.
-   (Alma adds the alma command when it starts. If the terminal doesn't find it, open a new window, or use its full path: ~/.local/bin/alma on macOS and Linux, %LOCALAPPDATA%\Alma\bin\alma.cmd on Windows.)
+   (Alma adds the alma command when it starts. If the terminal doesn't find it, open a new window, or use its full path: ~/.local/bin/duruo on macOS and Linux, %LOCALAPPDATA%\Alma\bin\alma.cmd on Windows.)
 4. alma browser snapshot --interactive
    Lists the page's controls with refs such as e1.
 5. alma browser click e1

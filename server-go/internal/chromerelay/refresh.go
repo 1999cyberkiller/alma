@@ -81,7 +81,7 @@ func (h *Hub) port() int {
 	if h.cfg.PublicPort > 0 {
 		return h.cfg.PublicPort
 	}
-	return 23001
+	return 24001
 }
 
 // configFile is config.json's text: where the extension finds Alma.

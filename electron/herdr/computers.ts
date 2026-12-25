@@ -1,5 +1,5 @@
 /**
- * `alma herdr --computer <name>`: coding work handed from a conversation to
+ * `duruo herdr --computer <name>`: coding work handed from a conversation to
  * herdr on another of the user's computers — the one the Herdr sidebar
  * already reaches (remembered computers, LAN direct or through the relay).
  *

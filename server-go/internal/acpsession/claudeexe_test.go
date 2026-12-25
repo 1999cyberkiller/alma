@@ -165,8 +165,8 @@ func TestClaudeExecutableOnDisk(t *testing.T) {
 		t.Fatal(got)
 	}
 
-	// Alma's own copy (~/.alma) is never taken for the user's CLI.
-	own := filepath.Join(h.Home, ".alma", "bin")
+	// Alma's own copy (~/.duruo) is never taken for the user's CLI.
+	own := filepath.Join(h.Home, ".duruo", "bin")
 	writeClaude(t, own, "9.9.9")
 	if got := h.FindUserClaudeCli(own + h.delim() + bin); got != cli {
 		t.Fatal(got)

@@ -94,7 +94,7 @@ func (s *Server) herdrGoRuntime(o herdr.RuntimeOptions) *herdr.Runtime {
 	if o.AutoResumeOn == nil {
 		o.AutoResumeOn = func() bool { return autoResumeUsageLimitStored(context.Background(), s.DB()) }
 	}
-	// herdr counts a pane in the Worktree folder setting's folder as a worktree, as in ~/alma/worktrees.
+	// herdr counts a pane in the Worktree folder setting's folder as a worktree, as in ~/duruo/worktrees.
 	worktreedir.SetSettingSource(func() string { return worktreedir.Stored(context.Background(), s.DB()) })
 	if o.WorktreesDir == nil { // Settings → Projects → "Worktree folder"
 		o.WorktreesDir = func() string { return worktreedir.Override(worktreedir.Stored(context.Background(), s.DB())) }

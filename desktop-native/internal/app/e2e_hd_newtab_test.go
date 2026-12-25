@@ -68,13 +68,13 @@ func (h *hdNewTabHost) snapshot() map[string]any {
 		main, linked := ws[0].(map[string]any), ws[1].(map[string]any)
 		main["folder"] = "/Users/me/code/alma"
 		linked["label"], linked["git_repo"] = "feature/login", true
-		linked["folder"], linked["worktree_of"] = "/Users/me/alma/worktrees/alma/feature-login", "/Users/me/code/alma"
+		linked["folder"], linked["worktree_of"] = "/Users/me/duruo/worktrees/alma/feature-login", "/Users/me/code/alma"
 		if h.made != "" {
 			s["workspaces"] = append(ws, map[string]any{"workspace_id": "w9", "label": h.made, "tab_count": 1, "git_repo": true,
-				"folder": "/Users/me/alma/worktrees/alma/calm-heron", "worktree_of": "/Users/me/code/alma"})
+				"folder": "/Users/me/duruo/worktrees/alma/calm-heron", "worktree_of": "/Users/me/code/alma"})
 			s["tabs"] = append(s["tabs"].([]any), map[string]any{"tab_id": "t9", "workspace_id": "w9", "number": 1, "label": ""})
 			s["panes"] = append(s["panes"].([]any), map[string]any{"pane_id": "p9", "tab_id": "t9", "workspace_id": "w9",
-				"cwd": "/Users/me/alma/worktrees/alma/calm-heron", "agent": nil, "agent_status": "unknown", "terminal_title_stripped": "zsh"})
+				"cwd": "/Users/me/duruo/worktrees/alma/calm-heron", "agent": nil, "agent_status": "unknown", "terminal_title_stripped": "zsh"})
 		}
 	}
 	if h.git {
@@ -189,7 +189,7 @@ func hdNewTabFake(t *testing.T, h *hdNewTabHost) string {
 							_ = c.Write(context.Background(), websocket.MessageText, b)
 						}
 					}
-					steps := [][2]string{{"repo", "alma"}, {"fetch", "origin"}, {"base", "origin/main"}, {"dir", "~/alma/worktrees/alma/brave-otter"}, {"branch", "brave-otter"}}
+					steps := [][2]string{{"repo", "alma"}, {"fetch", "origin"}, {"base", "origin/main"}, {"dir", "~/duruo/worktrees/alma/brave-otter"}, {"branch", "brave-otter"}}
 					if fail != "" {
 						steps = steps[:4]
 					}

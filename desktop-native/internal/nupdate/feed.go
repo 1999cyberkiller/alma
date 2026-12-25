@@ -4,7 +4,7 @@
 // by default on the Electron app's own channel ("latest": latest-mac.yml,
 // latest.yml, latest-linux.yml), so installed Electron apps update to the
 // native one (see z1_latest.go). Every native feed also carries `product:
-// alma-native`, and a feed without it (an Electron build's) is refused.
+// duruo-native`, and a feed without it (an Electron build's) is refused.
 //
 // Install downloads the platform's zip, checks its size and sha512 against
 // the feed, unpacks it next to the installed app, checks the new app
@@ -23,15 +23,16 @@ import (
 )
 
 // Product is the `product:` every native feed carries.
-const Product = "alma-native"
+const Product = "duruo-native"
 
 // DefaultChannel is the channel native builds use unless the packager or
 // ALMA_UPDATE_CHANNEL names another.
 const DefaultChannel = "latest"
 
-// DefaultURL is where feeds and artifacts are published (the Electron
-// app's generic provider; the native files have names of their own).
-const DefaultURL = "https://updates.alma.now/"
+// DefaultURL is where feeds and artifacts are published. Duruo has no feed
+// yet: a build updates itself only when it was packaged with -feed-url
+// (Alma's feed, https://updates.alma.now/, would turn it back into Alma).
+const DefaultURL = ""
 
 // File is one artifact of a feed.
 type File struct {

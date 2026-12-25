@@ -61,13 +61,13 @@ func TestCtHerdrCommandsB62(t *testing.T) {
 	b62Seed(t, home, ".codex/prompts/sub/nested.md", "not read")
 	b62Seed(t, home, ".pi/agent/prompts/plan.md", "---\ndescription:\n---\n\nPlan it")
 	b62Seed(t, home, ".pi/agent/skills/brave/SKILL.md", "---\nname: brave-search\n---\nBrave")
-	// Node writes its alma-send-file skill into the agents' skills folders
+	// Node writes its duruo-send-file skill into the agents' skills folders
 	// that exist when its herdr routes register, which is before or after
 	// the seeding above depending on when Node started. A copy of the
 	// user's own (no alma-managed marker) is one Node leaves alone, so the
 	// list is the same either way.
 	for _, d := range []string{".claude/skills", ".pi/agent/skills"} {
-		b62Seed(t, home, d+"/alma-send-file/SKILL.md", "---\nname: alma-send-file\ndescription: My own copy\n---\n")
+		b62Seed(t, home, d+"/duruo-send-file/SKILL.md", "---\nname: duruo-send-file\ndescription: My own copy\n---\n")
 	}
 
 	var lines []string

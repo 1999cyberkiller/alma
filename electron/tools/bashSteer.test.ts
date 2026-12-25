@@ -72,7 +72,7 @@ describe('Bash and BashOutput steer promotion', () => {
         });
 
         const skipped = await toolHooksContext.runWithContext({ threadId: 'th-steer-skip', messageId: 'm1' }, () =>
-            (wrapped.Bash as any).execute({ command: 'alma lead wait' }, { toolCallId: 'c1' })
+            (wrapped.Bash as any).execute({ command: 'duruo lead wait' }, { toolCallId: 'c1' })
         );
         expect(skipped).toBe(STEER_SKIPPED_TOOL_OUTPUT);
         expect(bashRan).toBe(0);

@@ -9,7 +9,7 @@
  * pointer block listing every archive of the thread so far, so the agent can
  * Read offset/limit or grep the originals on demand.
  *
- * Layout: ~/.config/alma/compaction-archive/<threadId>/<seq>-<timestamp>.md,
+ * Layout: ~/.config/duruo/compaction-archive/<threadId>/<seq>-<timestamp>.md,
  * one file per compaction, enumerable per thread.
  *
  * The pointer block is appended deterministically by code (never left to the
@@ -24,7 +24,7 @@ import * as path from 'node:path';
 import type { ModelMessage, UIMessage } from 'ai';
 
 export function compactionArchiveRoot(): string {
-    return path.join(os.homedir(), '.config', 'alma', 'compaction-archive');
+    return path.join(os.homedir(), '.config', 'duruo', 'compaction-archive');
 }
 
 /** One file may get big, but not unbounded: past this the remaining messages are listed, not dumped. */

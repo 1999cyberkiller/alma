@@ -504,7 +504,7 @@ func (b *Bot) initGroupMetaFromLogs() {
 	if err != nil {
 		return
 	}
-	dir := filepath.Join(home, ".config", "alma", "groups")
+	dir := filepath.Join(home, ".config", "duruo", "groups")
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return

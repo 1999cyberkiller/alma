@@ -1,7 +1,7 @@
 /**
  * Children must not litter the user's home directory.
  *
- * A user found 204 stale `~/tmpXXXXXXXX/Alma.app` shells: a Python child
+ * A user found 204 stale `~/tmpXXXXXXXX/Duruo.app` shells: a Python child
  * process (the 8-char `[a-z0-9_]` name is `tempfile.mkdtemp`'s signature, not
  * Node's) fabricating stub bundles to borrow Alma's TCC identity. Python falls
  * back to `os.getcwd()` when it has no usable temp dir — and Alma spawned
@@ -63,7 +63,7 @@ describe('spawned shells get a temp dir Alma owns', () => {
 
     it('drops __CFBundleIdentifier so child tools do not check in under Alma in the Dock', async () => {
         const prev = process.env.__CFBundleIdentifier;
-        process.env.__CFBundleIdentifier = 'com.yetone.alma';
+        process.env.__CFBundleIdentifier = 'app.duruo.desktop';
         try {
             const { getEnhancedEnv } = await import('./shellManager');
             const env = getEnhancedEnv();

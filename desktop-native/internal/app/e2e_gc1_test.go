@@ -77,7 +77,7 @@ func gc1NewStub(t *testing.T, base string) *gc1Stub {
 			st.calls = append(st.calls, "upload "+body.Name)
 			st.mu.Unlock()
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"path": "/Users/me/Library/Application Support/alma/tts/reference/" + body.Name})
+			json.NewEncoder(w).Encode(map[string]string{"path": "/Users/me/Library/Application Support/duruo/tts/reference/" + body.Name})
 		case strings.HasPrefix(path, pre+"engines/"):
 			parts := strings.Split(strings.TrimPrefix(path, pre+"engines/"), "/")
 			st.mu.Lock()

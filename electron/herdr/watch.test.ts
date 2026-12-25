@@ -92,8 +92,8 @@ describe('herdr task watches', () => {
         });
         expect(brief).toContain('sat still for 45 minutes');
         expect(brief).toContain('a PR it opened is merged by it');
-        expect(brief).toContain('alma herdr send --pane w2:p9 "<the next step');
-        expect(brief).toContain('alma herdr follow --pane w2:p9 --stop');
+        expect(brief).toContain('duruo herdr send --pane w2:p9 "<the next step');
+        expect(brief).toContain('duruo herdr follow --pane w2:p9 --stop');
         expect(brief).toContain('Merging, releasing and checking a release are not such questions');
         // The report reaches the user with the chat's card (notice metadata herdrPaneId), not a bare pane id.
         expect(brief).toContain("is posted with this chat's card under it, which opens w2:p9");
@@ -141,7 +141,7 @@ describe('herdr task watches', () => {
         });
         expect(brief).toContain('waiting on an answer');
         expect(brief).toContain('Answer it yourself');
-        expect(brief).toContain('alma herdr answer --pane w1:p3 --option <n>');
+        expect(brief).toContain('duruo herdr answer --pane w1:p3 --option <n>');
         expect(brief).toContain('1. SQLite   ← cursor');
         expect(brief).toContain('(no output)');
     });

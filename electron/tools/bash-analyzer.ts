@@ -115,14 +115,14 @@ const SAFE_COMMAND_PATTERNS = [
     /^jobs(\s|$)/,
     // Alma's own commands that only look (Discord: humorce). The ones that can
     // print keys, mail or the screen's history stay with the tool model.
-    /^alma\s+(--version|help|status|models)$/,
-    /^alma\s+browser\s+(status|tabs|help|snapshot|read|text|wait|console)(\s|$)/,
-    /^alma\s+(agent|bot|cron|memory|project|room|skill)\s+list(\s|$)/,
-    /^alma\s+(bot|plan|project)\s+show(\s|$)/,
-    /^alma\s+(plan|room)\s+status(\s|$)/,
-    /^alma\s+(memory|messages)\s+search(\s|$)/,
-    /^alma\s+project\s+current(\s|$)/,
-    /^alma\s+thread\s+info(\s|$)/,
+    /^(?:alma|duruo)\s+(--version|help|status|models)$/,
+    /^(?:alma|duruo)\s+browser\s+(status|tabs|help|snapshot|read|text|wait|console)(\s|$)/,
+    /^(?:alma|duruo)\s+(agent|bot|cron|memory|project|room|skill)\s+list(\s|$)/,
+    /^(?:alma|duruo)\s+(bot|plan|project)\s+show(\s|$)/,
+    /^(?:alma|duruo)\s+(plan|room)\s+status(\s|$)/,
+    /^(?:alma|duruo)\s+(memory|messages)\s+search(\s|$)/,
+    /^(?:alma|duruo)\s+project\s+current(\s|$)/,
+    /^(?:alma|duruo)\s+thread\s+info(\s|$)/,
 ];
 
 // Commands that definitely need permission

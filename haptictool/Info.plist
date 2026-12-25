@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.yetone.alma.haptictool</string>
+    <string>app.duruo.desktop.haptictool</string>
     <key>CFBundleExecutable</key>
     <string>HapticTool</string>
     <key>CFBundleName</key>

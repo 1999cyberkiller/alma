@@ -27,7 +27,7 @@ If the user already gave a clear direction, skip unnecessary back-and-forth: sum
 Always inspect the running Alma server before creating a theme so you avoid duplicate `name` slugs, know the user's active appearance mode, and can reference existing themes:
 
 ```bash
-BASE="http://127.0.0.1:${ALMA_PORT:-23001}"
+BASE="http://127.0.0.1:${ALMA_PORT:-24001}"
 
 # 1. Existing custom themes (JSON array; `name` must be unique)
 curl -fsS "$BASE/api/custom-themes"
@@ -148,7 +148,7 @@ Verify these contrast ratios before saving (WCAG relative luminance):
 
 ### Step A: Create the Custom Theme (`POST /api/custom-themes`)
 ```bash
-BASE="http://127.0.0.1:${ALMA_PORT:-23001}"
+BASE="http://127.0.0.1:${ALMA_PORT:-24001}"
 
 curl -fsS -X POST "$BASE/api/custom-themes" \
   -H 'Content-Type: application/json' \

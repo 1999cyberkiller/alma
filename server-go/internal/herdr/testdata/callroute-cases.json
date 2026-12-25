@@ -1823,7 +1823,7 @@
    "name": "a tab in a worktree on another machine",
    "core": {
     "worktree": {
-     "stdout": "OK\t/home/u/alma/worktrees/app/swift-heron\talma/swift-heron\tweb\n"
+     "stdout": "OK\t/home/u/duruo/worktrees/app/swift-heron\talma/swift-heron\tweb\n"
     },
     "repo": {
      "mini": {

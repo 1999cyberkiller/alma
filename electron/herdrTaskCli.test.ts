@@ -7,9 +7,9 @@ import { parseHerdrChats } from '../shared/lib/herdr/taskCards';
 
 const run = promisify(execFile);
 
-// `alma herdr new|send` prints the card line; the apps find it in the tool
+// `duruo herdr new|send` prints the card line; the apps find it in the tool
 // output. A caller piping through `tail` must not lose the card.
-describe('alma herdr new prints the card line at both ends', () => {
+describe('duruo herdr new prints the card line at both ends', () => {
     let server: Server;
     let base: string;
     beforeAll(async () => {
@@ -48,7 +48,7 @@ describe('alma herdr new prints the card line at both ends', () => {
 
 // A chat whose agent exited (or never started) must still be listed, marked,
 // or a dispatch that failed looks like it never happened.
-describe('alma herdr chats lists panes with no agent', () => {
+describe('duruo herdr chats lists panes with no agent', () => {
     let server: Server;
     let base: string;
     beforeAll(async () => {
@@ -85,9 +85,9 @@ describe('alma herdr chats lists panes with no agent', () => {
     });
 });
 
-// `alma herdr send` refuses a chat mid-turn, and the user still needs the card
-// that opens it: `alma herdr card` prints it, busy or not, and sends nothing.
-describe('alma herdr card prints the card line of a busy chat', () => {
+// `duruo herdr send` refuses a chat mid-turn, and the user still needs the card
+// that opens it: `duruo herdr card` prints it, busy or not, and sends nothing.
+describe('duruo herdr card prints the card line of a busy chat', () => {
     let server: Server;
     let base: string;
     const posts: string[] = [];
@@ -100,7 +100,7 @@ describe('alma herdr card prints the card line of a busy chat', () => {
                 const pane = 'w2:p7J';
                 return res.end(
                     JSON.stringify({
-                        error: { code: 'busy', message: `${pane} is in the middle of a turn, so it can't take a task now. To only show the user where it is, run \`alma herdr card --pane ${pane}\` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one` },
+                        error: { code: 'busy', message: `${pane} is in the middle of a turn, so it can't take a task now. To only show the user where it is, run \`duruo herdr card --pane ${pane}\` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one` },
                     })
                 );
             }
@@ -154,7 +154,7 @@ describe('alma herdr card prints the card line of a busy chat', () => {
     it('send to the busy chat points at the card command', async () => {
         const err = await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'send', '--pane', 'w2:p7J', 'also this'], { env: env() }).catch(e => e);
         expect(err.code).toBe(1);
-        expect(err.stderr).toContain('`alma herdr card --pane w2:p7J`');
+        expect(err.stderr).toContain('`duruo herdr card --pane w2:p7J`');
         expect(err.stderr).toContain('(busy)');
     });
 });
@@ -192,7 +192,7 @@ describe('Plan B CLI flags (--new-workspace, --workspace, --no-group)', () => {
         await new Promise<void>(resolve => server.close(() => resolve()));
     });
 
-    it('sends new_workspace:true and preserves caller_pane + no_group:true on alma herdr new', async () => {
+    it('sends new_workspace:true and preserves caller_pane + no_group:true on duruo herdr new', async () => {
         seen.length = 0;
         await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'new', '--cwd', '/tmp/brand-new', '--new-workspace', 'start'], {
             env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: '' },
@@ -215,7 +215,7 @@ describe('Plan B CLI flags (--new-workspace, --workspace, --no-group)', () => {
         expect(seen[0].body).not.toHaveProperty('new_workspace');
     });
 
-    it('sends workspace and newWorkspace:true on alma lead spawn and alma lead handoff', async () => {
+    it('sends workspace and newWorkspace:true on duruo lead spawn and duruo lead handoff', async () => {
         seen.length = 0;
         await run(
             process.execPath,

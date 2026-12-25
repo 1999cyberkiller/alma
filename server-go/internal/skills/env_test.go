@@ -49,7 +49,7 @@ func TestResolveBundledDirOrder(t *testing.T) {
 func TestCleanupLegacyBundled(t *testing.T) {
 	home := t.TempDir()
 	bundled := filepath.Join(t.TempDir(), "bundled")
-	personal := filepath.Join(home, ".config", "alma", "skills")
+	personal := filepath.Join(home, ".config", "duruo", "skills")
 	md := "---\nname: Pdf\ndescription: d\n---\nbody\n"
 	writeSkill(t, bundled, "pdf", md)
 	writeSkill(t, bundled, "docx", "---\nname: docx\ndescription: d\n---\nx\n")

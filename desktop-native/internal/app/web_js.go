@@ -42,7 +42,7 @@ func webDownloadURL(u, filename string) {
 // webPrefKey is the localStorage key a prefs file is kept under: a
 // browser tab has no disk to write it to, so a switch turned on in the
 // web UI was off again after a reload (Discord: doraemon).
-func webPrefKey(name string) string { return "alma-native:" + name }
+func webPrefKey(name string) string { return "duruo-native:" + name }
 
 // webPrefRead reads a prefs file from the page's localStorage. The
 // second result is true in a browser even when nothing is kept yet, so

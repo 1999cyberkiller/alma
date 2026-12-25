@@ -12,7 +12,7 @@ import (
 	"github.com/yetone/alma/desktop-native/internal/theme"
 )
 
-// The card of a chat opened with `alma herdr new --title "…" "<long task>"`
+// The card of a chat opened with `duruo herdr new --title "…" "<long task>"`
 // is headed by the title, never the `<pasted content id="…"` its turn was
 // named after; a chat with no title of its own names its agent. Shots go
 // to N3A_SHOTS.

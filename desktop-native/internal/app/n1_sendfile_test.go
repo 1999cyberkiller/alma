@@ -7,7 +7,7 @@ import (
 	"github.com/yetone/alma/desktop-native/internal/api"
 )
 
-// TestN1SendFileReDerives: `alma send file` adds metadata.endResources to a
+// TestN1SendFileReDerives: `duruo send file` adds metadata.endResources to a
 // reply already drawn, its parts unchanged; the card shows (Discord: sukkk).
 func TestN1SendFileReDerives(t *testing.T) {
 	a := &App{}

@@ -37,7 +37,7 @@ func TestCtDiscordG21cMedia(t *testing.T) {
 	llm := ctLLM(t)
 	_, model := ctProvider(t, c, llm, "custom")
 
-	people := filepath.Join(home, ".config", "alma", "people")
+	people := filepath.Join(home, ".config", "duruo", "people")
 	if err := os.MkdirAll(people, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +150,7 @@ func TestCtDiscordG21cMedia(t *testing.T) {
 	// The speech: the contract suite's stand-in for the engine (Node's
 	// textToSpeech reads it under ALMA_TEST_AUTH_BASE; Go asks Node's
 	// 'generate' for it), so the VOICE answer sends a voice message.
-	ttsDir := filepath.Join(home, ".config", "alma", "tts")
+	ttsDir := filepath.Join(home, ".config", "duruo", "tts")
 	os.MkdirAll(ttsDir, 0o755)
 	wav := filepath.Join(ttsDir, "ct-voice.wav")
 	os.WriteFile(wav, []byte("RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80\x3e\x00\x00\x00\x7d\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00ct-voice"), 0o644)

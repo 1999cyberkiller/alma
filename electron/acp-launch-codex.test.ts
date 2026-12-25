@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BUILTIN_ACP_AGENTS, clearAcpProbeCaches, codexAcpAuthMethodId, codexAcpFlavor, resolveAcpLaunch } from './acp-launch';
 
 // Codex ACP: the npx fallback ran a bare `@zed-industries/codex-acp`, so a
-// stale 0.16.0 in ~/.alma/npm-cache/_npx kept running — deprecated, and
+// stale 0.16.0 in ~/.duruo/npm-cache/_npx kept running — deprecated, and
 // exiting on start when ~/.codex/config.toml sets reasoning effort "max".
 
 describe('codex-acp launch', () => {

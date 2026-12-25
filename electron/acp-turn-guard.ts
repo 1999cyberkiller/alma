@@ -5,7 +5,7 @@
  * aborts, it cancels the stream, whose `cancel()` calls the model's
  * `cleanup()` — a no-op under `persistSession: true`. So a Stop in Alma
  * showed "Stopped" while the agent's prompt turn kept running: codex went on
- * for ~30 minutes issuing `alma herdr answer/send` (Discord: jplay0647).
+ * for ~30 minutes issuing `duruo herdr answer/send` (Discord: jplay0647).
  *
  * This wraps the language model so that:
  *   - an abort sends ACP `session/cancel` for the in-flight prompt;

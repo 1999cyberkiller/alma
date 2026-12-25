@@ -630,7 +630,7 @@ func (s *Service) revive(st *State, m *Member, todo []*Post, paneLeft bool) {
 		parent = Coordinator
 	}
 	text := WorkerPrompt(st, m, m.Brief, brief, parent) +
-		"\n\nYour agent in this chat had exited, so this one picks up your piece. Catch up first with `alma swarm read --since 0`. What woke you:\n\n" +
+		"\n\nYour agent in this chat had exited, so this one picks up your piece. Catch up first with `duruo swarm read --since 0`. What woke you:\n\n" +
 		strings.Join(lines, "\n\n")
 	before := m.LastReadSeq
 	m.LastReadSeq = max(m.LastReadSeq, last)
@@ -686,7 +686,7 @@ func (s *Service) deliver(st *State, m *Member, todo []*Post) {
 	shown := todo[max(0, len(todo)-8):]
 	text := WakeText(m, shown, st.Title)
 	if len(todo) > len(shown) {
-		text += fmt.Sprintf("\n(%d earlier posts for you: `alma swarm read --since %d`)", len(todo)-len(shown), todo[0].Seq-1)
+		text += fmt.Sprintf("\n(%d earlier posts for you: `duruo swarm read --since %d`)", len(todo)-len(shown), todo[0].Seq-1)
 	}
 	beforeRead, beforeWoke := m.LastReadSeq, m.WokeAt
 	m.LastReadSeq = max(m.LastReadSeq, last)
@@ -834,11 +834,11 @@ func (s *Service) memberOf(pane string) (*State, *Member) {
 func (s *Service) caller(pane any) (*State, *Member, error) {
 	p, ok := pane.(string)
 	if !ok || jsonx.TrimJS(p) == "" {
-		return nil, nil, fail(400, "no_pane", "run `alma swarm` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)")
+		return nil, nil, fail(400, "no_pane", "run `duruo swarm` inside a herdr chat (neither HERDR_PANE_ID nor HC_TERMINAL_ID is set)")
 	}
 	st, m := s.memberOf(jsonx.TrimJS(p))
 	if st == nil {
-		return nil, nil, fail(404, "not_in_swarm", "this chat is in no swarm; start one with `alma swarm add <name> --brief \"…\"`")
+		return nil, nil, fail(404, "not_in_swarm", "this chat is in no swarm; start one with `duruo swarm add <name> --brief \"…\"`")
 	}
 	return st, m, nil
 }

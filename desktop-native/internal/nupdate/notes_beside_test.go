@@ -17,7 +17,7 @@ func TestNotesBesideTheFeed(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 	mux.HandleFunc("/latest-mac.yml", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("version: 0.4.880\nproduct: alma-native\nfiles:\n  - url: alma-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  - feed in English\n"))
+		w.Write([]byte("version: 0.4.880\nproduct: duruo-native\nfiles:\n  - url: duruo-0.4.880-mac-arm64.zip\n    sha512: x\n    size: 1\nreleaseNotes: |\n  - feed in English\n"))
 	})
 	zh := func(en, cn string) string {
 		return en + "\\n\\n<details lang=\\\"zh-CN\\\">\\n<summary>中文</summary>\\n\\n" + cn + "\\n\\n</details>\\n"
@@ -33,7 +33,7 @@ func TestNotesBesideTheFeed(t *testing.T) {
 		w.Write([]byte(`[{"tag_name":"v0.4.880","body":"- c from GitHub"},{"tag_name":"v0.4.879","body":"- b from GitHub"}]`))
 	})
 
-	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "alma-native", Version: "0.4.878", GOOS: "darwin", GOARCH: "arm64"}
+	cfg := &Config{URL: srv.URL + "/", Channel: "latest", Product: "duruo-native", Version: "0.4.878", GOOS: "darwin", GOARCH: "arm64"}
 	u := &Updater{Config: cfg, NotesBesideFeed: true, NotesURL: srv.URL + "/releases", Language: func() string { return "zh" }}
 	up, err := u.Check(context.Background())
 	if err != nil {

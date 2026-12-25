@@ -91,11 +91,11 @@ func (h *Hub) stablePath() (string, error) {
 	return extensionDir(runtime.GOOS, home, h.cfg.DataDir), nil
 }
 
-// extensionDir is chromeExtensionDir (electron/appDirs.ts): ~/alma/chrome-extension
+// extensionDir is chromeExtensionDir (electron/appDirs.ts): ~/duruo/chrome-extension
 // on macOS and Windows; elsewhere that folder only when an earlier copy
 // left its manifest.json there, else <userData>/chrome-extension.
 func extensionDir(goos, home, dataDir string) string {
-	legacy := filepath.Join(home, "alma", "chrome-extension")
+	legacy := filepath.Join(home, "duruo", "chrome-extension")
 	if goos == "darwin" || goos == "windows" || dataDir == "" || exists(filepath.Join(legacy, "manifest.json")) {
 		return legacy
 	}

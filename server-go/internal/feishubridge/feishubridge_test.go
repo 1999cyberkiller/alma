@@ -389,7 +389,7 @@ func TestChatLogInGo(t *testing.T) {
 	if got := strings.Join(f.take(), "\n"); got != "sendMessageWithOutcome [\"oc_9\",\"Two\\nlines.\"]\ntool-result-files" {
 		t.Fatalf("calls:\n%s", got)
 	}
-	names, _ := filepath.Glob(filepath.Join(os.Getenv("HOME"), ".config", "alma", "groups", "feishu_oc_9_*.log"))
+	names, _ := filepath.Glob(filepath.Join(os.Getenv("HOME"), ".config", "duruo", "groups", "feishu_oc_9_*.log"))
 	if len(names) != 1 {
 		t.Fatalf("logs %v", names)
 	}

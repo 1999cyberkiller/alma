@@ -172,7 +172,7 @@ export const localRolloutFiles: RolloutFiles = {
 
 /**
  * What Alma typed into each new Codex pane as its first message, and when
- * (task.ts: board cards, `alma herdr new`). Several Codex panes started in
+ * (task.ts: board cards, `duruo herdr new`). Several Codex panes started in
  * one folder at once all fit the threads they begin; the one whose first
  * message is what Alma typed into a pane is that pane's.
  */
@@ -397,7 +397,7 @@ export class CodexSessionFinder {
         // Unless the others are not at work: then the thread is this pane's
         // when herdr says it is at work while the thread is being written
         // and they sit idle, or when the thread began within seconds of its
-        // Codex starting, long after theirs (the task `alma herdr new`
+        // Codex starting, long after theirs (the task `duruo herdr new`
         // opened it with, or the first prompt typed into it). Without
         // this, a Codex tab left idle in a folder kept every later Codex tab
         // there from ever being named, and their chats stayed empty while

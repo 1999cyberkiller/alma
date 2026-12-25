@@ -165,7 +165,7 @@ final class PIPSession: NSObject, SCStreamDelegate, SCStreamOutput {
     private let floater: PIPFloaterWindow
     private let contentView: PIPContentView
     private var stream: SCStream!
-    private let outputQueue = DispatchQueue(label: "com.yetone.alma.cu.pip.output", qos: .userInteractive)
+    private let outputQueue = DispatchQueue(label: "app.duruo.desktop.cu.pip.output", qos: .userInteractive)
     private let onClose: (CGWindowID) -> Void
 
     private var lastFrameAt: CFTimeInterval = 0

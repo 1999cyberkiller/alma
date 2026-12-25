@@ -29,7 +29,7 @@ describe('findComputer', () => {
 
 // The CLI, the server's routes and the desktop app's ops end to end, with a
 // fake app on the host socket.
-describe('alma herdr --computer', () => {
+describe('duruo herdr --computer', () => {
     let server: Server;
     let base: string;
     const calls: { op: string; body: Record<string, unknown> }[] = [];

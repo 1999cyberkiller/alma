@@ -5,7 +5,7 @@ package lead
 // approval, or the choice on a coding agent's screen, all in one shape, so a
 // client draws one card for the three.
 //
-// The answer is the user's. There is no `alma lead` command for it: a lead
+// The answer is the user's. There is no `duruo lead` command for it: a lead
 // tells the user what its threads ask, it does not answer for them.
 
 import (

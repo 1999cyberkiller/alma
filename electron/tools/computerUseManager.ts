@@ -122,7 +122,7 @@ function defaultSocketPath(): string {
     // daemon got there first answered for all of them. On a developer's machine
     // that means the installed app can end up talking to a dev-built helper —
     // which is ad-hoc signed while the shipped one carries a Developer ID, even
-    // though both declare the identifier com.yetone.alma.computer-use. TCC keys
+    // though both declare the identifier app.duruo.desktop.computer-use. TCC keys
     // a grant to the signature, so the installed app's permission checks were
     // answered by a helper that can never hold one: no dialog, nothing in
     // System Settings, two permanent red crosses. Namespacing by binary path

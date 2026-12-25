@@ -21,10 +21,10 @@ import (
 //     next version's installer silently (/S) into its own folder, once the
 //     app has quit, so the installer keeps its registry entry, shortcuts
 //     and uninstaller current. The feed lists the installer as
-//     alma-<v>-win-<arch>.exe (z1_latest.go); a feed without one falls back to the
+//     duruo-<v>-win-<arch>.exe (z1_latest.go); a feed without one falls back to the
 //     zip swap, which works for a per-user folder too.
 //   - K2KindAppImage (AppImageUpdater): an app running from an AppImage
-//     ($APPIMAGE) downloads alma-<v>-linux-x86_64.AppImage next to
+//     ($APPIMAGE) downloads duruo-<v>-linux-x86_64.AppImage next to
 //     it and, once the app has quit, moves it over the old file (or, when
 //     the old file's name carries its version, to the new version's name
 //     and removes the old one).

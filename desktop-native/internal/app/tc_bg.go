@@ -35,7 +35,7 @@ func tcBgDir() string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(d, "alma")
+		dir = filepath.Join(d, "duruo")
 	}
 	return filepath.Join(dir, "theme-backgrounds")
 }

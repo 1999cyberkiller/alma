@@ -121,19 +121,19 @@ describe('recordTurnAttachments', () => {
 
     it('saves every file of the turn and records path, type and size in the message metadata', async () => {
         const gallery: Record<string, Buffer> = {
-            'http://localhost:23001/api/gallery/cache/upload-1.jpg': png(1100, 1600, 1),
-            'http://localhost:23001/api/gallery/cache/upload-2.png': png(640, 480, 2),
-            'http://localhost:23001/api/gallery/cache/clip.mp4': Buffer.from('not really a video'),
+            'http://localhost:24001/api/gallery/cache/upload-1.jpg': png(1100, 1600, 1),
+            'http://localhost:24001/api/gallery/cache/upload-2.png': png(640, 480, 2),
+            'http://localhost:24001/api/gallery/cache/clip.mp4': Buffer.from('not really a video'),
         };
         const rows = [
-            user('t--user-old', [{ type: 'file', mediaType: 'image/png', url: 'http://localhost:23001/api/gallery/cache/old.png' }]),
+            user('t--user-old', [{ type: 'file', mediaType: 'image/png', url: 'http://localhost:24001/api/gallery/cache/old.png' }]),
             assistant('t--a-old'),
             user('t--user-1', [
-                { type: 'file', mediaType: 'image/jpeg', filename: 'photo-1.jpg', url: 'http://localhost:23001/api/gallery/cache/upload-1.jpg' },
+                { type: 'file', mediaType: 'image/jpeg', filename: 'photo-1.jpg', url: 'http://localhost:24001/api/gallery/cache/upload-1.jpg' },
                 { type: 'text', text: '看这两张' },
-                { type: 'file', mediaType: 'image/png', filename: 'photo-2.png', url: 'http://localhost:23001/api/gallery/cache/upload-2.png' },
+                { type: 'file', mediaType: 'image/png', filename: 'photo-2.png', url: 'http://localhost:24001/api/gallery/cache/upload-2.png' },
             ]),
-            user('t--user-steer', [{ type: 'file', mediaType: 'video/mp4', filename: 'clip.mp4', url: 'http://localhost:23001/api/gallery/cache/clip.mp4' }]),
+            user('t--user-steer', [{ type: 'file', mediaType: 'video/mp4', filename: 'clip.mp4', url: 'http://localhost:24001/api/gallery/cache/clip.mp4' }]),
             assistant('t--a-now'),
         ];
         const updates: Record<string, SavedAttachment[]> = {};
@@ -178,15 +178,15 @@ describe('a task handed to herdr or a dispatched run', () => {
 
     it('names every attachment by its absolute path (several images, text in between)', () => {
         const task = appendAttachmentPaths('修一下审批卡片太高的问题', [
-            a('/Users/me/Library/Application Support/alma/attachments/aa/photo-1.jpg', { width: 1100, height: 1600, filename: 'photo-1.jpg' }),
-            a('/Users/me/Library/Application Support/alma/attachments/bb/photo-2.png', { mediaType: 'image/png' }),
-            a('/Users/me/Library/Application Support/alma/attachments/cc/clip.mp4', { mediaType: 'video/mp4' }),
+            a('/Users/me/Library/Application Support/duruo/attachments/aa/photo-1.jpg', { width: 1100, height: 1600, filename: 'photo-1.jpg' }),
+            a('/Users/me/Library/Application Support/duruo/attachments/bb/photo-2.png', { mediaType: 'image/png' }),
+            a('/Users/me/Library/Application Support/duruo/attachments/cc/clip.mp4', { mediaType: 'video/mp4' }),
         ]);
         expect(task).toContain(
-            '附图：/Users/me/Library/Application Support/alma/attachments/aa/photo-1.jpg（image/jpeg, 1100x1600, 188 KB，原名 photo-1.jpg）'
+            '附图：/Users/me/Library/Application Support/duruo/attachments/aa/photo-1.jpg（image/jpeg, 1100x1600, 188 KB，原名 photo-1.jpg）'
         );
-        expect(task).toContain('附图：/Users/me/Library/Application Support/alma/attachments/bb/photo-2.png');
-        expect(task).toContain('视频：/Users/me/Library/Application Support/alma/attachments/cc/clip.mp4');
+        expect(task).toContain('附图：/Users/me/Library/Application Support/duruo/attachments/bb/photo-2.png');
+        expect(task).toContain('视频：/Users/me/Library/Application Support/duruo/attachments/cc/clip.mp4');
         expect(task.startsWith('修一下审批卡片太高的问题\n\n')).toBe(true);
     });
 
@@ -225,6 +225,6 @@ describe('a task handed to herdr or a dispatched run', () => {
     });
 
     it('a note the model saw says to carry the path', () => {
-        expect(attachmentPathNote(a('/abs/p.jpg'))).toContain('alma herdr new/send, alma personal dispatch');
+        expect(attachmentPathNote(a('/abs/p.jpg'))).toContain('duruo herdr new/send, alma personal dispatch');
     });
 });

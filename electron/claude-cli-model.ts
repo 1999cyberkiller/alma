@@ -363,7 +363,7 @@ function buildArgs(modelId: string, system: string, toolBridge: ToolBridge | nul
                     env: {
                         // Run the Electron binary as plain Node so it executes the script.
                         ELECTRON_RUN_AS_NODE: '1',
-                        ALMA_API_URL: `http://127.0.0.1:${process.env.ALMA_API_PORT || '23001'}`,
+                        ALMA_API_URL: `http://127.0.0.1:${process.env.ALMA_API_PORT || '24001'}`,
                         ALMA_TOOLS_FILE: toolBridge.toolsFile,
                         ALMA_THREAD_ID: toolBridge.threadId,
                     },

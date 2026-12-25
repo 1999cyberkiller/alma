@@ -39,6 +39,7 @@ import {
 describe('classifyToolCall', () => {
     it('marks sending as the user', () => {
         expect(classifyToolCall('Bash', { command: 'alma telegram send 123 "hi"' })).toContain('send');
+        expect(classifyToolCall('Bash', { command: 'duruo telegram send 123 "hi"' })).toContain('send');
         expect(classifyToolCall('Bash', { command: 'alma mail reply abc --body "ok"' })).toContain('send');
         expect(classifyToolCall('Bash', { command: 'gh pr create --title x' })).toContain('send');
         expect(classifyToolCall('Bash', { command: `osascript -e 'tell application "Messages" to send "hi" to buddy "x"'` })).toContain('send');
@@ -90,10 +91,10 @@ describe('codingCommandKind', () => {
     });
     it('ignores the words inside a task handed to herdr', () => {
         expect(
-            codingCommandKind('alma herdr new --workspace alma --title "1.98" "build with ./gradlew assembleRelease, git commit, gh release create"')
+            codingCommandKind('duruo herdr new --workspace alma --title "1.98" "build with ./gradlew assembleRelease, git commit, gh release create"')
         ).toBeNull();
-        expect(codingCommandKind("alma herdr send --pane p1 'then git push and git tag v1'")).toBeNull();
-        expect(codingCommandKind('alma herdr new --workspace a "$(cat <<\'EOF\'\ngit commit -m x\n./gradlew assembleRelease\nEOF\n)"')).toBeNull();
+        expect(codingCommandKind("duruo herdr send --pane p1 'then git push and git tag v1'")).toBeNull();
+        expect(codingCommandKind('duruo herdr new --workspace a "$(cat <<\'EOF\'\ngit commit -m x\n./gradlew assembleRelease\nEOF\n)"')).toBeNull();
     });
 });
 
@@ -128,15 +129,15 @@ describe('main conversation prompt', () => {
     it('gives every herdr chat it mentions a card, busy or not', () => {
         const text = mainThreadContextText(DEFAULT_PERSONAL_SETTINGS, [], { herdr: true });
         expect(text).toContain('gets its card in that same turn, one per chat');
-        expect(text).toContain('run `alma herdr card --pane <pane>`');
+        expect(text).toContain('run `duruo herdr card --pane <pane>`');
         expect(text).toContain('run it even while the chat is busy');
-        expect(mainThreadContextText(DEFAULT_PERSONAL_SETTINGS, [], { herdr: false })).not.toContain('alma herdr card');
+        expect(mainThreadContextText(DEFAULT_PERSONAL_SETTINGS, [], { herdr: false })).not.toContain('duruo herdr card');
     });
 
     it('does not route coding to herdr when herdr is not on this Mac', () => {
         const text = mainThreadContextText(DEFAULT_PERSONAL_SETTINGS, [], { herdr: false });
         expect(text).not.toMatch(/Coding work always goes to herdr/);
-        expect(text).not.toMatch(/alma herdr new/);
+        expect(text).not.toMatch(/duruo herdr new/);
         expect(text).toMatch(/do it yourself/);
     });
 });
@@ -454,7 +455,7 @@ describe('PersonalAgent', () => {
         const run = await agent.herdrStopped(stop, '/tmp/snap/main-2.md');
         expect(run).not.toBeNull();
         expect(turns[0].text).toContain('Should I change both?');
-        expect(turns[0].text).toContain('alma herdr send --pane w1:p2');
+        expect(turns[0].text).toContain('duruo herdr send --pane w1:p2');
         expect(turns[0].text).toContain('/tmp/snap/main-2.md');
         // No dispatch note: the brief says what to do.
         expect(turns[0].text).not.toContain('Dispatched from');
@@ -1042,9 +1043,9 @@ describe('PersonalAgent', () => {
     it('sends coding work from the main conversation and its runs to herdr', async () => {
         const { agent } = setup();
         for (const command of ['./gradlew assembleRelease', 'git commit -am "x"', 'gh release create v1 a.apk']) {
-            expect(await agent.gate('Bash', { command }, { threadId: 'main', source: undefined }), command).toMatch(/goes to herdr[\s\S]*alma herdr new/);
+            expect(await agent.gate('Bash', { command }, { threadId: 'main', source: undefined }), command).toMatch(/goes to herdr[\s\S]*duruo herdr new/);
         }
-        for (const command of ['git log -5', 'git diff', 'rg foo', 'ls', 'cat x', 'alma herdr new --workspace w "git commit it"']) {
+        for (const command of ['git log -5', 'git diff', 'rg foo', 'ls', 'cat x', 'duruo herdr new --workspace w "git commit it"']) {
             expect(await agent.gate('Bash', { command }, { threadId: 'main', source: undefined }), command).toBeNull();
         }
         const run = await agent.dispatch({ task: 'x' });

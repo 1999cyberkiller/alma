@@ -277,7 +277,7 @@ export function pruneUploads(dataDir: string, now = Date.now(), force = false): 
 }
 
 /**
- * Where `alma herdr put` leaves a file it got whole (`file`, removed after):
+ * Where `duruo herdr put` leaves a file it got whole (`file`, removed after):
  * in the pane's folder, or `to` (absolute, `~/...`, or from the pane's
  * folder), keeping the name ("a (1).pdf" when it is taken). A pane on
  * another of herdr-core's machines gets it through herdr-core's file.write.
@@ -453,7 +453,7 @@ export interface HerdrOptions {
     recapsOn?: () => boolean;
     /** Settings → General → "New workspaces open in" (general.herdrNewWorkspacesOnTui, newWorkspacesOnTui): on, the herdr TUI while it runs. */
     newWorkspacesOnTui?: () => boolean;
-    /** Settings → Projects → "Worktree folder" on this computer (worktrees-dir.ts worktreesDirOverride); '' or none: the script's ~/alma/worktrees. */
+    /** Settings → Projects → "Worktree folder" on this computer (worktrees-dir.ts worktreesDirOverride); '' or none: the script's ~/duruo/worktrees. */
     worktreesDir?: () => string;
     /** Writes the replies a finished turn suggests (the tool model; replies.ts); without it clients fall back to their own. */
     writeReplies?: RepliesWriter;
@@ -734,7 +734,7 @@ export class HerdrService {
     private migrateAuto = false;
     /** Chats that couldn't move, by pane: not tried again by themselves. */
     private migrateGaveUp = new Map<string, MigrateSkipped>();
-    /** Chats `alma herdr new` opened for a task (opened.ts; Go's task route adds to it too): their agents quit sooner once it is over. */
+    /** Chats `duruo herdr new` opened for a task (opened.ts; Go's task route adds to it too): their agents quit sooner once it is over. */
     readonly spawnedFile: string;
     /** When a spawned chat was last missing from the snapshot. */
     private spawnedMissing = new Map<string, number>();
@@ -1833,7 +1833,7 @@ export class HerdrService {
         );
     }
 
-    /** Sends "继续" to a chat that stopped on a transport error, as `alma herdr send --pane <pane> "继续"` does. */
+    /** Sends "继续" to a chat that stopped on a transport error, as `duruo herdr send --pane <pane> "继续"` does. */
     private async sendTransportRetry(paneId: string, attempt: number): Promise<void> {
         if (!this.watches.get(paneId)) return this.logTransportRetry(paneId, { attempt, outcome: 'skipped: no longer followed' });
         const status = this.paneStatus(paneId);
@@ -3925,7 +3925,7 @@ export class HerdrService {
     }
 
     /**
-     * The chats `alma herdr new` opened for a task that are still open.
+     * The chats `duruo herdr new` opened for a task that are still open.
      * One gone from the snapshot for five minutes (its tab closed) is
      * forgotten, so a pane id herdr hands out again later isn't taken for it.
      */
@@ -4817,7 +4817,7 @@ let servicesOpenedFile: string | null = null;
 /** The chats the personal agent follows, for /api/personal/runs; none when herdr isn't set up or running. */
 /**
  * Whether coding work can go to herdr on this Mac: Use Herdr is on, and it
- * answers, or Herdr Core is installed and `alma herdr` starts it. Otherwise
+ * answers, or Herdr Core is installed and `duruo herdr` starts it. Otherwise
  * coding work isn't routed to it.
  */
 export function herdrAvailable(): boolean {
@@ -5022,7 +5022,7 @@ function goHerdrState(): GoHerdrState | null {
  * Why a herdr chat is not followed for the conversation that handed it over,
  * or null when it is. A command run without ALMA_THREAD_ID (an ACP agent's,
  * before Alma put it in their env) looked like a conversation that does not
- * follow chats, and `alma herdr new` said nothing about it (Discord: jplay0647).
+ * follow chats, and `duruo herdr new` said nothing about it (Discord: jplay0647).
  */
 export function followRefusal(thread: string | undefined, follower: string | null): { code: 'missing_thread' | 'not_followed'; message: string } | null {
     if (!thread)
@@ -5038,7 +5038,7 @@ export function followRefusal(thread: string | undefined, follower: string | nul
 const MIN_NUDGE_MINUTES = 5;
 
 /**
- * The options `alma herdr follow` gives a watch: how long a stopped chat sits
+ * The options `duruo herdr follow` gives a watch: how long a stopped chat sits
  * still before it is checked on, at most how many check-ons, and the project
  * its follow-ups' threads go in (Discord: lioders).
  */
@@ -5423,7 +5423,7 @@ export function defaultAgentOf(options: Pick<HerdrOptions, 'defaultAgent'>): Tas
 }
 
 /**
- * Writes Alma's skills (alma-send-file, alma-swarm) into the coding agents'
+ * Writes Alma's skills (duruo-send-file, duruo-swarm) into the coding agents'
  * skills folders, or with `on` false takes away the copies Alma wrote; a
  * copy the user made their own stays either way. A skill in `off` (turned
  * off on its own, send-skill.ts agentSkillsOff) is taken away too.
@@ -5436,7 +5436,7 @@ export function syncAgentSkills(on: boolean, dirs?: string[], off: readonly stri
 }
 
 function syncSkills(on: boolean, dirs: string[], off: readonly string[]): string[] {
-    // alma-computer-use only where Alma's helper runs (macOS).
+    // duruo-computer-use only where Alma's helper runs (macOS).
     const cu = process.platform === 'darwin';
     const skills: [string, () => string[]][] = [
         [SEND_SKILL_NAME, () => installSendSkill(dirs)],
@@ -5456,7 +5456,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
     }
     const svc = (service = new HerdrService(options));
     serviceOptions = options;
-    // send-skill.ts: agents in herdr panes learn `alma send file`, unless the user turned it off.
+    // send-skill.ts: agents in herdr panes learn `duruo send file`, unless the user turned it off.
     setTimeout(() => {
         let on = true;
         let off: string[] = [];
@@ -5472,7 +5472,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
     const landed = new HerdrLandedCache();
     // A pane on another of hc's machines: its folder is read there (machine.exec).
     const projectIcons = new HerdrProjectIcons(undefined, machine => (!machine ? localFiles : svc.core ? machineFiles(svc.core.machineExec, machine) : null));
-    // Workspaces `alma herdr new` opened itself (Go's task route adds to it too).
+    // Workspaces `duruo herdr new` opened itself (Go's task route adds to it too).
     const openedFile = path.join(options.dataDir, 'opened-workspaces.json');
     servicesOpenedFile = openedFile;
 
@@ -5989,7 +5989,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         }
     });
 
-    // Coding work from Alma's own conversations (`alma herdr`): the
+    // Coding work from Alma's own conversations (`duruo herdr`): the
     // workspaces and their chats, and a task sent to one.
     app.get('/api/herdr/workspaces', async (_req: Request, res: Response) => {
         await svc.ensureOnline();
@@ -6042,8 +6042,8 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         }
     });
 
-    // Closes a chat (`alma herdr close`): its tab, and the workspace too when
-    // `alma herdr new` opened that workspace and no other chat is left in it.
+    // Closes a chat (`duruo herdr close`): its tab, and the workspace too when
+    // `duruo herdr new` opened that workspace and no other chat is left in it.
     app.post('/api/herdr/close', async (req: Request, res: Response) => {
         const b = (req.body ?? {}) as Record<string, unknown>;
         const pane = typeof b.pane === 'string' ? b.pane.trim() : '';
@@ -6052,7 +6052,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         try {
             const ws = listWorkspaces(svc.hub.currentSnapshot()).find(w => w.chats.some(c => c.pane_id === pane));
             const chat = ws?.chats.find(c => c.pane_id === pane);
-            if (!ws || !chat) return res.json({ error: { code: 'not_found', message: `no herdr chat ${pane}; run \`alma herdr chats\`` } });
+            if (!ws || !chat) return res.json({ error: { code: 'not_found', message: `no herdr chat ${pane}; run \`duruo herdr chats\`` } });
             const others = ws.chats.filter(c => c.tab_id !== chat.tab_id);
             const ours = readOpened(openedFile).includes(ws.workspace_id);
             if (ours && !others.length) {
@@ -6075,7 +6075,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         }
     });
 
-    // Follows a chat the personal agent did not start through `alma herdr`
+    // Follows a chat the personal agent did not start through `duruo herdr`
     // (an existing one, one from before), or stops following one that is over.
     app.post('/api/herdr/follow', (req: Request, res: Response) => {
         const b = (req.body ?? {}) as Record<string, unknown>;
@@ -6096,7 +6096,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
             workspaces?: { workspace_id: string; label?: string }[];
         } | null;
         const p = snap?.panes?.find(x => x.pane_id === pane);
-        if (!p) return res.json({ error: { code: 'pane_not_found', message: `no chat ${pane}; see alma herdr chats` } });
+        if (!p) return res.json({ error: { code: 'pane_not_found', message: `no chat ${pane}; see duruo herdr chats` } });
         const ws = snap?.workspaces?.find(w => w.workspace_id === p.workspace_id);
         const opts = followOptions(b, options.projectOf);
         if ('error' in opts) return res.json({ error: opts.error });
@@ -6112,7 +6112,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         res.json({ ok: true, followed: true });
     });
 
-    // Answers the choice waiting on a chat's screen (`alma herdr answer`), as the prompt banner does.
+    // Answers the choice waiting on a chat's screen (`duruo herdr answer`), as the prompt banner does.
     app.post('/api/herdr/answer', async (req: Request, res: Response) => {
         const b = (req.body ?? {}) as Record<string, unknown>;
         const pane = typeof b.pane === 'string' ? b.pane.trim() : '';
@@ -6129,7 +6129,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
                 return res.json({
                     error: {
                         code: 'no_prompt',
-                        message: `no choice is waiting on ${pane}'s screen; to answer what it asked in its reply, use alma herdr send`,
+                        message: `no choice is waiting on ${pane}'s screen; to answer what it asked in its reply, use duruo herdr send`,
                     },
                 });
             }
@@ -6867,7 +6867,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         res.sendFile(file, { dotfiles: 'allow', headers: { 'Cache-Control': 'no-store' } });
     });
 
-    // `alma herdr put`: a file into a pane's folder (or `to`, a folder from
+    // `duruo herdr put`: a file into a pane's folder (or `to`, a folder from
     // it), on the pane's own machine, keeping its name ("a (1).pdf" when it
     // is taken). JSON with the bytes in base64, so it goes through another
     // computer's tunnel like any herdr call; a big one comes in parts

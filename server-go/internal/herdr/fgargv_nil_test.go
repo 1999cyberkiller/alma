@@ -6,7 +6,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/jsonx"
 )
 
-// 莫扬Moyang (Discord): `alma herdr new` made a pane whose foreground was not
+// 莫扬Moyang (Discord): `duruo herdr new` made a pane whose foreground was not
 // filled in yet, absent or null; the hub's next snapshot read its argv
 // through a nil object and the whole server exited, again on every restart.
 func TestPaneWithoutForegroundHasNoArgv(t *testing.T) {

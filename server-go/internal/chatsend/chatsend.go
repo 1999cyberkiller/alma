@@ -95,7 +95,7 @@ func (s *Service) Register(r *router.Registry) {
 var platforms = map[string]bool{"telegram": true, "discord": true, "feishu": true, "lark": true, "weixin": true, "dingtalk": true}
 
 // POST /api/chat/:chatId/send-text: {text, platform?} sends the text as it
-// is (no model, no file; newlines kept) — `alma send text`. A WeChat chat
+// is (no model, no file; newlines kept) — `duruo send text`. A WeChat chat
 // was reachable by file only, so a plain notice went through a one-off
 // cron job and the model rewrote it (Discord: smithereens). platform names
 // the channel; left out, the chat's mapping decides, and a WeChat user id

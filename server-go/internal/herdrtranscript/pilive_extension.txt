@@ -11,9 +11,9 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 
-const DIR = path.join(os.homedir(), ".cache", "alma", "pi-live");
-const SESS_DIR = path.join(os.homedir(), ".cache", "alma", "pi-sessions");
-const PERM_DIR = path.join(os.homedir(), ".cache", "alma", "pi-permissions");
+const DIR = path.join(os.homedir(), ".cache", "duruo", "pi-live");
+const SESS_DIR = path.join(os.homedir(), ".cache", "duruo", "pi-sessions");
+const PERM_DIR = path.join(os.homedir(), ".cache", "duruo", "pi-permissions");
 const EVERY_MS = 120;
 const PIPE_RE = /^[\\/]{2}[.?][\\/]pipe[\\/]/i;
 const ID_RE = /^[A-Za-z0-9._-]+$/;

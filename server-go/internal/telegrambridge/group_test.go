@@ -17,7 +17,7 @@ import (
 func TestG39bGroupBranch(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	cfgDir := filepath.Join(home, ".config", "alma")
+	cfgDir := filepath.Join(home, ".config", "duruo")
 	if err := os.MkdirAll(cfgDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestG39bGroupBranch(t *testing.T) {
 
 	// Profiles: one file per sender, with the telegram id.
 	waitFor(t, "the profile", func() bool {
-		data, err := os.ReadFile(filepath.Join(home, ".config", "alma", "people", "amy.md"))
+		data, err := os.ReadFile(filepath.Join(home, ".config", "duruo", "people", "amy.md"))
 		return err == nil && strings.Contains(string(data), "telegram_id: 8\n") && strings.Contains(string(data), `username: "@amy"`)
 	})
 
@@ -199,7 +199,7 @@ func TestG39bProfileFiles(t *testing.T) {
 	s := New(Config{Logf: func(string, ...any) {}})
 	defer s.Close()
 	b := newBot(s, OwnedID)
-	dir := filepath.Join(home, ".config", "alma", "people")
+	dir := filepath.Join(home, ".config", "duruo", "people")
 
 	b.ensureUserProfile(5, "Zoe Q", "")
 	data, _ := os.ReadFile(filepath.Join(dir, "zoe_q.md"))
@@ -235,7 +235,7 @@ func TestG39bIgnoreList(t *testing.T) {
 	if isUserIgnored("1") {
 		t.Fatal("ignored without a file")
 	}
-	dir := filepath.Join(home, ".config", "alma")
+	dir := filepath.Join(home, ".config", "duruo")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

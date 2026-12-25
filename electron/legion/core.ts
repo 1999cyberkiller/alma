@@ -55,9 +55,9 @@ export interface Unit {
     role: Role;
     agent: Agent;
     model?: string;
-    /** Its thinking effort, in its agent's own terms (`alma lead spawn --effort`); unset is the agent's default. */
+    /** Its thinking effort, in its agent's own terms (`duruo lead spawn --effort`); unset is the agent's default. */
     effort?: string;
-    /** A computer id from `alma herdr computers`; unset is this computer. */
+    /** A computer id from `duruo herdr computers`; unset is this computer. */
     computer?: { id: string; label: string };
     /** Standing notes it carries into every operation. */
     notes: string[];
@@ -495,7 +495,7 @@ const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 
 /** The spawn line the commander runs for one unit. */
 export function spawnLine(u: Unit, cwd: string, title: string): string {
-    const parts = ['alma lead spawn', `--agent ${u.agent}`];
+    const parts = ['duruo lead spawn', `--agent ${u.agent}`];
     if (u.model) parts.push(`--model ${q(u.model)}`);
     if (u.effort) parts.push(`--effort ${q(u.effort)}`);
     if (u.computer) parts.push(`--computer ${q(u.computer.label)}`);
@@ -546,24 +546,24 @@ export function commanderBrief(i: { op: Op; squad: Squad; members: CommandUnit[]
     ].filter(Boolean);
     const objectives = [
         ...squad.objectives.map(x => `- \`${objectiveLine(x)}\``),
-        ...(squad.signoff ? ['- the reviewer signs off (`alma legion debrief --signoff` once it has)'] : []),
+        ...(squad.signoff ? ['- the reviewer signs off (`duruo legion debrief --signoff` once it has)'] : []),
     ];
     const steps = [
         scout
-            ? `Scout. Start ${titleCase(scout.unit.callsign)} first: \`alma legion spawn ${scout.unit.callsign} "<what to map>" --file - <<'EOF'\` … \`EOF\`. It reads and reports; it changes nothing. When it reports, record what it read: \`alma legion scout --files <n> --dir <folder> --dir <folder> …\`.`
+            ? `Scout. Start ${titleCase(scout.unit.callsign)} first: \`duruo legion spawn ${scout.unit.callsign} "<what to map>" --file - <<'EOF'\` … \`EOF\`. It reads and reports; it changes nothing. When it reports, record what it read: \`duruo legion scout --files <n> --dir <folder> --dir <folder> …\`.`
             : null,
-        `Plan. File the rounds as JSON: \`alma legion plan --file - <<'EOF'\` {"rounds":[{"title":"Define the interfaces","tasks":[{"callsign":"<callsign>","what":"<its piece>","area":"<folder>","est":<minutes>}]}, …], "conflicts":[{"path":"<file or glob>","callsigns":["<a>","<b>"]}]} \`EOF\`. Name every file that several members will touch as a conflict.${o.confirmBrief ? ' The user sees the briefing and confirms it: wait for the message that says go (it carries their choice for each conflict).' : ''}${op.scoutOnly ? ' This operation is scouting only: once the plan is filed, stop; nobody else starts.' : ''}`,
+        `Plan. File the rounds as JSON: \`duruo legion plan --file - <<'EOF'\` {"rounds":[{"title":"Define the interfaces","tasks":[{"callsign":"<callsign>","what":"<its piece>","area":"<folder>","est":<minutes>}]}, …], "conflicts":[{"path":"<file or glob>","callsigns":["<a>","<b>"]}]} \`EOF\`. Name every file that several members will touch as a conflict.${o.confirmBrief ? ' The user sees the briefing and confirms it: wait for the message that says go (it carries their choice for each conflict).' : ''}${op.scoutOnly ? ' This operation is scouting only: once the plan is filed, stop; nobody else starts.' : ''}`,
         op.scoutOnly
             ? null
-            : `Rounds. \`alma legion round\` starts the next round. Start each of its members with \`alma legion spawn <callsign> "<its piece>" --file - <<'EOF'\` … \`EOF\` (it uses that unit's agent, model and computer, and links the thread to the operation; titles are "<Callsign>: <its piece>"). Or in one call: \`alma legion go\` starts the next round and spawns all its members, each with its task's "brief" from the plan when it has one, else its "what" (\`alma legion go --plan - <<'EOF'\` … \`EOF\` files the plan first).`,
+            : `Rounds. \`duruo legion round\` starts the next round. Start each of its members with \`duruo legion spawn <callsign> "<its piece>" --file - <<'EOF'\` … \`EOF\` (it uses that unit's agent, model and computer, and links the thread to the operation; titles are "<Callsign>: <its piece>"). Or in one call: \`duruo legion go\` starts the next round and spawns all its members, each with its task's "brief" from the plan when it has one, else its "what" (\`duruo legion go --plan - <<'EOF'\` … \`EOF\` files the plan first).`,
         op.scoutOnly
             ? null
-            : 'As work lands: `alma legion take <callsign> <folder> --tests 38/38` when an area is changed and its tests pass; `alma legion report <callsign> "<one line>" [--dir <folder> --progress 0.5]` for progress worth telling.',
-        'When only the user can decide: `alma legion ask <callsign> "<question>" --option "<a>" --option "<b>"`. The answer comes back to you as a message; keep the rest moving meanwhile.',
-        'A rework: send it back (`alma lead send #n`) and record it with `alma legion lesson <callsign> "<what to do differently>"`; the lesson goes with that unit into every later operation.',
+            : 'As work lands: `duruo legion take <callsign> <folder> --tests 38/38` when an area is changed and its tests pass; `duruo legion report <callsign> "<one line>" [--dir <folder> --progress 0.5]` for progress worth telling.',
+        'When only the user can decide: `duruo legion ask <callsign> "<question>" --option "<a>" --option "<b>"`. The answer comes back to you as a message; keep the rest moving meanwhile.',
+        'A rework: send it back (`duruo lead send #n`) and record it with `duruo legion lesson <callsign> "<what to do differently>"`; the lesson goes with that unit into every later operation.',
         op.scoutOnly
             ? null
-            : `Debrief. When the work is in, \`alma legion debrief\`. It runs the objectives and prints what failed. Send failures back to their owners, then debrief again. If the task cannot be done, \`alma legion debrief --end "<why>" --lost\` ends it as lost; if the user calls it off, \`--end "<why>"\` alone stops it, neither won nor lost. Then tell the user the result in two or three lines.`,
+            : `Debrief. When the work is in, \`duruo legion debrief\`. It runs the objectives and prints what failed. Send failures back to their owners, then debrief again. If the task cannot be done, \`duruo legion debrief --end "<why>" --lost\` ends it as lost; if the user calls it off, \`--end "<why>"\` alone stops it, neither won nor lost. Then tell the user the result in two or three lines.`,
     ].filter(Boolean);
     return `<legion-op id="${op.id}">
 You command the squad "${squad.name}" (formation: ${squad.formation}) in ${squad.cwd}.
@@ -575,14 +575,14 @@ ${roster || '- (no members: do the task with lead threads of your own choosing)'
 
 How this squad fights — ${FORMATION_PLAY[squad.formation]}
 
-How the operation runs (every \`alma legion\` command here applies to this operation):
+How the operation runs (every \`duruo legion\` command here applies to this operation):
 ${steps.map((x, n) => `${n + 1}. ${x}`).join('\n')}
 
 Standing orders:
 ${rules.map(r => `- ${r}`).join('\n')}
 
 Objectives — the operation is won only when these pass:
-${objectives.length ? objectives.join('\n') : '- none set: the reviewer signs off instead (`alma legion debrief --signoff`)'}
+${objectives.length ? objectives.join('\n') : '- none set: the reviewer signs off instead (`duruo legion debrief --signoff`)'}
 </legion-op>`;
 }
 

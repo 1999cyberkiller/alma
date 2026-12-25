@@ -79,7 +79,7 @@ var activeStale = 20 * time.Minute
 var errNode = errors.New("heartbeat: Node's")
 
 // defaultPrompt is DEFAULT_HEARTBEAT_PROMPT.
-const defaultPrompt = "Read HEARTBEAT.md if it exists (at ~/.config/alma/HEARTBEAT.md). Follow it strictly. Do not infer or repeat old tasks from prior chats.\n\nIMPORTANT: Reply HEARTBEAT_OK if nothing needs the user's personal attention — this includes cases where you handled things yourself (e.g., replied to group chats). Only reply with an alert (non-HEARTBEAT_OK) when the user personally needs to know or act on something. Do NOT report routine status like \"I replied to groups\" or \"HEARTBEAT.md not found\" — those are internal and should be HEARTBEAT_OK."
+const defaultPrompt = "Read HEARTBEAT.md if it exists (at ~/.config/duruo/HEARTBEAT.md). Follow it strictly. Do not infer or repeat old tasks from prior chats.\n\nIMPORTANT: Reply HEARTBEAT_OK if nothing needs the user's personal attention — this includes cases where you handled things yourself (e.g., replied to group chats). Only reply with an alert (non-HEARTBEAT_OK) when the user personally needs to know or act on something. Do NOT report routine status like \"I replied to groups\" or \"HEARTBEAT.md not found\" — those are internal and should be HEARTBEAT_OK."
 
 const reflectionRetryMs = 25 * 60 * 1000
 
@@ -124,7 +124,7 @@ func (g *GoTick) configDir() string {
 	if home == "" {
 		home, _ = os.UserHomeDir()
 	}
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "duruo")
 }
 
 // ensureHeartbeatMd is ensureHeartbeatMd(): start() with the heartbeat on.
@@ -177,8 +177,8 @@ type tickIn struct {
 	cfg      *jsonx.Object
 	loc      *time.Location
 	intl     bool   // the hour is Intl's (a configured timezone)
-	dir      string // ~/.config/alma
-	travels  string // ~/.config/alma/travels
+	dir      string // ~/.config/duruo
+	travels  string // ~/.config/duruo/travels
 	groups   func() []any
 	tasks    func() (string, bool)
 	patrol   map[string]float64

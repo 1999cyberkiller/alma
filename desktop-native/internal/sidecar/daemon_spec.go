@@ -117,7 +117,7 @@ func DetectKeychainService() string {
 			}
 		}
 	}
-	return "com.yetone.alma"
+	return "app.duruo.desktop"
 }
 
 func parseBundleIdentifier(plistPath string) string {

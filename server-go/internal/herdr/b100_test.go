@@ -62,7 +62,7 @@ func urlDeps(frames [][]windowRow, platform string) (*openURLDeps, *[]string) {
 }
 
 func TestOpenURLHere(t *testing.T) {
-	alma := func(focused bool) windowRow { return win(1, "Alma", "Alma", focused, "com.yetone.alma") }
+	alma := func(focused bool) windowRow { return win(1, "Duruo", "Duruo", focused, "app.duruo.desktop") }
 	chrome := func(title string, focused bool) windowRow {
 		return win(7, "Google Chrome", title, focused, "com.google.Chrome")
 	}

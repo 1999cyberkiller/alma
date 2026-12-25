@@ -16,14 +16,14 @@ go build -o "$t/almapack" ./cmd/almapack
 "$t/almapack" -repo "$repo" -version "$a" -out "$t/a" -skip-feed
 "$t/almapack" -repo "$repo" -version "$b" -out "$t/b"
 mkdir -p "$t/install"
-ditto "$t/a/app/darwin-arm64/Alma.app" "$t/install/Alma.app"
+ditto "$t/a/app/darwin-arm64/Duruo.app" "$t/install/Duruo.app"
 port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
 python3 -m http.server --bind 127.0.0.1 "$port" --directory "$t/b/release" >"$t/http.log" 2>&1 &
 srv=$!
 sleep 1
-app="$t/install/Alma.app"
+app="$t/install/Duruo.app"
 echo "== $a: --self-test --update http://127.0.0.1:$port/"
-"$app/Contents/MacOS/Alma" --self-test --update "http://127.0.0.1:$port/"
+"$app/Contents/MacOS/Duruo" --self-test --update "http://127.0.0.1:$port/"
 i=0
 while [ "$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")" != "$b" ]; do
   i=$((i+1)); [ $i -lt 100 ] || { echo "not swapped in"; ls -la "$t/install"; exit 1; }
@@ -33,8 +33,8 @@ echo "== swapped in: $(plutil -extract CFBundleShortVersionString raw -o - "$app
 codesign --verify --deep --strict --verbose=1 "$app"
 sleep 1
 left=$(ls -A "$t/install")
-[ "$left" = "Alma.app" ] || { echo "left behind: $left"; exit 1; }
+[ "$left" = "Duruo.app" ] || { echo "left behind: $left"; exit 1; }
 echo "== $b: --self-test"
-HOME="$t/home" "$app/Contents/MacOS/Alma" --self-test
+HOME="$t/home" "$app/Contents/MacOS/Duruo" --self-test
 echo "== feed requests:"; cat "$t/http.log"
 echo "PASS: $a -> $b"

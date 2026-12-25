@@ -29,7 +29,7 @@ describe('go-worktree (turn begin S3)', () => {
     });
 
     it("returns Go's workspace path, a string or null", async () => {
-        for (const workspacePath of ['/home/u/alma/worktrees/p/brave-otter', null]) {
+        for (const workspacePath of ['/home/u/duruo/worktrees/p/brave-otter', null]) {
             const go = await fakeGo(200, { workspacePath });
             try {
                 expect(await createAutoWorktreeInGo('t1', 'w1', 'add a toggle')).toEqual({ workspacePath });

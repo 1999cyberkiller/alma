@@ -1,6 +1,6 @@
 package iabhost
 
-// `alma herdr --computer`: GET /api/herdr/computers and
+// `duruo herdr --computer`: GET /api/herdr/computers and
 // /api/herdr/computers/<id>/<rest> (electron/herdr/computers.ts). The
 // computers and their tunnels are the native app's, reached over the host
 // socket this hub holds with two ops of the app's own

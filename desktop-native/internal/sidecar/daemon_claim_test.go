@@ -132,7 +132,7 @@ func TestFa6ClaimUpgradesStaleDaemon(t *testing.T) {
 	fa6Bundle(t, filepath.Dir(exe)+string(filepath.Separator))
 	port := freePort(t)
 
-	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2700", "SIDECAR_FAKE_EXEC=/old/Alma.app/alma-server")
+	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2700", "SIDECAR_FAKE_EXEC=/old/Duruo.app/alma-server")
 
 	var installCalls atomic.Int32
 	var newProc *exec.Cmd
@@ -144,7 +144,7 @@ func TestFa6ClaimUpgradesStaleDaemon(t *testing.T) {
 			return daemon.Info{
 				Supported: true,
 				Installed: true,
-				Program:   "/old/Alma.app/alma-server",
+				Program:   "/old/Duruo.app/alma-server",
 				Port:      port,
 			}
 		},
@@ -239,12 +239,12 @@ func TestBuildDaemonSpecAndBundleVersion(t *testing.T) {
 	}
 
 	// Non-bundled launch rejected.
-	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "node", Bundled: false}, 23001, "", ""); !errors.Is(err, ErrDaemonNotBundled) {
+	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "node", Bundled: false}, 24001, "", ""); !errors.Is(err, ErrDaemonNotBundled) {
 		t.Fatalf("non-bundled err = %v, want ErrDaemonNotBundled", err)
 	}
 
 	// AppImage FUSE mount rejected.
-	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "/tmp/.mount_Alma123/usr/bin/alma-server", Bundled: true}, 23001, "", ""); !errors.Is(err, ErrDaemonAppImage) {
+	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "/tmp/.mount_Alma123/usr/bin/alma-server", Bundled: true}, 24001, "", ""); !errors.Is(err, ErrDaemonAppImage) {
 		t.Fatalf("appimage err = %v, want ErrDaemonAppImage", err)
 	}
 
@@ -259,11 +259,11 @@ func TestBuildDaemonSpecAndBundleVersion(t *testing.T) {
 			"ALMA_NODE_SERVER=" + filepath.Join(dir, "lib", "server.mjs"),
 			"ALMA_NATIVE_BUNDLE=1",
 		},
-	}, 23001, "", "com.yetone.alma")
+	}, 24001, "", "app.duruo.desktop")
 	if err != nil {
 		t.Fatalf("buildDaemonSpecFromLaunch: %v", err)
 	}
-	if spec.Port != 23001 || spec.Env["ALMA_VERSION"] != "0.4.2752" || spec.Env["ALMA_KEYCHAIN_SERVICE"] != "com.yetone.alma" {
+	if spec.Port != 24001 || spec.Env["ALMA_VERSION"] != "0.4.2752" || spec.Env["ALMA_KEYCHAIN_SERVICE"] != "app.duruo.desktop" {
 		t.Fatalf("unexpected spec: %+v", spec)
 	}
 	if !strings.Contains(spec.Env["PATH"], filepath.Join(dir, "runtime")) && runtime.GOOS != "windows" {
@@ -279,13 +279,13 @@ func TestBuildDaemonSpecAndBundleVersion(t *testing.T) {
 	plist := `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Alma</string>
-  <key>CFBundleIdentifier</key><string>com.yetone.alma</string>
+  <key>CFBundleIdentifier</key><string>app.duruo.desktop</string>
 </dict></plist>`
 	if err := os.WriteFile(plistPath, []byte(plist), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if got := parseBundleIdentifier(plistPath); got != "com.yetone.alma" {
-		t.Fatalf("parseBundleIdentifier = %q, want com.yetone.alma", got)
+	if got := parseBundleIdentifier(plistPath); got != "app.duruo.desktop" {
+		t.Fatalf("parseBundleIdentifier = %q, want app.duruo.desktop", got)
 	}
 }
 
@@ -351,7 +351,7 @@ func TestFa6ClaimWaitsForSlowUpgradedDaemon(t *testing.T) {
 	exe := fa6Fake(t)
 	fa6Bundle(t, filepath.Dir(exe)+string(filepath.Separator))
 	port := freePort(t)
-	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2949", "SIDECAR_FAKE_EXEC=/old/Alma.app/alma-server")
+	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2949", "SIDECAR_FAKE_EXEC=/old/Duruo.app/alma-server")
 
 	var newPid atomic.Int64
 	var newDone <-chan struct{}
@@ -359,7 +359,7 @@ func TestFa6ClaimWaitsForSlowUpgradedDaemon(t *testing.T) {
 		supported: func() bool { return true },
 		status: func() daemon.Info {
 			pid := int(newPid.Load())
-			return daemon.Info{Supported: true, Installed: true, Program: "/old/Alma.app/alma-server", Port: port, Running: pid > 0, PID: pid}
+			return daemon.Info{Supported: true, Installed: true, Program: "/old/Duruo.app/alma-server", Port: port, Running: pid > 0, PID: pid}
 		},
 		buildSpec: func(p int, appVersion, keychainService string) (daemon.Spec, error) {
 			return daemon.Spec{Program: exe, Port: p, Env: map[string]string{"ALMA_VERSION": appVersion}}, nil
@@ -411,13 +411,13 @@ func TestFa6ClaimAttachesToStuckDaemonRatherThanDoubling(t *testing.T) {
 	exe := fa6Fake(t)
 	fa6Bundle(t, filepath.Dir(exe)+string(filepath.Separator))
 	port := freePort(t)
-	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2949", "SIDECAR_FAKE_EXEC=/old/Alma.app/alma-server")
+	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2949", "SIDECAR_FAKE_EXEC=/old/Duruo.app/alma-server")
 	var newPid atomic.Int64
 	stubFa6Daemon(t, fa6DaemonController{
 		supported: func() bool { return true },
 		status: func() daemon.Info {
 			pid := int(newPid.Load())
-			return daemon.Info{Supported: true, Installed: true, Program: "/old/Alma.app/alma-server", Port: port, Running: pid > 0, PID: pid}
+			return daemon.Info{Supported: true, Installed: true, Program: "/old/Duruo.app/alma-server", Port: port, Running: pid > 0, PID: pid}
 		},
 		buildSpec: func(p int, appVersion, keychainService string) (daemon.Spec, error) {
 			return daemon.Spec{Program: exe, Port: p, Env: map[string]string{"ALMA_VERSION": appVersion}}, nil
@@ -453,11 +453,11 @@ func TestFa6ClaimStartsOwnWhenUpgradedDaemonIsGone(t *testing.T) {
 	exe := fa6Fake(t)
 	fa6Bundle(t, filepath.Dir(exe)+string(filepath.Separator))
 	port := freePort(t)
-	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2949", "SIDECAR_FAKE_EXEC=/old/Alma.app/alma-server")
+	oldProc, oldDone := fa6Stray(t, exe, port, "ALMA_DAEMON=1", "SIDECAR_FAKE_VERSION=0.4.2949", "SIDECAR_FAKE_EXEC=/old/Duruo.app/alma-server")
 	stubFa6Daemon(t, fa6DaemonController{
 		supported: func() bool { return true },
 		status: func() daemon.Info {
-			return daemon.Info{Supported: true, Installed: true, Program: "/old/Alma.app/alma-server", Port: port}
+			return daemon.Info{Supported: true, Installed: true, Program: "/old/Duruo.app/alma-server", Port: port}
 		},
 		buildSpec: func(p int, appVersion, keychainService string) (daemon.Spec, error) {
 			return daemon.Spec{Program: exe, Port: p, Env: map[string]string{"ALMA_VERSION": appVersion}}, nil

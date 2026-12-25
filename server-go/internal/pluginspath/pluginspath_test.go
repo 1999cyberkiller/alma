@@ -19,7 +19,7 @@ func TestPluginsPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(home, ".config", "alma", "plugins")
+	want := filepath.Join(home, ".config", "duruo", "plugins")
 	o := routetest.Obj(t, reg, "GET", "/api/plugins-path", "", 200)
 	if o.Val("globalPath") != want || len(o.Keys()) != 1 {
 		t.Fatalf("got %s, want %s", w.Body, want)

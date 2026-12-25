@@ -431,7 +431,7 @@ describe('pi live extension', () => {
             expect(await toolCall({ toolName: 'bash', input: { command: 'echo ok' } }, ctx)).toBeUndefined();
             expect(prompts).toHaveLength(3);
 
-            const permFile = path.join(h, '.cache', 'alma', 'pi-permissions', 'tperm1.json');
+            const permFile = path.join(h, '.cache', 'duruo', 'pi-permissions', 'tperm1.json');
             expect(JSON.parse(fs.readFileSync(permFile, 'utf8')).mode).toBe('bypass');
             await new Promise(r => setTimeout(r, 80));
             expect(rpcCalls).toContainEqual(

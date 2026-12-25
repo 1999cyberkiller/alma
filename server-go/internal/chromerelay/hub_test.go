@@ -317,7 +317,7 @@ func TestDisconnectAndReconnectReject(t *testing.T) {
 func TestOneCopyAtATime(t *testing.T) {
 	const x, y = "chrome-extension://xxxx", "chrome-extension://yyyy"
 	const edge = chromeAgent + " Edg/140.0.0.0"
-	cfg := Config{DataDir: t.TempDir(), PublicPort: 23001}
+	cfg := Config{DataDir: t.TempDir(), PublicPort: 24001}
 	f := newFixture(t, cfg)
 	tok, _ := f.hub.Token(context.Background()).(string)
 	dial := func(f *fixture, query, origin string) (*ext, int) {
@@ -342,7 +342,7 @@ func TestOneCopyAtATime(t *testing.T) {
 		f.hub.Config(rec, req)
 		return strings.Replace(rec.Body.String(), tok, "T", 1)
 	}
-	const free = `{"port":23001,"token":"T"}`
+	const free = `{"port":24001,"token":"T"}`
 	is := func(what, got, want string) {
 		t.Helper()
 		if got != want {
@@ -369,8 +369,8 @@ func TestOneCopyAtATime(t *testing.T) {
 	a.hello("2.1.0", edge)
 	waitFor(t, "a's hello", func() bool { return strings.Contains(f.about(), "Edge") })
 	is("the same", config(f, "?instance=a", x, edge), free)
-	is("another browser", config(f, "?instance=b", x, chromeAgent), `{"port":23001,"token":"T","busy":true,"browser":"Microsoft Edge"}`)
-	is("another copy in the same browser", config(f, "?instance=b", y, edge), `{"port":23001,"token":"T","busy":true}`)
+	is("another browser", config(f, "?instance=b", x, chromeAgent), `{"port":24001,"token":"T","busy":true,"browser":"Microsoft Edge"}`)
+	is("another copy in the same browser", config(f, "?instance=b", y, edge), `{"port":24001,"token":"T","busy":true}`)
 	is("one that doesn't ask", config(f, "", y, chromeAgent), free)
 	for what, q := range map[string][2]string{"another": {"&instance=b", x}, "one from before 2.1, elsewhere": {"", y}} {
 		if _, code := dial(f, q[0], q[1]); code != http.StatusConflict {
@@ -396,7 +396,7 @@ func TestOneCopyAtATime(t *testing.T) {
 	}
 	b.hello("2.1.0", chromeAgent)
 	answers("b, chosen", f, b)
-	is("a, now", config(f, "?instance=a", x, edge), `{"port":23001,"token":"T","busy":true,"browser":"Google Chrome"}`)
+	is("a, now", config(f, "?instance=a", x, edge), `{"port":24001,"token":"T","busy":true,"browser":"Google Chrome"}`)
 	waitFor(t, "the note of b", func() bool {
 		s, _ := os.ReadFile(filepath.Join(cfg.DataDir, "browser-extension.json"))
 		return strings.Contains(string(s), `"instance":"b"`)
@@ -405,9 +405,9 @@ func TestOneCopyAtATime(t *testing.T) {
 	// Gone for a moment, or Alma started anew: b's place is kept a while.
 	b.conn.Close(websocket.StatusNormalClosure, "")
 	waitFor(t, "b gone", func() bool { return !f.hub.Connected() })
-	g := newFixture(t, Config{DataDir: cfg.DataDir, PublicPort: 23001, Settings: f.set})
+	g := newFixture(t, Config{DataDir: cfg.DataDir, PublicPort: 24001, Settings: f.set})
 	for _, f := range []*fixture{f, g} {
-		is("a, while b may come back", config(f, "?instance=a", x, edge), `{"port":23001,"token":"T","busy":true,"browser":"Google Chrome"}`)
+		is("a, while b may come back", config(f, "?instance=a", x, edge), `{"port":24001,"token":"T","busy":true,"browser":"Google Chrome"}`)
 		is("b", config(f, "?instance=b", x, chromeAgent), free)
 	}
 	time.Sleep(holdFor)
@@ -532,7 +532,7 @@ func TestCopyExtension(t *testing.T) {
 	}
 	cfg, _ := os.ReadFile(filepath.Join(p, "config.json"))
 	tok, _ := f.hub.Token(context.Background()).(string)
-	if string(cfg) != "{\n  \"port\": 23001,\n  \"token\": \""+tok+"\"\n}" {
+	if string(cfg) != "{\n  \"port\": 24001,\n  \"token\": \""+tok+"\"\n}" {
 		t.Fatalf("config %s", cfg)
 	}
 	// A missing bundle is the install error.
@@ -577,7 +577,7 @@ func TestServeNode(t *testing.T) {
 
 func TestExtensionDir(t *testing.T) {
 	home, data := t.TempDir(), t.TempDir()
-	legacy := filepath.Join(home, "alma", "chrome-extension")
+	legacy := filepath.Join(home, "duruo", "chrome-extension")
 	for _, goos := range []string{"darwin", "windows"} {
 		if got := extensionDir(goos, home, data); got != legacy {
 			t.Fatal(goos, got)

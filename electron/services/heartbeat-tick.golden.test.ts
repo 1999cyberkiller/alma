@@ -209,7 +209,7 @@ async function run(c: Case) {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-g36-'));
     try {
         vi.spyOn(os, 'homedir').mockReturnValue(home);
-        const dir = path.join(home, '.config', 'alma');
+        const dir = path.join(home, '.config', 'duruo');
         for (const [rel, body] of Object.entries(c.files)) {
             fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
             fs.writeFileSync(path.join(dir, rel), body);

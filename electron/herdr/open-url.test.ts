@@ -50,10 +50,10 @@ describe('openUrlHere', () => {
     it('returns the focused window once a new tab retitles it', async () => {
         const chrome = (title: string, focused: boolean) => row(7, 'Google Chrome', title, focused, 'com.google.Chrome');
         const { d, launched } = deps([
-            [row(1, 'Alma', 'Alma', true, 'com.yetone.alma'), chrome('GitHub', false)],
-            [row(1, 'Alma', 'Alma', true, 'com.yetone.alma'), chrome('GitHub', false)],
-            [chrome('GitHub', true), row(1, 'Alma', 'Alma', false, 'com.yetone.alma')],
-            [chrome('Artifact', true), row(1, 'Alma', 'Alma', false, 'com.yetone.alma')],
+            [row(1, 'Alma', 'Alma', true, 'app.duruo.desktop'), chrome('GitHub', false)],
+            [row(1, 'Alma', 'Alma', true, 'app.duruo.desktop'), chrome('GitHub', false)],
+            [chrome('GitHub', true), row(1, 'Alma', 'Alma', false, 'app.duruo.desktop')],
+            [chrome('Artifact', true), row(1, 'Alma', 'Alma', false, 'app.duruo.desktop')],
         ]);
         const r = await openUrlHere('https://claude.ai/artifact/x', d);
         expect(launched).toEqual(['https://claude.ai/artifact/x']);
@@ -61,7 +61,7 @@ describe('openUrlHere', () => {
     });
 
     it('takes a brand-new window at once', async () => {
-        const { d } = deps([[row(1, 'Alma', 'Alma', true, 'com.yetone.alma')], [row(9, 'Safari', 'Start Page', true, 'com.apple.Safari')]]);
+        const { d } = deps([[row(1, 'Alma', 'Alma', true, 'app.duruo.desktop')], [row(9, 'Safari', 'Start Page', true, 'com.apple.Safari')]]);
         expect((await openUrlHere('https://a.b', d)).window?.id).toBe(9);
     });
 
@@ -72,7 +72,7 @@ describe('openUrlHere', () => {
     });
 
     it('never picks Alma, and gives up after the wait', async () => {
-        const { d } = deps([[row(1, 'Alma', 'Alma', true, 'com.yetone.alma')]]);
+        const { d } = deps([[row(1, 'Alma', 'Alma', true, 'app.duruo.desktop')]]);
         const r = await openUrlHere('https://a.b', d);
         expect(r.window).toBeUndefined();
         expect(d.now()).toBeGreaterThanOrEqual(OPEN_URL_WAIT_MS);

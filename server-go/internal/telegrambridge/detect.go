@@ -208,7 +208,7 @@ func (b *Bot) processDetection(chatID int64) {
 		if chatID < 0 {
 			dir = "groups"
 		}
-		_ = os.MkdirAll(filepath.Join(home, ".config", "alma", dir, "media"), 0o755)
+		_ = os.MkdirAll(filepath.Join(home, ".config", "duruo", dir, "media"), 0o755)
 	}
 	if len(pending) == 0 {
 		return
@@ -590,7 +590,7 @@ func readMood(chatID int64) (mood string, energy, valence float64, ok bool) {
 	if err != nil {
 		return "", 0, 0, false
 	}
-	dir := filepath.Join(home, ".config", "alma", "emotions")
+	dir := filepath.Join(home, ".config", "duruo", "emotions")
 	failed := false
 	read := func(p string) map[string]string {
 		if _, err := os.Stat(p); err != nil {

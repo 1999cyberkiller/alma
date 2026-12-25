@@ -21,9 +21,9 @@ Node.js, the native modules, bun and uv are included; nothing else to install.
 alma-server            # foreground; Ctrl-C stops it
 ```
 
-Data (threads, settings, provider keys) lives in `~/.local/share/alma`
+Data (threads, settings, provider keys) lives in `~/.local/share/duruo`
 (`--data-dir` or `ALMA_DATA_DIR` to change it). The server listens on
-`127.0.0.1:23001` only (`--port` or `ALMA_PORT` to change it).
+`127.0.0.1:24001` only (`--port` or `ALMA_PORT` to change it).
 
 ### As a systemd service
 
@@ -78,7 +78,7 @@ docker run -d --name alma --network host --restart unless-stopped \
 The server updates itself. Every 30 minutes it looks for a new release,
 downloads this machine's tarball, checks it against the release's size and
 sha256, and unpacks it into `<data dir>/server/versions/<version>/`
-(`~/.local/share/alma/server/versions/` by default). Once no reply is being
+(`~/.local/share/duruo/server/versions/` by default). Once no reply is being
 written, no scheduled task is due within two minutes and no herdr agent is
 working, it restarts into the new version. `bin/alma-server` always starts
 the newest copy it finds: its own or a downloaded one. If a new version
@@ -105,8 +105,8 @@ is newer, the image or a download, is the one that runs.
 From your own computer, forward the port over SSH and open it in a browser:
 
 ```sh
-ssh -N -L 23001:127.0.0.1:23001 you@your-server
-# then open http://127.0.0.1:23001
+ssh -N -L 24001:127.0.0.1:24001 you@your-server
+# then open http://127.0.0.1:24001
 ```
 
 It is the full Alma interface: add providers and models in Settings, then chat.

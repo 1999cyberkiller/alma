@@ -61,7 +61,7 @@ func TestE2EBrPlChannel(t *testing.T) {
 		t.Fatalf("ui-host: %+v", host)
 	}
 	// The fixture (testdata/plugins/br-sample, copied into the sandbox's
-	// ~/.config/alma/plugins by the runner) activates after the server is
+	// ~/.config/duruo/plugins by the runner) activates after the server is
 	// up: wait for its command.
 	var cmds []api.BrPlCommand
 	found := false

@@ -7,7 +7,7 @@ import { stripImagesForNonVisionModel } from './visionImagePolicy';
  * (steering: the user wrote while the reply was streaming).
  *
  * They go through the same attachment pipeline as a normal send: the
- * user's files are a same-server URL (`http://localhost:23001/api/gallery/
+ * user's files are a same-server URL (`http://localhost:24001/api/gallery/
  * cache/upload-….jpg`) until processFileParts inlines them as data — or, if
  * the file can no longer be read, replaces them with a text note. Skipping
  * it sent the localhost URL to the provider, and a remote API answered 400

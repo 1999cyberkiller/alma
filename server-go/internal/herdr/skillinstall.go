@@ -1,8 +1,8 @@
 package herdr
 
 // The skills Node's registerHerdrRoutes installs at every boot (its
-// setTimeout 0 after building HerdrService): alma-send-file
-// (electron/herdr/send-skill.ts) and alma-swarm (electron/swarm/skill.ts),
+// setTimeout 0 after building HerdrService): duruo-send-file
+// (electron/herdr/send-skill.ts) and duruo-swarm (electron/swarm/skill.ts),
 // written into each installed agent's skills folder. A lazy boot that
 // leaves Node down installs them here instead (herdr P1); a woken Node
 // finds them current and writes nothing. TestSkillTextsMirrorNode keeps the
@@ -21,26 +21,26 @@ import (
 )
 
 // SendSkillName is SEND_SKILL_NAME.
-const SendSkillName = "alma-send-file"
+const SendSkillName = "duruo-send-file"
 
 // SwarmSkillName is SWARM_SKILL_NAME.
-const SwarmSkillName = "alma-swarm"
+const SwarmSkillName = "duruo-swarm"
 
 // LeadSkillName is LEAD_SKILL_NAME (electron/lead/skill.ts).
-const LeadSkillName = "alma-lead"
+const LeadSkillName = "duruo-lead"
 
 // LegionSkillName is LEGION_SKILL_NAME (electron/legion/skill.ts).
-const LegionSkillName = "alma-legion"
+const LegionSkillName = "duruo-legion"
 
 // ComputerUseSkillName is CU_SKILL_NAME (electron/herdr/cu-skill.ts).
-const ComputerUseSkillName = "alma-computer-use"
+const ComputerUseSkillName = "duruo-computer-use"
 
-// ComputerUseSkillOn: alma-computer-use goes only where Alma's helper runs
+// ComputerUseSkillOn: duruo-computer-use goes only where Alma's helper runs
 // (cu-skill.ts, process.platform === 'darwin'). A variable for the tests.
 var ComputerUseSkillOn = runtime.GOOS == "darwin"
 
 // Marker is send-skill.ts MARKER: a copy without it is the user's own.
-const Marker = "<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->"
+const Marker = "<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->"
 
 // AgentSkillDirs is agentSkillDirs(home, env): the skills folders of the
 // agents installed here, only those whose own folder exists.
@@ -357,7 +357,7 @@ func RemoveManagedSkill(name string, dirs []string) []string {
 }
 
 // SyncAgentSkills is index.ts syncAgentSkills: on installs the skills
-// (installSendSkill, then alma-swarm, then alma-lead) but those in off,
+// (installSendSkill, then duruo-swarm, then duruo-lead) but those in off,
 // whose copies go; off removes Alma's copies of them all.
 func SyncAgentSkills(on bool, off []string, dirs []string) []string {
 	var out []string
@@ -376,12 +376,12 @@ func SyncAgentSkills(on bool, off []string, dirs []string) []string {
 
 // SendSkill is send-skill.ts SEND_SKILL.
 const SendSkill = "---\n" +
-	"name: alma-send-file\n" +
-	"description: \"Send a file to the user in the Alma chat when you run inside a Herdr pane (HERDR_ENV, HERDR_PANE_ID or HC_TERMINAL_ID is set). Use it whenever the user asks you to send, share, give or show them a file, or when you made something for them to have: a PDF, document, spreadsheet, slide deck, image, archive, audio or video. The file shows in their chat as a card they can open, on their computer or their phone. Never email the file, upload it somewhere, or only print its path instead. Also use it to show the user something live in their chat (a chart, a diagram, a small interactive tool) with `alma send widget`.\"\n" +
+	"name: duruo-send-file\n" +
+	"description: \"Send a file to the user in the Alma chat when you run inside a Herdr pane (HERDR_ENV, HERDR_PANE_ID or HC_TERMINAL_ID is set). Use it whenever the user asks you to send, share, give or show them a file, or when you made something for them to have: a PDF, document, spreadsheet, slide deck, image, archive, audio or video. The file shows in their chat as a card they can open, on their computer or their phone. Never email the file, upload it somewhere, or only print its path instead. Also use it to show the user something live in their chat (a chart, a diagram, a small interactive tool) with `duruo send widget`.\"\n" +
 	"allowed-tools:\n" +
 	"  - Bash\n" +
 	"---\n" +
-	"<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
+	"<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
 	"\n" +
 	"# Send a file to the user\n" +
 	"\n" +
@@ -389,16 +389,16 @@ const SendSkill = "---\n" +
 	"chat, on this computer or on their phone. To hand them a file, run:\n" +
 	"\n" +
 	"```bash\n" +
-	"alma send file \"/absolute/path/to/report.pdf\" \"optional caption\"\n" +
+	"duruo send file \"/absolute/path/to/report.pdf\" \"optional caption\"\n" +
 	"```\n" +
 	"\n" +
 	"- Use the file's absolute path, quoted. Any file type works; pictures can\n" +
-	"  go with `alma send photo`, which shows the picture itself.\n" +
+	"  go with `duruo send photo`, which shows the picture itself.\n" +
 	"- Send each file with its own command. Afterwards, tell the user in a line\n" +
 	"  what you sent; there is no need to repeat the path.\n" +
-	"- If `alma` is not found, run `~/.local/bin/alma` instead.\n" +
+	"- If `alma` is not found, run `~/.local/bin/duruo` instead.\n" +
 	"- Do not mail the file, upload it to a file host, or open it in Finder to\n" +
-	"  deliver it: `alma send file` is how the user receives files here.\n" +
+	"  deliver it: `duruo send file` is how the user receives files here.\n" +
 	"\n" +
 	"## Show a live widget\n" +
 	"\n" +
@@ -406,7 +406,7 @@ const SendSkill = "---\n" +
 	"calculator or simulation), write it as one HTML file and run:\n" +
 	"\n" +
 	"```bash\n" +
-	"alma send widget \"/absolute/path/to/widget.html\" \"Title\"\n" +
+	"duruo send widget \"/absolute/path/to/widget.html\" \"Title\"\n" +
 	"```\n" +
 	"\n" +
 	"- The chat draws the page inline, sized to its content and in the app's\n" +
@@ -431,7 +431,7 @@ const SwarmSkill = "---\n" +
 	"allowed-tools:\n" +
 	"  - Bash\n" +
 	"---\n" +
-	"<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
+	"<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
 	"\n" +
 	"# Swarm\n" +
 	"\n" +
@@ -439,28 +439,28 @@ const SwarmSkill = "---\n" +
 	"collaborate by posting to one shared board. The user watches the board, the\n" +
 	"members and the mention graph in Alma's Swarm panel and can post to it.\n" +
 	"\n" +
-	"Everything goes through `alma swarm` (`~/.local/bin/alma swarm` if `alma`\n" +
+	"Everything goes through `duruo swarm` (`~/.local/bin/duruo swarm` if `alma`\n" +
 	"is not found). It knows who you are from `$HERDR_PANE_ID` (`$HC_TERMINAL_ID` in Herdr.app).\n" +
 	"\n" +
 	"| Command | What it is for |\n" +
 	"|---|---|\n" +
-	"| `alma swarm add <name> --brief \"…\"` | add a worker (the first add makes you the coordinator) |\n" +
-	"| `alma swarm post \"@name …\"` | say something on the board; this is how work is assigned |\n" +
-	"| `alma swarm read [--since N] [--mentions]` | read the board |\n" +
-	"| `alma swarm wait [--since N] [--all] [--timeout S]` | sleep until a post names you (or anything, with --all) |\n" +
-	"| `alma swarm status` | each member's state, agent, model and posts |\n" +
-	"| `alma swarm title \"…\"` | name the swarm (coordinator) |\n" +
-	"| `alma swarm plan '<json>'` | the plan the Overview shows (coordinator) |\n" +
-	"| `alma swarm model <name> <model>` | switch a member's model, keeping its conversation |\n" +
-	"| `alma swarm kill <name>` | close a member's chat for good |\n" +
-	"| `alma swarm channel list\\|create\\|subscribe\\|unsubscribe\\|archive [name]` | channels |\n" +
+	"| `duruo swarm add <name> --brief \"…\"` | add a worker (the first add makes you the coordinator) |\n" +
+	"| `duruo swarm post \"@name …\"` | say something on the board; this is how work is assigned |\n" +
+	"| `duruo swarm read [--since N] [--mentions]` | read the board |\n" +
+	"| `duruo swarm wait [--since N] [--all] [--timeout S]` | sleep until a post names you (or anything, with --all) |\n" +
+	"| `duruo swarm status` | each member's state, agent, model and posts |\n" +
+	"| `duruo swarm title \"…\"` | name the swarm (coordinator) |\n" +
+	"| `duruo swarm plan '<json>'` | the plan the Overview shows (coordinator) |\n" +
+	"| `duruo swarm model <name> <model>` | switch a member's model, keeping its conversation |\n" +
+	"| `duruo swarm kill <name>` | close a member's chat for good |\n" +
+	"| `duruo swarm channel list\\|create\\|subscribe\\|unsubscribe\\|archive [name]` | channels |\n" +
 	"\n" +
 	"## If you are a worker\n" +
 	"\n" +
 	"Your first message says so and holds your brief. Do the piece yourself, in\n" +
 	"your folder, with your own tools; the board is only for talking.\n" +
 	"\n" +
-	"- When your piece is finished, post `alma swarm post \"@<who added you> [done] <what you did, where it is, what is left>\"`, then end your turn.\n" +
+	"- When your piece is finished, post `duruo swarm post \"@<who added you> [done] <what you did, where it is, what is left>\"`, then end your turn.\n" +
 	"- **Ending your turn parks you.** A post that names you arrives as a new\n" +
 	"  message in your chat. Never loop on `read` or `wait` for a reply: end the\n" +
 	"  turn instead.\n" +
@@ -468,7 +468,7 @@ const SwarmSkill = "---\n" +
 	"  acknowledgements or \"working on it\".\n" +
 	"- `@name` wakes that member, so name only whoever acts next. Refer to earlier\n" +
 	"  posts by number (`#4`) instead of copying them.\n" +
-	"- When your own piece splits, add helpers: `alma swarm add <name> --brief \"…\"`.\n" +
+	"- When your own piece splits, add helpers: `duruo swarm add <name> --brief \"…\"`.\n" +
 	"  They report to you; you integrate and report upward, and you may `kill`\n" +
 	"  or `model` them.\n" +
 	"\n" +
@@ -491,12 +491,12 @@ const SwarmSkill = "---\n" +
 	"   out. Stay lean: every worker costs tokens and reads every post. Count the\n" +
 	"   pieces that can truly proceed independently, add that many workers, plus a\n" +
 	"   verifier for every two to four of them.\n" +
-	"2. **Name the swarm**: `alma swarm title \"the parser rewrite\"` (after the\n" +
+	"2. **Name the swarm**: `duruo swarm title \"the parser rewrite\"` (after the\n" +
 	"   first add, which creates it).\n" +
 	"3. **Add a worker per piece**, named for its job:\n" +
 	"\n" +
 	"```bash\n" +
-	"alma swarm add parser --brief \"You own src/parser.rs. Make the three failing cases in parser_test.rs pass without changing the test. Post [done] with the diff summary and the test output when they pass.\"\n" +
+	"duruo swarm add parser --brief \"You own src/parser.rs. Make the three failing cases in parser_test.rs pass without changing the test. Post [done] with the diff summary and the test output when they pass.\"\n" +
 	"```\n" +
 	"\n" +
 	"   - **The brief is public**: `add` posts it as you, `@parser <brief>`, and it\n" +
@@ -516,7 +516,7 @@ const SwarmSkill = "---\n" +
 	"4. **Write the plan** for the Overview, one task line per worker:\n" +
 	"\n" +
 	"```bash\n" +
-	"alma swarm plan '{\"goal\":{\"title\":\"Parser rewrite\",\"line\":\"New recursive-descent parser, old tests green\"},\"tasks\":{\"parser\":\"src/parser.rs\",\"lexer\":\"src/lexer.rs\",\"verifier\":\"runs the suite, reviews diffs\"},\"threads\":[{\"id\":\"core\",\"title\":\"Core\",\"tasks\":[\"parser\",\"lexer\"]},{\"id\":\"check\",\"title\":\"Checks\",\"tasks\":[\"verifier\"]}]}'\n" +
+	"duruo swarm plan '{\"goal\":{\"title\":\"Parser rewrite\",\"line\":\"New recursive-descent parser, old tests green\"},\"tasks\":{\"parser\":\"src/parser.rs\",\"lexer\":\"src/lexer.rs\",\"verifier\":\"runs the suite, reviews diffs\"},\"threads\":[{\"id\":\"core\",\"title\":\"Core\",\"tasks\":[\"parser\",\"lexer\"]},{\"id\":\"check\",\"title\":\"Checks\",\"tasks\":[\"verifier\"]}]}'\n" +
 	"```\n" +
 	"\n" +
 	"5. Add every worker in the turn that creates the swarm, tell the user the\n" +
@@ -541,7 +541,7 @@ const SwarmSkill = "---\n" +
 	"Posts that name you arrive as messages in your chat, so the loop is: judge\n" +
 	"what came back — accept it, send it back, or pass it on, by name, citing\n" +
 	"`#seq` — hand idle workers the next step, report to the user, end the turn.\n" +
-	"Use `alma swarm wait` only when you must stay inside a turn.\n" +
+	"Use `duruo swarm wait` only when you must stay inside a turn.\n" +
 	"\n" +
 	"If every worker is `waiting` and the job is not done, nobody is coming: the\n" +
 	"swarm waits on you. Alma's monitor posts `@coordinator [stall]` when the\n" +
@@ -563,8 +563,8 @@ const SwarmSkill = "---\n" +
 	"### Channels\n" +
 	"\n" +
 	"With more than about eight workers, or two or more independent areas, give\n" +
-	"each area a channel: `alma swarm channel create parser`, then\n" +
-	"`alma swarm add lexer --channel parser --brief \"…\"`. Everyone is always in\n" +
+	"each area a channel: `duruo swarm channel create parser`, then\n" +
+	"`duruo swarm add lexer --channel parser --brief \"…\"`. Everyone is always in\n" +
 	"`main`; a member sees `main` plus its channels. Post area talk with\n" +
 	"`--channel parser`, and keep `main` for what crosses areas. A helper joins\n" +
 	"its adder's channels. Archive an area when it is done.\n" +
@@ -572,7 +572,7 @@ const SwarmSkill = "---\n" +
 	"### Finish\n" +
 	"\n" +
 	"When you report the finished job to the user, first post one line\n" +
-	"`alma swarm post \"[done] <summary>\"` with no `@` in it: the Swarm panel\n" +
+	"`duruo swarm post \"[done] <summary>\"` with no `@` in it: the Swarm panel\n" +
 	"marks the swarm done and the monitor goes quiet. Kill workers only when there\n" +
 	"is nothing left for them; a waiting worker costs nothing.\n" +
 	"\n" +
@@ -581,9 +581,9 @@ const SwarmSkill = "---\n" +
 	"- `kill` is permanent and closes the chat; it is never a pause.\n" +
 	"- A switched model keeps the member's conversation; Codex can't be switched,\n" +
 	"  kill and re-add it with `--model` instead. Switch only a waiting member.\n" +
-	"- The board outlives every turn: `alma swarm read --since 0` if you lose\n" +
+	"- The board outlives every turn: `duruo swarm read --since 0` if you lose\n" +
 	"  your place.\n" +
-	"- A member out of quota stays `waiting`; switch its model (`alma swarm model\n" +
+	"- A member out of quota stays `waiting`; switch its model (`duruo swarm model\n" +
 	"  <name> <model>`) and tell the user which model ran out.\n"
 
 // LeadSkill is electron/lead/skill.ts LEAD_SKILL.
@@ -593,7 +593,7 @@ const LeadSkill = "---\n" +
 	"allowed-tools:\n" +
 	"  - Bash\n" +
 	"---\n" +
-	"<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
+	"<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
 	"\n" +
 	"# Lead\n" +
 	"\n" +
@@ -604,22 +604,22 @@ const LeadSkill = "---\n" +
 	"herdr chat here or on another of the user's computers. The user sees the\n" +
 	"threads as live cards under this conversation in Alma (Mac, iPhone, Android).\n" +
 	"\n" +
-	"Everything goes through `alma lead` (`~/.local/bin/alma lead` if `alma` is not\n" +
+	"Everything goes through `duruo lead` (`~/.local/bin/duruo lead` if `alma` is not\n" +
 	"found). The lead is the conversation the command runs in (`$ALMA_THREAD_ID`\n" +
 	"in Alma, `$HERDR_PANE_ID` / `$HC_TERMINAL_ID` in herdr).\n" +
 	"\n" +
 	"| Command | What it is for |\n" +
 	"|---|---|\n" +
-	"| `alma lead start [--goal \"…\"]` | This conversation leads. |\n" +
-	"| `alma lead spawn [--agent alma\\|claude\\|codex\\|pi\\|omp\\|amp\\|opencode\\|devin\\|agy\\|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] \"<title>\" --file -` | Start a thread; the brief comes on stdin. Prints `#n` and its ref. |\n" +
-	"| `alma lead wait [#n …] [--any] [--timeout 9m]` | Block until the threads stop; prints their last replies. |\n" +
-	"| `alma lead send #n [--effort E] \"<text>\"` | A follow-up or a correction (`--effort` applies to idle Alma threads). |\n" +
-	"| `alma lead read #n [--limit 40]` | The thread's conversation, when its last reply is not enough. |\n" +
-	"| `alma lead status` | Every thread and its state. |\n" +
-	"| `alma lead archive #n` | Hide a thread that is finished with. |\n" +
-	"| `alma lead attach <ref>` | An existing conversation (`alma:<id>`, `herdr:<pane>`) joins this lead. |\n" +
-	"| `alma lead handoff --to claude [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] \"<what to do next>\"` | Continue this conversation in another agent: it starts with a summary of this one. |\n" +
-	"| `alma herdr computers --workspaces` | Every computer, this one too: online or not, and its workspaces — for `--computer` (or `--computer auto`). |\n" +
+	"| `duruo lead start [--goal \"…\"]` | This conversation leads. |\n" +
+	"| `duruo lead spawn [--agent alma\\|claude\\|codex\\|pi\\|omp\\|amp\\|opencode\\|devin\\|agy\\|grok] [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] [--isolated] \"<title>\" --file -` | Start a thread; the brief comes on stdin. Prints `#n` and its ref. |\n" +
+	"| `duruo lead wait [#n …] [--any] [--timeout 9m]` | Block until the threads stop; prints their last replies. |\n" +
+	"| `duruo lead send #n [--effort E] \"<text>\"` | A follow-up or a correction (`--effort` applies to idle Alma threads). |\n" +
+	"| `duruo lead read #n [--limit 40]` | The thread's conversation, when its last reply is not enough. |\n" +
+	"| `duruo lead status` | Every thread and its state. |\n" +
+	"| `duruo lead archive #n` | Hide a thread that is finished with. |\n" +
+	"| `duruo lead attach <ref>` | An existing conversation (`alma:<id>`, `herdr:<pane>`) joins this lead. |\n" +
+	"| `duruo lead handoff --to claude [--computer NAME] [--workspace WS] [--cwd DIR] [--new-workspace] [--model M] [--effort E] \"<what to do next>\"` | Continue this conversation in another agent: it starts with a summary of this one. |\n" +
+	"| `duruo herdr computers --workspaces` | Every computer, this one too: online or not, and its workspaces — for `--computer` (or `--computer auto`). |\n" +
 	"\n" +
 	"## How to lead\n" +
 	"\n" +
@@ -631,7 +631,7 @@ const LeadSkill = "---\n" +
 	"   Use a heredoc:\n" +
 	"\n" +
 	"   ```bash\n" +
-	"   alma lead spawn --agent codex --cwd ~/code/app \"Fix the login race\" --file - <<'EOF'\n" +
+	"   duruo lead spawn --agent codex --cwd ~/code/app \"Fix the login race\" --file - <<'EOF'\n" +
 	"   …the whole brief…\n" +
 	"   EOF\n" +
 	"   ```\n" +
@@ -643,7 +643,7 @@ const LeadSkill = "---\n" +
 	"   $OutputEncoding = [Text.UTF8Encoding]::new($false)\n" +
 	"   @'\n" +
 	"   …the whole brief…\n" +
-	"   '@ | alma lead spawn --agent codex \"Fix the login race\" --file -\n" +
+	"   '@ | duruo lead spawn --agent codex \"Fix the login race\" --file -\n" +
 	"   ```\n" +
 	"\n" +
 	"   Coding work goes to a coding agent in an existing project workspace\n" +
@@ -653,7 +653,7 @@ const LeadSkill = "---\n" +
 	"   Implicit creation of a new herdr workspace from `--cwd` is disabled by\n" +
 	"   default; pass `--new-workspace` only when intentionally opening a\n" +
 	"   brand-new project workspace. Work runs on the computer that has its\n" +
-	"   project: `alma herdr computers --workspaces` shows each computer's\n" +
+	"   project: `duruo herdr computers --workspaces` shows each computer's\n" +
 	"   workspaces; pass `--computer <name>` when the project (or the machine the\n" +
 	"   work needs: its GPU, its OS) is on another one, or `--computer auto` to let\n" +
 	"   Alma pick it — it says why, and refuses rather than guess (tell the user\n" +
@@ -668,11 +668,11 @@ const LeadSkill = "---\n" +
 	"   background, activity context, cross-session time clues, or parent thread\n" +
 	"   title injected before its first turn.\n" +
 	"3. **Run independent pieces at once**, then wait for them. In an Alma chat\n" +
-	"   give Bash `timeout: 600000` for `alma lead wait`; or end your turn —\n" +
+	"   give Bash `timeout: 600000` for `duruo lead wait`; or end your turn —\n" +
 	"   threads that stop are reported to you in a `<lead-report>` message.\n" +
 	"4. **Check, don't trust.** A report says what the thread ran and what that\n" +
-	"   showed. Read it against the brief (`alma lead read #n` when it is thin);\n" +
-	"   send the thread back (`alma lead send #n`) when the evidence is missing,\n" +
+	"   showed. Read it against the brief (`duruo lead read #n` when it is thin);\n" +
+	"   send the thread back (`duruo lead send #n`) when the evidence is missing,\n" +
 	"   does not cover the brief, or does not hold up.\n" +
 	"5. **Tell the user in one digest** of all the threads, complete on its own,\n" +
 	"   in place of your last one — not a message per thread. Group it by who has\n" +
@@ -691,9 +691,9 @@ const LeadSkill = "---\n" +
 	"\n" +
 	"## Handing off\n" +
 	"\n" +
-	"`alma lead handoff --to <agent>` ends this conversation's work here and\n" +
+	"`duruo lead handoff --to <agent>` ends this conversation's work here and\n" +
 	"continues it elsewhere: the new conversation starts with a summary of this\n" +
-	"one and your note, and can read more with `alma lead read <ref>`. Use it when\n" +
+	"one and your note, and can read more with `duruo lead read <ref>`. Use it when\n" +
 	"the user asks, or when the rest of the work belongs in another agent or on\n" +
 	"another computer. Tell the user where it continues.\n"
 
@@ -704,7 +704,7 @@ const LegionSkill = "---\n" +
 	"allowed-tools:\n" +
 	"  - Bash\n" +
 	"---\n" +
-	"<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
+	"<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
 	"\n" +
 	"# Legion\n" +
 	"\n" +
@@ -721,48 +721,48 @@ const LegionSkill = "---\n" +
 	"the board of the project's folders, each member's state, cost and progress,\n" +
 	"and a feed of what happened, with their questions inline.\n" +
 	"\n" +
-	"Everything goes through `alma legion` (`~/.local/bin/alma legion` if `alma`\n" +
+	"Everything goes through `duruo legion` (`~/.local/bin/duruo legion` if `alma`\n" +
 	"is not found).\n" +
 	"\n" +
 	"| Command | What it is for |\n" +
 	"|---|---|\n" +
-	"| `alma legion init [--template standard\\|light\\|assault] [--cwd DIR]` | One click: read the project and make a default squad for it (veterans first, recruits for the rest). |\n" +
-	"| `alma legion undo [--squad S]` | Undo a fresh scaffold: the squad and its recruits go. |\n" +
-	"| `alma legion squads` / `alma legion status [--squad S]` | The squads; one squad, its members and its operation. |\n" +
-	"| `alma legion roster` | Every unit with its rank and record. |\n" +
-	"| `alma legion deploy [--squad S] \"<task>\"` | This conversation commands the squad on the task; prints the orders. |\n" +
-	"| `alma legion spawn <callsign> \"<its piece>\"` | Start a member with its own agent, model and computer, linked to the operation. |\n" +
-	"| `alma legion scout --files N --dir DIR …` | Record what the scout read. |\n" +
-	"| `alma legion plan --file -` | File the rounds and conflicts (JSON). |\n" +
-	"| `alma legion round` | Start the next round. |\n" +
-	"| `alma legion go [--plan -]` | One call: file the plan (if given), start the next round and spawn all its members; a plan task's `\"brief\"` is its member's full piece. |\n" +
-	"| `alma legion take <callsign> DIR --tests 38/38` | An area changed and its tests pass. |\n" +
-	"| `alma legion report <callsign> \"<line>\" [--dir DIR --progress 0.5]` | Progress worth telling. |\n" +
-	"| `alma legion ask <callsign\\|me> \"<question>\" --option \"<a>\" …` | A question only the user can answer; the answer comes back as a message. |\n" +
-	"| `alma legion lesson <callsign> \"<text>\"` | A rework, and what the unit should do differently from now on. |\n" +
-	"| `alma legion watch` | The operation as it stands. |\n" +
-	"| `alma legion debrief [--rework CALLSIGN --why \"<lesson>\"] [--signoff] [--end \"<why>\" [--lost]]` | Run the objectives. All green ends it as won and updates ranks. `--end` stops it by hand (neither won nor lost); `--end … --lost` records a defeat. |\n" +
+	"| `duruo legion init [--template standard\\|light\\|assault] [--cwd DIR]` | One click: read the project and make a default squad for it (veterans first, recruits for the rest). |\n" +
+	"| `duruo legion undo [--squad S]` | Undo a fresh scaffold: the squad and its recruits go. |\n" +
+	"| `duruo legion squads` / `duruo legion status [--squad S]` | The squads; one squad, its members and its operation. |\n" +
+	"| `duruo legion roster` | Every unit with its rank and record. |\n" +
+	"| `duruo legion deploy [--squad S] \"<task>\"` | This conversation commands the squad on the task; prints the orders. |\n" +
+	"| `duruo legion spawn <callsign> \"<its piece>\"` | Start a member with its own agent, model and computer, linked to the operation. |\n" +
+	"| `duruo legion scout --files N --dir DIR …` | Record what the scout read. |\n" +
+	"| `duruo legion plan --file -` | File the rounds and conflicts (JSON). |\n" +
+	"| `duruo legion round` | Start the next round. |\n" +
+	"| `duruo legion go [--plan -]` | One call: file the plan (if given), start the next round and spawn all its members; a plan task's `\"brief\"` is its member's full piece. |\n" +
+	"| `duruo legion take <callsign> DIR --tests 38/38` | An area changed and its tests pass. |\n" +
+	"| `duruo legion report <callsign> \"<line>\" [--dir DIR --progress 0.5]` | Progress worth telling. |\n" +
+	"| `duruo legion ask <callsign\\|me> \"<question>\" --option \"<a>\" …` | A question only the user can answer; the answer comes back as a message. |\n" +
+	"| `duruo legion lesson <callsign> \"<text>\"` | A rework, and what the unit should do differently from now on. |\n" +
+	"| `duruo legion watch` | The operation as it stands. |\n" +
+	"| `duruo legion debrief [--rework CALLSIGN --why \"<lesson>\"] [--signoff] [--end \"<why>\" [--lost]]` | Run the objectives. All green ends it as won and updates ranks. `--end` stops it by hand (neither won nor lost); `--end … --lost` records a defeat. |\n" +
 	"\n" +
 	"## Commanding an operation\n" +
 	"\n" +
-	"1. `alma legion deploy \"<task>\"` (in the squad's project; `--squad` when there\n" +
+	"1. `duruo legion deploy \"<task>\"` (in the squad's project; `--squad` when there\n" +
 	"   are several) and follow the orders it prints, step by step: scout, plan,\n" +
 	"   rounds, debrief. Messages wrapped in `<legion-op>` come from the battle\n" +
 	"   panel: the user's go, their answers, swaps, reinforcements, pauses.\n" +
-	"2. Start members only with `alma legion spawn`, never `alma lead spawn`, so\n" +
+	"2. Start members only with `duruo legion spawn`, never `duruo lead spawn`, so\n" +
 	"   each runs with exactly its unit's agent, model and computer. Give each a\n" +
 	"   complete brief. Do not do a member's work yourself.\n" +
 	"3. If a command answers that the squad is paused or the briefing is not\n" +
 	"   confirmed, wait for the message that lifts it; start nobody meanwhile.\n" +
-	"4. When the work is in, `alma legion debrief`. Send each failure back to its\n" +
-	"   owner with `alma lead send #n` and record it (`alma legion lesson`), then\n" +
+	"4. When the work is in, `duruo legion debrief`. Send each failure back to its\n" +
+	"   owner with `duruo lead send #n` and record it (`duruo legion lesson`), then\n" +
 	"   debrief again. If the task cannot be done, `--end \"<why>\" --lost`; if the user\n" +
 	"   calls it off or the plan changed, `--end \"<why>\"` alone.\n" +
 	"5. Tell the user the result in two or three lines: won or lost, who did what,\n" +
 	"   the MVP and any promotions (ended by hand: say it was stopped, not lost).\n" +
 	"\n" +
 	"When the user asks for a legion or a squad and has none for this project,\n" +
-	"`alma legion init` makes one; show them the squad (`alma legion status`)\n" +
+	"`duruo legion init` makes one; show them the squad (`duruo legion status`)\n" +
 	"before deploying it.\n"
 
 // NewWorkspacesOnTui is send-skill.ts newWorkspacesOnTui: Settings →
@@ -817,39 +817,39 @@ func AutoResumeUsageLimitOn(settings *jsonx.Object) bool {
 
 // ComputerUseSkill is cu-skill.ts CU_SKILL.
 const ComputerUseSkill = "---\n" +
-	"name: alma-computer-use\n" +
+	"name: duruo-computer-use\n" +
 	"description: \"Operate the user's Mac apps through Alma's computer-use helper: read an app's window (accessibility tree and a screenshot), click, type, press keys, scroll and drag, without moving the user's cursor or bringing the app to the front. Use it when the user asks you to do something in a desktop app (Music, Notes, Finder, Settings, a browser, a chat app) rather than in files or a terminal.\"\n" +
 	"allowed-tools:\n" +
 	"  - Bash\n" +
 	"---\n" +
-	"<!-- alma-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
+	"<!-- duruo-managed-skill: Alma keeps this file up to date. Edit a copy under another name to keep your changes. -->\n" +
 	"\n" +
 	"# Computer use through Alma\n" +
 	"\n" +
 	"Alma's signed helper drives macOS apps by their accessibility tree, in the\n" +
 	"background: the user's frontmost app, cursor and Space stay as they are.\n" +
-	"Everything goes through `alma cu` (`~/.local/bin/alma cu` if `alma` is not\n" +
+	"Everything goes through `duruo cu` (`~/.local/bin/duruo cu` if `alma` is not\n" +
 	"found). Alma must be running.\n" +
 	"\n" +
 	"## Each turn\n" +
 	"\n" +
-	"1. `alma cu get_app_state <bundle|pid>` prints the window's elements with\n" +
+	"1. `duruo cu get_app_state <bundle|pid>` prints the window's elements with\n" +
 	"   refs (`e7`) and the path of a screenshot. Read the screenshot when the tree\n" +
 	"   is thin. A closed app is launched in the background.\n" +
 	"2. Act on a ref, or on pixels from the screenshot when there is no ref:\n" +
 	"\n" +
 	"```bash\n" +
-	"alma cu list_apps                          # running and recent apps, with bundle ids\n" +
-	"alma cu get_app_state com.apple.Music\n" +
-	"alma cu click e7                           # --clicks=2 for a double click\n" +
-	"alma cu click --pixel 820 420 --pid=4521\n" +
-	"alma cu type e12 \"hello\"                   # replace a field's text (--append to add)\n" +
-	"alma cu type_text \"hello\" --pid=4521       # keystrokes into the focused field\n" +
-	"alma cu press_key cmd+s --pid=4521\n" +
-	"alma cu scroll e3 down --pages=2\n" +
-	"alma cu set_value e9 0.5                   # sliders, steppers\n" +
-	"alma cu perform_secondary_action e4        # context menu\n" +
-	"alma cu drag 100 200 400 200 --pid=4521\n" +
+	"duruo cu list_apps                          # running and recent apps, with bundle ids\n" +
+	"duruo cu get_app_state com.apple.Music\n" +
+	"duruo cu click e7                           # --clicks=2 for a double click\n" +
+	"duruo cu click --pixel 820 420 --pid=4521\n" +
+	"duruo cu type e12 \"hello\"                   # replace a field's text (--append to add)\n" +
+	"duruo cu type_text \"hello\" --pid=4521       # keystrokes into the focused field\n" +
+	"duruo cu press_key cmd+s --pid=4521\n" +
+	"duruo cu scroll e3 down --pages=2\n" +
+	"duruo cu set_value e9 0.5                   # sliders, steppers\n" +
+	"duruo cu perform_secondary_action e4        # context menu\n" +
+	"duruo cu drag 100 200 400 200 --pid=4521\n" +
 	"```\n" +
 	"\n" +
 	"3. Call `get_app_state` again to see the result: refs go stale after an\n" +
@@ -857,11 +857,11 @@ const ComputerUseSkill = "---\n" +
 	"\n" +
 	"## Rules\n" +
 	"\n" +
-	"- Never `open -a`/`open -b` an app or `alma cu raise` it: that takes the\n" +
-	"  screen from the user. `alma cu launch_app <bundle>` opens one in the\n" +
+	"- Never `open -a`/`open -b` an app or `duruo cu raise` it: that takes the\n" +
+	"  screen from the user. `duruo cu launch_app <bundle>` opens one in the\n" +
 	"  background.\n" +
-	"- `ax_not_granted` or `sc_not_granted`: run `alma cu doctor`, then\n" +
-	"  `alma cu grant`, and ask the user to allow \"Alma Computer Use\" under\n" +
+	"- `ax_not_granted` or `sc_not_granted`: run `duruo cu doctor`, then\n" +
+	"  `duruo cu grant`, and ask the user to allow \"Alma Computer Use\" under\n" +
 	"  Accessibility (and Screen & System Audio Recording for screenshots).\n" +
 	"- Ask the user before anything that sends, buys, deletes or posts.\n" +
-	"- `alma cu help` lists every verb.\n"
+	"- `duruo cu help` lists every verb.\n"

@@ -12,7 +12,7 @@ import (
 // replaces.
 func TestK2WorkParentInstallerInCache(t *testing.T) {
 	dir := t.TempDir()
-	cache := filepath.Join(dir, "cache", "alma-native-updater")
+	cache := filepath.Join(dir, "cache", "duruo-native-updater")
 	target := filepath.Join(dir, "Code", "Agent", "Alma")
 	u := &Updater{Config: &Config{Target: target}, CacheDir: cache}
 	if got := u.k2WorkParent(K2KindNSIS); got != cache {

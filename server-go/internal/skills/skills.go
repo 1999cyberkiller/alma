@@ -465,7 +465,7 @@ func (s *Service) load(ctx context.Context, db *sql.DB, ws wsKey, force bool) ([
 		bundled = scanDir(s.bundledDir, "bundled")
 	}
 	refreshAgentCopies(bundled, agentDirs(home)) // agentcopy.go (Discord: royce)
-	personal := scanDir(filepath.Join(home, ".config", "alma", "skills"), "personal")
+	personal := scanDir(filepath.Join(home, ".config", "duruo", "skills"), "personal")
 	var claudeCode, codex, agents, marketplace []*jsonx.Object
 	if !off["claudeCode"] {
 		claudeCode = scanDir(filepath.Join(home, ".claude", "skills"), "claude-code")

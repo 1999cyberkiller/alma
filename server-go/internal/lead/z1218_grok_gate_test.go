@@ -1,7 +1,7 @@
 package lead
 
 // X: @lingran7031 — a Grok Build lead on Windows could neither read the
-// alma-lead skill nor run `alma lead spawn`: Grok runs Claude Code's hooks
+// duruo-lead skill nor run `duruo lead spawn`: Grok runs Claude Code's hooks
 // with its own tool names (read_file, run_terminal_command) and camelCase
 // keys. Mirrors lead.test.ts ("lead mode hook").
 
@@ -11,8 +11,8 @@ import (
 	"testing"
 )
 
-const grokSpawn = `alma lead spawn --agent codex --cwd "C:\Cadence\Cadence\SPB_Data\alma\worktrees\Sunfull_EMS\integral-pelican" "Fix Sunfull EMS test feedback" ` +
-	`"Read C:\Users\lenovo\AppData\Roaming\alma\herdr\uploads\20261218-063454-13a1d9b4\Sunfull EMS.docx and fix every issue it reports in this repository. ` +
+const grokSpawn = `duruo lead spawn --agent codex --cwd "C:\Cadence\Cadence\SPB_Data\duruo\worktrees\Sunfull_EMS\integral-pelican" "Fix Sunfull EMS test feedback" ` +
+	`"Read C:\Users\lenovo\AppData\Roaming\duruo\herdr\uploads\20261218-063454-13a1d9b4\Sunfull EMS.docx and fix every issue it reports in this repository. ` +
 	`Read Agents.md first and follow it. Change only what that feedback requires. Do not connect to field devices, write points, change the network, restart devices, or delete data. ` +
 	`If the current branch is develop or main, create a short branch from develop first. Commit the finished work once so the history is traceable. Do not push and do not merge. ` +
 	`Report each feedback item, the files changed, the commit hash, how you verified, and anything left unfinished."`
@@ -37,9 +37,9 @@ func wantRefusal(t *testing.T, label, got, want string) {
 func TestGrokLeadGate(t *testing.T) {
 	for _, goos := range []string{"windows", "darwin", "linux"} {
 		g := func(tool string, in map[string]any) string { return hookRefusal(grokPayload(t, tool, in), goos) }
-		wantRefusal(t, goos+" read skill", g("read_file", map[string]any{"target_file": `C:\Users\lenovo\.agents\skills\alma-lead\SKILL.md`}), "")
+		wantRefusal(t, goos+" read skill", g("read_file", map[string]any{"target_file": `C:\Users\lenovo\.agents\skills\duruo-lead\SKILL.md`}), "")
 		wantRefusal(t, goos+" spawn", g("run_terminal_command", map[string]any{"command": grokSpawn, "description": "Start Codex"}), "")
-		wantRefusal(t, goos+" wait", g("run_terminal_command", map[string]any{"command": "alma lead wait --timeout 9m"}), "")
+		wantRefusal(t, goos+" wait", g("run_terminal_command", map[string]any{"command": "duruo lead wait --timeout 9m"}), "")
 		for _, tool := range []string{"grep", "list_dir", "web_fetch", "web_search", "todo_write", "ask_user_question", "get_terminal_command_output", "skill"} {
 			wantRefusal(t, goos+" "+tool, g(tool, map[string]any{}), "")
 		}
@@ -47,7 +47,7 @@ func TestGrokLeadGate(t *testing.T) {
 			wantRefusal(t, goos+" "+tool, g(tool, map[string]any{"file_path": "a.txt"}), "`"+tool+"` is not available")
 		}
 		wantRefusal(t, goos+" cargo", g("run_terminal_command", map[string]any{"command": "cargo build"}), "`cargo`")
-		wantRefusal(t, goos+" redirect", g("run_terminal_command", map[string]any{"command": "alma lead status > out.txt"}), "no > redirection")
+		wantRefusal(t, goos+" redirect", g("run_terminal_command", map[string]any{"command": "duruo lead status > out.txt"}), "no > redirection")
 	}
 	wantRefusal(t, "camel npm", hookRefusal(obj(t, `{"toolName":"run_terminal_command","toolInput":{"command":"npm test"}}`), "windows"), "`npm`")
 	b, _ := json.Marshal(map[string]any{"toolName": "run_terminal_command", "toolInput": map[string]any{"command": grokSpawn}})
@@ -62,38 +62,38 @@ func TestPowerShellLeadGate(t *testing.T) {
 		return hookRefusal(grokPayload(t, "run_terminal_command", map[string]any{"command": command}), "windows")
 	}
 	for _, c := range []struct{ cmd, want string }{
-		{`& "C:\Users\lenovo\.local\bin\alma.cmd" lead status`, ""},
+		{`& "C:\Users\lenovo\.local\bin\duruo.cmd" lead status`, ""},
 		{`alma.exe lead read "#1" --limit 40 | Select-String -Pattern done`, ""},
-		{`alma lead status 2>$null | Select-Object -First 20; Start-Sleep -Seconds 5`, ""},
-		{`Get-Content C:\Users\lenovo\.agents\skills\alma-lead\SKILL.md | Select-Object -First 80`, ""},
+		{`duruo lead status 2>$null | Select-Object -First 20; Start-Sleep -Seconds 5`, ""},
+		{`Get-Content C:\Users\lenovo\.agents\skills\duruo-lead\SKILL.md | Select-Object -First 80`, ""},
 		// A path that ends in a backslash: PowerShell does not escape the quote.
-		{`alma lead spawn --agent codex --cwd "C:\work\EMS\" "Fix it" "Read the docx and fix it"`, ""},
+		{`duruo lead spawn --agent codex --cwd "C:\work\EMS\" "Fix it" "Read the docx and fix it"`, ""},
 		// A here-string brief, apostrophes, > and all.
-		{"@'\nDon't touch field devices; write > nothing | anywhere.\n'@ | alma lead spawn --agent codex \"Fix it\" --file -", ""},
+		{"@'\nDon't touch field devices; write > nothing | anywhere.\n'@ | duruo lead spawn --agent codex \"Fix it\" --file -", ""},
 		{`alma.cmd run "make it"`, "that alma command"},
 		{`Remove-Item -Recurse build`, "`Remove-Item`"},
-		{`alma lead status | Where-Object { $_ -match "x" }`, "`Where-Object`"},
-		{`alma lead status | Select-Object @{n='x';e={Remove-Item a}}`, "script blocks"},
-		{`alma lead status > C:\out.txt`, "no > redirection"},
+		{`duruo lead status | Where-Object { $_ -match "x" }`, "`Where-Object`"},
+		{`duruo lead status | Select-Object @{n='x';e={Remove-Item a}}`, "script blocks"},
+		{`duruo lead status > C:\out.txt`, "no > redirection"},
 		// PowerShell runs a bare ( … ) in an argument; a quoted one is text.
-		{`alma lead read (Remove-Item a)`, "`Remove-Item`"},
-		{`alma lead read @(Get-Content ids.txt)`, ""},
-		{`alma lead spawn "Fix it (all of it)" "Read the docx (Sunfull EMS) and fix it"`, ""},
+		{`duruo lead read (Remove-Item a)`, "`Remove-Item`"},
+		{`duruo lead read @(Get-Content ids.txt)`, ""},
+		{`duruo lead spawn "Fix it (all of it)" "Read the docx (Sunfull EMS) and fix it"`, ""},
 		// A UTF-8 pipe first, so a Chinese brief is not sent as '?'
 		// (X: @lingran7031).
-		{"$OutputEncoding=[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)\n@'\n修复登录页；别动 > 配置\n'@ | alma lead spawn --agent codex \"修复\" --file -", ""},
-		{"$OutputEncoding = [System.Text.Encoding]::UTF8; Get-Content brief.md | alma lead send \"#1\" --file -", ""},
+		{"$OutputEncoding=[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)\n@'\n修复登录页；别动 > 配置\n'@ | duruo lead spawn --agent codex \"修复\" --file -", ""},
+		{"$OutputEncoding = [System.Text.Encoding]::UTF8; Get-Content brief.md | duruo lead send \"#1\" --file -", ""},
 		{"[Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false\r\nalma lead status", ""},
 		{"$OutputEncoding = [Text.UTF8Encoding]::new(); Remove-Item a", "`Remove-Item`"},
 		{"$OutputEncoding = (Remove-Item a)", "is not available"},
-		{"$x = [Text.UTF8Encoding]::new($false); alma lead status", "is not available"},
+		{"$x = [Text.UTF8Encoding]::new($false); duruo lead status", "is not available"},
 	} {
 		wantRefusal(t, c.cmd, ps(c.cmd), c.want)
 	}
 	// Not PowerShell: a here-string is no heredoc to bash.
-	wantRefusal(t, "bash here-string", hookRefusal(grokPayload(t, "run_terminal_command", map[string]any{"command": "@'\nDon't > touch\n'@ | alma lead spawn \"t\" --file -"}), "darwin"), "Refused")
+	wantRefusal(t, "bash here-string", hookRefusal(grokPayload(t, "run_terminal_command", map[string]any{"command": "@'\nDon't > touch\n'@ | duruo lead spawn \"t\" --file -"}), "darwin"), "Refused")
 	// Codex on Windows, as an argv.
-	wantRefusal(t, "codex ps argv", HookRefusal(obj(t, `{"tool_name":"shell","tool_input":{"command":["powershell.exe","-NoProfile","-Command","alma lead wait"]}}`)), "")
+	wantRefusal(t, "codex ps argv", HookRefusal(obj(t, `{"tool_name":"shell","tool_input":{"command":["powershell.exe","-NoProfile","-Command","duruo lead wait"]}}`)), "")
 	wantRefusal(t, "codex pwsh cargo", HookRefusal(obj(t, `{"tool_name":"shell","tool_input":{"command":["pwsh","-Command","cargo build"]}}`)), "`cargo`")
-	wantRefusal(t, "claude PowerShell", hookRefusal(obj(t, `{"tool_name":"PowerShell","tool_input":{"command":"alma lead status | Select-Object -First 5"}}`), "windows"), "")
+	wantRefusal(t, "claude PowerShell", hookRefusal(obj(t, `{"tool_name":"PowerShell","tool_input":{"command":"duruo lead status | Select-Object -First 5"}}`), "windows"), "")
 }

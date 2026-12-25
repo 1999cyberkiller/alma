@@ -142,7 +142,7 @@ func TestE2EHbChip(t *testing.T) {
 	}
 
 	// Own app frontmost: no chip.
-	hbFrontFn = func(int) *hbFrontApp { return &hbFrontApp{AppName: s("Alma"), BundleID: s("com.yetone.alma")} }
+	hbFrontFn = func(int) *hbFrontApp { return &hbFrontApp{AppName: s("Alma"), BundleID: s("app.duruo.desktop")} }
 	shown.Store(false)
 	main.hbCaptureThen(func() { shown.Store(true) })
 	p.until(t, "own-app capture", 5*time.Second, tt, func() bool { f, _, _, _ := hbSnapshot(); return shown.Load() && f == nil })

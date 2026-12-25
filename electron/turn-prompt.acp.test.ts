@@ -37,7 +37,7 @@ function brief(d: string): string {
 function facts(over: Partial<BasePromptFacts> = {}): BasePromptFacts {
     return {
         threadId: 'thread-1',
-        workspacePath: '/Users/ann/Library/Application Support/alma/workspaces/thread-1',
+        workspacePath: '/Users/ann/Library/Application Support/duruo/workspaces/thread-1',
         clock: { year: 2026, month: 11, date: 12, day: 6, hours: 10, minutes: 5, time: '10:05:09', timezoneOffset: -480 },
         platform: 'darwin',
         shell: null,
@@ -64,7 +64,7 @@ function facts(over: Partial<BasePromptFacts> = {}): BasePromptFacts {
 /** The ACP skills block for the bundled skills under auto selection (turn-skills.ts). */
 function bundledSkillsBlock(): string {
     const dir = path.join(__dirname, 'skills', 'bundled');
-    const at = (name: string) => `/Applications/Alma.app/Contents/Resources/skills/${name}/SKILL.md`;
+    const at = (name: string) => `/Applications/Duruo.app/Contents/Resources/skills/${name}/SKILL.md`;
     const picked: string[] = [];
     const rest: string[] = [];
     for (const name of fs.readdirSync(dir).sort()) {
@@ -107,7 +107,7 @@ describe('the system prompt of an ACP turn', () => {
         expect(head.startsWith(ACP_IDENTITY_PROMPT)).toBe(true);
         for (const s of [
             'SYSTEM INFO - macOS.',
-            'WORKING DIRECTORY - /Users/ann/Library/Application Support/alma/workspaces/thread-1.',
+            'WORKING DIRECTORY - /Users/ann/Library/Application Support/duruo/workspaces/thread-1.',
             'OUTPUTS CONVENTION',
             'Authoritative local date: 2026-12-12',
             'SECURITY RULES',
@@ -116,7 +116,7 @@ describe('the system prompt of an ACP turn', () => {
             'POWERED BY ALMA',
         ])
             expect(head).toContain(s);
-        for (const s of ['## Alma Workspace & Live Preview', '<available_skills>', '(read: /Applications/Alma.app/Contents/Resources/skills/image-gen/SKILL.md)', '<other_skills>'])
+        for (const s of ['## Alma Workspace & Live Preview', '<available_skills>', '(read: /Applications/Duruo.app/Contents/Resources/skills/image-gen/SKILL.md)', '<other_skills>'])
             expect(after).toContain(s);
     });
 

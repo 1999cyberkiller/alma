@@ -37,6 +37,6 @@ chmod +x "$MACOS_DIR/CalTool"
 
 # Sign the app bundle so macOS binds Info.plist (required for permission prompts)
 echo "Signing CalTool.app..."
-codesign --force --sign - --identifier com.yetone.alma.caltool "$APP_DIR"
+codesign --force --sign - --identifier app.duruo.desktop.caltool "$APP_DIR"
 
 echo "Done: $APP_DIR ($(lipo -info "$MACOS_DIR/CalTool"))"

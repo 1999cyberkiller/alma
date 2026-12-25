@@ -28,21 +28,21 @@ func DataDir() string {
 	home, _ := os.UserHomeDir()
 	switch runtime.GOOS {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "duruo")
 	case "windows":
 		if a := os.Getenv("APPDATA"); a != "" {
-			return filepath.Join(a, "alma")
+			return filepath.Join(a, "duruo")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "duruo")
 	}
 	if x := os.Getenv("XDG_DATA_HOME"); x != "" {
-		return filepath.Join(x, "alma")
+		return filepath.Join(x, "duruo")
 	}
-	return filepath.Join(home, ".local", "share", "alma")
+	return filepath.Join(home, ".local", "share", "duruo")
 }
 
 // DesktopDataDir is where the Alma desktop app keeps its user data:
-// ALMA_DATA_DIR if set; on Linux, $XDG_CONFIG_HOME/alma (or ~/.config/alma),
+// ALMA_DATA_DIR if set; on Linux, $XDG_CONFIG_HOME/alma (or ~/.config/duruo),
 // matching desktop-native/internal/sidecar.DataDir and Electron userData;
 // elsewhere the same as DataDir().
 func DesktopDataDir() string {
@@ -56,17 +56,17 @@ func desktopDataDirFor(goos string, getenv func(string) string, userHome func() 
 	home, _ := userHome()
 	switch goos {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "duruo")
 	case "windows":
 		if a := getenv("APPDATA"); a != "" {
-			return filepath.Join(a, "alma")
+			return filepath.Join(a, "duruo")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "duruo")
 	}
 	if x := getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "alma")
+		return filepath.Join(x, "duruo")
 	}
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "duruo")
 }
 
 // Open opens the database at path, with sqlite-vec loaded on every

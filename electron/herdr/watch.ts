@@ -36,7 +36,7 @@ export interface HerdrTaskWatch {
     projectId?: string;
 }
 
-/** What `alma herdr follow` may set on a watch besides its task. */
+/** What `duruo herdr follow` may set on a watch besides its task. */
 export type HerdrWatchOptions = Pick<HerdrTaskWatch, 'nudgeMs' | 'maxNudges' | 'projectId'>;
 
 /** The watch fields a caller gives; the rest are kept by the watch itself. */
@@ -488,14 +488,14 @@ export function stopBrief(stop: HerdrTaskStop): string {
         DONE_MEANS,
         '',
         'Decide which of these it is, and act:',
-        `1. It finished the whole task, by that measure (or gave up for good and nothing can move it on). Run \`alma herdr follow --pane ${pane} --stop\`, then reply with what came of it, for the user, in 1–3 short lines in their language: the outcome (merged, released as vX, checked), not a report about the chat. That reply is texted to them.`,
-        `2. It stopped short of that: it reports its part done but the rest is not (committed but not merged, a PR open, merged but not released, released but not checked), or it stopped mid-way. Do NOT tell the user it is done. Send it the next step: \`alma herdr send --pane ${pane} "<the next step, e.g. merge the PR, then release and check the release worked>"\`. Then reply exactly "(no output)": you will hear from this chat again when it next stops.`,
-        `3. It stopped to ask something or wait for a go-ahead ("should I…?", "which one?", a permission prompt, a plan to approve). Answer it yourself, the way the user would, from the task, the conversation and sensible defaults: pick the option that keeps the task moving toward done. Answer a choice on screen with \`alma herdr answer --pane ${pane} --option <n>\` (add \`--text "<words>"\` for a "Type something" row); answer a question in its reply with \`alma herdr send --pane ${pane} "<answer>"\`. Then reply exactly "(no output)".`,
+        `1. It finished the whole task, by that measure (or gave up for good and nothing can move it on). Run \`duruo herdr follow --pane ${pane} --stop\`, then reply with what came of it, for the user, in 1–3 short lines in their language: the outcome (merged, released as vX, checked), not a report about the chat. That reply is texted to them.`,
+        `2. It stopped short of that: it reports its part done but the rest is not (committed but not merged, a PR open, merged but not released, released but not checked), or it stopped mid-way. Do NOT tell the user it is done. Send it the next step: \`duruo herdr send --pane ${pane} "<the next step, e.g. merge the PR, then release and check the release worked>"\`. Then reply exactly "(no output)": you will hear from this chat again when it next stops.`,
+        `3. It stopped to ask something or wait for a go-ahead ("should I…?", "which one?", a permission prompt, a plan to approve). Answer it yourself, the way the user would, from the task, the conversation and sensible defaults: pick the option that keeps the task moving toward done. Answer a choice on screen with \`duruo herdr answer --pane ${pane} --option <n>\` (add \`--text "<words>"\` for a "Type something" row); answer a question in its reply with \`duruo herdr send --pane ${pane} "<answer>"\`. Then reply exactly "(no output)".`,
         '4. It asks something only the user can decide: their taste or a real choice between outcomes, credentials or accounts, money, anything destructive or hard to undo (deleting data, force-pushing), or the task is ambiguous enough that guessing would waste the work. Merging, releasing and checking a release are not such questions when the user counts them as part of done. Then reply with the question to the user, short, in their language, with the options if there are any. That reply is texted to them.',
         '',
         `A reply you text the user (1 or 4) is posted with this chat's card under it, which opens ${pane}: name the chat in words (what it worked on, its workspace), not by its pane id.`,
         '',
-        'Check before you act: `alma herdr chats` shows its status now; if it is already working again, someone moved it on, so reply "(no output)".'
+        'Check before you act: `duruo herdr chats` shows its status now; if it is already working again, someone moved it on, so reply "(no output)".'
     );
     if (idle)
         lines.push(

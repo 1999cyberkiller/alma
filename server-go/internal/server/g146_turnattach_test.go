@@ -70,7 +70,7 @@ func TestG146TurnAttachmentsSaved(t *testing.T) {
 	crThread(t, db, "t", true,
 		`{"role":"user","parts":[{"type":"text","text":"see"},`+
 			part("data:image/png;base64,"+base64.StdEncoding.EncodeToString(png), "image/png", "shot.png")+`,`+
-			part("http://localhost:23001/api/gallery/cache/upload-1.jpg", "image/png", "")+`,`+
+			part("http://localhost:24001/api/gallery/cache/upload-1.jpg", "image/png", "")+`,`+
 			part("data:text/plain,", "text/plain", "empty.txt")+`,`+
 			part("data:,a%20b", "", "")+`]}`,
 		`{"role":"assistant","parts":[]}`)

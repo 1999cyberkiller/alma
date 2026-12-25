@@ -1,8 +1,8 @@
 /**
- * Work goes to the computer that has the project. `alma herdr computers
+ * Work goes to the computer that has the project. `duruo herdr computers
  * --workspaces` shows every computer (this one and the user's others), online
  * or not, with the workspaces open in herdr on each; `--computer auto` on
- * `alma herdr new` / `alma lead spawn` picks the one that has the project and
+ * `duruo herdr new` / `duruo lead spawn` picks the one that has the project and
  * says why, or refuses with the reason — it never quietly runs here when the
  * project is elsewhere (Ari_Yin_ on X: the agent should choose the machine).
  */
@@ -98,7 +98,7 @@ async function alma(url: string, args: string[], env: Record<string, string> = {
 
 const taskCalls = (calls: Call[]) => calls.filter(c => c.method === 'POST' && c.url.endsWith('/task'));
 
-describe('alma herdr computers --workspaces', () => {
+describe('duruo herdr computers --workspaces', () => {
     it('lists this computer and the others, online or not, each with its workspaces', async () => {
         const f = await fakeAlma();
         const r = await alma(f.url, ['herdr', 'computers', '--workspaces']);
@@ -128,11 +128,11 @@ describe('alma herdr computers --workspaces', () => {
     it('plain `computers` points at --workspaces', async () => {
         const f = await fakeAlma();
         const r = await alma(f.url, ['herdr', 'computers']);
-        expect(r.stdout).toContain('alma herdr computers --workspaces');
+        expect(r.stdout).toContain('duruo herdr computers --workspaces');
     });
 });
 
-describe('alma herdr new --computer auto', () => {
+describe('duruo herdr new --computer auto', () => {
     it('sends the task to the computer that has the project open, by its workspace id there', async () => {
         const f = await fakeAlma();
         const r = await alma(f.url, ['herdr', 'new', '--computer', 'auto', '--workspace', 'game', '--title', 'Build', 'Bake the lightmaps']);
@@ -196,11 +196,11 @@ describe('alma herdr new --computer auto', () => {
         const f = await fakeAlma();
         const r = await alma(f.url, ['herdr', 'send', '--computer', 'auto', '--pane', 'w7:p1', 'hi']);
         expect(r.code).not.toBe(0);
-        expect(r.stderr).toContain('--computer auto is for alma herdr new');
+        expect(r.stderr).toContain('--computer auto is for duruo herdr new');
     });
 });
 
-describe('alma herdr where', () => {
+describe('duruo herdr where', () => {
     it('says which computer and the flags to use', async () => {
         const f = await fakeAlma();
         const r = await alma(f.url, ['herdr', 'where', 'game']);
@@ -210,7 +210,7 @@ describe('alma herdr where', () => {
     });
 });
 
-describe('alma lead spawn --computer auto', () => {
+describe('duruo lead spawn --computer auto', () => {
     it("starts the thread on the project's computer", async () => {
         const f = await fakeAlma();
         const r = await alma(f.url, ['lead', 'spawn', '--computer', 'auto', '--workspace', 'game', 'Build', 'Pull main and run the release build'], { ALMA_THREAD_ID: 'th1' });

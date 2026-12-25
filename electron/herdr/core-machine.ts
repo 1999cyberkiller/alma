@@ -94,7 +94,7 @@ ${
 echo "tmp $(cd "\${TMPDIR:-/tmp}" 2>/dev/null && pwd -P)"
 ps -o pid=,etime= -p ${pi} 2>/dev/null | sed 's/^ */E /'
 for p in ${piSpace}; do
-  f="$HOME/.cache/alma/pi-sessions/$p.json"
+  f="$HOME/.cache/duruo/pi-sessions/$p.json"
   [ -r "$f" ] && printf 'I\\t%s\\t%s\\n' "$p" "$(tr '\\r\\n' '  ' < "$f" 2>/dev/null)"
 done
 for d in "$HOME/.pi/agent/sessions" "$HOME/.omp/agent/sessions"; do

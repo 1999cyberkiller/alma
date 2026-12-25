@@ -1,6 +1,6 @@
 /**
- * `alma board show b_0s7wqr --json` looked up a board named "b_0s7wqr --json",
- * and `alma board show c_fa1gcb` (a card id) only said "no board"
+ * `duruo board show b_0s7wqr --json` looked up a board named "b_0s7wqr --json",
+ * and `duruo board show c_fa1gcb` (a card id) only said "no board"
  * (Discord: pseudoyu). --json now prints the server's answer, any other option
  * is an error, and a card id given to show shows that card.
  */
@@ -70,7 +70,7 @@ async function run(url: string, ...args: string[]) {
     }
 }
 
-describe('alma board options', () => {
+describe('duruo board options', () => {
     it('show --json prints the board and its cards as JSON', async () => {
         const alma = await fakeAlma();
         const r = await run(alma.url, 'show', board.id, '--json');
@@ -110,7 +110,7 @@ describe('alma board options', () => {
     });
 });
 
-describe('alma board and issues', () => {
+describe('duruo board and issues', () => {
     it('set --issues sends the sync, its label and whether Done closes', async () => {
         const alma = await fakeAlma();
         let r = await run(alma.url, 'set', board.id, '--issues', 'on', '--issue-label', 'alma');
@@ -132,7 +132,7 @@ describe('alma board and issues', () => {
     });
 });
 
-describe('alma board and projects', () => {
+describe('duruo board and projects', () => {
     it('set --sync-project links, then sends the field and map on the link', async () => {
         const alma = await fakeAlma();
         const r = await run(alma.url, 'set', project.id, '--sync-project', 'acme/5', '--project-map', 'todo=Backlog,done=Shipped,review=');

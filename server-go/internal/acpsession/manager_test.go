@@ -83,8 +83,8 @@ func newRig(t *testing.T) *mgrRig {
 			r.writes[f] = append(r.writes[f], st)
 		},
 		RemoveTurnFile: func(f string) { r.mu.Lock(); defer r.mu.Unlock(); r.removed = append(r.removed, f) },
-		TurnDir:        filepath.Join(t.TempDir(), "alma-acp-turns"),
-		APIPort:        "23001",
+		TurnDir:        filepath.Join(t.TempDir(), "duruo-acp-turns"),
+		APIPort:        "24001",
 		OwnPid:         alma,
 		TurnContext: func(context.Context) (string, string) {
 			r.mu.Lock()
@@ -285,10 +285,10 @@ func TestManagerSpawnEnvAndTurnFile(t *testing.T) {
 	r := newRig(t)
 	s := r.session("t1")
 	env := r.spawns[0].Env
-	if env["ALMA_THREAD_ID"] != "t1" || !strings.Contains(env[TurnFileEnv], "alma-acp-turns") || !strings.HasSuffix(env[TurnFileEnv], ".json") || env[TurnFileEnv] != s.TurnFile {
+	if env["ALMA_THREAD_ID"] != "t1" || !strings.Contains(env[TurnFileEnv], "duruo-acp-turns") || !strings.HasSuffix(env[TurnFileEnv], ".json") || env[TurnFileEnv] != s.TurnFile {
 		t.Fatalf("env: %v", env)
 	}
-	if env["ALMA_API_URL"] != "http://localhost:23001" {
+	if env["ALMA_API_URL"] != "http://localhost:24001" {
 		t.Fatal(env["ALMA_API_URL"])
 	}
 	if w := r.writes[s.TurnFile]; len(w) != 1 || w[0] != (TurnState{ThreadID: "t1"}) {
@@ -477,7 +477,7 @@ func TestManagerReapWindowsDefersAndFormatsLogs(t *testing.T) {
 		r.mu.Unlock()
 	}
 	winBase := []ProcessInfo{
-		{Pid: 100, Ppid: 1, Comm: "Alma.exe"},
+		{Pid: 100, Ppid: 1, Comm: "Duruo.exe"},
 		{Pid: 200, Ppid: 100, Comm: "codex-acp.exe"},
 		{Pid: 201, Ppid: 200, Comm: "codex.exe"},
 	}

@@ -15,7 +15,7 @@ import path from 'node:path';
  * `initialize` / `notifications/initialized` / `tools/list` / `tools/call`.
  *
  * Required env when claude spawns it:
- *   - ALMA_API_URL    base URL of the Alma loopback server (e.g. http://localhost:23001)
+ *   - ALMA_API_URL    base URL of the Alma loopback server (e.g. http://localhost:24001)
  *   - ALMA_TOOLS_FILE path to a JSON file: [{ name, description, inputSchema }]
  *   - ALMA_THREAD_ID  (optional) thread id for the loopback execution context
  */
@@ -23,7 +23,7 @@ const BRIDGE_SOURCE = String.raw`
 'use strict';
 const fs = require('node:fs');
 const TOOLS_FILE = process.env.ALMA_TOOLS_FILE;
-const API = (process.env.ALMA_API_URL || 'http://localhost:23001').replace(/\/$/, '');
+const API = (process.env.ALMA_API_URL || 'http://localhost:24001').replace(/\/$/, '');
 const THREAD_ID = process.env.ALMA_THREAD_ID || 'claude-subscription';
 
 function loadTools() {

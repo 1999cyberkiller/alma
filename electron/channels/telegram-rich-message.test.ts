@@ -213,7 +213,7 @@ describe('TelegramBot outbound sendRichMessage & fallback', () => {
             onMessage: vi.fn(),
             onCommand: vi.fn(),
         });
-        // Avoid writing to real ~/.config/alma files during unit tests.
+        // Avoid writing to real ~/.config/duruo files during unit tests.
         vi.spyOn(bot as unknown as { appendToChatLog: () => Promise<void> }, 'appendToChatLog').mockResolvedValue(undefined);
         vi.spyOn(bot as unknown as { saveState: () => void }, 'saveState').mockImplementation(() => {});
         return bot;

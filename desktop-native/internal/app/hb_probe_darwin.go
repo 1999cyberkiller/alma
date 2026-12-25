@@ -36,14 +36,14 @@ var (
 	hbBinPath string
 )
 
-// hbProbeDir is beside Electron's ~/.alma/cache/focused-window-probe, not
+// hbProbeDir is beside Electron's ~/.duruo/cache/focused-window-probe, not
 // in it, so the two apps never rewrite each other's source and recompile.
 func hbProbeDir() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".alma", "cache", "focused-window-probe-native")
+	return filepath.Join(home, ".duruo", "cache", "focused-window-probe-native")
 }
 
 // hbEnsureBinary is ensureProbeBinary: compile when the binary is missing

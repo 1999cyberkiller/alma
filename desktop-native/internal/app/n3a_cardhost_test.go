@@ -75,7 +75,7 @@ func TestN3aCardHostRemoteChatWithoutRegistry(t *testing.T) {
 }
 
 // A chat whose pane a live herdr no longer lists is closed, even when that
-// herdr lists no panes at all: `alma herdr close` shut the workspace the
+// herdr lists no panes at all: `duruo herdr close` shut the workspace the
 // turn had opened with its last chat, and the card still said "New herdr
 // chat" and opened an empty Agents side (Discord: Lifesign).
 func TestN3aChatGone(t *testing.T) {

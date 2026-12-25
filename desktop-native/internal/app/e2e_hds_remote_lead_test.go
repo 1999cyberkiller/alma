@@ -3,7 +3,7 @@
 package app
 
 // bot@telestargate: a Mac viewing a Mac mini listed a lead the Mac mini
-// started (`alma lead spawn` in one of its own herdr chats) and every
+// started (`duruo lead spawn` in one of its own herdr chats) and every
 // thread it spawned as rows side by side; on the Mac mini they sit under
 // the lead. The Mac mini's leads are only in its own leads.json, so the
 // viewer asks it (GET /api/lead/all through the tunnel's whole-API

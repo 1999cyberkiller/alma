@@ -45,7 +45,7 @@ func TestG279c2eRemoteConfig(t *testing.T) {
 	envs := map[string]string{"PATH": bin}
 	known := true
 	d := ConfigDeps{
-		Port:     23001,
+		Port:     24001,
 		Provider: func(context.Context, string) (*jsonx.Object, error) { return nil, nil },
 		MCPServer: func(_ context.Context, id string) (*acpsession.MCPServer, error) {
 			return &acpsession.MCPServer{Name: "fs", Enabled: true, Config: map[string]any{"command": "mcp-fs"}}, nil

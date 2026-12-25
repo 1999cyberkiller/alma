@@ -572,7 +572,7 @@ func followRefusal(thread, follower string) *jsonx.Object {
 }
 
 // taskAgents are the kinds a herdr tab can start (electron/herdr/installed-agents.ts
-// HERDR_AGENT_KINDS), so `alma herdr new --agent omp` opens what the New Tab
+// HERDR_AGENT_KINDS), so `duruo herdr new --agent omp` opens what the New Tab
 // menu does (Discord: morosoph).
 var taskAgents = []string{"claude", "codex", "pi", "omp", "amp", "opencode", "devin", "agy", "grok"}
 
@@ -826,7 +826,7 @@ func (s *Service) follow(w http.ResponseWriter, r *http.Request, body []byte, ov
 		o := jsonx.NewObject()
 		e := jsonx.NewObject()
 		e.Set("code", "pane_not_found")
-		e.Set("message", "no chat "+pane+"; see alma herdr chats")
+		e.Set("message", "no chat "+pane+"; see duruo herdr chats")
 		o.Set("error", e)
 		httpx.JSON(w, r, 200, o)
 		return nil
@@ -962,7 +962,7 @@ func (s *Service) answer(w http.ResponseWriter, r *http.Request, body []byte, ov
 	if prompt == nil {
 		e := jsonx.NewObject()
 		e.Set("code", "no_prompt")
-		e.Set("message", "no choice is waiting on "+pane+"'s screen; to answer what it asked in its reply, use alma herdr send")
+		e.Set("message", "no choice is waiting on "+pane+"'s screen; to answer what it asked in its reply, use duruo herdr send")
 		o := jsonx.NewObject()
 		o.Set("error", e)
 		httpx.JSON(w, r, 200, o)

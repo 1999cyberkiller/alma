@@ -134,10 +134,10 @@ Confirm HTTP 200 (and a recent version, ideally ≥ 1.5 so phones survive brief 
 
 ## 4. Connect This Desktop Alma Automatically
 
-Once `/healthz` returns 200, inspect current status and configure this desktop Alma via its local API (`ALMA_PORT` defaults to `23001`):
+Once `/healthz` returns 200, inspect current status and configure this desktop Alma via its local API (`ALMA_PORT` defaults to `24001`):
 
 ```bash
-PORT="${ALMA_PORT:-23001}"
+PORT="${ALMA_PORT:-24001}"
 curl -sS "http://127.0.0.1:${PORT}/api/mobile-relay/status"
 ```
 

@@ -14,7 +14,7 @@ You have full access to the Telegram Bot API. Use CLI commands for common operat
 ## Getting the Bot Token
 
 ```bash
-BOT_TOKEN=$(curl -s http://localhost:23001/api/settings | jq -r '.telegram.botToken')
+BOT_TOKEN=$(curl -s http://localhost:24001/api/settings | jq -r '.telegram.botToken')
 ```
 
 ## API Call Pattern
@@ -40,10 +40,10 @@ Full API docs: https://core.telegram.org/bots/api
 
 ```bash
 # Current chat (ALMA_CHAT_ID auto-set)
-alma send photo /path/to/img.jpg "caption"
-alma send file /path/to/doc.pdf "caption"
-alma send audio /path/to/song.mp3
-alma send video /path/to/vid.mp4
+duruo send photo /path/to/img.jpg "caption"
+duruo send file /path/to/doc.pdf "caption"
+duruo send audio /path/to/song.mp3
+duruo send video /path/to/vid.mp4
 
 # Group operations
 alma group list
@@ -271,7 +271,7 @@ alma msg sticker-find <emoji>               # Find stickers by emoji across all 
 
 ### Send a Bot API 10.1 Rich Message with a native table (`sendRichMessage`)
 
-Note: Regular replies, `alma group send`, `alma dm`, and `alma send text` automatically convert Markdown (including tables, headings, code blocks, lists, blockquotes, dividers, and inline styles) into `sendRichMessage` with automatic plain-text fallback. To call `sendRichMessage` directly via the Bot API:
+Note: Regular replies, `alma group send`, `alma dm`, and `duruo send text` automatically convert Markdown (including tables, headings, code blocks, lists, blockquotes, dividers, and inline styles) into `sendRichMessage` with automatic plain-text fallback. To call `sendRichMessage` directly via the Bot API:
 
 ```bash
 # Explicit blocks (InputRichBlockTable + InputRichBlockSectionHeading)

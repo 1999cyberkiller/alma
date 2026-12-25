@@ -449,11 +449,11 @@ func isHomeOrRootPath(dir, home string) bool {
 }
 
 // isManagedWorktreePath is core-snapshot.ts isManagedWorktreeDir: under
-// ~/alma/worktrees, or the Worktree folder setting's folder or
+// ~/duruo/worktrees, or the Worktree folder setting's folder or
 // $ALMA_WORKTREES_DIR (worktreedir.ManagedDirs).
 func isManagedWorktreePath(dir string) bool {
 	d := strings.ToLower(normSnapPath(dir))
-	if strings.Contains(d, "/alma/worktrees/") || strings.Contains(d, "/.alma/worktrees/") {
+	if strings.Contains(d, "/duruo/worktrees/") || strings.Contains(d, "/.duruo/worktrees/") {
 		return true
 	}
 	for _, b := range worktreedir.ManagedDirs() {

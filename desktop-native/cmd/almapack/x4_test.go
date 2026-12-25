@@ -152,21 +152,21 @@ func x4FakeDeb(t *testing.T, dir string) string {
 	t.Helper()
 	data := []x4Entry{
 		{name: "opt", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
-		{name: "opt/alma", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
+		{name: "opt/duruo", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
 		{name: "usr", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
 		{name: "usr/share", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
 		{name: "usr/share/applications", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
-		{name: "opt/alma/alma", typ: tar.TypeReg, mode: 0o755, data: []byte("\x7fELF not really"), mt: 1700000000},
-		{name: "opt/alma/resources", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
-		{name: "opt/alma/resources/a.txt", typ: tar.TypeReg, mode: 0o644, data: []byte("abc"), mt: 1700000000},
-		{name: "opt/alma/resources/link", typ: tar.TypeSymlink, mode: 0o777, link: "a.txt", mt: 1700000000},
-		{name: "usr/share/applications/alma.desktop", typ: tar.TypeReg, mode: 0o644, data: []byte("[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/alma/alma\nMimeType=x-scheme-handler/alma;\n"), mt: 1700000000},
+		{name: "opt/duruo/duruo", typ: tar.TypeReg, mode: 0o755, data: []byte("\x7fELF not really"), mt: 1700000000},
+		{name: "opt/duruo/resources", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
+		{name: "opt/duruo/resources/a.txt", typ: tar.TypeReg, mode: 0o644, data: []byte("abc"), mt: 1700000000},
+		{name: "opt/duruo/resources/link", typ: tar.TypeSymlink, mode: 0o777, link: "a.txt", mt: 1700000000},
+		{name: "usr/share/applications/duruo.desktop", typ: tar.TypeReg, mode: 0o644, data: []byte("[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/duruo/duruo\nMimeType=x-scheme-handler/duruo;\n"), mt: 1700000000},
 	}
 	control := []x4Entry{
-		{name: "control", typ: tar.TypeReg, mode: 0o644, data: []byte("Package: alma\nVersion: 1.2.3~beta.1\nArchitecture: amd64\nDescription: Alma\n Alma is a desktop application.\n"), mt: 1700000000},
+		{name: "control", typ: tar.TypeReg, mode: 0o644, data: []byte("Package: duruo\nVersion: 1.2.3~beta.1\nArchitecture: amd64\nDescription: Alma\n Alma is a desktop application.\n"), mt: 1700000000},
 		{name: "md5sums", typ: tar.TypeReg, mode: 0o644, data: []byte("x"), mt: 1700000000},
 	}
-	path := filepath.Join(dir, "alma_1.2.3~beta.1_amd64.deb")
+	path := filepath.Join(dir, "duruo_1.2.3~beta.1_amd64.deb")
 	if err := x4WriteDeb(path, control, data); err != nil {
 		t.Fatal(err)
 	}
@@ -181,11 +181,11 @@ func TestX4LinuxPackages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(out) != 2 || filepath.Base(out[0]) != "alma-1.2.3-beta.1-linux-amd64.deb" || filepath.Base(out[1]) != "alma-1.2.3-beta.1-linux-x86_64.rpm" {
+	if len(out) != 2 || filepath.Base(out[0]) != "duruo-1.2.3-beta.1-linux-amd64.deb" || filepath.Base(out[1]) != "duruo-1.2.3-beta.1-linux-x86_64.rpm" {
 		t.Fatalf("out %v", out)
 	}
 
-	// The deb: the same files plus opt/alma/package-type "deb", in md5sums.
+	// The deb: the same files plus opt/duruo/package-type "deb", in md5sums.
 	members, err := x4ReadAr(out[0])
 	if err != nil {
 		t.Fatal(err)
@@ -197,27 +197,27 @@ func TestX4LinuxPackages(t *testing.T) {
 	var names []string
 	for _, e := range data {
 		names = append(names, e.name)
-		if e.name == "opt/alma/package-type" && string(e.data) != "deb\n" {
+		if e.name == "opt/duruo/package-type" && string(e.data) != "deb\n" {
 			t.Errorf("package-type %q", e.data)
 		}
-		if e.name == "usr/share/applications/alma.desktop" {
+		if e.name == "usr/share/applications/duruo.desktop" {
 			got := string(e.data)
-			if !strings.Contains(got, "Exec=/opt/alma/alma %U\n") {
+			if !strings.Contains(got, "Exec=/opt/duruo/duruo %U\n") {
 				t.Errorf("deb desktop Exec not patched: %q", got)
 			}
-			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/alma;"} {
+			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/duruo;"} {
 				if !strings.Contains(got, mime) {
 					t.Errorf("deb desktop missing %s: %q", mime, got)
 				}
 			}
 		}
 	}
-	if strings.Join(names[:3], " ") != "opt opt/alma opt/alma/package-type" || len(names) != 11 {
+	if strings.Join(names[:3], " ") != "opt opt/duruo opt/duruo/package-type" || len(names) != 11 {
 		t.Errorf("deb data %v", names)
 	}
 	control, _ := x4ReadTarGz(members["control.tar.gz"])
 	for _, e := range control {
-		if e.name == "md5sums" && !strings.Contains(string(e.data), "  opt/alma/package-type\n") {
+		if e.name == "md5sums" && !strings.Contains(string(e.data), "  opt/duruo/package-type\n") {
 			t.Errorf("md5sums %q", e.data)
 		}
 	}
@@ -226,13 +226,13 @@ func TestX4LinuxPackages(t *testing.T) {
 	}
 	if dpkg, err := exec.LookPath("dpkg-deb"); err == nil {
 		b, err := exec.Command(dpkg, "-c", out[0]).CombinedOutput()
-		if err != nil || !strings.Contains(string(b), "./opt/alma/package-type") {
+		if err != nil || !strings.Contains(string(b), "./opt/duruo/package-type") {
 			t.Errorf("dpkg-deb -c: %v\n%s", err, b)
 		}
 	}
 
 	// The rpm: the lead, the signature and main headers, the payload of
-	// /opt/alma's tree and the desktop entry, with package-type "rpm".
+	// /opt/duruo's tree and the desktop entry, with package-type "rpm".
 	b, err := os.ReadFile(out[1])
 	if err != nil {
 		t.Fatal(err)
@@ -252,7 +252,7 @@ func TestX4LinuxPackages(t *testing.T) {
 	if got := binary.BigEndian.Uint32(sigTags[1000]); int(got) != len(b)-off+len(hdrBytes) {
 		t.Errorf("SIZE %d, want %d", got, len(b)-off+len(hdrBytes))
 	}
-	if string(x4CString(hdr[1000])) != "alma" || string(x4CString(hdr[1001])) != "1.2.3~beta.1" || string(x4CString(hdr[1022])) != "x86_64" {
+	if string(x4CString(hdr[1000])) != "duruo" || string(x4CString(hdr[1001])) != "1.2.3~beta.1" || string(x4CString(hdr[1022])) != "x86_64" {
 		t.Errorf("name/version/arch %q %q %q", hdr[1000], hdr[1001], hdr[1022])
 	}
 	gz, err := gzip.NewReader(bytes.NewReader(b[off:]))
@@ -264,7 +264,7 @@ func TestX4LinuxPackages(t *testing.T) {
 		t.Fatal(err)
 	}
 	files := x4ParseCpio(t, cpio)
-	want := "./opt/alma ./opt/alma/alma ./opt/alma/package-type ./opt/alma/resources ./opt/alma/resources/a.txt ./opt/alma/resources/link ./usr/share/applications/alma.desktop"
+	want := "./opt/duruo ./opt/duruo/duruo ./opt/duruo/package-type ./opt/duruo/resources ./opt/duruo/resources/a.txt ./opt/duruo/resources/link ./usr/share/applications/duruo.desktop"
 	var got []string
 	for _, f := range files {
 		got = append(got, f.name)
@@ -273,17 +273,17 @@ func TestX4LinuxPackages(t *testing.T) {
 		t.Errorf("payload %v", got)
 	}
 	for _, f := range files {
-		if f.name == "./opt/alma/package-type" && f.body != "rpm\n" {
+		if f.name == "./opt/duruo/package-type" && f.body != "rpm\n" {
 			t.Errorf("rpm package-type %q", f.body)
 		}
-		if f.name == "./opt/alma/resources/link" && (f.body != "a.txt" || f.mode&0o170000 != 0o120000) {
+		if f.name == "./opt/duruo/resources/link" && (f.body != "a.txt" || f.mode&0o170000 != 0o120000) {
 			t.Errorf("link %q %o", f.body, f.mode)
 		}
-		if f.name == "./usr/share/applications/alma.desktop" {
-			if !strings.Contains(f.body, "Exec=/opt/alma/alma %U\n") {
+		if f.name == "./usr/share/applications/duruo.desktop" {
+			if !strings.Contains(f.body, "Exec=/opt/duruo/duruo %U\n") {
 				t.Errorf("rpm desktop Exec not patched: %q", f.body)
 			}
-			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/alma;"} {
+			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/duruo;"} {
 				if !strings.Contains(f.body, mime) {
 					t.Errorf("rpm desktop missing %s: %q", mime, f.body)
 				}
@@ -293,7 +293,7 @@ func TestX4LinuxPackages(t *testing.T) {
 	if rpm, err := exec.LookPath("rpm"); err == nil {
 		b, err := exec.Command(rpm, "-q", "-p", "--nosignature", "--queryformat", "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH} %{SUMMARY}\\n[%{FILEMODES:perms} %{FILEUSERNAME} %{FILENAMES} %{FILELINKTOS}\\n][R %{REQUIRENAME} %{REQUIREFLAGS:depflags} %{REQUIREVERSION}\\n][P %{PROVIDENAME} = %{PROVIDEVERSION}\\n]", out[1]).CombinedOutput()
 		t.Logf("rpm -q -i -l -p:\n%s", b)
-		if err != nil || !strings.Contains(string(b), "/opt/alma/package-type") || strings.Contains(string(b), "error") {
+		if err != nil || !strings.Contains(string(b), "/opt/duruo/package-type") || strings.Contains(string(b), "error") {
 			t.Errorf("rpm -q -i -l -p: %v", err)
 		}
 		if keys, err := exec.LookPath("rpmkeys"); err == nil {
@@ -409,12 +409,12 @@ func TestX4UpstreamSeries(t *testing.T) {
 }
 
 func TestX4PatchDesktopEntry(t *testing.T) {
-	in := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nCategories=Utility;\nTerminal=false\nMimeType=x-scheme-handler/alma;\n"
+	in := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nCategories=Utility;\nTerminal=false\nMimeType=x-scheme-handler/duruo;\n"
 	got := x4PatchDesktopEntry(in)
 	if !strings.Contains(got, "Exec=alma %U\n") {
 		t.Fatalf("Exec modified unexpectedly: %q", got)
 	}
-	if !strings.Contains(got, "MimeType=x-scheme-handler/alma;inode/directory;text/plain;\n") {
+	if !strings.Contains(got, "MimeType=x-scheme-handler/duruo;inode/directory;text/plain;\n") {
 		t.Fatalf("MimeType = %q", got)
 	}
 	// Idempotent: patching twice never duplicates entries or %U.
@@ -423,22 +423,22 @@ func TestX4PatchDesktopEntry(t *testing.T) {
 	}
 
 	// Missing MimeType and %U, plus a second section that must stay untouched.
-	noMime := "[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/alma/alma\n\n[Desktop Action New]\nName=New\nExec=/opt/alma/alma --new\n"
+	noMime := "[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/duruo/duruo\n\n[Desktop Action New]\nName=New\nExec=/opt/duruo/duruo --new\n"
 	patched := x4PatchDesktopEntry(noMime)
-	if !strings.Contains(patched, "Exec=/opt/alma/alma %U\n") {
+	if !strings.Contains(patched, "Exec=/opt/duruo/duruo %U\n") {
 		t.Fatalf("main Exec missing %%U: %q", patched)
 	}
-	if !strings.Contains(patched, "MimeType=inode/directory;text/plain;x-scheme-handler/alma;\n") {
+	if !strings.Contains(patched, "MimeType=inode/directory;text/plain;x-scheme-handler/duruo;\n") {
 		t.Fatalf("missing inserted MimeType: %q", patched)
 	}
-	if !strings.Contains(patched, "[Desktop Action New]\nName=New\nExec=/opt/alma/alma --new\n") {
+	if !strings.Contains(patched, "[Desktop Action New]\nName=New\nExec=/opt/duruo/duruo --new\n") {
 		t.Fatalf("secondary section should stay untouched: %q", patched)
 	}
 
 	// Directory helper updates *.desktop in place.
 	dir := t.TempDir()
 	p := filepath.Join(dir, "alma.desktop")
-	x4Write(t, p, "[Desktop Entry]\nExec=alma\nMimeType=x-scheme-handler/alma;\n")
+	x4Write(t, p, "[Desktop Entry]\nExec=alma\nMimeType=x-scheme-handler/duruo;\n")
 	if err := x4PatchDesktopFilesInDir(dir); err != nil {
 		t.Fatal(err)
 	}

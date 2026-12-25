@@ -17,7 +17,7 @@ import (
 func TestG374InlineTextParts(t *testing.T) {
 	db := routetest.DB(t, schema)
 	reg := router.New("")
-	Register(reg, &Service{DB: func() *sql.DB { return db }, PublicPort: 23001, ThreadSync: func(context.Context, string, any) error { return nil }})
+	Register(reg, &Service{DB: func() *sql.DB { return db }, PublicPort: 24001, ThreadSync: func(context.Context, string, any) error { return nil }})
 	settled(t, db)
 	exec(t, db, `DROP TABLE gallery_images`)
 	exec(t, db, `CREATE TABLE gallery_images (id TEXT PRIMARY KEY, message_id TEXT, file_path TEXT)`)

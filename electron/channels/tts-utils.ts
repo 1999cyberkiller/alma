@@ -179,7 +179,7 @@ export function getTtsSettings(): TtsSettings | null {
         if (openaiKey) {
             return { enabled: true, provider: 'openai', apiKey: openaiKey, voiceId: tts?.voiceId || 'alloy' };
         }
-        const ttsDir = path.join(os.homedir(), '.config', 'alma', 'tts');
+        const ttsDir = path.join(os.homedir(), '.config', 'duruo', 'tts');
         if (fs.existsSync(path.join(ttsDir, 'tts_cli.py'))) {
             return { enabled: true, provider: 'local', apiKey: '', voiceId: 'serena' };
         }
@@ -228,7 +228,7 @@ export async function textToSpeech(text: string, opts: { throwErrors?: boolean; 
         // the sandbox home stands in for the engine, so a voice reply's send
         // can be checked; never set in the app.
         if (process.env.ALMA_TEST_AUTH_BASE) {
-            const fake = path.join(os.homedir(), '.config', 'alma', 'tts', 'ct-voice.wav');
+            const fake = path.join(os.homedir(), '.config', 'duruo', 'tts', 'ct-voice.wav');
             if (fs.existsSync(fake)) return await fs.promises.readFile(fake);
         }
         const { synthesizeSpeechWav, canSynthesizeNow } = await import('../tts/sherpa/engine');

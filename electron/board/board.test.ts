@@ -106,7 +106,7 @@ describe('BoardService', () => {
     it('points a card id given as a board at the card command (Discord: pseudoyu)', async () => {
         const b = board();
         const c = (await svc.addCard(b.id, { title: 'A' })).card;
-        expect(() => svc.get(c.id)).toThrow(`${c.id} is a card, not a board; run \`alma board card ${c.id}\``);
+        expect(() => svc.get(c.id)).toThrow(`${c.id} is a card, not a board; run \`duruo board card ${c.id}\``);
     });
 
     it('adds cards to To do in order and moves them within a column', async () => {
@@ -424,7 +424,7 @@ describe('BoardService', () => {
         const got = svc.card(card.id);
         expect(got.chat!.paneId).toBe('w1:p2');
         expect(userPart(herdr.started.at(-1).text)).toBe('T\n\nAnd docs.');
-        expect(herdr.started.at(-1).text).toContain(`alma board move ${card.id} review`);
+        expect(herdr.started.at(-1).text).toContain(`duruo board move ${card.id} review`);
     });
 
     it('a card added with only details is named from them: the tool model, else their first line (Discord: edc)', async () => {
@@ -480,7 +480,7 @@ describe('BoardService', () => {
         const b = board({ follow: true });
         const c1 = (await svc.addCard(b.id, { title: 'T', column: 'doing' })).card;
         expect(herdr.started[0].thread_id).toBe('main-thread');
-        expect(herdr.started[0].followTask).toContain(`alma board move ${c1.id} done`);
+        expect(herdr.started[0].followTask).toContain(`duruo board move ${c1.id} done`);
         await svc.addCard(b.id, { title: 'U', column: 'doing' }, { threadId: 'run-thread' });
         expect(herdr.started[1].thread_id).toBe('run-thread');
     });
@@ -552,7 +552,7 @@ describe('BoardService', () => {
         expect(sent.workspace).toBe('alma');
         for (const c of cards) expect(sent.text).toContain(`${c.id}  chat ${c.chat!.paneId}`);
         expect(sent.text).not.toContain(own.id);
-        expect(sent.text).toContain('alma board edit');
+        expect(sent.text).toContain('duruo board edit');
         const gatherPane = first.paneId!;
         expect(gatherPane).not.toBe(ownPane);
 
@@ -633,15 +633,15 @@ describe('a card chat knows its board', () => {
             `the board "Naive AI" (${b.id})`,
             'stood in In progress (doing), column 2 of 4 (To do → In progress → Review → Done)',
             // It moves (to Review when the chat stops): asked where it is, the chat looks first.
-            'when asked where it is now, run `alma board card` first',
+            'when asked where it is now, run `duruo board card` first',
             'workspace naive-ai, folder /code/naive, agent claude',
             `To do: ${waiting.id} "Write the docs"`,
             `In progress: ${busy.id} "Port the API"`,
             `Review: ${review.id} "Fix the login"`,
-            `alma board card ${card.id}`,
-            `alma board show ${b.id}`,
-            `alma board move ${card.id} review`,
-            `alma board add ${b.id} "<title>"`,
+            `duruo board card ${card.id}`,
+            `duruo board show ${b.id}`,
+            `duruo board move ${card.id} review`,
+            `duruo board add ${b.id} "<title>"`,
         ])
             expect(context).toContain(want);
         // Done cards and the card itself are not "other open cards".

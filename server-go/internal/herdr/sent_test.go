@@ -64,9 +64,9 @@ func TestSentServesOnlyWhatTheAgentSent(t *testing.T) {
 	write(t, report, "%PDF-1.7 report")
 	write(t, failed, "zip")
 	write(t, secret, "key")
-	write(t, transcript, bashCall(t, "t1", `cd /x && alma send file "`+report+`" "the report"`)+bashResult(t, "t1", false)+
-		bashCall(t, "t2", "alma send file "+failed)+bashResult(t, "t2", true)+
-		bashCall(t, "t3", "echo alma send file "+secret)+bashResult(t, "t3", false))
+	write(t, transcript, bashCall(t, "t1", `cd /x && duruo send file "`+report+`" "the report"`)+bashResult(t, "t1", false)+
+		bashCall(t, "t2", "duruo send file "+failed)+bashResult(t, "t2", true)+
+		bashCall(t, "t3", "echo duruo send file "+secret)+bashResult(t, "t3", false))
 
 	w := want(t, reg, "GET", sentURL("p1", report), "", "", 200)
 	if w.Body.String() != "%PDF-1.7 report" || w.Header().Get("Content-Type") != "application/pdf" {
@@ -80,7 +80,7 @@ func TestSentServesOnlyWhatTheAgentSent(t *testing.T) {
 	// A send whose result comes in a later read.
 	later := filepath.Join(root, "out", "deck.pptx")
 	write(t, later, "deck")
-	appendTo(t, transcript, bashCall(t, "t4", "~/.local/bin/alma send file '"+later+"'"))
+	appendTo(t, transcript, bashCall(t, "t4", "~/.local/bin/duruo send file '"+later+"'"))
 	want(t, reg, "GET", sentURL("p1", later), "", "", 404)
 	appendTo(t, transcript, bashResult(t, "t4", false))
 	want(t, reg, "GET", sentURL("p1", later), "", "", 200)
@@ -135,13 +135,13 @@ func TestSentServesEveryChatFormat(t *testing.T) {
 			write(t, secret, "key")
 			if format == "agy" {
 				write(t, transcript, agyStep(t, 0, "USER_INPUT", "DONE", map[string]any{"source": "USER_EXPLICIT", "content": "<USER_REQUEST>\nsend me the shots\n</USER_REQUEST>"})+
-					agyRun(t, 1, `alma send photo "`+shot+`"`)+
+					agyRun(t, 1, `duruo send photo "`+shot+`"`)+
 					agyStep(t, 2, "GENERIC", "DONE", map[string]any{"content": "The command exited with code 0.\nOutput:\nsent\n"})+
-					agyRun(t, 3, "alma send file "+secret)+
+					agyRun(t, 3, "duruo send file "+secret)+
 					agyStep(t, 4, "GENERIC", "ERROR", map[string]any{"content": "denied"}))
 			} else {
-				write(t, transcript, bashCall(t, "t1", `alma send photo "`+shot+`"`)+bashResult(t, "t1", false)+
-					bashCall(t, "t2", "alma send file "+secret)+bashResult(t, "t2", true))
+				write(t, transcript, bashCall(t, "t1", `duruo send photo "`+shot+`"`)+bashResult(t, "t1", false)+
+					bashCall(t, "t2", "duruo send file "+secret)+bashResult(t, "t2", true))
 			}
 			w := want(t, reg, "GET", sentURL("p1", shot), "", "", 200)
 			if w.Body.String() != "\x89PNG" || w.Header().Get("Content-Type") != "image/png" {
@@ -170,14 +170,14 @@ func TestSentFiles(t *testing.T) {
 		cmd  string
 		want []string
 	}{
-		{`alma send file "/tmp/a b.pdf" "cap"`, []string{"/tmp/a b.pdf"}},
-		{`alma send photo /tmp/x.png && alma send file '/tmp/y.zip'`, []string{"/tmp/x.png", "/tmp/y.zip"}},
-		{`~/.local/bin/alma send file ~/Downloads/r.pdf`, []string{"/Users/me/Downloads/r.pdf"}},
-		{`alma send file relative.pdf`, nil},
-		{`echo alma send file /tmp/a.pdf`, nil},
-		{`alma send text hello`, nil},
-		{`alma send file --chat c1 /tmp/a.pdf`, []string{"/tmp/a.pdf"}},
-		{`alma send widget "/tmp/w/chart.html" "Downloads"`, []string{"/tmp/w/chart.html"}},
+		{`duruo send file "/tmp/a b.pdf" "cap"`, []string{"/tmp/a b.pdf"}},
+		{`duruo send photo /tmp/x.png && duruo send file '/tmp/y.zip'`, []string{"/tmp/x.png", "/tmp/y.zip"}},
+		{`~/.local/bin/duruo send file ~/Downloads/r.pdf`, []string{"/Users/me/Downloads/r.pdf"}},
+		{`duruo send file relative.pdf`, nil},
+		{`echo duruo send file /tmp/a.pdf`, nil},
+		{`duruo send text hello`, nil},
+		{`duruo send file --chat c1 /tmp/a.pdf`, []string{"/tmp/a.pdf"}},
+		{`duruo send widget "/tmp/w/chart.html" "Downloads"`, []string{"/tmp/w/chart.html"}},
 	} {
 		if got := SentFiles(tc.cmd); !reflect.DeepEqual(got, tc.want) {
 			t.Errorf("%s: got %v want %v", tc.cmd, got, tc.want)

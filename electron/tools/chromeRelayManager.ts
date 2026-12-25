@@ -1855,7 +1855,7 @@ export class ChromeRelayManager {
     }
 
     private getStablePath(): string {
-        // ~/alma/chrome-extension on macOS/Windows; Alma's data dir on Linux,
+        // ~/duruo/chrome-extension on macOS/Windows; Alma's data dir on Linux,
         // not a folder in $HOME (alma-releases#122). See appDirs.ts.
         return chromeExtensionDir(process.platform, os.homedir(), () => app.getPath('userData'), existsSync);
     }
@@ -1866,7 +1866,7 @@ export class ChromeRelayManager {
         // Auto-copy from bundled path if not yet copied
         const stablePath = this.getStablePath();
         if (!existsSync(path.join(stablePath, 'manifest.json'))) {
-            this.copyExtensionToStablePath(23001);
+            this.copyExtensionToStablePath(24001);
         }
         return stablePath;
     }
@@ -1964,7 +1964,7 @@ export class ChromeRelayManager {
                 return;
             }
 
-            const extensionPath = this.copyExtensionToStablePath(23001);
+            const extensionPath = this.copyExtensionToStablePath(24001);
             const child = execFile(browserPath, [`--load-extension=${extensionPath}`], () => {
                 // The browser runs on its own; its exit is not ours to handle.
             });

@@ -28,7 +28,7 @@ func TestCtG29TaskCleanup(t *testing.T) {
 	}
 	g21NoNode(t, logPath, "boot")
 	c := newClient(t)
-	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "alma", "tasks", "tasks.json")
+	tasksFile := filepath.Join(filepath.Dir(os.Getenv("ALMA_CT_DATA")), ".config", "duruo", "tasks", "tasks.json")
 
 	if os.Getenv("ALMA_NODE_TASK_CLEANUP") == "1" {
 		c.get("/api/agents").Want(200)

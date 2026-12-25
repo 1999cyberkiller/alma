@@ -29,7 +29,7 @@ func hdmRemote() *herdr.RemoteHosts {
 	hdmRemoteOnce.Do(func() {
 		// Its log goes beside native.log (fa6UserData), not in mygo's
 		// PathUserData: on Linux that is ~/.config/Alma, a second log
-		// folder next to ~/.config/alma (Discord: pseudoyu).
+		// folder next to ~/.config/duruo (Discord: pseudoyu).
 		dir := fa6UserData()
 		if dir == "" {
 			dir = os.TempDir()

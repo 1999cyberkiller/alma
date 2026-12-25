@@ -1,3 +1,15 @@
+# Duruo（杜若）
+
+Duruo is a fork of [yetone/alma](https://github.com/yetone/alma) (MIT, © yetone)
+that installs beside Alma, with its own data, port, command and updates.
+`CLAUDE.md` says what differs and how upstream's changes are taken in. It is
+not made or supported by Alma's authors; please report Duruo's bugs here, not
+to them.
+
+What follows is upstream's README.
+
+---
+
 # Alma
 
 Alma is an AI agent harness and the GUI client for [herdr](https://herdr.dev)
@@ -29,7 +41,7 @@ Requirements: Go (version in `desktop-native/go.mod`), Node.js 22+, pnpm 10.
 ```sh
 pnpm install
 pnpm build:server              # bin/server.mjs, the alma-server bundle
-cd desktop-native && go run .  # the desktop app; it starts alma-server on 23001+
+cd desktop-native && go run .  # the desktop app; it starts alma-server on 24001+
 ```
 
 Packaging: `desktop-native/scripts/package.sh` (see `desktop-native/PACKAGING.md`).

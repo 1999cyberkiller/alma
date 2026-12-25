@@ -128,7 +128,7 @@ func TestIsOwnAppAndSystemFiltering(t *testing.T) {
 		{AppName: "Alma Desktop"},
 		{AppName: "alma-server"},
 		{DesktopEntry: "alma.desktop"},
-		{DesktopEntry: "com.yetone.alma"},
+		{DesktopEntry: "app.duruo.desktop"},
 		{DesktopEntry: "me.yetone.alma.desktop"},
 		{AppIcon: "/usr/share/icons/hicolor/256x256/apps/alma.png"},
 		{DesktopEntry: "com.github.electron"},

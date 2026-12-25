@@ -2,7 +2,7 @@ import { convertToModelMessages, type ModelMessage, type UIMessage } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 import { steeringModelMessages } from './steeringModelMessages';
 
-const LOCAL_URL = 'http://localhost:23001/api/gallery/cache/upload-abc.jpg';
+const LOCAL_URL = 'http://localhost:24001/api/gallery/cache/upload-abc.jpg';
 
 const steerWithImage = (): UIMessage => ({
     id: 'steer-1',
@@ -44,13 +44,13 @@ describe('steeringModelMessages', () => {
         const out = await steeringModelMessages([steerWithImage()], true, d);
         expect(d.processFileParts).toHaveBeenCalledTimes(1);
         expect(d.recordAttachments).toHaveBeenCalledTimes(1);
-        expect(JSON.stringify(out)).not.toContain('localhost:23001');
+        expect(JSON.stringify(out)).not.toContain('localhost:24001');
         expect(JSON.stringify(out)).toContain('data:image/jpeg;base64');
     });
 
     it('degrades an unreadable steering image to text', async () => {
         const out = await steeringModelMessages([steerWithImage()], true, deps(false));
-        expect(JSON.stringify(out)).not.toContain('localhost:23001');
+        expect(JSON.stringify(out)).not.toContain('localhost:24001');
         expect(JSON.stringify(out)).toContain('[Attachment missing]');
     });
 

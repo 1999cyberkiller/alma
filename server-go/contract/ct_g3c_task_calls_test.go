@@ -29,7 +29,7 @@ import (
 func TestCtG3cTaskCalls(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "alma", "tasks")
+	dir := filepath.Join(home, ".config", "duruo", "tasks")
 	wdir := t.TempDir()
 	for name, body := range map[string]string{"a.txt": "g3c file a\n", "b.txt": "g3c file b\n", "c.txt": "g3c file c\n"} {
 		if err := os.WriteFile(filepath.Join(wdir, name), []byte(body), 0o644); err != nil {

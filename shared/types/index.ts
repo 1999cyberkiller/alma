@@ -27,7 +27,7 @@ export interface AppSettings {
         autoWorktreeAll?: boolean;
         /** Remove a worktree's folder once all its chats are archived or deleted (electron/worktree-auto-cleanup.ts). */
         autoCleanupWorktrees?: boolean;
-        /** Where this computer's worktrees go; unset = ~/alma/worktrees (electron/worktrees-dir.ts). */
+        /** Where this computer's worktrees go; unset = ~/duruo/worktrees (electron/worktrees-dir.ts). */
         worktreesDir?: string;
         // App icon selection
         appIcon?: 'default' | 'alt1';

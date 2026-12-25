@@ -370,21 +370,21 @@ export const CHECK_IN_PROMPT_BEFORE = CHECK_IN_PROMPT.replace(
 
 /** Next to the cron store; `devDataDir` is the dev-only ALMA_USER_DATA_DIR override. */
 export function personalStateDir(devDataDir?: string | null): string {
-    return devDataDir ? path.join(devDataDir, 'personal') : path.join(os.homedir(), '.config', 'alma', 'personal');
+    return devDataDir ? path.join(devDataDir, 'personal') : path.join(os.homedir(), '.config', 'duruo', 'personal');
 }
 
 const MAX_RUNS = 500;
 /** A report posted to the main conversation: whole, short of a runaway reply. */
 const REPORT_IN_CHAT_MAX = 200_000;
-const SELF_APPROVAL_RE = /\balma\s+personal\s+(approve|deny|settings|main)\b|\/api\/personal\/(approvals|settings|main)\b/;
+const SELF_APPROVAL_RE = /\b(?:alma|duruo)\s+personal\s+(approve|deny|settings|main)\b|\/api\/personal\/(approvals|settings|main)\b/;
 const GRANT_TTL_MS = 30 * 60_000;
 const APPROVAL_TTL_MS = 24 * 3600_000;
 const INBOUND_PER_HOUR = 30;
 
-/** ~/.config/alma/USER.md, which triage reads to know what matters to the user. */
+/** ~/.config/duruo/USER.md, which triage reads to know what matters to the user. */
 function readUserProfile(): string {
     try {
-        return fs.readFileSync(path.join(os.homedir(), '.config', 'alma', 'USER.md'), 'utf8');
+        return fs.readFileSync(path.join(os.homedir(), '.config', 'duruo', 'USER.md'), 'utf8');
     } catch {
         return '';
     }
@@ -1154,7 +1154,7 @@ export class PersonalAgent implements PersonalAgentApi {
                       ...contextNote,
                       "Dispatched from the user's main conversation. Work on your own until it is done; nobody is watching this thread.",
                       WRITTEN_BY_ALMA,
-                      `${DONE_MEANS} Don't stop at a plan, a branch or an open PR when finishing is yours to do. Coding you hand to a herdr chat (\`alma herdr new\`/\`send\`) is followed by the main conversation until it is done; say in your conclusion which chat has it.`,
+                      `${DONE_MEANS} Don't stop at a plan, a branch or an open PR when finishing is yours to do. Coding you hand to a herdr chat (\`duruo herdr new\`/\`send\`) is followed by the main conversation until it is done; say in your conclusion which chat has it.`,
                       'Only if it runs long and you reach a real milestone the user would want to hear about (found the options, hit a blocker), run `alma personal progress "<one short line>"`: it is texted to the user as is, so write it to them, in their language, the way a friend would. At most once or twice; never for routine steps.'
                   ),
               ].join('\n');

@@ -1,5 +1,5 @@
 /**
- * The agent `alma herdr new` opens when the caller names none: the one the
+ * The agent `duruo herdr new` opens when the caller names none: the one the
  * user picked as their coding agent (Settings → `chat.coderAgentProviderId`),
  * so the herdr skill and the coder-agent dropdown never disagree. Claude Code
  * when that setting is unset, is Auto/Claude Code/Built-in, or names an agent

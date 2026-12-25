@@ -672,7 +672,7 @@ func TestProjectOwnMapping(t *testing.T) {
 		t.Fatal(err)
 	}
 	p.sync(id)
-	eq(t, str(p.boardOf(id), "projectSyncError"), `field "Status" has no option "Shipped" for done (it has "Todo", "In Progress", "Done"): fix it with `+"`alma board set "+id+" --project-map done=<option>`")
+	eq(t, str(p.boardOf(id), "projectSyncError"), `field "Status" has no option "Shipped" for done (it has "Todo", "In Progress", "Done"): fix it with `+"`duruo board set "+id+" --project-map done=<option>`")
 	if _, err := p.svc.UpdateBoard(id, in("projectSync", in("map", nil))); err != nil {
 		t.Fatal(err)
 	}

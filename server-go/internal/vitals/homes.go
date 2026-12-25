@@ -31,7 +31,7 @@ func winHomes(getenv func(string) string) (emo, fat string, ok bool) {
 }
 
 // WinRooted is a drive path (X:\ or X:/) or a UNC path, short enough that
-// a file under ~/.config/alma stays below 248 bytes.
+// a file under ~/.config/duruo stays below 248 bytes.
 func WinRooted(d string) bool {
 	if len(d) <= 2 || len(d) > 160 {
 		return false

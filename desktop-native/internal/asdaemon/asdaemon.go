@@ -164,7 +164,7 @@ func ResolveHelper(extra ...string) string {
 }
 
 // DataDir is the backend's userData: ALMA_DATA_DIR, else
-// ~/Library/Application Support/alma (the headless server's darwin path),
+// ~/Library/Application Support/duruo (the headless server's darwin path),
 // so the app and the server's computer-use tools meet at one daemon.
 // There is no helper off macOS; there the folder is Alma's own config dir
 // (%AppData%\alma, $XDG_CONFIG_HOME/alma), never a macOS-shaped folder in
@@ -187,17 +187,17 @@ func dataDir(goos string, getenv func(string) string) string {
 	}
 	switch goos {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "duruo")
 	case "windows":
 		if v := getenv("APPDATA"); v != "" {
-			return filepath.Join(v, "alma")
+			return filepath.Join(v, "duruo")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "duruo")
 	}
 	if v := getenv("XDG_CONFIG_HOME"); v != "" {
-		return filepath.Join(v, "alma")
+		return filepath.Join(v, "duruo")
 	}
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "duruo")
 }
 
 // SocketPath is defaultSocketPath: one socket per helper binary,

@@ -398,7 +398,7 @@ func (h Host) AgyLaunchOverrides(pathValue string, env map[string]string) map[st
 }
 
 // AcpNpmCacheDir is ACP_NPM_CACHE_DIR: npx's isolated cache.
-func (h Host) AcpNpmCacheDir() string { return filepath.Join(h.Home, ".alma", "npm-cache") }
+func (h Host) AcpNpmCacheDir() string { return filepath.Join(h.Home, ".duruo", "npm-cache") }
 
 func (h Host) acpExtraPathDirs() []string {
 	home := h.Home

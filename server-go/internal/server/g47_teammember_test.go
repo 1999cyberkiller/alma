@@ -49,7 +49,7 @@ CREATE TABLE app_settings (id TEXT PRIMARY KEY, settings_data TEXT NOT NULL);`)
 	if r := need(""); r != "" {
 		t.Fatalf("no membership: %q", r)
 	}
-	member("http://192.168.1.9:23001")
+	member("http://192.168.1.9:24001")
 	if r := need(`{}`); r != "" {
 		t.Fatalf("LAN host: %q", r)
 	}
@@ -73,7 +73,7 @@ CREATE TABLE app_settings (id TEXT PRIMARY KEY, settings_data TEXT NOT NULL);`)
 	if r := need(`{}`); r == "" {
 		t.Fatal("public host, system proxy in Node")
 	}
-	member("http://10.0.0.5:23001")
+	member("http://10.0.0.5:24001")
 	if r := need(`{}`); r != "" {
 		t.Fatalf("LAN host, system proxy: %q", r)
 	}

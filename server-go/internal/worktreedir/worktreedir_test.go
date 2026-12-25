@@ -73,7 +73,7 @@ func TestExpand(t *testing.T) {
 
 func TestResolve(t *testing.T) {
 	home := abs(t, "home", "u")
-	def := filepath.Join(home, "alma", "worktrees")
+	def := filepath.Join(home, "duruo", "worktrees")
 	var made []string
 	ok := func(d string) error { made = append(made, d); return nil }
 	bad := func(d string) error { return errors.New("read-only") }

@@ -1,7 +1,7 @@
 put start -> 200 {"config":{"hooks":{}}}
   file: "{\n  \"hooks\": {}\n}"
-get -> 200 {"config":{"hooks":{}},"configPath":"<SANDBOX>/.config/alma/hooks.json"}
-path -> 200 {"path":"<SANDBOX>/.config/alma/hooks.json"}
+get -> 200 {"config":{"hooks":{}},"configPath":"<SANDBOX>/.config/duruo/hooks.json"}
+path -> 200 {"path":"<SANDBOX>/.config/duruo/hooks.json"}
 put {} -> 400 {"error":"config (object) is required"}
   file: "{\n  \"hooks\": {}\n}"
 put {"config":null} -> 400 {"error":"config (object) is required"}
@@ -17,12 +17,12 @@ put {"config":{"hooks":{"tool.willExecute":[{"matcher":"^Bash$","hooks":[{"type"
 put {"config":{"hooks":[]}} -> 200 {"config":{"hooks":[]}}
   file: "{\n  \"hooks\": []\n}"
 put no body -> 400 {"error":"config (object) is required"}
-get after -> 200 {"config":{"hooks":[]},"configPath":"<SANDBOX>/.config/alma/hooks.json"}
+get after -> 200 {"config":{"hooks":[]},"configPath":"<SANDBOX>/.config/duruo/hooks.json"}
 reload -> 200 {"config":{"hooks":{"app.willQuit":[]}}}
   content-length: 40
   content-type: application/json; charset=utf-8
   etag: W/"28-seuQDqz9le9J3b4RMRKt4LIgKQk"
   x-powered-by: Express
-get reloaded -> 200 {"config":{"hooks":{"app.willQuit":[]}},"configPath":"<SANDBOX>/.config/alma/hooks.json"}
+get reloaded -> 200 {"config":{"hooks":{"app.willQuit":[]}},"configPath":"<SANDBOX>/.config/duruo/hooks.json"}
 reload bad file -> 200 {"config":{"hooks":{}}}
-get after bad -> 200 {"config":{"hooks":{}},"configPath":"<SANDBOX>/.config/alma/hooks.json"}
+get after bad -> 200 {"config":{"hooks":{}},"configPath":"<SANDBOX>/.config/duruo/hooks.json"}

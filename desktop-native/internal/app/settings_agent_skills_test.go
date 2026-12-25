@@ -12,23 +12,23 @@ func TestAgentSkillsOffChecks(t *testing.T) {
 	if got := s.agentSkillsOff(); len(got) != 0 {
 		t.Fatalf("fresh: %v", got)
 	}
-	s.set(agentSkillsOffPath, agentSkillsToggled(s.agentSkillsOff(), "alma-legion"))
-	s.set(agentSkillsOffPath, agentSkillsToggled(s.agentSkillsOff(), "alma-swarm"))
-	if got := s.agentSkillsOff(); !reflect.DeepEqual(got, []string{"alma-legion", "alma-swarm"}) {
+	s.set(agentSkillsOffPath, agentSkillsToggled(s.agentSkillsOff(), "duruo-legion"))
+	s.set(agentSkillsOffPath, agentSkillsToggled(s.agentSkillsOff(), "duruo-swarm"))
+	if got := s.agentSkillsOff(); !reflect.DeepEqual(got, []string{"duruo-legion", "duruo-swarm"}) {
 		t.Fatalf("two off: %v", got)
 	}
-	s.set(agentSkillsOffPath, agentSkillsToggled(s.agentSkillsOff(), "alma-legion"))
-	if got := s.agentSkillsOff(); !reflect.DeepEqual(got, []string{"alma-swarm"}) {
+	s.set(agentSkillsOffPath, agentSkillsToggled(s.agentSkillsOff(), "duruo-legion"))
+	if got := s.agentSkillsOff(); !reflect.DeepEqual(got, []string{"duruo-swarm"}) {
 		t.Fatalf("legion back on: %v", got)
 	}
-	s.set(agentSkillsOffPath, []any{"alma-lead", 3, nil})
-	if got := s.agentSkillsOff(); !reflect.DeepEqual(got, []string{"alma-lead"}) {
+	s.set(agentSkillsOffPath, []any{"duruo-lead", 3, nil})
+	if got := s.agentSkillsOff(); !reflect.DeepEqual(got, []string{"duruo-lead"}) {
 		t.Fatalf("odd entries: %v", got)
 	}
 	if n := len(agentSkillItems(false)); n != 4 {
 		t.Fatalf("without computer use: %d", n)
 	}
-	if items := agentSkillItems(true); len(items) != 5 || items[4][0] != "alma-computer-use" {
+	if items := agentSkillItems(true); len(items) != 5 || items[4][0] != "duruo-computer-use" {
 		t.Fatalf("with computer use: %v", items)
 	}
 }

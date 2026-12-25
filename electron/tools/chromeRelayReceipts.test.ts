@@ -15,7 +15,7 @@
  * site, clicking the wrong link with identical text is invisible; here it is
  * a failing test.
  *
- * Requirements to actually run: Alma's API on :23001 with the Chrome extension
+ * Requirements to actually run: Alma's API on :24001 with the Chrome extension
  * connected. Without those this suite skips rather than failing, exactly like
  * computerUseDaemonConcurrency.test.ts — a laptop with no Chrome attached, and
  * CI, must not go red for a missing peripheral.
@@ -28,7 +28,7 @@ import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const API = process.env.ALMA_API_URL || 'http://localhost:23001';
+const API = process.env.ALMA_API_URL || 'http://localhost:24001';
 const FIXTURE_URL = `file://${path.join(path.dirname(fileURLToPath(import.meta.url)), 'chromeRelayReceipts.fixture.html')}`;
 
 /** Longer than a default vitest timeout: every step is a real browser round trip. */

@@ -116,7 +116,7 @@ func x4ShellQuote(s string) string {
 // x4PackageEnabled is Enabled for a package install: it can update when a
 // sudo tool and the package manager are there.
 func x4PackageEnabled(c *Config) bool {
-	if X4SudoCommand("Alma") == nil {
+	if X4SudoCommand("Duruo") == nil {
 		return false
 	}
 	_, err := X4InstallCommand(c.K2Kind, "pkg")

@@ -240,7 +240,7 @@ func TestApps(t *testing.T) {
 		muted []string
 		want  bool
 	}{
-		{"com.yetone.Alma", nil, true},
+		{"app.duruo.desktop", nil, true},
 		{"com.apple.screentime.notifications", nil, true},
 		{"com.tinyspeck.slackmacgap", nil, false},
 		{"com.tinyspeck.slackmacgap", []string{"COM.tinyspeck.slackmacgap"}, true},
@@ -401,7 +401,7 @@ func TestWatcherHistoryThenNew(t *testing.T) {
 		t.Fatal(r.w.Status(), *r.batches)
 	}
 	*r.rows = append(*r.rows, slack(2, "new one"), slack(3, "another"),
-		fakeRow{4, "com.yetone.alma", record("com.yetone.alma", dict{{"titl", "Alma"}, {"body", "its own"}})})
+		fakeRow{4, "app.duruo.desktop", record("app.duruo.desktop", dict{{"titl", "Alma"}, {"body", "its own"}})})
 	r.w.Poll() // unchanged file: not read again
 	if len(*r.batches) != 0 {
 		t.Fatal("read an unchanged file")

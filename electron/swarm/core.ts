@@ -253,7 +253,7 @@ const clipLine = (s: string, n: number) => {
     return one.length > n ? `${one.slice(0, n - 1)}…` : one;
 };
 
-/** How a post reads in a delivered message or `alma swarm read`. */
+/** How a post reads in a delivered message or `duruo swarm read`. */
 export function postLine(p: Post, max = 4000): string {
     const to = p.all ? ' → @all' : p.to.length ? ` → ${p.to.map(t => '@' + t).join(' ')}` : '';
     const ch = p.channel && p.channel !== MAIN ? ` [#${p.channel}]` : '';
@@ -283,15 +283,15 @@ export function wakeText(m: Member, posts: Post[], title: string): string {
     const lines = posts.map(p => postLine(p, 3000));
     return (
         `[swarm "${clipLine(title, 60)}"] New on the board for @${m.name}:\n\n${lines.join('\n\n')}\n\n` +
-        `Answer with \`alma swarm post "@<name> …"\`; \`alma swarm read\` shows the whole board.`
+        `Answer with \`duruo swarm post "@<name> …"\`; \`duruo swarm read\` shows the whole board.`
     );
 }
 
 export function nudgeText(m: Member, parent: string): string {
     return (
         `[swarm] @${m.name}, your turn ended with nothing on the board, so nobody knows what you found. ` +
-        `Post your result or your question now: \`alma swarm post "@${parent} [done] <result>"\` when your piece is finished, ` +
-        `or \`alma swarm post "@${parent} <question>"\`.`
+        `Post your result or your question now: \`duruo swarm post "@${parent} [done] <result>"\` when your piece is finished, ` +
+        `or \`duruo swarm post "@${parent} <question>"\`.`
     );
 }
 
@@ -309,9 +309,9 @@ ${brief}
 
 How the swarm works (the \`swarm\` skill has the details):
 - Do the work in this folder yourself, with your own tools. The board is only for talking.
-- \`alma swarm post "@<name> <text>"\` writes to the board; @name wakes that member, @all every member (only for rules and decisions everyone needs). Refer to earlier posts as #<seq>.
-- When your piece is finished, post the result: \`alma swarm post "@${adder} [done] <what you did, where it is, what is left>"\`, then end your turn.
-- Ending your turn parks you; a post that names you wakes you with it. Never loop on \`alma swarm read\` waiting for replies.
+- \`duruo swarm post "@<name> <text>"\` writes to the board; @name wakes that member, @all every member (only for rules and decisions everyone needs). Refer to earlier posts as #<seq>.
+- When your piece is finished, post the result: \`duruo swarm post "@${adder} [done] <what you did, where it is, what is left>"\`, then end your turn.
+- Ending your turn parks you; a post that names you wakes you with it. Never loop on \`duruo swarm read\` waiting for replies.
 - No greetings, acks or status chatter: post results, questions and decisions, short.
-- When your work splits, add helpers of your own: \`alma swarm add <name> --brief "<self-contained brief>"\`.`;
+- When your work splits, add helpers of your own: \`duruo swarm add <name> --brief "<self-contained brief>"\`.`;
 }
