@@ -29,7 +29,7 @@ final class SimpleUITests: XCTestCase {
     func testPickingAChatMakesItHomeAndClosesTheList() {
         let nav = SimpleNav()
         nav.openList()
-        XCTAssertTrue(nav.listOpen)
+        XCTAssertTrue(nav.drawer)
         nav.open("c1")
         XCTAssertEqual(nav.home, "c1")
         XCTAssertEqual(nav.path, [])
@@ -45,7 +45,7 @@ final class SimpleUITests: XCTestCase {
         nav.openList()
         nav.newChat(app)
         XCTAssertEqual(nav.home, blank)
-        XCTAssertFalse(nav.listOpen)
+        XCTAssertFalse(nav.drawer)
         nav.open("c1")
         nav.newChat(app)
         XCTAssertTrue(nav.home.hasPrefix("draft-"))
@@ -60,6 +60,76 @@ final class SimpleUITests: XCTestCase {
         XCTAssertNil(m.thread)
         XCTAssertEqual(m.draftId, nav.home)
         XCTAssertTrue(nav.model(nav.home, app) === m)
+    }
+
+    /// Each tab is found again as it was left; tapped on itself, it goes back
+    /// to its own page.
+    func testTabsKeepTheirPages() {
+        let nav = SimpleNav()
+        nav.show(SimpleRoute.project("w1"), in: .projects)
+        XCTAssertEqual(nav.tab, .projects)
+        nav.pick(.code)
+        XCTAssertEqual(nav.path, [])
+        nav.pick(.projects)
+        XCTAssertEqual(nav.path, [SimpleRoute.project("w1")])
+        nav.pick(.projects)
+        XCTAssertEqual(nav.path, [])
+    }
+
+    /// A button on another page that stands for the composer's: a new chat
+    /// in that project, with the ask waiting for its composer.
+    func testANewChatInAProject() {
+        let app = AppModel()
+        let nav = SimpleNav()
+        nav.pick(.projects)
+        nav.newChat(app, in: "w1", ask: .write)
+        XCTAssertEqual(nav.tab, .chat)
+        XCTAssertEqual(nav.ask, .write)
+        XCTAssertEqual(nav.model(nav.home, app).workspaceId, "w1")
+        // Still blank, asked for again from the bar: in no project.
+        let blank = nav.home
+        nav.newChat(app)
+        XCTAssertEqual(nav.home, blank)
+        XCTAssertNil(nav.model(nav.home, app).workspaceId)
+        XCTAssertNil(nav.ask)
+    }
+
+    func testPinsAreEachComputersOwn() throws {
+        let d = try suite()
+        let pins = SimplePins(defaults: d)
+        pins.toggle("w1", "mac-a")
+        pins.toggle("w2", "mac-a")
+        XCTAssertEqual(pins.ids("mac-a"), ["w1", "w2"])
+        XCTAssertEqual(pins.ids("mac-b"), [])
+        pins.toggle("w1", "mac-a")
+        XCTAssertEqual(SimplePins(defaults: d).ids("mac-a"), ["w2"])
+    }
+
+    /// A project keeps its icon and colour from one launch to the next.
+    func testAProjectsMarkComesFromItsId() {
+        XCTAssertEqual(SimpleProjectMark.hash("w1"), 0x1047_3805 >> 1)
+        XCTAssertEqual(SimpleProjectMark.icon("w1"), SimpleProjectMark.icon("w1"))
+        XCTAssertGreaterThan(Set((0..<60).map { SimpleProjectMark.icon("project-\($0)") }).count, 8)
+    }
+
+    /// The gallery's addresses name the host the request went through.
+    func testAPicturesAddressIsItsPath() throws {
+        let row: JSONValue = ["id": "g1", "threadId": "t1", "threadTitle": "A", "url": "http://127.0.0.1:23001/api/gallery/cache/ab.png"]
+        XCTAssertEqual(try XCTUnwrap(GalleryImage(row)).url, "/api/gallery/cache/ab.png")
+        XCTAssertNil(GalleryImage(["id": "g2"]))
+    }
+
+    func testGreetingTakesTheNameOnlyWhenThereIsOne() {
+        let plain = SimpleGreeting.words(hour: 9, name: "  ")
+        XCTAssertFalse(plain.contains(","))
+        XCTAssertTrue(SimpleGreeting.words(hour: 9, name: "Ada").contains("Ada"))
+        XCTAssertNotEqual(plain, SimpleGreeting.words(hour: 20, name: ""))
+    }
+
+    func testTimeGetsCoarserWithAge() {
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        let words = [30.0, 60 * 5, 3600 * 30, 3600 * 24 * 40].map { SimpleTime.words(now.addingTimeInterval(-$0), now: now) }
+        XCTAssertEqual(Set(words).count, 4)
     }
 
     func testADeletedHomeChatGivesWayToANewOne() {
@@ -84,10 +154,10 @@ final class SimpleUITests: XCTestCase {
             try chat("kept", ["isFavorited": true]),
             try chat("old", ["metadata": ["gtdStatus": "archived"]]),
         ])
-        let all = SimpleListView.sections(app, search: "")
+        let all = SimpleChats.sections(app, search: "")
         XCTAssertEqual(all.kept.map(\.id), ["kept"])
         XCTAssertEqual(all.recent.map(\.id), ["plain"])
         XCTAssertEqual(all.archived, 1)
-        XCTAssertEqual(SimpleListView.sections(app, search: "chat old").recent.map(\.id), ["old"])
+        XCTAssertEqual(SimpleChats.sections(app, search: "chat old").recent.map(\.id), ["old"])
     }
 }

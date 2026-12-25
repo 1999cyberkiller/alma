@@ -61,6 +61,7 @@ struct ComposerView: View {
     /// of the full composer's tools, holds or phrases.
     @Environment(\.simpleChat) private var simpleChat
     private var simple: Bool { simpleChat != nil }
+    @State private var showMore = false
     @Environment(Lightbox.self) private var lightbox: Lightbox?
     /// A hardware Return just ran: a lost focus until then is put back.
     @State private var holdFocusUntil = Date.distantPast
@@ -188,6 +189,7 @@ struct ComposerView: View {
 
     /// The + menu's rows, the first nearest +.
     private var attachMenuItems: [AttachMenuItem] {
+        if simple { return simpleMenuItems }
         var items: [AttachMenuItem] = []
         if personalChat {
             // Says what it does, the current model beneath it: a row titled only
@@ -215,7 +217,7 @@ struct ComposerView: View {
         if Self.pasteboardHasFiles {
             items.append(AttachMenuItem(title: String(localized: "Paste File"), image: "doc.on.clipboard", action: pasteFiles))
         }
-        if app.hasScreen(), !simple {
+        if app.hasScreen() {
             items.append(AttachMenuItem(title: String(localized: "Control Computer"), image: "display",
                                         disabled: !app.status.isOnline, startsGroup: true) {
                 Haptics.selection()
@@ -224,6 +226,57 @@ struct ComposerView: View {
         }
         return items
     }
+
+    /// The simple interface's: what to attach, then what a message can call
+    /// on; the rest is the sheet behind More.
+    private var simpleMenuItems: [AttachMenuItem] {
+        func item(_ title: String, _ icon: AstraIcon, disabled: Bool = false, startsGroup: Bool = false, _ action: @escaping () -> Void) -> AttachMenuItem {
+            AttachMenuItem(title: title, icon: icon.uiImage, disabled: disabled, startsGroup: startsGroup, action: action)
+        }
+        var items = [
+            item(String(localized: "Camera"), .camera, disabled: !hasVision) { showCamera = true },
+            item(String(localized: "Photos"), .image, disabled: !hasVision) { showPhotos = true },
+            item(String(localized: "Files"), .file) { showFiles = true },
+        ]
+        // Read as the menu opens, as above.
+        if ClipboardImagePaste.pasteboardHasImages() {
+            items.append(item(String(localized: "Paste Image"), .copy, disabled: !hasVision, pasteImages))
+        }
+        if Self.pasteboardHasFiles { items.append(item(String(localized: "Paste File"), .copy, pasteFiles)) }
+        items.append(item(String(localized: "Plugins"), .plug, startsGroup: true) { openSkills() })
+        items.append(item(String(localized: "More"), .ellipsis) { showMore = true })
+        return items
+    }
+
+    /// The list of skills, prompts and plugins: what a `/` opens.
+    private func openSkills() {
+        Haptics.selection()
+        if text.isEmpty { setText("/") }
+        requestFocus()
+    }
+
+    /// A button on another page that stands for one of this composer's
+    /// (SimpleComposerLook): done here, once the page is on screen.
+    private func takeAsk() {
+        guard let simpleChat, simpleChat.isHome, simpleChat.nav.holds(model.draftId ?? model.threadId), let ask = simpleChat.nav.ask else { return }
+        simpleChat.nav.ask = nil
+        Task {
+            // The tab is still coming in: a sheet or the keyboard asked for
+            // under it is dropped by the system.
+            try? await Task.sleep(for: .milliseconds(350))
+            switch ask {
+            case .write: requestFocus()
+            case .dictate: startTapDictation()
+            case .speak: listenForShortcut()
+            case .camera: showCamera = true
+            case .photos: showPhotos = true
+            case .files: showFiles = true
+            case .skills: openSkills()
+            case .more: showMore = true
+            }
+        }
+    }
+
     /// More, effort and the model on the left after +, the context ring
     /// right before send.
     @ViewBuilder private var toolsRow: some View {
@@ -268,16 +321,38 @@ struct ComposerView: View {
 
     /// The simple interface's mic: a tap dictates into the field.
     private var simpleMic: some View {
-        Button(action: startTapDictation) {
-            Image(systemName: "mic")
-                .font(.system(size: 18, weight: .regular))
-                .foregroundStyle(Theme.Personal.ink)
-                .frame(width: plusSize, height: plusSize)
-                .contentShape(Circle())
+        Button(action: startTapDictation) { SimpleRoundGlyph { AstraGlyph(.mic, size: 22) } }
+            .buttonStyle(.pressable)
+            .accessibilityLabel("Dictate")
+            .accessibilityIdentifier("simpleMic")
+    }
+
+    /// In send's place while there is nothing to send: listens, and sends
+    /// what was said.
+    private var simpleSpeak: some View {
+        Button(action: listenForShortcut) { SimpleSpeakGlyph() }
+            .buttonStyle(.pressable)
+            .accessibilityLabel("Speak and send")
+            .accessibilityIdentifier("simpleSpeak")
+    }
+
+    /// The filled button's colours.
+    private var primary: Color { simple ? SimplePalette.button : Theme.Personal.primary }
+    private var onPrimary: Color { simple ? SimplePalette.onButton : Theme.Personal.onPrimary }
+
+    /// What send wears: an arrow, or a square to stop.
+    @ViewBuilder
+    private func sendGlyph(stop: Bool, _ color: Color) -> some View {
+        if !simple {
+            Image(systemName: stop ? "stop.fill" : "arrow.up")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(color)
+                .contentTransition(.symbolEffect(.replace))
+        } else if stop {
+            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color).frame(width: 13, height: 13)
+        } else {
+            AstraGlyph(.arrowRight, size: 22, turn: .degrees(-90)).foregroundStyle(color)
         }
-        .buttonStyle(.pressable)
-        .accessibilityLabel("Dictate")
-        .accessibilityIdentifier("simpleMic")
     }
 
     /// Where this thread's unsent text is kept; a new chat has none until its
@@ -303,7 +378,7 @@ struct ComposerView: View {
         return simple ? editing || !text.isEmpty : tools
     }
 
-    private var barRadius: CGFloat { simple ? 27 : card ? 22 : 26 }
+    private var barRadius: CGFloat { simple ? SimpleMetrics.barHeight / 2 : card ? 22 : 26 }
 
     /// A conversation (not Alma's own): the field, and under it the tools
     /// row as on the desktop — +, More, effort, the model, the context
@@ -545,7 +620,7 @@ struct ComposerView: View {
                                 : placeholder ?? (simple ? String(localized: "Ask anything") : holdAvailable && !(editing && clipHasText) ? HoldToTalkWords.placeholder : String(localized: "Message Alma"))
                             Text(hint)
                                 .font(.message)
-                                .foregroundStyle(Color(uiColor: .placeholderText))
+                                .foregroundStyle(simple ? SimplePalette.faint : Color(uiColor: .placeholderText))
                                 .lineLimit(1)
                                 .padding(.leading, pieces ? 14 : card ? 12 : 4)
                                 .padding(.trailing, (pieces ? 10 : 0) + trailingAccessoryWidth)
@@ -604,16 +679,22 @@ struct ComposerView: View {
 
     @ViewBuilder
     private var composerPlusButton: some View {
-        Image(systemName: "plus")
-            .font(.system(size: 19, weight: .regular))
-            .foregroundStyle(Theme.Personal.ink)
-            .frame(width: plusSize, height: plusSize)
+        Group {
+            if simple {
+                SimpleRoundGlyph { AstraGlyph(.plus, size: 22) }
+            } else {
+                Image(systemName: "plus")
+                    .font(.system(size: 19, weight: .regular))
+                    .foregroundStyle(Theme.Personal.ink)
+                    .frame(width: plusSize, height: plusSize)
+            }
+        }
             .scaleEffect(plusPressed && !reduceMotion ? 0.96 : 1)
             .opacity(plusPressed ? 0.85 : 1)
             .animation(reduceMotion ? .easeOut(duration: 0.12) : Motion.snappy, value: plusPressed)
             .accessibilityHidden(true)
             .overlay {
-                AttachMenuButton(label: String(localized: "Attach"), items: { attachMenuItems },
+                AttachMenuButton(label: String(localized: "Attach"), topDown: simple, items: { attachMenuItems },
                                  open: $attachMenuOpen, pressed: $plusPressed)
             }
             .composerGlassPiece(Circle(), id: "plus", in: glassSpace, on: pieces)
@@ -622,20 +703,20 @@ struct ComposerView: View {
 
     @ViewBuilder
     private var composerSendSlot: some View {
-        // With nothing to send the simple composer has no send button.
-        let sends = hold == nil && !tapDictating && (!simple || canSend || model.isGenerating)
+        // With nothing to send the simple composer listens instead.
+        let open = hold == nil && !tapDictating
+        let sends = open && (!simple || canSend || model.isGenerating || model.editing != nil)
         ZStack(alignment: .trailing) {
+            if open, !sends { simpleSpeak.transition(.scale(scale: 0.6).combined(with: .opacity)) }
             if sends {
                 if model.isGenerating && canSend && !personalChat && model.editing == nil {
                     Menu {
                         Button { primaryAction() } label: { Label("Send Now", systemImage: "arrow.up") }
                         Button { queueDraft() } label: { Label("Send After This Reply", systemImage: "clock") }
                     } label: {
-                        Image(systemName: "arrow.up")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(Theme.Personal.onPrimary)
+                        sendGlyph(stop: false, onPrimary)
                             .frame(width: sendSize, height: sendSize)
-                            .background(pieces ? Color.clear : Theme.Personal.primary, in: Circle())
+                            .background(pieces ? Color.clear : primary, in: Circle())
                             .contentShape(Circle())
                     } primaryAction: {
                         primaryAction()
@@ -651,11 +732,11 @@ struct ComposerView: View {
                     let sendBg: Color = pieces
                         ? Color.clear
                         : (live || stopping)
-                            ? Theme.Personal.primary.opacity(stopping ? 0.65 : 1)
+                            ? primary.opacity(stopping ? 0.65 : 1)
                             : tools
-                                ? Theme.Personal.primary.opacity(0.35)
+                                ? primary.opacity(0.35)
                                 : Theme.Personal.ink.opacity(0.07)
-                    let sendFg: Color = (live || tools) ? Theme.Personal.onPrimary : Theme.Personal.ink.opacity(0.4)
+                    let sendFg: Color = (live || tools) ? onPrimary : Theme.Personal.ink.opacity(0.4)
                     let sendLabel = stopping ? "Stopping…" : showsStop ? "Stop" : model.isGenerating ? "Send to the running reply" : "Send"
                     PhraseSendButton(phrases: simple || canSend || model.editing != nil ? [] : quickPhrases,
                                      onTap: {
@@ -667,12 +748,9 @@ struct ComposerView: View {
                         Group {
                             if stopping {
                                 ProgressView().controlSize(.mini)
-                                    .tint(Theme.Personal.onPrimary)
+                                    .tint(onPrimary)
                             } else {
-                                Image(systemName: showsStop ? "stop.fill" : "arrow.up")
-                                    .font(.system(size: 15, weight: .bold))
-                                    .foregroundStyle(sendFg)
-                                    .contentTransition(.symbolEffect(.replace))
+                                sendGlyph(stop: showsStop, sendFg)
                             }
                         }
                         .frame(width: sendSize, height: sendSize)
@@ -685,35 +763,35 @@ struct ComposerView: View {
                 }
             }
         }
-        .frame(width: sends ? sendSize : 0, alignment: .trailing)
+        .frame(width: open ? sendSize : 0, alignment: .trailing)
         .composerGlassPiece(Circle(), id: "send", in: glassSpace,
                             tint: canSend || showsStop ? Theme.Personal.primary : nil, on: pieces && sends)
     }
 
     @ViewBuilder
     private var composerBar: some View {
-        ComposerBarLayout(card: card, spacing: pieces ? Self.pieceGap : 2) {
+        ComposerBarLayout(card: card, spacing: pieces ? Self.pieceGap : simple ? 8 : 2, rowGap: simple ? 6 : 2) {
             composerFieldCapsule
 
             if hold == nil && !tapDictating {
                 composerPlusButton
             }
 
-            if tools && hold == nil && !tapDictating {
-                if !simple {
-                    toolsRow
-                } else {
-                    if card { modelButton.transition(.opacity) }
+            if hold == nil && !tapDictating {
+                if simple {
+                    if card, !personalChat { modelButton.transition(.opacity) }
                     simpleMic
+                } else if tools {
+                    toolsRow
                 }
             }
 
             composerSendSlot
         }
         .composerGlassContainer(spacing: Self.blend)
-        .padding(pieces ? 0 : 8)
+        .padding(pieces ? 0 : simple ? 10 : 8)
         // None for a card, which is taller (see AgentComposerCard).
-        .frame(minHeight: pieces ? Self.pieceSize : card ? nil : 52)
+        .frame(minHeight: pieces ? Self.pieceSize : card ? nil : simple ? SimpleMetrics.barHeight : 52)
         .background {
             HoldToTalkPanelAnchor(active: hold != nil, aim: holdAim, sending: hold == .sending, polishing: holdPolishing,
                                   settledWords: holdSettled, dictation: dictation,
@@ -849,6 +927,9 @@ struct ComposerView: View {
         }
         .background { if #unavailable(iOS 26) { Rectangle().fill(Theme.Personal.page).ignoresSafeArea() } }
         .onDrop(of: [.image, .fileURL, .item], isTargeted: $dropTargeted, perform: accept)
+        .sheet(isPresented: $showMore) { SimpleMoreSheet(model: model) }
+        .onAppear(perform: takeAsk)
+        .onChange(of: simpleChat?.nav.ask) { _, ask in if ask != nil { takeAsk() } }
         .sheet(isPresented: $showModelPicker) {
             ModelPickerView(threadId: model.thread?.id, threadModel: model.thread?.model, threadEffort: model.thread?.reasoningEffort, threadFast: model.thread?.fastMode)
         }

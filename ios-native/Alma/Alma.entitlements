@@ -6,8 +6,8 @@
 	<string>production</string>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)me.yetone.alma</string>
-		<string>$(AppIdentifierPrefix)me.yetone.alma.share</string>
+		<string>$(AppIdentifierPrefix)me.cyberkiller1999.astra</string>
+		<string>$(AppIdentifierPrefix)me.cyberkiller1999.astra.share</string>
 	</array>
 </dict>
 </plist>

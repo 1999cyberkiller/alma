@@ -1,8 +1,9 @@
 // The simple interface: a phone's own choice (Settings → Simple interface,
-// on by default) to show one conversation and little else. A chat is home,
-// the list of chats comes in from the left, and everything the phone can
-// also do (Alma's page, herdr, bots, layouts, the computer's screen) stays
-// built but out of sight. Off, the phone is ThreadsView, as before.
+// on by default). Four pages with a bar of four icons under them: a chat,
+// the projects, the agents' coding tasks and what was made. The list of
+// chats is a drawer under the page. Everything else the phone can do (bots,
+// layouts, routines, the computer's screen) stays built but out of sight.
+// Off, the phone is ThreadsView, as before.
 //
 // Everything of it is in this folder. The pages it shares with the full
 // interface (ChatView, ComposerView) ask one thing, `\.simpleChat`: set, they
@@ -17,6 +18,8 @@ enum SimpleUI {
     /// Where the words typed into a new chat wait until they are sent: its
     /// row on the computer is only made then, so it has no id of its own.
     static let newChatDraft = "simple-new"
+    /// What the greeting calls the reader (Settings); empty: nothing.
+    static let nameKey = "ui.simple.name"
 }
 
 /// The switch, read from UserDefaults once and then kept in memory, as
@@ -52,42 +55,124 @@ final class SimplePrefs {
     var shown: Bool { Self.offered && on }
 }
 
-/// Where the simple interface is: the chat that is home, and the pages over
-/// it. An object, so that picking a chat runs the home page and not the list
-/// it was picked in.
+/// The four pages along the foot.
+enum SimpleTab: String, CaseIterable, Identifiable {
+    case chat, projects, code, artifacts
+
+    var id: String { rawValue }
+
+    var icon: AstraIcon {
+        switch self {
+        case .chat: .message
+        case .projects: .archive
+        case .code: .squareTerminal
+        case .artifacts: .copy
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .chat: "Chat"
+        case .projects: "Projects"
+        case .code: "Code"
+        case .artifacts: "Creations"
+        }
+    }
+}
+
+/// Pages of the simple interface's own, as the ids a stack holds.
+enum SimpleRoute {
+    static let pictures = "simple-pictures"
+    static let projectPrefix = "simple-project:"
+
+    static func project(_ id: String) -> String { projectPrefix + id }
+}
+
+/// What the home composer is asked to do as it comes on screen: a button on
+/// another page that stands for one of its own.
+enum ComposerAsk: Equatable {
+    case write, dictate, speak, camera, photos, files, skills, more
+}
+
+/// Where the simple interface is: the tab, the chat that is home, the pages
+/// over each tab, and whether the drawer is open. An object, so that picking
+/// a chat runs the home page and not the drawer it was picked in.
 @MainActor @Observable
 final class SimpleNav {
+    var tab: SimpleTab = .chat
     /// The chat on the home page: a new one until another is picked.
     private(set) var home: String
-    /// The pages over it. The list of chats, first, comes in from the left.
-    var path: [String] = []
+    /// The drawer with the list of chats, under the page.
+    private(set) var drawer = false
+    /// Taken by the home composer, which clears it.
+    var ask: ComposerAsk?
+    @ObservationIgnored let gallery = SimpleGallery()
+    private var paths: [SimpleTab: [String]] = [:]
     /// The real id of a new chat, once its row is on the computer.
     @ObservationIgnored private var made: [String: String] = [:]
+    /// The project a new chat was asked for in, till it has a model to hold it.
+    @ObservationIgnored private var projects: [String: String] = [:]
 
     init() { home = Self.fresh() }
 
     private static func fresh() -> String { "draft-\(UUID().uuidString)" }
 
-    var listOpen: Bool { path.first == PersonalRoute.threads }
+    func path(of tab: SimpleTab) -> [String] { paths[tab] ?? [] }
 
+    func setPath(_ path: [String], of tab: SimpleTab) {
+        if self.path(of: tab) != path { paths[tab] = path }
+    }
+
+    /// The pages over the tab on screen.
+    var path: [String] {
+        get { path(of: tab) }
+        set { setPath(newValue, of: tab) }
+    }
+
+    /// The list belongs to a tab's own page: one over it goes first.
     func openList() {
-        if path != [PersonalRoute.threads] { path = [PersonalRoute.threads] }
+        path = []
+        drawer = true
     }
 
+    func closeList() {
+        if drawer { drawer = false }
+    }
+
+    /// The tab's own page, with nothing over it.
     func goHome() {
-        if !path.isEmpty { path = [] }
+        path = []
+        closeList()
     }
 
-    /// Makes `id` home and shows it. The list, if open, leaves the way it came.
+    /// A tap on the bar: another tab as it was left, or this one's own page.
+    func pick(_ tab: SimpleTab) {
+        if tab == self.tab { goHome() } else { self.tab = tab }
+    }
+
+    /// Makes `id` home and shows it.
     func open(_ id: String) {
         if !holds(id) { home = id }
+        tab = .chat
         goHome()
     }
 
+    /// One page over a tab's own.
+    func show(_ page: String, in tab: SimpleTab) {
+        self.tab = tab
+        path = [page]
+        closeList()
+    }
+
     /// A new chat. One nothing was sent in yet is still new.
-    func newChat(_ app: AppModel) {
-        let blank = home.hasPrefix("draft-") && made[home] == nil && (app.openThreadModel(home)?.tail.count ?? 0) == 0
+    func newChat(_ app: AppModel, in project: String? = nil, ask: ComposerAsk? = nil) {
+        let model = app.openThreadModel(home)
+        let blank = home.hasPrefix("draft-") && made[home] == nil && (model?.tail.count ?? 0) == 0
         if !blank { home = Self.fresh() }
+        projects[home] = project
+        if blank, let model, model.workspaceId != project { model.applyProject(project) }
+        self.ask = ask
+        tab = .chat
         goHome()
     }
 
@@ -105,6 +190,7 @@ final class SimpleNav {
         guard id.hasPrefix("draft-") else { return app.threadModel(for: id) }
         if let real = made[id] { return app.openThreadModel(id) ?? app.threadModel(for: real) }
         return app.lazyDraftModel(id, title: ChatThread.untitled) { m in
+            if let project = projects[id] { m.applyProject(project) }
             m.onCreated = { [weak self] t in self?.made[id] = t.id }
         }
     }
@@ -112,8 +198,8 @@ final class SimpleNav {
 
 /// Set on a chat page in the simple interface.
 struct SimpleChat: Equatable {
-    /// The page is home: its corner opens the list. Over another page it
-    /// has the system's Back there.
+    /// The page is home: its corner opens the drawer, and a new chat has the
+    /// tabs under it. Over another page it has the system's Back there.
     let isHome: Bool
     let nav: SimpleNav
 

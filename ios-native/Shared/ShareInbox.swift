@@ -12,7 +12,9 @@ import Foundation
 import Security
 
 enum ShareInbox {
-    static let accessGroup = "LY7MVTUDZG.me.yetone.alma.share"
+    /// With the team's prefix, which only the build knows: each Info.plist
+    /// carries what its entitlements were signed with.
+    static let accessGroup = Bundle.main.object(forInfoDictionaryKey: "AstraShareGroup") as? String ?? "me.cyberkiller1999.astra.share"
     static let service = "alma.share"
     /// Older than this, a share nobody picked up is dropped.
     static let lifetime: TimeInterval = 24 * 60 * 60

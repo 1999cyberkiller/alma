@@ -23,6 +23,7 @@ enum MacScope {
         "launch.lastAgentPage",
         "launch.shown",
         "threads.collapsedProjects",
+        "simple.pinnedProjects",
     ]
 
     /// `base` for the computer `mac`. With no computer (nothing paired)

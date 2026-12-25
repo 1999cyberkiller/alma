@@ -3644,7 +3644,7 @@ private struct StartingRow: View {
 
 /// A new herdr workspace: a folder on the Mac (picked by walking its folders,
 /// or from the recent ones), a name, and whether Claude starts in it right away.
-private struct NewWorkspaceSheet: View {
+struct NewWorkspaceSheet: View {
     /// The computers the list shows; with more than one, the sheet's first
     /// row picks which one the workspace opens on.
     let computers: [AgentFleet.Member]
@@ -3963,7 +3963,7 @@ private struct MigrateNote: View {
     }
 }
 
-private struct CoreSetupRow: View {
+struct CoreSetupRow: View {
     let setup: HerdrSetup
     let agents: AgentsModel
 
@@ -4181,7 +4181,7 @@ private struct ComputerHeader: View {
 
 /// Quiet connecting overlay that escalates past 10s with elapsed seconds and a
 /// Retry trigger instead of spinning indefinitely on a stalled link.
-private struct AgentsConnectingOverlay: View {
+struct AgentsConnectingOverlay: View {
     let retry: () -> Void
     @State private var started = Date()
     @State private var elapsed: Int = 0

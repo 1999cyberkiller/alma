@@ -1,31 +1,30 @@
 import SwiftUI
 
-/// A new chat in the simple interface: a flower and a few words for the time
-/// of day, and nothing to choose from. The composer under it is the page.
+/// A new chat in the simple interface: the Astra logo and a few words for the
+/// time of day, and nothing to choose from. The composer under it is the page.
 struct SimpleGreeting: View {
     @AppEnvironment private var app
+    let model: ThreadModel
+    @AppStorage(SimpleUI.nameKey) private var name = ""
 
     var body: some View {
         VStack(spacing: 18) {
-            PolliaMark()
-                .fill(Theme.Personal.teal)
-                .frame(width: 34, height: 34)
+            Image("AstraLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 138)
                 .accessibilityHidden(true)
             // The hour turns while the page is open.
             TimelineView(.everyMinute) { context in
-                Text(Self.words(hour: Calendar.current.component(.hour, from: context.date)))
-                    .font(.system(.title, design: .serif))
-                    .foregroundStyle(Theme.Personal.ink)
+                Text(Self.words(hour: Calendar.current.component(.hour, from: context.date), name: name))
+                    .font(.system(size: 22))
+                    .foregroundStyle(SimplePalette.greeting)
                     .multilineTextAlignment(.center)
             }
-            switch app.status {
-            case .connecting:
-                Text("Connecting to your computer…").font(.footnote).foregroundStyle(.secondary)
-            case .offline(let why):
-                Text(why).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            case .online, .unpaired:
-                EmptyView()
-            }
+            note
+                .font(.subheadline)
+                .foregroundStyle(SimplePalette.secondary)
+                .multilineTextAlignment(.center)
         }
         .padding(.horizontal, 32)
         .frame(maxWidth: .infinity)
@@ -33,27 +32,31 @@ struct SimpleGreeting: View {
         .accessibilityIdentifier("simpleGreeting")
     }
 
-    static func words(hour: Int) -> LocalizedStringKey {
-        switch hour {
-        case 5..<12: "Good morning"
-        case 12..<18: "Good afternoon"
-        case 18..<23: "Good evening"
-        default: "Up late?"
+    /// What the reader should know before writing: no computer to answer, a
+    /// private chat, or the project this one is in.
+    @ViewBuilder private var note: some View {
+        switch app.status {
+        case .connecting:
+            Text("Connecting to your computer…")
+        case .offline(let why):
+            Text(why)
+        case .online, .unpaired:
+            if model.startsPrivate {
+                Text("Private chat: Alma won't use her memory or add to it")
+            } else if let project = app.projectWorkspaces.first(where: { $0.id == model.workspaceId }) {
+                Text("In \(project.displayName)")
+            }
         }
     }
-}
 
-/// The flower of Pollia japonica (杜若): six petals round an open centre.
-struct PolliaMark: Shape {
-    func path(in rect: CGRect) -> Path {
-        let side = min(rect.width, rect.height)
-        let centre = CGPoint(x: rect.midX, y: rect.midY)
-        let petal = Path(ellipseIn: CGRect(x: -side * 0.115, y: -side * 0.5, width: side * 0.23, height: side * 0.36))
-        var flower = Path()
-        for i in 0..<6 {
-            let turn = CGAffineTransform(translationX: centre.x, y: centre.y).rotated(by: .pi / 3 * CGFloat(i))
-            flower.addPath(petal, transform: turn)
+    static func words(hour: Int, name: String) -> String {
+        let words = switch hour {
+        case 5..<12: String(localized: "Good morning")
+        case 12..<18: String(localized: "Good afternoon")
+        case 18..<23: String(localized: "Good evening")
+        default: String(localized: "Up late?")
         }
-        return flower
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? words : String(localized: "simple.greeting", defaultValue: "\(words), \(name)")
     }
 }

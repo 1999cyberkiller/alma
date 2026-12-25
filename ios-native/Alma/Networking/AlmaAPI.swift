@@ -60,6 +60,11 @@ struct AppSettings: Sendable, Equatable {
     /// none set (Settings/BackgroundModel.swift).
     var toolModel: String?
     var translationModel: String?
+    /// Settings → Memory: Alma remembers between chats (memory.enabled).
+    var memoryEnabled: Bool
+    /// Settings → General → "Auto-approve all tool requests"
+    /// (security.autoApproveToolRequests).
+    var autoApprove: Bool
 
     init(_ json: JSONValue?) {
         defaultModel = json?["chat"]?["defaultModel"]?.string
@@ -88,6 +93,8 @@ struct AppSettings: Sendable, Equatable {
         hiddenFeatures = json?["general"]?["hiddenFeatures"]?.array?.compactMap(\.string) ?? []
         toolModel = json?[BackgroundModel.tool.group]?["model"]?.string.flatMap { $0.isEmpty ? nil : $0 }
         translationModel = json?[BackgroundModel.translation.group]?["model"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+        memoryEnabled = json?["memory"]?["enabled"]?.bool ?? false
+        autoApprove = json?["security"]?["autoApproveToolRequests"]?.bool ?? false
     }
 
     func backgroundModel(_ m: BackgroundModel) -> String? { m == .tool ? toolModel : translationModel }
@@ -235,6 +242,13 @@ final class AlmaAPI: Sendable {
     /// Writes one settings.ui boolean (muteLeadChildNotifications, notifyLeadChildNeedsYou).
     func setUISwitch(_ key: String, _ on: Bool) async throws -> AppSettings {
         let r = try check(await backend.put("/api/settings", json: .object(["ui": .object([key: .bool(on)])])))
+        return AppSettings(r.json)
+    }
+
+    /// Writes one boolean of another part of the settings; the rest of that
+    /// part stays as it is on the computer.
+    func setSwitch(_ part: String, _ key: String, _ on: Bool) async throws -> AppSettings {
+        let r = try check(await backend.put("/api/settings", json: .object([part: .object([key: .bool(on)])])))
         return AppSettings(r.json)
     }
 

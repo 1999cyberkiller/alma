@@ -1,19 +1,25 @@
 # XcodeGen spec for the native iOS app. Regenerate with `xcodegen generate`
 # (from this directory); the .xcodeproj is a build artifact and is not
 # committed.
+#
+# The app people see is Astra (ASTRA.md). The project, targets and module keep
+# the name Alma, so changes from yetone/alma still merge.
 name: Alma
 options:
-  bundleIdPrefix: me.yetone
+  bundleIdPrefix: me.cyberkiller1999
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "26.0"
   createIntermediateGroups: true
   generateEmptyDirectories: true
+# The signing team: Config/Signing.local.xcconfig, never committed.
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    DEVELOPMENT_TEAM: LY7MVTUDZG
     MARKETING_VERSION: "1.69"
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
@@ -105,7 +111,7 @@ targets:
     info:
       path: Alma/Info.plist
       properties:
-        CFBundleDisplayName: Alma
+        CFBundleDisplayName: Astra
         CFBundleName: Alma
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -149,23 +155,25 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # herdr's agents on the lock screen and in the Dynamic Island (AlmaWidgets).
         NSSupportsLiveActivities: true
-        NSCameraUsageDescription: Alma uses the camera to scan the pairing QR code shown on your Mac.
-        NSPhotoLibraryUsageDescription: Alma attaches images from your photo library to chat messages.
-        NSPhotoLibraryAddUsageDescription: Alma saves images from chats to your photo library when you ask it to.
-        NSMicrophoneUsageDescription: Alma listens so you can dictate text onto your Mac.
-        NSSpeechRecognitionUsageDescription: Alma turns your voice into text to type on your Mac.
-        NSLocalNetworkUsageDescription: Alma connects to your Mac on the local network to sync chats and stream responses.
+        NSCameraUsageDescription: Astra uses the camera to scan the pairing QR code shown on your Mac.
+        NSPhotoLibraryUsageDescription: Astra attaches images from your photo library to chat messages.
+        NSPhotoLibraryAddUsageDescription: Astra saves images from chats to your photo library when you ask it to.
+        NSMicrophoneUsageDescription: Astra listens so you can dictate text onto your Mac.
+        NSSpeechRecognitionUsageDescription: Astra turns your voice into text to type on your Mac.
+        NSLocalNetworkUsageDescription: Astra connects to your Mac on the local network to sync chats and stream responses.
         # The direct road is ws:// to the Mac's LAN or tailnet address, end-to-end
         # encrypted with keys from the pairing code. Tailscale's 100.64/10 is not
         # local to ATS, and NSAllowsLocalNetworking would switch this one off.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        # The keychain group the share sheet leaves things in (Shared/ShareInbox).
+        AstraShareGroup: $(AppIdentifierPrefix)me.cyberkiller1999.astra.share
         CFBundleURLTypes:
-          - CFBundleURLName: me.yetone.alma
-            CFBundleURLSchemes: [alma]
+          - CFBundleURLName: me.cyberkiller1999.astra
+            CFBundleURLSchemes: [astra-app]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma
+        PRODUCT_BUNDLE_IDENTIFIER: me.cyberkiller1999.astra
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
@@ -174,13 +182,11 @@ targets:
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
-          # Sandbox APNs for development builds (simulators on Apple
-          # silicon get real sandbox tokens too).
+          # No push entitlement: a free Apple ID cannot sign one, and Alma's
+          # relay sends only to yetone's own app (ASTRA.md).
           CODE_SIGN_ENTITLEMENTS: Alma/AlmaDebug.entitlements
         Release:
-          CODE_SIGN_STYLE: Manual
-          CODE_SIGN_IDENTITY: Apple Distribution
-          PROVISIONING_PROFILE_SPECIFIER: Alma App Store
+          CODE_SIGN_STYLE: Automatic
           CODE_SIGN_ENTITLEMENTS: Alma/Alma.entitlements
   # The agents' Live Activity (lock screen and Dynamic Island).
   AlmaWidgets:
@@ -192,23 +198,21 @@ targets:
     info:
       path: AlmaWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Alma
+        CFBundleDisplayName: Astra
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: me.cyberkiller1999.astra.widgets
         TARGETED_DEVICE_FAMILY: "1,2"
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
         Release:
-          CODE_SIGN_STYLE: Manual
-          CODE_SIGN_IDENTITY: Apple Distribution
-          PROVISIONING_PROFILE_SPECIFIER: Alma Widgets App Store
-  # "Alma" in the share sheet: what was shared goes to the shared keychain group
+          CODE_SIGN_STYLE: Automatic
+  # "Astra" in the share sheet: what was shared goes to the shared keychain group
   # (Shared/ShareInbox.swift) and the app asks which chat it goes to.
   AlmaShare:
     type: app-extension
@@ -216,12 +220,14 @@ targets:
     sources:
       - path: AlmaShare
       - path: Shared/ShareInbox.swift
+      - path: Shared/AppLink.swift
     info:
       path: AlmaShare/Info.plist
       properties:
-        CFBundleDisplayName: Alma
+        CFBundleDisplayName: Astra
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AstraShareGroup: $(AppIdentifierPrefix)me.cyberkiller1999.astra.share
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
@@ -233,16 +239,14 @@ targets:
               NSExtensionActivationSupportsFileWithMaxCount: 10
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.share
+        PRODUCT_BUNDLE_IDENTIFIER: me.cyberkiller1999.astra.share
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_ENTITLEMENTS: AlmaShare/AlmaShare.entitlements
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
         Release:
-          CODE_SIGN_STYLE: Manual
-          CODE_SIGN_IDENTITY: Apple Distribution
-          PROVISIONING_PROFILE_SPECIFIER: Alma Share App Store
+          CODE_SIGN_STYLE: Automatic
   # Unit tests for the parts that are pure functions of what the Mac sends:
   # screen parsing, reflow, list moves. `xcodebuild test -scheme Alma`.
   AlmaTests:
@@ -254,7 +258,7 @@ targets:
       - target: Alma
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.tests
+        PRODUCT_BUNDLE_IDENTIFIER: me.cyberkiller1999.astra.tests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Alma.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Alma
         BUNDLE_LOADER: $(TEST_HOST)
@@ -269,7 +273,7 @@ targets:
       - target: Alma
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: me.cyberkiller1999.astra.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Alma
 schemes:

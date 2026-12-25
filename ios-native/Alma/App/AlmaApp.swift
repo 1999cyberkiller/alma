@@ -85,14 +85,14 @@ struct AlmaApp: App {
                 .onOpenURL { url in
                     if let link = PairingLink.parse(url.absoluteString) {
                         app.pendingPairingLink = link
-                    } else if url.scheme == "alma", url.host == "share" {
+                    } else if AppLink.reads(url.scheme), url.host == "share" {
                         app.takeShares()
                     } else if let action = AlmaWidgetAction.parse(url) {
                         app.pendingIntent = PendingIntent(action: action.intentAction)
                     } else if let compose = ComposeLink.parse(url) {
                         app.composeLink = compose
                     } else if let id = ThreadLink.id(url) {
-                        // An `alma://thread/<id>` link from outside the app.
+                        // An `astra-app://thread/<id>` link from outside the app.
                         app.requestedThreadId = id
                     }
                 }

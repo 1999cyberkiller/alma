@@ -1,0 +1,7 @@
+/* What the system asks in Astra's name. */
+"NSCameraUsageDescription" = "用来扫描电脑上显示的配对二维码，以及拍照发到对话里。";
+"NSPhotoLibraryUsageDescription" = "用来把相册里的图片发到对话里。";
+"NSPhotoLibraryAddUsageDescription" = "你要求时，把对话里的图片存到相册。";
+"NSMicrophoneUsageDescription" = "用来把你说的话变成文字。";
+"NSSpeechRecognitionUsageDescription" = "用来把你说的话变成文字。";
+"NSLocalNetworkUsageDescription" = "用来在局域网里连接你的电脑，同步对话和接收回复。";

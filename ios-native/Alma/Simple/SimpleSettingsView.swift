@@ -18,6 +18,7 @@ struct SimpleSettingsView: View {
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage(TextSize.defaultsKey) private var textSize = TextSize.standard.rawValue
     @AppStorage(NotifyPrefs.levelKey) private var notifyLevel: NotifyLevel = .all
+    @AppStorage(SimpleUI.nameKey) private var name = ""
     @Bindable private var prefs = SimplePrefs.shared
     @State private var adding = false
 
@@ -29,6 +30,17 @@ struct SimpleSettingsView: View {
                     Button { adding = true } label: { Label("Add a Device", systemImage: "plus") }
                 } header: {
                     Text(app.pairings.count > 1 ? "Your Devices" : "Your Device")
+                }
+                Section {
+                    LabeledContent("Your Name") {
+                        TextField("Your Name", text: $name, prompt: Text("Optional"))
+                            .multilineTextAlignment(.trailing)
+                            .textContentType(.nickname)
+                            .submitLabel(.done)
+                            .accessibilityIdentifier("settings.name")
+                    }
+                } footer: {
+                    Text("Shown in the greeting of a new chat. Kept on this phone.")
                 }
                 Section("Appearance") {
                     Picker("Theme", selection: $appearance) {
@@ -49,7 +61,7 @@ struct SimpleSettingsView: View {
                         .accessibilityIdentifier("settings.all")
                 } footer: {
                     Text(prefs.on
-                         ? "One conversation and the list of chats. Turn it off to bring back Alma's page, bots, herdr, layouts and the computer's screen."
+                         ? "Chats, projects, coding agents and what was made. Turn it off to bring back bots, list layouts, routines and the computer's screen."
                          : "The full interface is back when you close Settings.")
                 }
             }

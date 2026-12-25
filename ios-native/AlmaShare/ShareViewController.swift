@@ -58,7 +58,7 @@ final class ShareViewController: UIViewController {
             finish()
             return
         }
-        if let url = URL(string: "alma://share/\(id)") { openApp(url) }
+        if let url = URL(string: "\(AppLink.scheme)://share/\(id)") { openApp(url) }
         finish()
     }
 

@@ -23,11 +23,17 @@ struct SimpleRootView: View {
     @State private var nav = SimpleNav()
 
     var body: some View {
-        NavigationStack(path: Bindable(nav).path) {
-            SimpleHome(nav: nav)
-                .navigationDestination(for: String.self) { SimplePage(id: $0, nav: nav) }
-                // The list comes in from the side its button is on.
-                .background(LeadingPush(firstIsLeading: { [nav] in nav.listOpen }).frame(width: 0, height: 0))
+        SimpleShell(nav: nav) {
+            // The system's tabs keep each page, and what is over it, as it
+            // was left, and tell a chat when it is off screen. The bar that
+            // picks one is SimpleTabBar, on the pages themselves.
+            TabView(selection: Bindable(nav).tab) {
+                ForEach(SimpleTab.allCases) { tab in
+                    SimpleStack(tab: tab, nav: nav)
+                        .toolbar(.hidden, for: .tabBar)
+                        .tag(tab)
+                }
+            }
         }
         .tint(Theme.accent)
         .background { ThreadCacheWarmer() }
@@ -40,6 +46,9 @@ struct SimpleRootView: View {
             app.landOnChatList = false
             openIntent()
             openRequested()
+            #if DEBUG
+            if DevSimpleFixture.enabled { DevSimpleFixture.open(nav) }
+            #endif
         }
         .onChange(of: app.requestedThreadId) { _, _ in openRequested() }
         .onChange(of: app.pendingIntent) { _, _ in openIntent() }
@@ -54,14 +63,17 @@ struct SimpleRootView: View {
         app.requestedPush = false
         app.settingsOpen = false
         // Already open: back to it, with the pages under it kept.
-        if nav.holds(id) { return nav.goHome() }
+        if nav.holds(id) { return nav.open(id) }
         if let i = nav.path.firstIndex(of: id) {
             nav.path = Array(nav.path.prefix(through: i))
+            nav.closeList()
         } else if push {
             // From a link on a page: over that page, so Back returns there.
             nav.path.append(id)
-        } else if PersonalRoute.isPersonalPage(id) || AgentRoute.isAgentPage(id) {
-            nav.path = [id]
+        } else if AgentRoute.isAgentPage(id) {
+            nav.show(id, in: .code)
+        } else if PersonalRoute.isPersonalPage(id) {
+            nav.show(id, in: .chat)
         } else {
             nav.open(id)
         }
@@ -77,16 +89,16 @@ struct SimpleRootView: View {
             nav.newChat(app)
             app.composerIntent = p
         case .personalChat, .voiceChat, .send:
-            nav.path = [PersonalRoute.home]
+            nav.show(PersonalRoute.home, in: .chat)
             app.composerIntent = p
         case .agents:
-            nav.path = [AgentRoute.home]
+            nav.pick(.code)
         }
     }
 
     /// The chat on screen, for a link that adds words to it.
     private var here: String? {
-        guard let top = nav.path.last else { return nav.home }
+        guard let top = nav.path.last else { return nav.tab == .chat ? nav.home : nil }
         return app.openThreadModel(top) == nil ? nil : top
     }
 
@@ -136,6 +148,154 @@ struct SimpleRootView: View {
     }
 }
 
+/// The page, and the drawer under it. Opening the drawer slides the page
+/// aside, corners rounded as the screen's are; its edge stays in view, and a
+/// tap or a push on it brings it back.
+private struct SimpleShell<Page: View>: View {
+    let nav: SimpleNav
+    @ViewBuilder var page: Page
+    @State private var width: CGFloat = 0
+    /// The drawer is built when it is first asked for and let go once it is
+    /// shut: closed, a list of every chat has nothing to do.
+    @State private var mounted = false
+    /// How far a finger has the page from where it rests.
+    @State private var pull: CGFloat = 0
+    @State private var pulling = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var reach: CGFloat { max(0, width - SimpleMetrics.drawerPeek) }
+
+    var body: some View {
+        let open = nav.drawer
+        let shift = min(reach, max(0, (open ? reach : 0) + pull))
+        let progress = reach > 0 ? shift / reach : 0
+        let motion: Animation? = pulling ? nil : reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.38, bounce: 0)
+        ZStack(alignment: .leading) {
+            if mounted || open {
+                SimpleDrawer(nav: nav)
+                    .frame(width: reach)
+                    .accessibilityHidden(!open)
+                    .transition(.identity)
+            }
+            page
+                .accessibilityHidden(open)
+                .overlay {
+                    SimplePalette.page
+                        .animation(motion) { $0.opacity(0.5 * progress) }
+                        .ignoresSafeArea()
+                        .allowsHitTesting(open)
+                        .onTapGesture { nav.closeList() }
+                        .gesture(drag(closing: true))
+                        .accessibilityHidden(!open)
+                        .accessibilityElement()
+                        .accessibilityLabel("Close")
+                        .accessibilityAddTraits(.isButton)
+                }
+                .overlay(alignment: .leading) {
+                    // Only a tab's own page: over it, the edge is Back's.
+                    if !open, nav.path.isEmpty {
+                        Color.clear.frame(width: 18).contentShape(Rectangle()).gesture(drag(closing: false))
+                    }
+                }
+                .clipShape(PageEdge(progress: progress, insets: Self.insets))
+                .background {
+                    if mounted || open {
+                        PageEdge(progress: max(progress, 0.01), insets: Self.insets)
+                            .fill(SimplePalette.page)
+                            .shadow(color: .black.opacity(0.18), radius: 10, x: -1)
+                            .animation(motion) { $0.opacity(progress > 0 ? 1 : 0) }
+                    }
+                }
+                .animation(motion) { $0.offset(x: shift) }
+        }
+        .background(SimplePalette.page.ignoresSafeArea())
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onChange(of: open) { _, now in
+            if now { mounted = true } else { unmount() }
+        }
+        .accessibilityAction(.escape) { nav.closeList() }
+    }
+
+    private func drag(closing: Bool) -> some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .global)
+            .onChanged { g in
+                if !pulling {
+                    pulling = true
+                    mounted = true
+                    hideKeyboard()
+                }
+                pull = closing ? min(0, g.translation.width) : max(0, g.translation.width)
+            }
+            .onEnded { g in
+                pulling = false
+                pull = 0
+                let going = g.predictedEndTranslation.width
+                if closing {
+                    if going < -reach / 3 { nav.closeList() }
+                } else if going > reach / 3 {
+                    Haptics.selection()
+                    nav.openList()
+                } else {
+                    unmount()
+                }
+            }
+    }
+
+    /// Once the page is back over it.
+    private func unmount() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            if !nav.drawer, !pulling { mounted = false }
+        }
+    }
+
+    /// The window's own insets, never the keyboard's: the page's corners are
+    /// the screen's.
+    private static var insets: UIEdgeInsets {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return (scenes.lazy.compactMap(\.keyWindow).first ?? scenes.first?.windows.first)?.safeAreaInsets ?? .zero
+    }
+}
+
+/// The page's outline: the screen's, with its round corners, as soon as it
+/// has moved; at rest nothing is cut off, the keyboard's room included.
+private struct PageEdge: Shape {
+    var progress: CGFloat
+    let insets: UIEdgeInsets
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        guard progress > 0.001 else { return Path(rect.insetBy(dx: -rect.width, dy: -rect.height)) }
+        let screen = CGRect(x: rect.minX, y: rect.minY - insets.top, width: rect.width, height: rect.height + insets.top + insets.bottom)
+        return Path(roundedRect: screen, cornerRadius: insets.bottom > 0 ? SimpleMetrics.pageCorner : 0, style: .continuous)
+    }
+}
+
+/// One tab: its own page and what is over it.
+private struct SimpleStack: View {
+    let tab: SimpleTab
+    let nav: SimpleNav
+
+    var body: some View {
+        NavigationStack(path: Binding { nav.path(of: tab) } set: { nav.setPath($0, of: tab) }) {
+            Group {
+                switch tab {
+                case .chat: SimpleHome(nav: nav)
+                case .projects: SimpleProjectsView(nav: nav)
+                case .code: SimpleCodeView(nav: nav)
+                case .artifacts: SimpleArtifactsView(nav: nav)
+                }
+            }
+            .toolbar(.hidden, for: .tabBar)
+            .navigationDestination(for: String.self) { SimplePage(id: $0, nav: nav).toolbar(.hidden, for: .tabBar) }
+        }
+    }
+}
+
 /// The home page. The one view that reads which chat is home: picking another
 /// runs neither the root nor the list.
 private struct SimpleHome: View {
@@ -158,8 +318,10 @@ private struct SimplePage: View {
 
     var body: some View {
         switch id {
-        case PersonalRoute.threads:
-            SimpleListView(nav: nav)
+        case SimpleRoute.pictures:
+            SimplePicturesPage(nav: nav)
+        case _ where id.hasPrefix(SimpleRoute.projectPrefix):
+            SimpleProjectPage(id: String(id.dropFirst(SimpleRoute.projectPrefix.count)), nav: nav)
         case PersonalRoute.home:
             // The page has no bar to go back with: its search leads to the list.
             PersonalHomeView(onSearch: { nav.openList() }, onMemory: { nav.path.append(PersonalRoute.memory) })

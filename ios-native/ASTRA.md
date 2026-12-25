@@ -1,0 +1,47 @@
+# Astra
+
+This fork's iPhone app is called Astra and can stand beside Alma on one phone.
+The assistant in it is still Alma, and the Xcode project, targets and module
+keep the name Alma so upstream changes merge.
+
+| | |
+| --- | --- |
+| Bundle id | `me.cyberkiller1999.astra` (`.widgets`, `.share`, `.tests`, `.uitests`) |
+| Links | opens `astra-app://…`; also reads the `alma://connect` pairing codes and `alma://thread` references the computer writes |
+| Keychain | service `me.cyberkiller1999.astra.pairing`, group `me.cyberkiller1999.astra.share` |
+
+## Signing
+
+A simulator build needs no team. For a phone, put your own in
+`Config/Signing.local.xcconfig`, which git ignores:
+
+```
+DEVELOPMENT_TEAM = XXXXXXXXXX
+```
+
+## Notifications
+
+Pushes go through Alma's relay, whose key belongs to yetone's team, so they
+don't reach an app signed by anyone else. Debug builds leave the push
+entitlement out: a free Apple ID can't sign it either.
+
+## Logo and icons
+
+The simple interface (`Alma/Simple`) carries the mark and the icons of
+[Astra](https://github.com/1999cyberkiller), the owner of this fork.
+
+- **Logo**: `AstraLogo.imageset` and `AstraStar.imageset` in
+  `Alma/Resources/Assets.xcassets`. They are the owner's mark and are not
+  covered by this repository's MIT licence. A fork of this fork should replace
+  them.
+- **Line icons**: not in this repository, because the set is private. Copy the
+  ones in use into the app before a build:
+
+  ```sh
+  node scripts/sync-astra-icons.mjs <a checkout of the icon set>
+  xcodegen generate
+  ```
+
+  They land in `Alma/Resources/AstraIcons.xcassets`, which git ignores. A build
+  without them works and shows SF Symbols in their place.
+  `Alma/Simple/AstraIcon.swift` lists the names; the script reads it.

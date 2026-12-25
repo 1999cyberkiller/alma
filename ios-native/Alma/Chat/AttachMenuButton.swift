@@ -37,6 +37,9 @@ struct AttachMenuButton: UIViewRepresentable {
     var label: String
     var value: String? = nil
     var identifier: String? = nil
+    /// The rows read from the top down as listed. Otherwise the first is
+    /// the one nearest the button, so the lowest when the menu opens upward.
+    var topDown = false
     /// Read as the menu opens, so the rows are the current ones.
     var items: () -> [AttachMenuItem]
     @Binding var open: Bool
@@ -49,6 +52,8 @@ struct AttachMenuButton: UIViewRepresentable {
         host.accessibilityValue = value
         host.accessibilityIdentifier = identifier
         host.anchor.items = items
+        host.preferredMenuElementOrder = topDown ? .fixed : .automatic
+        host.anchor.preferredMenuElementOrder = topDown ? .fixed : .automatic
         let open = $open, pressed = $pressed
         host.anchor.onOpen = { if open.wrappedValue != $0 { open.wrappedValue = $0 } }
         host.onPress = { if pressed.wrappedValue != $0 { pressed.wrappedValue = $0 } }
