@@ -71,14 +71,15 @@ final class SimpleFlowUITests: XCTestCase {
         app.buttons["simpleNewChat"].firstMatch.tap()
         XCTAssertTrue(tabs[1].waitForExistence(timeout: 5))
         field.tap()
+        XCTAssertTrue(settles { !tabs[1].isHittable })
         sleep(1)
-        XCTAssertFalse(tabs[1].isHittable)
         shot("9-keyboard-\(look)")
         // The first word leaves the bar as tall as it was.
         let still = plus.frame
         field.typeText("帮我看看")
-        sleep(1)
-        XCTAssertEqual(plus.frame.midY, still.midY, accuracy: 0.6)
+        // `typeText` sends the keyboard away for a second and a half.
+        sleep(2)
+        XCTAssertTrue(settles { abs(plus.frame.midY - still.midY) < 0.6 }, "\(still) \(plus.frame)")
         shot("10-typed-\(look)")
         app.terminate()
     }
@@ -86,6 +87,16 @@ final class SimpleFlowUITests: XCTestCase {
     /// Every tab's own page names itself on the page, never in the bar too.
     private func noTitle(_ app: XCUIApplication) {
         XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable && $0.frame.width > 2 }.map { $0.label }, [])
+    }
+
+    /// The page comes to be so within a few seconds.
+    private func settles(_ so: () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(5)
+        while !so() {
+            if Date() > end { return false }
+            usleep(200_000)
+        }
+        return true
     }
 
     private func shot(_ name: String) {

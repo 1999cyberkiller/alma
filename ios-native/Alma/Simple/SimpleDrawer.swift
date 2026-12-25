@@ -123,7 +123,8 @@ struct SimpleDrawer: View {
                     }
                 }
             }
-            .padding(.bottom, 16 + 54)
+            // The last row clears the foot and the fade above it.
+            .padding(.bottom, 98)
         }
         .scrollDismissesKeyboard(.immediately)
         .softScrollEdges()
@@ -136,8 +137,6 @@ struct SimpleDrawer: View {
                 .padding(.horizontal, Self.margin)
                 .accessibilityAddTraits(.isHeader)
         }
-        // Laid over the rows, not in the scroll view's own band: from there
-        // VoiceOver went on finding its buttons with the drawer shut.
         .overlay(alignment: .bottom) { foot.simpleFootFade(SimplePalette.drawer) }
         .modifier(KeyboardDocked(docked: $keyboard))
         .background(SimplePalette.drawer.ignoresSafeArea())
