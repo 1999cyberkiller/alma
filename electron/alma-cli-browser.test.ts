@@ -11,7 +11,7 @@ const cliPath = path.resolve(process.cwd(), 'bin/alma');
 type Req = { path: string; thread?: string; body: Record<string, unknown> };
 type Answer = { status?: number; body: unknown };
 
-/** Runs `alma browser …` against a stand-in server; what it asked and said. */
+/** Runs `astra-app browser …` against a stand-in server; what it asked and said. */
 async function browser(args: string[], answer: (r: Req) => Answer | undefined = () => undefined, env: Record<string, string> = {}) {
     const asked: Req[] = [];
     const server = createServer((req, res) => {
@@ -41,7 +41,7 @@ async function browser(args: string[], answer: (r: Req) => Answer | undefined = 
     }
 }
 
-describe('alma browser CLI', () => {
+describe('astra-app browser CLI', () => {
     // each command → the extension's tool and its arguments
     it.each<[string[], string, Record<string, unknown>]>([
         [['open', 'example.com'], 'tabs', { action: 'new', url: 'example.com', front: false }],

@@ -1,5 +1,5 @@
 /**
- * `alma thread archive|unarchive|delete <id>...` take several ids, so an
+ * `astra-app thread archive|unarchive|delete <id>...` take several ids, so an
  * agent asked to tidy up chats does it in one command (Discord: edc).
  * Archive is the sidebar's: metadata gtdStatus "archived", remembering where
  * the thread came from; unarchive puts it back there.
@@ -55,7 +55,7 @@ async function run(url: string, ...args: string[]) {
     }
 }
 
-describe('alma thread archive/unarchive/delete', () => {
+describe('astra-app thread archive/unarchive/delete', () => {
     it('archives several threads, remembering where each came from, and skips one already archived', async () => {
         const alma = await fakeAlma([
             { id: 'a', title: 'A', metadata: JSON.stringify({ gtdStatus: 'next', pinned: true }) },
@@ -95,7 +95,7 @@ describe('alma thread archive/unarchive/delete', () => {
         const alma = await fakeAlma([]);
         const r = await run(alma.url, 'archive');
         expect(r.code).toBe(1);
-        expect(r.stderr).toContain('Usage: alma thread archive <id>...');
+        expect(r.stderr).toContain('Usage: astra-app thread archive <id>...');
     });
 });
 

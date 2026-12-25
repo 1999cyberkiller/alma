@@ -3099,7 +3099,7 @@
             "envOff": "env: off",
             "saved": "Secret saved",
             "deleted": "Secret deleted",
-            "cliHint": "CLI: alma secret set <NAME> (value from stdin) · alma secret list · alma secret rm <NAME>"
+            "cliHint": "CLI: astra-app secret set <NAME> (value from stdin) · astra-app secret list · astra-app secret rm <NAME>"
         },
         "imageGen": {
             "title": "Image Generation",
@@ -3115,7 +3115,7 @@
             "customKey": "API key",
             "customModel": "Model ID",
             "customAdd": "Add",
-            "description": "Model the image-gen skill (alma image generate / edit) uses — across Gemini and OpenAI-compatible providers (GPT Image, DALL·E…). Whatever you pick here is what generates, unless you name another model in a request. Auto lets Alma choose from the models you have enabled.",
+            "description": "Model the image-gen skill (astra-app image generate / edit) uses — across Gemini and OpenAI-compatible providers (GPT Image, DALL·E…). Whatever you pick here is what generates, unless you name another model in a request. Auto lets Alma choose from the models you have enabled.",
             "aspectRatio": "Aspect ratio",
             "aspectRatioDescription": "Default shape for generated images. Can also be changed from the composer."
         },
@@ -4991,7 +4991,7 @@
         "tools": "tools",
         "models": "models",
         "agents": "agents",
-        "configHint": "Edit via: alma project config set <id> --json '{…}' (user shell)",
+        "configHint": "Edit via: astra-app project config set <id> --json '{…}' (user shell)",
         "pendingProposal": "Alma proposed an update — confirm or dismiss (your confirmed card is untouched until you accept)",
         "proposalWaiting": "Alma suggested an update to this project card",
         "accept": "Accept",
@@ -5172,7 +5172,7 @@
         "pins": {
             "buttonTitle": "Pinned references",
             "title": "Pinned references — {{name}}",
-            "description": "Objects every thread in this project always works with (plans, rules, agents, folders…). Set here or via `alma workspace pin` — conversations inherit them and cannot change them.",
+            "description": "Objects every thread in this project always works with (plans, rules, agents, folders…). Set here or via `astra-app workspace pin` — conversations inherit them and cannot change them.",
             "empty": "Nothing pinned yet. Search below to pin an object.",
             "searchPlaceholder": "Search objects to pin (skills, agents, files, hosts…)",
             "saving": "Saving…"

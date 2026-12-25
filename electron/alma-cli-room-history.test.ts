@@ -8,9 +8,9 @@ const run = promisify(execFile);
 const almaBin = path.resolve('bin/alma');
 
 // yetone: room bots could not read further back than the part of the room
-// they are given. `alma room history` reads the room's whole chat, each
+// they are given. `astra-app room history` reads the room's whole chat, each
 // message under its author, paged back from the newest or searched.
-describe('alma room history', () => {
+describe('astra-app room history', () => {
     let server: Server;
     let base = '';
     const room = 'mxroom000001';
@@ -69,7 +69,7 @@ describe('alma room history', () => {
         expect(out).toContain(`[${room}--m134] `);
         expect(out).toMatch(/System: Designer joined/);
         expect(out).toMatch(/Alma \(@alma\): 旧版无作者/);
-        expect(out).toContain(`Earlier: alma room history ${room} --limit 3 --before ${room}--m133`);
+        expect(out).toContain(`Earlier: astra-app room history ${room} --limit 3 --before ${room}--m133`);
     });
 
     it('pages back to the start of the room, across server pages, leaving hidden replies out', async () => {
@@ -98,7 +98,7 @@ describe('alma room history', () => {
         const out = await alma('room', 'history', room, '--grep', '3000', '--limit', '1');
         expect(out).toContain('2 message(s) matching "3000" in the whole room, the newest 1 shown, oldest first');
         expect(out).toContain('Designer (@designer): 收到，按 3000 做');
-        expect(out).toContain(`Earlier matches (1): alma room history ${room} --grep "3000" --limit 1 --before ${room}--m1`);
+        expect(out).toContain(`Earlier matches (1): astra-app room history ${room} --grep "3000" --limit 1 --before ${room}--m1`);
         const back = await alma('room', 'history', room, '--grep', '3000', '--limit', '1', '--before', `${room}--m1`);
         expect(back).toContain('Owner: 预算定 3000 美元');
         expect(back).not.toContain('Earlier');

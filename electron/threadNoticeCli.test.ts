@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const run = promisify(execFile);
 
-describe('alma thread notify', () => {
+describe('astra-app thread notify', () => {
     let server: Server;
     let base: string;
     let busyReplies = 0;

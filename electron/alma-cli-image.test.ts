@@ -25,7 +25,7 @@ afterEach(async () => {
     await Promise.all(generatedPaths.splice(0).map(file => rm(file, { force: true })));
 });
 
-describe('alma image CLI', () => {
+describe('astra-app image CLI', () => {
     it('lists image models from every provider exposed by the app, marking the configured default', async () => {
         const seen: string[] = [];
         const server = createServer((req, res) => {

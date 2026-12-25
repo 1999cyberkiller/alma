@@ -8,10 +8,10 @@ const run = promisify(execFile);
 const almaBin = path.resolve('bin/alma');
 
 // yetone: a bot should be able to search the chat history by keyword, best
-// match or newest first, in a time range. `alma messages search` is
-// GET /api/search/messages; `alma bot memory <slug> search` adds the bot's
-// own chat hits; `alma thread search --sort time` orders threads by activity.
-describe('alma messages search', () => {
+// match or newest first, in a time range. `astra-app messages search` is
+// GET /api/search/messages; `astra-app bot memory <slug> search` adds the bot's
+// own chat hits; `astra-app thread search --sort time` orders threads by activity.
+describe('astra-app messages search', () => {
     let server: Server;
     let base = '';
     const seen: URLSearchParams[] = [];
@@ -105,7 +105,7 @@ describe('alma messages search', () => {
         expect(out).toContain('2 message(s) matching "deploy key" — best match first.');
         expect(out).toMatch(/\[2026-12-01 \d\d:\d\d\] user in "Relay deploy"  thread th_relay  message u_a\n  we agreed the deploy key rotates every month/);
         expect(out).toContain('Finn (@fin) in "Launch room"  thread room1');
-        expect(out).toContain('alma thread messages <threadId> 20 --full');
+        expect(out).toContain('astra-app thread messages <threadId> 20 --full');
         expect(await alma('messages', 'search', 'deploy key', '--sort', 'time', '--since', '7d')).toMatch(/newest first, since 2026-12-1\d/);
         expect(await alma('messages', 'search', 'milk rotates')).toContain('No message has every word');
         expect(await alma('messages', 'search', 'zebra')).toContain('No messages match "zebra".');
@@ -117,7 +117,7 @@ describe('alma messages search', () => {
     });
 
     it('needs words', async () => {
-        await expect(alma('messages', 'search', '--sort', 'time')).rejects.toMatchObject({ stderr: expect.stringContaining('Usage: alma messages search') });
+        await expect(alma('messages', 'search', '--sort', 'time')).rejects.toMatchObject({ stderr: expect.stringContaining('Usage: astra-app messages search') });
         await expect(alma('messages', 'search', 'x', '--sort')).rejects.toMatchObject({ stderr: expect.stringContaining('--sort needs a value') });
     });
 
@@ -125,7 +125,7 @@ describe('alma messages search', () => {
         const out = await alma('bot', 'memory', 'fin', 'search', 'deploy key');
         expect(out).toContain('/m/MEMORY.md:3  deploy key: Ann');
         expect(out).toMatch(/\[chat 2026-12-02 \d\d:\d\d user in "Finn" thread dm_fin\]  Ann owns the deploy key/);
-        expect(out).toContain('alma messages search "deploy key" --bot fin --sort time --since 30d');
+        expect(out).toContain('astra-app messages search "deploy key" --bot fin --sort time --since 30d');
     });
 
     it('orders thread search by activity with --sort time', async () => {

@@ -31,7 +31,7 @@ afterEach(async () => {
     await Promise.all(generatedPaths.splice(0).map(file => rm(file, { force: true })));
 });
 
-describe('alma iab screenshot CLI', () => {
+describe('astra-app iab screenshot CLI', () => {
     it('writes a PNG to OS temp and prints only its path by default', async () => {
         await withScreenshotServer(async baseUrl => {
             const { stdout } = await execFileAsync(process.execPath, [cliPath, 'iab', 'screenshot'], {

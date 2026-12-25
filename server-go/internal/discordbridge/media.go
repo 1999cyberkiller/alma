@@ -86,7 +86,7 @@ func plan(msg *jsonx.Object) (mediaPlan, bool) {
 			if !isStr {
 				return p, false
 			}
-			if strings.Contains(s, "alma tts") || strings.Contains(s, "alma msg voice") || strings.Contains(s, "astra-app send") && voiceFileRe.MatchString(s) {
+			if strings.Contains(strings.ReplaceAll(s, "alma ", "astra-app "), "astra-app tts") || strings.Contains(strings.ReplaceAll(s, "alma ", "astra-app "), "astra-app msg voice") || strings.Contains(strings.ReplaceAll(s, "alma ", "astra-app "), "astra-app send") && voiceFileRe.MatchString(s) {
 				p.voiceByTool = true
 			}
 		}

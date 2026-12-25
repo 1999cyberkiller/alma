@@ -402,9 +402,9 @@ export class MessageBridge {
                 if (!partType.startsWith('tool-')) continue;
                 const args = part.toolInvocation?.args || part.args || {};
                 const command = args.command || args.input || '';
-                if (/alma\s+selfie/i.test(command)) return true;
+                if (/(?:alma|astra-app)\s+selfie/i.test(command)) return true;
                 const result = typeof part.result === 'string' ? part.result : part.text || '';
-                if (/alma\s+selfie/i.test(result)) return true;
+                if (/(?:alma|astra-app)\s+selfie/i.test(result)) return true;
             }
         } catch {
             // ignore
@@ -2425,13 +2425,13 @@ Reply with ONLY "YES" or "NO". Nothing else.`,
                         if (!p.input?.command) return false;
                         const cmd = p.input.command as string;
                         return (
-                            (cmd.includes('alma group send') ||
-                                cmd.includes('alma discord send') ||
-                                cmd.includes('alma feishu send') ||
-                                cmd.includes('alma dm') ||
-                                cmd.includes('astra-app send') ||
-                                cmd.includes('alma msg sticker') ||
-                                cmd.includes('alma msg react')) &&
+                            (/\b(?:alma|astra-app) group send/.test(cmd) ||
+                                /\b(?:alma|astra-app) discord send/.test(cmd) ||
+                                /\b(?:alma|astra-app) feishu send/.test(cmd) ||
+                                /\b(?:alma|astra-app) dm/.test(cmd) ||
+                                /\b(?:alma|astra-app) send/.test(cmd) ||
+                                /\b(?:alma|astra-app) msg sticker/.test(cmd) ||
+                                /\b(?:alma|astra-app) msg react/.test(cmd)) &&
                             cmd.includes(chatIdStr)
                         );
                     });
@@ -2444,7 +2444,7 @@ Reply with ONLY "YES" or "NO". Nothing else.`,
                     const toolSentVoice = ((msg.parts || []) as any[]).some((p: any) => {
                         if (!p.input?.command) return false;
                         const cmd = p.input.command as string;
-                        return cmd.includes('alma tts') || cmd.includes('alma msg voice') || (cmd.includes('astra-app send') && /\.(wav|ogg|mp3|opus)/.test(cmd));
+                        return /\b(?:alma|astra-app) tts/.test(cmd) || /\b(?:alma|astra-app) msg voice/.test(cmd) || (/\b(?:alma|astra-app) send/.test(cmd) && /\.(wav|ogg|mp3|opus)/.test(cmd));
                     });
                     if (toolSentVoice) {
                         gen.voiceSentByTool = true;

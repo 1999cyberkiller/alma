@@ -79,7 +79,7 @@ func bgdPartCode(pt *api.Part) (code string, decided bool) {
 		}
 		return "", true
 	}
-	if !bytes.Contains(pt.Input, []byte("alma browser ")) {
+	if !bytes.Contains(bytes.ReplaceAll(pt.Input, []byte("alma "), []byte("astra-app ")), []byte("astra-app browser ")) {
 		return "", false
 	}
 	if c := bgdLine(pt.ErrorText); c != "" {

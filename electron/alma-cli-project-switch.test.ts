@@ -1,5 +1,5 @@
 /**
- * `alma project switch <id> [title]` in a desktop conversation created an
+ * `astra-app project switch <id> [title]` in a desktop conversation created an
  * empty thread in the project, then failed to switch (no Telegram/Discord
  * channel) and left the conversation itself outside the project (Discord:
  * Lifesign). There it moves the conversation instead, renamed to the title.
@@ -44,7 +44,7 @@ async function mockServer(hasMapping: boolean) {
     return { calls, url: `http://127.0.0.1:${addr.port}`, close: () => new Promise<void>(r => server.close(() => r())) };
 }
 
-describe('alma project switch', () => {
+describe('astra-app project switch', () => {
     it('in a desktop conversation moves it into the project, renamed, and leaves no empty thread', async () => {
         const srv = await mockServer(false);
         try {

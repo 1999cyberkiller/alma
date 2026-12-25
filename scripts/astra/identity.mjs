@@ -56,6 +56,7 @@ const RULES = [
     [/(\.local\/share\/)alma(?![\w-])/g, '$1astra-app'],
     // ~/.cache/alma, ~/.local/state/alma
     [/(['"])(\.cache|state)\1, *(['"])alma\3/g, "$1$2$1, $3astra-app$3"],
+    [/(\\"\.cache\\", \\")alma(?=\\")/g, '$1astra-app'], // the same, recorded in a JSON string
     [/(\.cache|\.local\/state)\/alma(?![\w-])/g, '$1/astra-app'],
     // ~/.alma (a project's .alma stays)
     [/((?:homedir\(\)|\bhome(?:Dir)?|[hH]ome\(\)|\.Home), *)(['"])\.alma\2/g, '$1$2.astra-app$2'],
@@ -79,6 +80,11 @@ const RULES = [
     // or a page is clicked must see `astra-app browser click` as it sees `alma …`
     [/\\balma\\s\+/g, '\\b(?:alma|astra-app)\\s+'],
     [/\^alma(\(?)\\s\+/g, '^(?:alma|astra-app)$1\\s+'],
+    [/(?<=[ (])\/alma\\s\+/g, '/(?:alma|astra-app)\\s+'],
+    // … and as plain text: has a run sent a voice message, does it drive a page
+    [/\b(\w+)\.includes\('(?:alma|astra-app) ([a-z ]+)'\)/g, '/\\b(?:alma|astra-app) $2/.test($1)'],
+    [/\bstrings\.Contains\((\w+), "(?:alma|astra-app) ([a-z ]+)"\)/g, 'strings.Contains(strings.ReplaceAll($1, "alma ", "astra-app "), "astra-app $2")'],
+    [/\bbytes\.Contains\(([\w.]+), \[\]byte\("alma ([a-z ]+)"\)\)/g, 'bytes.Contains(bytes.ReplaceAll($1, []byte("alma "), []byte("astra-app ")), []byte("astra-app $2"))'],
     // The app's own windows and notifications, as patterns
     [/\bcom\\\.yetone\\\.alma\b/g, 'me\\.cyberkiller1999\\.astra\\.desk'],
     [/\^alma\$/g, '^astra$'],
@@ -101,6 +107,7 @@ const RULES = [
     [/\balma (Safe Storage|Key)\b/g, 'astra-app $1'],
     [/\balma-native(-updater)?(?=["'`:,\s\\])/g, 'astra-app-native$1'],
     [/(['"])alma-(logs|acp-turns|herdr-machines|(?:agy|grok|opencode)-history|presentation-preview-cache|messages|remote|board-files)\1/g, '$1astra-app-$2$1'],
+    [/\/alma-(agy|grok|opencode)-history(?=\/)/g, '/astra-app-$1-history'],
     // Skills written into other agents' folders (~/.claude/skills, …)
     [/\balma-(lead|legion|swarm|send-file|managed-skill)\b(?!-mcp)/g, 'astra-app-$1'],
     [/\balma-computer-use\b(?!-mcp)/g, 'astra-app-computer-use'],
@@ -116,9 +123,20 @@ const GO_JOIN_FILES = [
 ];
 const GO_JOIN_KEEP = /filepath\.Join\(dir, "alma"\)$/; // g28_bash.go: the CLI wrapper's file name
 
+// What the command says about itself: "run alma daemon install" typed into a
+// terminal would reach the installed Alma. `alma board --help` also looks its
+// lines up in the help text by this name, so one spelling must hold throughout.
+const CLI_TEXT_FILES = [/^bin\/alma$/, /^(?:shared|desktop-native\/internal\/i18n)\/locales\/[\w-]+\.json$/, /^electron\/(alma-cli-|threadFanoutCli|threadNoticeCli).*\.test\.ts$/];
+/** @type {[RegExp, string][]} */
+const CLI_TEXT_RULES = [
+    [/(?<![\w./:@~-])alma(?! or ~)(?= (?:[a-z<[|(-]|\$\{|\\?["']))/g, 'astra-app'],
+    [/^ {39}(?=\S)/gm, ' '.repeat(44)], // the help's second lines, under its shifted column
+];
+
 function rewrite(file, text) {
     let out = text;
     for (const [re, to] of RULES) out = out.replace(re, to);
+    if (CLI_TEXT_FILES.some(re => re.test(file))) for (const [re, to] of CLI_TEXT_RULES) out = out.replace(re, to);
     if (GO_JOIN_FILES.some(re => re.test(file))) {
         out = out
             .split('\n')

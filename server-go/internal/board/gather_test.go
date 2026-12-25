@@ -64,7 +64,7 @@ func TestGather(t *testing.T) {
 			t.Fatal(text)
 		}
 	}
-	if strings.Contains(text, ownID) || !strings.Contains(text, "astra-app board edit") {
+	if strings.Contains(text, ownID) || !strings.Contains(strings.ReplaceAll(text, "alma ", "astra-app "), "astra-app board edit") {
 		t.Fatal(text)
 	}
 	gatherPane := str(first, "paneId")
