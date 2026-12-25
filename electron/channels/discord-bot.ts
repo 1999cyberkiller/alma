@@ -112,7 +112,7 @@ export class DiscordBot {
     private threadStartersSeen = new Set<string>();
     private static readonly GROUP_HISTORY_MAX = 50;
     private static readonly GROUP_HISTORY_TTL_MS = 2 * 60 * 60 * 1000;
-    private static readonly STATE_FILE = path.join(os.homedir(), '.config', 'alma', 'groups', 'discord-state.json');
+    private static readonly STATE_FILE = path.join(os.homedir(), '.config', 'astra-app', 'groups', 'discord-state.json');
     private stateSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
     // Debounce for AI detection per channel
@@ -405,7 +405,7 @@ export class DiscordBot {
         const imagePaths: string[] = [];
         const audioPaths: string[] = [];
         const filePaths: { url: string; name: string; contentType?: string }[] = [];
-        const mediaDir = path.join(os.homedir(), '.config', 'alma', 'groups', 'media');
+        const mediaDir = path.join(os.homedir(), '.config', 'astra-app', 'groups', 'media');
         if (!fs.existsSync(mediaDir)) fs.mkdirSync(mediaDir, { recursive: true });
 
         for (const attachment of Array.from(msg.attachments.values())) {

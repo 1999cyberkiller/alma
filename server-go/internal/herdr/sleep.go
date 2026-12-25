@@ -975,7 +975,7 @@ func BackgroundWork(procs []SleepProc, foreground []float64, graceS float64) []S
 // HerdrSharedDir is where what every Alma server on this computer's herdr
 // shares lives: the sleeping chats and who sweeps.
 func HerdrSharedDir(home string) string {
-	return filepath.Join(home, ".local", "state", "alma", "herdr")
+	return filepath.Join(home, ".local", "state", "astra-app", "herdr")
 }
 
 // SweepHoldMS: a holder that hasn't swept this long is taken over,

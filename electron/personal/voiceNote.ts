@@ -5,7 +5,7 @@
  * they said and the message text is its transcript (the model reads the
  * text). On an assistant message the audio is the reply read aloud, attached
  * after the turn ends, or a voice note Alma sent on purpose
- * (`alma send voice`).
+ * (`astra-app send voice`).
  *
  * The audio itself lives in the gallery cache and is fetched by its
  * server-relative URL, through the relay on the phone, like images.

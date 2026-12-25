@@ -61,7 +61,7 @@ func setupWith(t *testing.T, stored string, hook func(*Service)) (*router.Regist
 		},
 	}
 	states := 0
-	f.oauth = &OAuth{Community: CommunityURL + "/", Port: 23001, now: s.now, rand: func() string {
+	f.oauth = &OAuth{Community: CommunityURL + "/", Port: 24001, now: s.now, rand: func() string {
 		states++
 		return "st" + itoa(int64(states))
 	}}

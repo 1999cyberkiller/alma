@@ -51,7 +51,7 @@ var (
 	terminalRE    = jsre(`(?i)(在终端|打开终端|终端里(运行|执行|输入)|run (this|the following)|execute[:：]?\s)`)
 	snippetOrSudo = jsre("`[^`]{3,}`|sudo\\s+\\S")
 	snippetRE     = regexp.MustCompile("`([^`]{3,})`")
-	almaCLIRE     = jsre(`^alma(\s+[\w.:@/-]+)*$`)
+	almaCLIRE     = jsre(`^(?:alma|astra-app)(\s+[\w.:@/-]+)*$`)
 	sudoRE        = jsre(`sudo\s+\S`)
 	terminalAtRE  = regexp.MustCompile(`(?i)(在终端|打开终端|终端里|run (this|the following)|execute)`)
 	downloadRE    = regexp.MustCompile(`(?i)(下载|download|install)[^。.!?\n]{0,40}(https?://|\.dmg|\.exe|\.pkg|\.zip|\.sh\b)`)

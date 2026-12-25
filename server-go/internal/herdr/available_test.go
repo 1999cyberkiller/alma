@@ -48,7 +48,7 @@ func TestAvailability(t *testing.T) {
 		t.Fatalf("herdr-core online: not available")
 	}
 	delete(files, "/h/.local/state/herdr-core/default/default.sock")
-	// Herdr Core installed, not running: `alma herdr` starts it.
+	// Herdr Core installed, not running: `astra-app herdr` starts it.
 	files["/usr/local/bin/herdr-core"] = true
 	if ok, why := a(map[string]string{"PATH": "/usr/bin:rel"}).Available(); !ok || why != "Herdr Core at /usr/local/bin/herdr-core" {
 		t.Fatalf("core binary: %v %s", ok, why)

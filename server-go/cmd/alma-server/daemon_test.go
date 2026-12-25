@@ -54,12 +54,12 @@ func TestPrepareDaemonEnvLoadsKeyWithoutMutatingProcessEnv(t *testing.T) {
 	daemonKeyLoader = func(_ context.Context, svc, dir string) (string, string, error) {
 		calls++
 		gotSvc, gotDir = svc, dir
-		return wantKey, "com.yetone.alma", nil
+		return wantKey, "me.cyberkiller1999.astra.desk", nil
 	}
 
 	dir := t.TempDir()
 	t.Setenv("ALMA_SAFE_STORAGE_KEY", "")
-	env, dataDir := prepareDaemonEnv(context.Background(), []string{"ALMA_KEYCHAIN_SERVICE=com.yetone.alma"}, options{
+	env, dataDir := prepareDaemonEnv(context.Background(), []string{"ALMA_KEYCHAIN_SERVICE=me.cyberkiller1999.astra.desk"}, options{
 		command: "serve",
 		daemon:  true,
 		dataDir: dir,
@@ -67,8 +67,8 @@ func TestPrepareDaemonEnvLoadsKeyWithoutMutatingProcessEnv(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("loader calls = %d, want 1", calls)
 	}
-	if gotSvc != "com.yetone.alma" {
-		t.Fatalf("service = %q, want com.yetone.alma", gotSvc)
+	if gotSvc != "me.cyberkiller1999.astra.desk" {
+		t.Fatalf("service = %q, want me.cyberkiller1999.astra.desk", gotSvc)
 	}
 	absDir, _ := filepath.Abs(dir)
 	if dataDir != absDir || gotDir != absDir {

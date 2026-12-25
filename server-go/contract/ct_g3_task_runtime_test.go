@@ -29,7 +29,7 @@ import (
 func TestCtG3TaskRuntime(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	dir := filepath.Join(home, ".config", "alma", "tasks")
+	dir := filepath.Join(home, ".config", "astra-app", "tasks")
 	llm := ctLLM(t)
 	model := b5Provider(t, c, llm, "openai", nil, nil)
 	root := mcTempRoot(t)
@@ -204,7 +204,7 @@ func TestCtG3TaskRuntime(t *testing.T) {
 
 // g3SettledRecord waits up to 3 s for the record with this prompt to be
 // completed or failed, and answers the record it last read.
-// g3ChatDir is a thread's default workspace, Documents/Alma/<day>/chat-<id>.
+// g3ChatDir is a thread's default workspace, Documents/Astra/<day>/chat-<id>.
 var g3ChatDir = regexp.MustCompile(`/\d{4}-\d{2}-\d{2}/chat-[0-9a-z]+`)
 
 func g3SettledRecord(t *testing.T, dir, prompt string) *jsjson.Object {

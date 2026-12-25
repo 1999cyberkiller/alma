@@ -20,8 +20,8 @@ Guide the user from a natural-language idea to a working, verified Alma plugin i
 
 Before writing code, check whether the user actually needs a **Plugin** or a lighter **Skill**:
 
-- **Use a Skill** (`~/.config/alma/skills/<name>/SKILL.md`) when the need is mainly prompt instructions, workflow guidance, or wrapping an existing CLI / script.
-- **Use a Plugin** (`~/.config/alma/plugins/<id>/`) when the user wants:
+- **Use a Skill** (`~/.config/astra-app/skills/<name>/SKILL.md`) when the need is mainly prompt instructions, workflow guidance, or wrapping an existing CLI / script.
+- **Use a Plugin** (`~/.config/astra-app/plugins/<id>/`) when the user wants:
   - **Custom AI tools** (`type: "tool"`) registered directly into every turn (`context.tools.register`)
   - **Status bar items, interactive commands, input boxes, quick picks, notifications** (`type: "ui"`)
   - **Lifecycle hooks** (`type: "transform"` / `"integration"`) intercepting messages, system prompts, model params, tool execution, or thread events (`context.events.on`)
@@ -37,14 +37,14 @@ If the user's goal is still open-ended, ask **2–4 concise, concrete questions*
 1. **What should it do?** (the concrete trigger and visible outcome)
 2. **How should it surface?** (AI tool, slash/palette command, status bar widget, automatic lifecycle hook, color theme, or custom model provider)
 3. **Any settings or secrets needed?** (API keys → `context.storage.secrets`; user-editable options → `manifest.contributes.configuration` + `context.settings`)
-4. **Install scope:** Global (`~/.config/alma/plugins/<id>/`, default — available everywhere) or workspace-local (`<workspace>/.alma/plugins/<id>/`)?
+4. **Install scope:** Global (`~/.config/astra-app/plugins/<id>/`, default — available everywhere) or workspace-local (`<workspace>/.alma/plugins/<id>/`)?
 
 Confirm a short 3–5 line design plan (plugin ID, files, permissions, how we will test it), then build it directly.
 
 ## 3. Authoritative Alma Plugin Contract
 
 ### Directory & Loading Rules
-- **Global plugins directory:** `~/.config/alma/plugins/<plugin-id>/` (overrideable via `ALMA_PLUGINS_DIR`; verify the live path with `curl -sS "http://127.0.0.1:${ALMA_PORT:-23001}/api/plugins-path"`).
+- **Global plugins directory:** `~/.config/astra-app/plugins/<plugin-id>/` (overrideable via `ALMA_PLUGINS_DIR`; verify the live path with `curl -sS "http://127.0.0.1:${ALMA_PORT:-24001}/api/plugins-path"`).
 - **Workspace-local plugins directory:** `<workspace>/.alma/plugins/<plugin-id>/`.
 - **Automatic TypeScript compilation:** Alma compiles `.ts` entry points automatically using its bundled Bun runtime (`bun build --target node --format esm --external electron --external zod`). You do **not** need `tsc` or a build step for single- or multi-file TypeScript plugins. The build cache invalidates automatically when any `.ts`/`.tsx`/`.js`/`.mjs`/`.cjs`/`.json` file inside the plugin directory changes.
 - **Zero-dependency tools:** `context.tools.register` accepts **plain JSON Schema** objects directly (as well as Zod schemas). Prefer plain JSON Schema so the plugin needs **zero `npm install`** and no `node_modules`.
@@ -299,10 +299,10 @@ Alma automatically registers every theme in `manifest.contributes.themes` on act
 
 ## 5. Live Load, Verify & Iterate
 
-After writing `manifest.json` and `main.ts` / `main.js` into `~/.config/alma/plugins/<plugin-id>/` (or `<workspace>/.alma/plugins/<plugin-id>/`), **always load and verify it against the running Alma server** before telling the user it's done:
+After writing `manifest.json` and `main.ts` / `main.js` into `~/.config/astra-app/plugins/<plugin-id>/` (or `<workspace>/.alma/plugins/<plugin-id>/`), **always load and verify it against the running Alma server** before telling the user it's done:
 
 ```bash
-BASE="http://127.0.0.1:${ALMA_PORT:-23001}"
+BASE="http://127.0.0.1:${ALMA_PORT:-24001}"
 
 # 1. Reload all plugins from disk and activate enabled ones
 curl -fsS -X POST "$BASE/api/plugins/refresh" | head -c 500

@@ -160,15 +160,15 @@ func TestX4Entitlements(t *testing.T) {
 
 func TestX4SignToolArgs(t *testing.T) {
 	got := strings.Join(x4SignToolArgs(true, "sha1", "c.pfx", "pw", "a.exe", ""), " ")
-	if got != "sign /t http://timestamp.digicert.com /f c.pfx /fd sha1 /d Alma /p pw /debug a.exe" {
+	if got != "sign /t http://timestamp.digicert.com /f c.pfx /fd sha1 /d Astra /p pw /debug a.exe" {
 		t.Errorf("sha1 %q", got)
 	}
 	got = strings.Join(x4SignToolArgs(true, "sha256", "c.pfx", "", "a.exe", ""), " ")
-	if got != "sign /tr http://timestamp.digicert.com /f c.pfx /fd sha256 /td sha256 /d Alma /as /debug a.exe" {
+	if got != "sign /tr http://timestamp.digicert.com /f c.pfx /fd sha256 /td sha256 /d Astra /as /debug a.exe" {
 		t.Errorf("sha256 %q", got)
 	}
 	got = strings.Join(x4SignToolArgs(false, "sha256", "c.pfx", "pw", "a.exe", "a.out"), " ")
-	if got != "sign -ts http://timestamp.digicert.com -pkcs12 c.pfx -h sha256 -n Alma -nest -pass pw -in a.exe -out a.out" {
+	if got != "sign -ts http://timestamp.digicert.com -pkcs12 c.pfx -h sha256 -n Astra -nest -pass pw -in a.exe -out a.out" {
 		t.Errorf("osslsigncode %q", got)
 	}
 }
@@ -257,7 +257,7 @@ func TestX4WinSignReal(t *testing.T) {
 			t.Fatalf("openssl %s: %v\n%s", args[0], err, out)
 		}
 	}
-	exe := filepath.Join(dir, "Alma.exe")
+	exe := filepath.Join(dir, "Astra.exe")
 	if runtime.GOOS == "windows" {
 		self, _ := os.Executable()
 		b, err := os.ReadFile(self)

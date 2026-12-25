@@ -393,7 +393,7 @@ func TestHerdrSkillsBoot(t *testing.T) {
 		t.Fatalf("no kill switch: %q", got)
 	}
 	s.installHerdrSkills(context.Background(), nil)
-	for _, name := range []string{"alma-send-file", "alma-swarm", "alma-lead"} {
+	for _, name := range []string{"astra-app-send-file", "astra-app-swarm", "astra-app-lead"} {
 		if _, err := os.Stat(filepath.Join(home, ".claude", "skills", name, "SKILL.md")); err != nil {
 			t.Fatalf("%s not installed: %v", name, err)
 		}
@@ -429,8 +429,8 @@ func TestHerdrSkillsSetting(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	send := filepath.Join(home, ".claude", "skills", "alma-send-file", "SKILL.md")
-	swarm := filepath.Join(home, ".claude", "skills", "alma-swarm", "SKILL.md")
+	send := filepath.Join(home, ".claude", "skills", "astra-app-send-file", "SKILL.md")
+	swarm := filepath.Join(home, ".claude", "skills", "astra-app-swarm", "SKILL.md")
 	exists := func(f string) bool { _, err := os.Stat(f); return err == nil }
 
 	// The stored row: no row, an unreadable one and an odd one are on (Node's catch).

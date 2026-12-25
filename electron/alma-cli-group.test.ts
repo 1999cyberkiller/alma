@@ -163,7 +163,7 @@ describe('alma thread group & herdr group CLI', () => {
         expect(threads[idB].metadata.threadGroup).toBeUndefined();
     });
 
-    it('manages herdr groups and sends caller_pane + --group on alma herdr new', async () => {
+    it('manages herdr groups and sends caller_pane + --group on astra-app herdr new', async () => {
         await cli(['herdr', 'group', 'set', 'Mu 编辑与文档组件', '--pane', 'w1:p2']);
         expect(herdrGroups['w1:t2']).toEqual({ id: 'grp_mu', name: 'Mu 编辑与文档组件' });
 

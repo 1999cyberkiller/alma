@@ -72,7 +72,7 @@ const SYNC_MS = 800;
  *   C\t<pid>\t<config dir>\t<sessions/<pid>.json>     a Claude's session file
  *   real <dir> / tmp <dir>                            home's and the temp folder's real paths (omp names folders by them)
  *   E <pid> <etime>                                   how long a pi/omp process has run
- *   I\t<pid>\t<pi-sessions/<pid>.json>                a pi process's alma-live.ts session file
+ *   I\t<pid>\t<pi-sessions/<pid>.json>                a pi process's astra-app-live.ts session file
  *   S <mtime s> <size> <path>                         a recent pi/omp session file
  *   A <pid> <command line and environment>            an agy process
  *   K <pid> <mtime s> <path>                          a presence lock an agy process holds
@@ -94,7 +94,7 @@ ${
 echo "tmp $(cd "\${TMPDIR:-/tmp}" 2>/dev/null && pwd -P)"
 ps -o pid=,etime= -p ${pi} 2>/dev/null | sed 's/^ */E /'
 for p in ${piSpace}; do
-  f="$HOME/.cache/alma/pi-sessions/$p.json"
+  f="$HOME/.cache/astra-app/pi-sessions/$p.json"
   [ -r "$f" ] && printf 'I\\t%s\\t%s\\n' "$p" "$(tr '\\r\\n' '  ' < "$f" 2>/dev/null)"
 done
 for d in "$HOME/.pi/agent/sessions" "$HOME/.omp/agent/sessions"; do
@@ -201,7 +201,7 @@ export interface MachineLook {
     tmp: string;
     /** When each pi/omp process asked about started, on the machine's clock. */
     piStarts: Map<number, number>;
-    /** Each pi process's session reported by alma-live.ts on the machine, by pid. */
+    /** Each pi process's session reported by astra-app-live.ts on the machine, by pid. */
     piSessions: Map<number, { id: string; terminalId: string | null; at: number }>;
     /** pi/omp session files, on the machine's clock. */
     piFiles: Map<string, { mtimeMs: number; size: number }>;
@@ -223,7 +223,7 @@ export interface RemotePiPane {
     agent_session?: { value?: string } | null;
     /** The session Alma started this pi on (a sleeping chat woken), which its command line no longer says. */
     launched?: string | null;
-    /** Authoritative session id reported by alma-live.ts for this foreground pid. */
+    /** Authoritative session id reported by astra-app-live.ts for this foreground pid. */
     ext?: string | null;
 }
 
@@ -456,7 +456,7 @@ export class RemoteMachine {
         return this.look?.claude.get(pid) ?? null;
     }
 
-    /** The session a remote pi process reported via alma-live.ts, validated against terminal id and pid start time. */
+    /** The session a remote pi process reported via astra-app-live.ts, validated against terminal id and pid start time. */
     piSession(pid: number, localTerminalId?: string): string | null {
         const s = this.look?.piSessions.get(pid);
         if (!s) return null;

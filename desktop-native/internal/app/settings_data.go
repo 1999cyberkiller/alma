@@ -162,7 +162,7 @@ func (a *App) dataSCloudPicked(st *dataSState, dir string) {
 	}
 }
 
-// dataSCloudFolder is dir, or AlmaSync in it when dir has a snapshot.json
+// dataSCloudFolder is dir, or AstraSync in it when dir has a snapshot.json
 // that isn't Alma's: the first snapshot would replace it.
 func dataSCloudFolder(dir string) string {
 	b, err := os.ReadFile(filepath.Join(dir, "snapshot.json"))
@@ -175,7 +175,7 @@ func dataSCloudFolder(dir string) string {
 		Settings  map[string]any `json:"settings"`
 	}
 	if err != nil || json.Unmarshal(b, &snap) != nil || snap.Version == 0 || snap.CreatedAt == "" || snap.Settings == nil {
-		return filepath.Join(dir, "AlmaSync")
+		return filepath.Join(dir, "AstraSync")
 	}
 	return dir
 }

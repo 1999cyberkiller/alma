@@ -4,7 +4,7 @@
  * Alma already *asks* the model not to repeat API keys, and that is the wrong
  * layer to rely on: by the time the model is deciding what to say, the key is
  * already in the transcript, in the database, and in whatever the user pastes
- * into a bug report. A user reading `~/.config/alma/mcp.json` during
+ * into a bug report. A user reading `~/.config/astra-app/mcp.json` during
  * troubleshooting put their GitHub PAT and Brave key straight into a
  * conversation that way.
  *

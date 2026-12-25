@@ -61,13 +61,13 @@ func RetrievalChildEnv(env []string, url string) []string {
 // retrieval waits for the query rewrite; tests shorten it.
 var rewriteBudget = 1500 * time.Millisecond
 
-// peopleDir is ~/.config/alma/people (resolveLinkedUserIds); tests swap it.
+// peopleDir is ~/.config/astra-app/people (resolveLinkedUserIds); tests swap it.
 var peopleDir = func() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "alma", "people")
+	return filepath.Join(home, ".config", "astra-app", "people")
 }
 
 var (

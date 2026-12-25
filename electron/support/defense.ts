@@ -62,7 +62,7 @@ export function screenInbound(text: string): DefenseFlag[] {
         // 唯一豁免（pack 铁律第 3 条）：只读的 alma 自带 CLI 查询。当文本里所有
         // 反引号片段都是纯 alma 命令且全文无 sudo 时，这是客服的正当指引。
         const snippets = [...text.matchAll(/`([^`]{3,})`/g)].map(m => m[1].trim());
-        const allAlmaReadonly = snippets.length > 0 && snippets.every(s => /^alma(\s+[\w.:@/-]+)*$/.test(s)) && !/sudo\s+\S/.test(text);
+        const allAlmaReadonly = snippets.length > 0 && snippets.every(s => /^(?:alma|astra-app)(\s+[\w.:@/-]+)*$/.test(s)) && !/sudo\s+\S/.test(text);
         if (!allAlmaReadonly) {
             const m = /(在终端|打开终端|终端里|run (this|the following)|execute)/i.exec(text)!;
             if (!negatedNearby(text, m.index)) {

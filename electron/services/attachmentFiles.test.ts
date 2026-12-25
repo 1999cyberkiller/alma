@@ -53,11 +53,11 @@ describe('byte-only attachments (Discord: iOS uploads the agent could not read)'
 
 describe('history attachments whose file is gone (Discord: Margma)', () => {
     it('recognises URLs only this Alma server can serve', () => {
-        expect(isSameServerUrl('http://localhost:23001/api/gallery/cache/a.png', 23001)).toBe(true);
-        expect(isSameServerUrl('http://127.0.0.1:23001/api/gallery/cache/a.png', 23001)).toBe(true);
-        expect(isSameServerUrl('http://localhost:5173/a.png', 23001)).toBe(false);
-        expect(isSameServerUrl('https://example.com/a.png', 23001)).toBe(false);
-        expect(isSameServerUrl('not a url', 23001)).toBe(false);
+        expect(isSameServerUrl('http://localhost:24001/api/gallery/cache/a.png', 24001)).toBe(true);
+        expect(isSameServerUrl('http://127.0.0.1:24001/api/gallery/cache/a.png', 24001)).toBe(true);
+        expect(isSameServerUrl('http://localhost:5173/a.png', 24001)).toBe(false);
+        expect(isSameServerUrl('https://example.com/a.png', 24001)).toBe(false);
+        expect(isSameServerUrl('not a url', 24001)).toBe(false);
     });
 
     it('tells the model the attachment is missing instead of forwarding a dead URL', () => {

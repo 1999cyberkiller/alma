@@ -3954,7 +3954,7 @@ const firstRowWait = 10 * time.Second
 // stream loop ended, ctx is done, or firstRowWait passed. Tools run in the stream's producer
 // (ai.StreamText executes them at the model call's end) while the loop
 // that writes the first row reads behind it, so without the wait a Task
-// tool's first pushed event or an immediate `alma send voice/file` could
+// tool's first pushed event or an immediate `astra-app send voice/file` could
 // land before the assistant row is committed to SQLite.
 func (t *turn) awaitFirstRow(ctx context.Context) {
 	t.mu.Lock()

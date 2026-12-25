@@ -45,19 +45,19 @@ func dbPath() (string, bool) {
 	var dir string
 	switch runtime.GOOS {
 	case "darwin":
-		dir = filepath.Join(home, "Library", "Application Support", "alma")
+		dir = filepath.Join(home, "Library", "Application Support", "astra-app")
 	case "windows":
 		a := os.Getenv("APPDATA")
 		if a == "" {
 			a = filepath.Join(home, "AppData", "Roaming")
 		}
-		dir = filepath.Join(a, "alma")
+		dir = filepath.Join(a, "astra-app")
 	default:
 		x := os.Getenv("XDG_DATA_HOME")
 		if x == "" {
 			x = filepath.Join(home, ".local", "share")
 		}
-		dir = filepath.Join(x, "alma")
+		dir = filepath.Join(x, "astra-app")
 	}
 	return filepath.Join(dir, "rtk-tracking.db"), true
 }

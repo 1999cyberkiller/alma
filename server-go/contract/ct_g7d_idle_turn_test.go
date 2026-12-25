@@ -51,7 +51,7 @@ func TestCtG7dIdleTurn(t *testing.T) {
 		if i == 1 { // what the desktop and iOS composers send
 			data["userMessageMetadata"] = map[string]any{"sentAtTimeZone": "Asia/Shanghai", "optimisticId": "optimistic-ct-g7d",
 				"replyTo":             map[string]any{"messageId": firstReply, "threadId": tid, "role": "assistant", "excerpt": "First turn without Node"},
-				"voice":               map[string]any{"url": "http://localhost:23001/api/gallery/cache/ct-g7d.m4a", "mediaType": "audio/mp4", "durationMs": 1500.4, "waveform": []any{0.2, 0.9}},
+				"voice":               map[string]any{"url": "http://localhost:24001/api/gallery/cache/ct-g7d.m4a", "mediaType": "audio/mp4", "durationMs": 1500.4, "waveform": []any{0.2, 0.9}},
 				"slashSelectedSkills": []any{map[string]any{"id": "ct-skill", "name": "ct"}}}
 		}
 		sock.send(map[string]any{"type": "generate_response", "data": data})

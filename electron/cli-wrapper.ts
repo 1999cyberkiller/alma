@@ -1,5 +1,5 @@
 /**
- * Content of the `~/.local/bin/alma` shell wrapper on macOS / Linux.
+ * Content of the `~/.local/bin/astra-app` shell wrapper on macOS / Linux.
  *
  * An AppImage mounts itself at a fresh `/tmp/.mount_Alma.XXXXXX` on every
  * launch and unmounts on quit, so the bun + CLI paths baked into the wrapper

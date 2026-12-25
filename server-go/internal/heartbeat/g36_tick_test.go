@@ -79,7 +79,7 @@ func newG36(t *testing.T, settings string, now time.Time) *g36Env {
 
 func (e *g36Env) file(t *testing.T, rel, body string) {
 	t.Helper()
-	p := filepath.Join(e.home, ".config", "alma", rel)
+	p := filepath.Join(e.home, ".config", "astra-app", rel)
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -486,15 +486,15 @@ func TestG36RetryBusy(t *testing.T) {
 func TestG36HeartbeatMd(t *testing.T) {
 	g := &GoTick{Home: t.TempDir()}
 	g.ensureHeartbeatMd()
-	b, err := os.ReadFile(filepath.Join(g.Home, ".config", "alma", "HEARTBEAT.md"))
+	b, err := os.ReadFile(filepath.Join(g.Home, ".config", "astra-app", "HEARTBEAT.md"))
 	if err != nil || string(b) != defaultHeartbeatMd {
 		t.Fatalf("%q %v", b, err)
 	}
-	if err := os.WriteFile(filepath.Join(g.Home, ".config", "alma", "HEARTBEAT.md"), []byte("mine"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(g.Home, ".config", "astra-app", "HEARTBEAT.md"), []byte("mine"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	g.ensureHeartbeatMd()
-	if b, _ := os.ReadFile(filepath.Join(g.Home, ".config", "alma", "HEARTBEAT.md")); string(b) != "mine" {
+	if b, _ := os.ReadFile(filepath.Join(g.Home, ".config", "astra-app", "HEARTBEAT.md")); string(b) != "mine" {
 		t.Fatal("overwritten")
 	}
 }

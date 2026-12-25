@@ -71,7 +71,7 @@ func TestCtTrashRoutesG23(t *testing.T) {
 
 	ctExec(t, db, `INSERT INTO workspaces (id, path, name, created_at, updated_at) VALUES ('ct-g23tr-ws', ?, 'ws', ?, ?)`, t.TempDir(), at, at)
 	name := uniq("g23tr-chat")
-	dir := filepath.Join(home, "Documents", "Alma", "2026-11-26", name)
+	dir := filepath.Join(home, "Documents", "Astra", "2026-11-26", name)
 	ctWriteFile(t, dir, "notes.md", "notes")
 	ctExec(t, db, `INSERT INTO workspaces (id, path, name, is_temporary, show_in_list, is_session, created_at, updated_at) VALUES ('ct-g23tr-sess', ?, 'chat', 0, 0, 1, ?, ?)`, dir, at, at)
 

@@ -30,7 +30,7 @@ func cases(t *testing.T) []guardCase {
 }
 
 func (c guardCase) request() *http.Request {
-	r := httptest.NewRequest("GET", "http://127.0.0.1:23001/api/threads", nil)
+	r := httptest.NewRequest("GET", "http://127.0.0.1:24001/api/threads", nil)
 	if c.Method != "" {
 		r.Method = c.Method
 	}
@@ -62,7 +62,7 @@ func TestCases(t *testing.T) {
 }
 
 func TestRefuse(t *testing.T) {
-	r := httptest.NewRequest("POST", "http://127.0.0.1:23001/api/terminal/exec", strings.NewReader(`{"command":"id"}`))
+	r := httptest.NewRequest("POST", "http://127.0.0.1:24001/api/terminal/exec", strings.NewReader(`{"command":"id"}`))
 	r.Header.Set("Origin", "https://evil.example")
 	w := httptest.NewRecorder()
 	if !Refuse(w, r) || w.Code != 403 || !strings.Contains(w.Body.String(), EnvAllowed) || w.Header().Get("Access-Control-Allow-Origin") != "" {

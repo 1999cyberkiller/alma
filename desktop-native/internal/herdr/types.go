@@ -387,7 +387,7 @@ func ParseSnapshot(v any) Snapshot {
 }
 
 // pastePlaceholder is a title that only stands in for pasted text: the
-// `<pasted_content id="…">` tag a long task sent with `alma herdr new` came
+// `<pasted_content id="…">` tag a long task sent with `astra-app herdr new` came
 // wrapped in (a server that named the turn after its first line sent it as
 // `<pasted content id="bb30"`), or Claude Code's `[Pasted text #1 +20 lines]`.
 var pastePlaceholder = regexp.MustCompile(`(?i)^(?:</?\\?pasted[_ -]?content\b[^>]*>?|\[pasted text #[0-9]+(?: \+[0-9]+ lines?)?\])$`)
@@ -408,7 +408,7 @@ func notPastePlaceholder(title string) string {
 }
 
 // HeadlineTitle is a chat card's headline: the tab's name when someone gave
-// it one (`alma herdr new --title`), else the pane's, else what the latest
+// it one (`astra-app herdr new --title`), else the pane's, else what the latest
 // turn was about, else the topic in the terminal title; "" when there is
 // none of these, for the caller to name the agent instead.
 func HeadlineTitle(s Snapshot, p Pane) string {

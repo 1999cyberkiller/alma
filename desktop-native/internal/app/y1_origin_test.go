@@ -11,7 +11,7 @@ import (
 
 // Cases from origin src/lib/toolOutputMarkers.test.ts.
 const (
-	y1Spill   = "\n...[alma compacted 48213 chars — INCOMPLETE MODEL-VISIBLE OUTPUT; source EOF/page counts are NOT read coverage. Full output (1200 lines, 51234 bytes) saved to /Users/me/.config/alma/tool-overflow/Bash-stdout-abc.log. For full coverage, Read this existing archive with offset/limit through every page; grep/sed only establishes excerpt coverage. Do not re-fetch]...\n"
+	y1Spill   = "\n...[alma compacted 48213 chars — INCOMPLETE MODEL-VISIBLE OUTPUT; source EOF/page counts are NOT read coverage. Full output (1200 lines, 51234 bytes) saved to /Users/me/.config/astra-app/tool-overflow/Bash-stdout-abc.log. For full coverage, Read this existing archive with offset/limit through every page; grep/sed only establishes excerpt coverage. Do not re-fetch]...\n"
 	y1Plain   = "\n...[alma compacted 228 chars — INCOMPLETE MODEL-VISIBLE OUTPUT; no complete-read claim; rerun narrower commands or use BashOutput filter]...\n"
 	y1Storage = "\n\n[TRUNCATED for storage: 2600000 → 50000 chars; full output saved to /tmp/tool-overflow/storage-output-x.log — read it with Read offset/limit or grep]"
 )
@@ -84,7 +84,7 @@ func TestY1HerdrChatANSI(t *testing.T) {
 	}
 }
 
-// `alma herdr card` prints the line with no verb (a chat that may be busy,
+// `astra-app herdr card` prints the line with no verb (a chat that may be busy,
 // nothing sent to it), the tab after it: still one card, marked shown.
 func TestY1HerdrChatShown(t *testing.T) {
 	out, _ := json.Marshal(map[string]any{"stdout": "✅ Herdr chat: w2:p7J [claude] in \"alma\" — Fix login\nStatus: working\n\x1b[32m✅ Herdr chat:\x1b[0m w2:p7J [claude] in \"alma\" — Fix login"})

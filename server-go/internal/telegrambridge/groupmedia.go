@@ -120,7 +120,7 @@ func (b *Bot) groupMediaJob(body *jsonx.Object) (string, string, error) {
 	if err != nil {
 		return "", "", errMediaNode
 	}
-	mediaDir := filepath.Join(home, ".config", "alma", "groups", "media")
+	mediaDir := filepath.Join(home, ".config", "astra-app", "groups", "media")
 	_ = os.MkdirAll(mediaDir, 0o755)
 	ctx, cancel := context.WithTimeout(b.ctx, 5*time.Minute)
 	defer cancel()
@@ -313,7 +313,7 @@ func (b *Bot) detectedMediaJob(body *jsonx.Object) error {
 	if chatID < 0 {
 		kind = "groups"
 	}
-	mediaDir := filepath.Join(home, ".config", "alma", kind, "media")
+	mediaDir := filepath.Join(home, ".config", "astra-app", kind, "media")
 	_ = os.MkdirAll(mediaDir, 0o755)
 	ctx, cancel := context.WithTimeout(b.ctx, 5*time.Minute)
 	defer cancel()
@@ -450,7 +450,7 @@ var recentPhotoTS = regexp.MustCompile(`_photo_([0-9]+)\.`)
 // windowMs of now, sorted as JS sorts strings (UTF-16 code units), the last
 // five.
 func recentGroupImages(home string, chatID, windowMs, now float64) []string {
-	mediaDir := filepath.Join(home, ".config", "alma", "groups", "media")
+	mediaDir := filepath.Join(home, ".config", "astra-app", "groups", "media")
 	entries, err := os.ReadDir(mediaDir)
 	if err != nil {
 		return nil

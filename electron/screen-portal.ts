@@ -22,7 +22,7 @@ const FIRST_FRAME_WAIT_MS = 5_000;
 /** The helper answers a shot at once; past this it is stuck. */
 const SHOT_REPLY_MS = 5_000;
 /** The name the helper registers with the portal: KDE titles its notice from <id>.desktop. */
-const APP_ID = 'com.yetone.alma';
+const APP_ID = 'me.cyberkiller1999.astra.desk';
 const LOG_MAX_BYTES = 1_000_000;
 /** The widest picture asked of a stream that spans monitors, before one is cut out of it. */
 const MAX_SPAN_WIDTH = 7680;

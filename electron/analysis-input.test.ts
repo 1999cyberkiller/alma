@@ -62,7 +62,7 @@ describe('buildAnalysisInputText', () => {
             parts: [
                 { type: 'text', text: 'what is this' },
                 { type: 'file', mediaType: 'image/png', filename: 'shot.png', url: 'data:image/png;base64,iVBORw0KGgo=' },
-                { type: 'file', mediaType: 'application/pdf', filename: 'doc.pdf', url: 'http://localhost:23001/api/files/doc.pdf' },
+                { type: 'file', mediaType: 'application/pdf', filename: 'doc.pdf', url: 'http://localhost:24001/api/files/doc.pdf' },
             ],
         });
         expect(out).toContain('[Attached "shot.png" (image/png)]');

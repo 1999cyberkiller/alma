@@ -59,7 +59,7 @@ export function notificationDbCandidates(): string[] {
 // Never routed: Alma's own banners (they are already about the main
 // conversation) and system plumbing (Wi-Fi, Bluetooth, Screen Time…).
 const ALWAYS_SKIPPED = [
-    /^com\.yetone\.alma/,
+    /^me\.cyberkiller1999\.astra\.desk/,
     /^com\.github\.electron$/,
     /^_system_center_:/,
     /^com\.apple\.(screentime|wifi|bluetooth|btusernotifications|controlcenter|tccd|timezoneupdates|replaykit|cmio|universalcontrol)/,

@@ -76,7 +76,7 @@ var vcFetch = func(a *App, ctx context.Context, v api.Voice) (string, error) {
 		return "", err
 	}
 	sum := sha1.Sum([]byte(v.URL))
-	p := filepath.Join(dir, "alma", "voice", hex.EncodeToString(sum[:10])+v.Ext())
+	p := filepath.Join(dir, "astra-app", "voice", hex.EncodeToString(sum[:10])+v.Ext())
 	if fi, err := os.Stat(p); err == nil && fi.Size() > 0 {
 		return p, nil
 	}

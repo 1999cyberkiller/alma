@@ -471,7 +471,7 @@ func logMessages(in []any) ([]any, bool) {
 }
 
 // diskMessages is getTaskMessages(id) mapped: the JSONL log under
-// ~/.config/alma/tasks/logs, [] when it is missing or a line does not parse.
+// ~/.config/astra-app/tasks/logs, [] when it is missing or a line does not parse.
 func (s *Service) diskMessages(id string) ([]any, bool) {
 	home := os.UserHomeDir
 	if s.Home != nil {
@@ -482,7 +482,7 @@ func (s *Service) diskMessages(id string) ([]any, bool) {
 		return nil, false
 	}
 	// path.join: ".." in the id resolves like filepath.Join's Clean.
-	f := filepath.Join(h, ".config", "alma", "tasks", "logs", id+".jsonl")
+	f := filepath.Join(h, ".config", "astra-app", "tasks", "logs", id+".jsonl")
 	data, err := os.ReadFile(f)
 	if err != nil {
 		if os.IsNotExist(err) || isDirErr(f) {

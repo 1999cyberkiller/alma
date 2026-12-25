@@ -20,7 +20,7 @@ import (
 // Electron's safeStorage (Chromium's os_crypt), as far as opening what
 // Electron's Alma sealed takes:
 //   - macOS: "v10" + AES-128-CBC, the key PBKDF2-SHA1 of the keychain's
-//     "alma Safe Storage" password, salt "saltysalt", 1003 rounds, IV 16
+//     "astra-app Safe Storage" password, salt "saltysalt", 1003 rounds, IV 16
 //     spaces.
 //   - Linux: the same with one round: "v11" keyed by the secret service's
 //     password, "v10" by the fixed "peanuts".

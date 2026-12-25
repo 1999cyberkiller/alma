@@ -31,7 +31,7 @@ type channelFixture struct {
 func buildChannelHome(t *testing.T, fx channelFixture) string {
 	t.Helper()
 	home := t.TempDir()
-	groups := filepath.Join(home, ".config", "alma", "groups")
+	groups := filepath.Join(home, ".config", "astra-app", "groups")
 	for _, d := range fx.Dirs {
 		if err := os.MkdirAll(filepath.Join(groups, d), 0o755); err != nil {
 			t.Fatal(err)
@@ -96,7 +96,7 @@ func TestChannelDiscord(t *testing.T) {
 	// A name Node would decode with replacement characters is Node's.
 	// (APFS refuses such a name; ext4 takes it.)
 	home := buildChannelHome(t, channelFixture{Dirs: []string{""}})
-	if os.WriteFile(filepath.Join(home, ".config", "alma", "groups", "discord_\xff.log"), nil, 0o600) == nil {
+	if os.WriteFile(filepath.Join(home, ".config", "astra-app", "groups", "discord_\xff.log"), nil, 0o600) == nil {
 		withChannelHome(t, home)
 		if _, err := Channel("discord"); err != errChannelNode {
 			t.Fatalf("non-UTF-8: %v", err)

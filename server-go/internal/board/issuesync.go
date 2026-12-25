@@ -125,7 +125,7 @@ func (s *Service) syncIssuesDue() {
 	}
 }
 
-// SyncIssues syncs a board's issues now (`alma board sync`, a client's
+// SyncIssues syncs a board's issues now (`astra-app board sync`, a client's
 // refresh): the board as it is after.
 func (s *Service) SyncIssues(idOrName string) (*jsonx.Object, error) {
 	s.lock()
@@ -137,7 +137,7 @@ func (s *Service) SyncIssues(idOrName string) (*jsonx.Object, error) {
 	}
 	if b.Issues == nil {
 		s.unlock()
-		return nil, bad(`board "` + b.Name + "\" does not sync issues; turn it on with `alma board set " + b.ID + " --issues on`")
+		return nil, bad(`board "` + b.Name + "\" does not sync issues; turn it on with `astra-app board set " + b.ID + " --issues on`")
 	}
 	id := b.ID
 	done := s.issueSync(id)

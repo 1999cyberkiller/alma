@@ -1,7 +1,7 @@
 package app
 
 // Opening a local folder or single file directly in Alma (Discord: Lifesign):
-// via OS "Open with Alma" right-click context menus (Finder / Explorer / Linux
+// via OS "Open with Astra" right-click context menus (Finder / Explorer / Linux
 // file managers), dropping onto the Alma icon, CLI positional path args, or
 // alma://open?path=... deep links.
 //
@@ -41,7 +41,7 @@ var (
 )
 
 // openPathFixWinDriveQuote repairs a Windows Explorer quirk where a registry
-// command `"$INSTDIR\Alma.exe" "%V"` on a drive root expands to `"C:\"` and
+// command `"$INSTDIR\Astra.exe" "%V"` on a drive root expands to `"C:\"` and
 // CommandLineToArgvW parses `\"` as a literal quote, yielding `C:"`.
 func openPathFixWinDriveQuote(p, goos string) string {
 	if goos == "windows" && len(p) == 3 && openPathASCIIAlpha(p[0]) && p[1] == ':' && p[2] == '"' {
@@ -86,7 +86,7 @@ func openPathNormalizeForOS(raw, wd, goos string) (string, bool) {
 		// Reject URL schemes like alma://, http://, https:// while allowing
 		// single-letter Windows drive prefixes (C:\...).
 		if scheme, rest, ok := strings.Cut(p, ":"); ok && len(scheme) > 1 {
-			if strings.HasPrefix(rest, "//") || strings.EqualFold(scheme, "alma") {
+			if strings.HasPrefix(rest, "//") || ownLinkScheme(scheme) {
 				return "", false
 			}
 		}

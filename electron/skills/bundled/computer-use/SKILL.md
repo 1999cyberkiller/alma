@@ -32,7 +32,7 @@ Drives native macOS apps through two complementary paths:
   `launch_app` cannot foreground a running app, and `raise_window` is not
   exposed to models at all.
 - NEVER reach around the tools either — no `open -b`, no AppleScript
-  `activate`, no `alma cu raise`. If you catch yourself planning "activate it,
+  `activate`, no `astra-app cu raise`. If you catch yourself planning "activate it,
   do the thing, put it back", stop: that is the exact behaviour this rule
   exists to forbid.
 - Delivery is honest, and a failure is information, not an obstacle to route
@@ -70,7 +70,7 @@ Tools: `computer-use__launch_app`, `computer-use__list_apps`,
 Call them directly when available — you'll see the target app's state
 update visually after every action.
 
-### Fallback: `alma cu` CLI via Bash
+### Fallback: `astra-app cu` CLI via Bash
 
 Use this when scripting or when you need deterministic stdout (CI,
 automation pipelines). Same verbs, same semantics, but output is text
@@ -84,7 +84,7 @@ whatever the user is doing. **Never use it.** Instead:
 
 - `get_app_state` **auto-launches** the target app in the background if it
   is not running. This is the default — just call it.
-- For explicit control, use `launch_app` / `alma cu launch_app <bundle>` —
+- For explicit control, use `launch_app` / `astra-app cu launch_app <bundle>` —
   it wraps `NSWorkspace.openApplication` with `activates: false` (matches
   Codex's behaviour).
 
@@ -112,23 +112,23 @@ computer-use__press_key { key: "cmd+shift+n", pid: 4521 }
 Via Bash (two-step for images):
 
 ```bash
-alma cu list_apps
-alma cu get_app_state com.apple.Music
-alma cu click e7
-alma cu get_app_state com.apple.Music      # re-fetch to see the change
+astra-app cu list_apps
+astra-app cu get_app_state com.apple.Music
+astra-app cu click e7
+astra-app cu get_app_state com.apple.Music      # re-fetch to see the change
 ```
 
 ## Permission gate (required once)
 
 The macOS Accessibility dialog **only appears when you actively call
-`grant`** — `alma cu grant` or `computer-use__grant`. Other AX calls
+`grant`** — `astra-app cu grant` or `computer-use__grant`. Other AX calls
 fail fast with `ax_not_granted` if permission is missing; they don't
 prompt. The dialog asks for **Alma Computer Use** (a separate signed
 helper, not "Alma").
 
 ```bash
-alma cu doctor          # Check Accessibility + Screen Recording
-alma cu grant           # Trigger AX permission dialog if not granted
+astra-app cu doctor          # Check Accessibility + Screen Recording
+astra-app cu grant           # Trigger AX permission dialog if not granted
 ```
 
 Screenshots additionally need **Screen & System Audio Recording**
@@ -139,24 +139,24 @@ permission. Errors surface as structured codes
 
 | Verb                          | MCP name                                | Bash form                                                     | Notes                                                          |
 |-------------------------------|-----------------------------------------|---------------------------------------------------------------|----------------------------------------------------------------|
-| Launch app (background)       | `computer-use__launch_app`              | `alma cu launch_app <bundle>`                                  | No foreground activation; no-op if already running             |
-| List apps w/ recency          | `computer-use__list_apps`               | `alma cu list_apps [--days=14]`                                | Running + recently-used with usage frequency                   |
-| Snapshot (tree + screenshot)  | `computer-use__get_app_state`           | `alma cu get_app_state <bundle\|pid>`                          | Call once per turn before acting                               |
-| Click by ref or pixel         | `computer-use__click`                   | `alma cu click <ref>` / `alma cu click --pixel <x> <y>`         | MCP auto-returns post-action screenshot                        |
-| Right-click / context menu    | `computer-use__perform_secondary_action`| `alma cu perform_secondary_action <ref>`                       | AXShowMenu first, CGEvent right-click as fallback              |
-| Drag                          | `computer-use__drag`                    | `alma cu drag <x1> <y1> <x2> <y2>`                              | Pixel-based (AX has no drag)                                   |
-| Type text                     | `computer-use__type_text`               | `alma cu type_text <text> [--pid=N]`                            | Keystroke input, focus target first                            |
-| Press key combo               | `computer-use__press_key`               | `alma cu press_key <combo> [--pid=N]`                           | xdotool syntax: cmd+s, ctrl+shift+t, Return, F1…               |
-| Set AX value directly         | `computer-use__set_value`               | `alma cu set_value <ref> <value>`                               | For sliders, steppers, typed fields                            |
-| Scroll (AX)                   | `computer-use__scroll`                  | `alma cu scroll <ref> <up\|down\|left\|right>`                   | Falls back to no-op if not scrollable                          |
-| Check permissions             | `computer-use__permissions`             | `alma cu doctor`                                               | MCP returns AX + screen recording status; CLI also pings the daemon (version/uptime) and prints the helper path |
-| Trigger AX dialog             | `computer-use__grant`                   | `alma cu grant`                                                | Caller should poll permissions after                           |
+| Launch app (background)       | `computer-use__launch_app`              | `astra-app cu launch_app <bundle>`                                  | No foreground activation; no-op if already running             |
+| List apps w/ recency          | `computer-use__list_apps`               | `astra-app cu list_apps [--days=14]`                                | Running + recently-used with usage frequency                   |
+| Snapshot (tree + screenshot)  | `computer-use__get_app_state`           | `astra-app cu get_app_state <bundle\|pid>`                          | Call once per turn before acting                               |
+| Click by ref or pixel         | `computer-use__click`                   | `astra-app cu click <ref>` / `astra-app cu click --pixel <x> <y>`         | MCP auto-returns post-action screenshot                        |
+| Right-click / context menu    | `computer-use__perform_secondary_action`| `astra-app cu perform_secondary_action <ref>`                       | AXShowMenu first, CGEvent right-click as fallback              |
+| Drag                          | `computer-use__drag`                    | `astra-app cu drag <x1> <y1> <x2> <y2>`                              | Pixel-based (AX has no drag)                                   |
+| Type text                     | `computer-use__type_text`               | `astra-app cu type_text <text> [--pid=N]`                            | Keystroke input, focus target first                            |
+| Press key combo               | `computer-use__press_key`               | `astra-app cu press_key <combo> [--pid=N]`                           | xdotool syntax: cmd+s, ctrl+shift+t, Return, F1…               |
+| Set AX value directly         | `computer-use__set_value`               | `astra-app cu set_value <ref> <value>`                               | For sliders, steppers, typed fields                            |
+| Scroll (AX)                   | `computer-use__scroll`                  | `astra-app cu scroll <ref> <up\|down\|left\|right>`                   | Falls back to no-op if not scrollable                          |
+| Check permissions             | `computer-use__permissions`             | `astra-app cu doctor`                                               | MCP returns AX + screen recording status; CLI also pings the daemon (version/uptime) and prints the helper path |
+| Trigger AX dialog             | `computer-use__grant`                   | `astra-app cu grant`                                                | Caller should poll permissions after                           |
 
 Additional Bash-only:
-- `alma cu raise <bundle|pid>` — raise a window. ⚠️ Foregrounding surface: it puts the window in front of what the user is looking at. Not available as an MCP tool, and not for you to invoke — it exists for a human at a terminal.
-- `alma cu shot <bundle|pid> [--out=PATH]` — one-off window capture
-- `alma cu lens <on|off|toggle>` — virtual-cursor overlay
-- `alma cu shutdown` — stop the helper daemon
+- `astra-app cu raise <bundle|pid>` — raise a window. ⚠️ Foregrounding surface: it puts the window in front of what the user is looking at. Not available as an MCP tool, and not for you to invoke — it exists for a human at a terminal.
+- `astra-app cu shot <bundle|pid> [--out=PATH]` — one-off window capture
+- `astra-app cu lens <on|off|toggle>` — virtual-cursor overlay
+- `astra-app cu shutdown` — stop the helper daemon
 
 ## Common patterns
 
@@ -205,7 +205,7 @@ and extended for Chinese apps:
 
 - **MCP returns images inline; Bash returns paths.** MCP action responses
   include a `{ type: 'image' }` block with the post-action screenshot. Bash
-  output is text only — use `alma cu get_app_state` for a visual after an
+  output is text only — use `astra-app cu get_app_state` for a visual after an
   action and `Read` the JPG path.
 - **Two dispatch paths.** AX for refs, CGEvent for pixels. Both routed
   through `CGEventPostToPid` when a pid is available — events go straight
@@ -248,10 +248,10 @@ and extended for Chinese apps:
 | Symptom                                    | Cause / Fix                                                           |
 |--------------------------------------------|------------------------------------------------------------------------|
 | `helper_missing`                           | Run `pnpm build:computer-use` (dev) or reinstall Alma.                 |
-| `ax_not_granted`                           | `alma cu grant`, then enable "Alma Computer Use" in Accessibility.     |
+| `ax_not_granted`                           | `astra-app cu grant`, then enable "Alma Computer Use" in Accessibility.     |
 | `sc_not_granted` (on `shot`/`get_app_state`) | Enable "Alma Computer Use" in Screen & System Audio Recording.       |
-| `app_not_found`                            | App isn't running. `get_app_state` auto-launches in the background; for explicit control use `alma cu launch_app <bundle>` / `computer-use__launch_app`. **Never** use `open -b` — it activates the app and steals focus. |
+| `app_not_found`                            | App isn't running. `get_app_state` auto-launches in the background; for explicit control use `astra-app cu launch_app <bundle>` / `computer-use__launch_app`. **Never** use `open -b` — it activates the app and steals focus. |
 | `ref_stale` / `element_not_found`          | Re-run `get_app_state`.                                                |
 | `action_unsupported`                       | Element has no AXPress. `strategy: "physical"` routes via CGEvent.     |
 | Element snap looks empty on Slack / VS Code / Electron | Re-run `get_app_state` once; `AXEnhancedUserInterface` takes a snap to take effect. |
-| `computer-use__*` tools not listed         | Restart Alma to pick up the MCP config. Check `~/.config/alma/mcp.json`. |
+| `computer-use__*` tools not listed         | Restart Alma to pick up the MCP config. Check `~/.config/astra-app/mcp.json`. |

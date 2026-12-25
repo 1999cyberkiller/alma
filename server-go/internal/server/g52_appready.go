@@ -37,7 +37,7 @@ func (s *Server) appReadyPlan() *appReadyState {
 		case home == "":
 			st.why = "no HOME"
 		default:
-			st.rules, st.why = hooks.PlanAppReady(filepath.Join(home, ".config", "alma", "hooks.json"))
+			st.rules, st.why = hooks.PlanAppReady(filepath.Join(home, ".config", "astra-app", "hooks.json"))
 		}
 		if st.why != "" && st.why != "kill switch" {
 			log.Printf("[Hooks] app.ready left to Node: %s", st.why)

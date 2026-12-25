@@ -12,7 +12,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/jsonx"
 )
 
-// G149: with herdr on Go, Go writes Alma's skills and pi's alma-live.ts at
+// G149: with herdr on Go, Go writes Alma's skills and pi's astra-app-live.ts at
 // boot (Node's registerHerdrRoutes returns before it), and the lazy boot
 // and the setting write pi's extension too.
 func TestG149HerdrSkills(t *testing.T) {
@@ -29,10 +29,10 @@ func TestG149HerdrSkills(t *testing.T) {
 	t.Setenv(herdrSkillsKill, "")
 	s := &Server{nodeEnv: []string{k + "=" + home}}
 	ctx := context.Background()
-	send := filepath.Join(home, ".claude", "skills", "alma-send-file", "SKILL.md")
-	piSend := filepath.Join(home, ".pi", "agent", "skills", "alma-send-file", "SKILL.md")
-	ext := filepath.Join(home, ".pi", "agent", "extensions", "alma-live.ts")
-	ompExt := filepath.Join(home, ".omp", "agent", "extensions", "alma-live.ts")
+	send := filepath.Join(home, ".claude", "skills", "astra-app-send-file", "SKILL.md")
+	piSend := filepath.Join(home, ".pi", "agent", "skills", "astra-app-send-file", "SKILL.md")
+	ext := filepath.Join(home, ".pi", "agent", "extensions", "astra-app-live.ts")
+	ompExt := filepath.Join(home, ".omp", "agent", "extensions", "astra-app-live.ts")
 	exists := func(f string) bool { _, err := os.Stat(f); return err == nil }
 
 	// No database (a test's server): nothing.

@@ -15,7 +15,7 @@
 //     SetThreadDesktop), so it sees and types into the lock screen, the
 //     sign-in box and UAC prompts.
 //   - The app (in the user's session) reaches it through a named pipe
-//     \\.\pipe\AlmaScreen that only SYSTEM and the console session's user
+//     \\.\pipe\AstraScreen that only SYSTEM and the console session's user
 //     can open, and only from this computer. The service forwards grabs and
 //     input to the agent over the agent's stdin/stdout, and answers Ctrl+Alt+Del
 //     (SendSAS) itself: only a service may.
@@ -42,10 +42,10 @@ import (
 const Version = 1
 
 // PipeName is the service's pipe.
-const PipeName = `\\.\pipe\AlmaScreen`
+const PipeName = `\\.\pipe\AstraScreen`
 
 // ServiceName is the Windows service.
-const ServiceName = "AlmaScreen"
+const ServiceName = "AstraScreen"
 
 // Ops.
 const (

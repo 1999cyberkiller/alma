@@ -464,7 +464,7 @@ func ReadLatestTurnPages(t TurnTailReader, firstWant, stepWant, maxPages int) (*
 }
 
 // pastePlaceholder is PASTE_PLACEHOLDER: what stands in for pasted text
-// (`<pasted_content id="…">` tags around a task sent with `alma herdr
+// (`<pasted_content id="…">` tags around a task sent with `astra-app herdr
 // new`, Claude Code's `[Pasted text #1 +20 lines]`). A chat named after
 // the tag line read `<pasted content id="bb30"` on its card.
 var pastePlaceholder = regexp.MustCompile(`(?i)</?\\?pasted[_ -]?content\b[^>\n]*>?|\[pasted text #[0-9]+(?: \+[0-9]+ lines?)?\]`)

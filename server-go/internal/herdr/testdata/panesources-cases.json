@@ -252,7 +252,7 @@
     }
    },
    "files": {
-    "home/.cache/alma/pi-sessions/4242.json": [
+    "home/.cache/astra-app/pi-sessions/4242.json": [
      "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
     ]
    },
@@ -293,7 +293,7 @@
     },
     {
      "rm": [
-      "home/.cache/alma/pi-sessions/4242.json"
+      "home/.cache/astra-app/pi-sessions/4242.json"
      ]
     },
     {
@@ -326,7 +326,7 @@
     }
    },
    "files": {
-    "home/.cache/alma/pi-sessions/4242.json": [
+    "home/.cache/astra-app/pi-sessions/4242.json": [
      "{\"pid\": 4242, \"sessionId\": \"11111111-2222-3333-4444-555555555555\", \"cwd\": \"/w\", \"at\": 999999000000, \"terminalId\": \"p1\", \"sessionFile\": \"/w/s.jsonl\"}"
     ]
    },

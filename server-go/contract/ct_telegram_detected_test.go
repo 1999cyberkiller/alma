@@ -32,7 +32,7 @@ func TestCtTelegramUpdatesDetectedText(t *testing.T) {
 	)
 	pre := newClient(t)
 	home := ctSandboxHome(t, pre)
-	cfg := filepath.Join(home, ".config", "alma")
+	cfg := filepath.Join(home, ".config", "astra-app")
 	groups := filepath.Join(cfg, "groups")
 	gmedia := filepath.Join(groups, "media")
 	statePath := filepath.Join(groups, "state.json")

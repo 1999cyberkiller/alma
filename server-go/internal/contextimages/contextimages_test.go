@@ -12,8 +12,8 @@ import (
 const fixture = `[
  {"id":"u1","role":"user","parts":[
   {"type":"text","text":"look"},
-  {"type":"file","mediaType":"image/png","url":"http://localhost:23001/api/gallery/cache/inline-aaaa.png"},
-  {"type":"file","mediaType":"application/pdf","url":"http://localhost:23001/api/gallery/cache/doc.pdf"}]},
+  {"type":"file","mediaType":"image/png","url":"http://localhost:24001/api/gallery/cache/inline-aaaa.png"},
+  {"type":"file","mediaType":"application/pdf","url":"http://localhost:24001/api/gallery/cache/doc.pdf"}]},
  {"id":"a1","role":"assistant","parts":[
   {"type":"tool-Screenshot","state":"output-available","output":{"success":true,"image_cache_file":"inline-bbbb.jpg","width":800,"height":600,"full_image_path":"/tmp/s.png"}},
   {"type":"tool-Read","state":"output-available","output":{"is_image":true,"content":"Image: a.png","image_base64":"iVBORw0KGgoAAAANSUhEUg","mime_type":"image/png"}},

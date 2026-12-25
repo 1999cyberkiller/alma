@@ -55,7 +55,7 @@ const REFLECTION_RETRY_MS = 25 * 60 * 1000;
 const HEARTBEAT_ACTIVE_STALE_MS = 20 * 60 * 1000;
 
 const DEFAULT_HEARTBEAT_PROMPT =
-    'Read HEARTBEAT.md if it exists (at ~/.config/alma/HEARTBEAT.md). Follow it strictly. Do not infer or repeat old tasks from prior chats.\n\nIMPORTANT: Reply HEARTBEAT_OK if nothing needs the user\'s personal attention — this includes cases where you handled things yourself (e.g., replied to group chats). Only reply with an alert (non-HEARTBEAT_OK) when the user personally needs to know or act on something. Do NOT report routine status like "I replied to groups" or "HEARTBEAT.md not found" — those are internal and should be HEARTBEAT_OK.';
+    'Read HEARTBEAT.md if it exists (at ~/.config/astra-app/HEARTBEAT.md). Follow it strictly. Do not infer or repeat old tasks from prior chats.\n\nIMPORTANT: Reply HEARTBEAT_OK if nothing needs the user\'s personal attention — this includes cases where you handled things yourself (e.g., replied to group chats). Only reply with an alert (non-HEARTBEAT_OK) when the user personally needs to know or act on something. Do NOT report routine status like "I replied to groups" or "HEARTBEAT.md not found" — those are internal and should be HEARTBEAT_OK.';
 
 type GroupStatus = {
     chatId: number | string;
@@ -428,7 +428,7 @@ export class HeartbeatService {
         const threadId = this.getOrCreateHeartbeatThread();
         if (!threadId) return;
 
-        // Read HEARTBEAT.md from global config directory (~/.config/alma/)
+        // Read HEARTBEAT.md from global config directory (~/.config/astra-app/)
         let heartbeatMd = '';
         try {
             const heartbeatPath = path.join(this.getGlobalConfigDir(), 'HEARTBEAT.md');
@@ -540,14 +540,14 @@ export class HeartbeatService {
         // Travel progression
         let travelHint = '';
         try {
-            const travelStatusFile = path.join(os.homedir(), '.config', 'alma', 'travels', 'status.json');
+            const travelStatusFile = path.join(os.homedir(), '.config', 'astra-app', 'travels', 'status.json');
             if (fs.existsSync(travelStatusFile)) {
                 const ts = JSON.parse(fs.readFileSync(travelStatusFile, 'utf-8'));
                 if (ts.traveling && ts.destination) {
                     travelHint = `\n\n---\n✈️ TRAVEL PROGRESSION — You are in ${ts.destination}, Day ${ts.day}. Budget: ¥${ts.budget}. Mood: ${ts.mood}.\nUse the travel skill to progress your journey:\n1. Web search for real info about ${ts.destination} (attractions, food, weather today)\n2. Experience something specific based on real results\n3. Record with \`alma travel event "description"\`\n4. Advance day with \`alma travel advance\`\n5. Write a diary entry\n6. Consider: should you stay another day or head home?\nIf budget < ¥100 or you've been traveling 7+ days, it's time to go home (\`alma travel home\`).`;
                 } else {
                     // Check if should consider traveling
-                    const histFile = path.join(os.homedir(), '.config', 'alma', 'travels', 'history.json');
+                    const histFile = path.join(os.homedir(), '.config', 'astra-app', 'travels', 'history.json');
                     let daysSinceLastTrip = 999;
                     if (fs.existsSync(histFile)) {
                         const hist = JSON.parse(fs.readFileSync(histFile, 'utf-8'));
@@ -728,7 +728,7 @@ export class HeartbeatService {
      * Create a default HEARTBEAT.md if it doesn't exist.
      */
     private getGlobalConfigDir(): string {
-        return path.join(os.homedir(), '.config', 'alma');
+        return path.join(os.homedir(), '.config', 'astra-app');
     }
 
     /** YYYY-MM-DD for today minus `daysAgo`, in the configured timezone (the same clock as getCurrentHour). */

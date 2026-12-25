@@ -21,7 +21,7 @@ func TestHistoryNodeLessFiles(t *testing.T) {
 	}
 	g, _ := json.Marshal(gallery)
 	a, _ := json.Marshal(att)
-	const base = "http://localhost:23001/api/gallery/cache/"
+	const base = "http://localhost:24001/api/gallery/cache/"
 	body := func(part string) json.RawMessage {
 		return json.RawMessage(`{"messages":[{"id":"u","role":"user","parts":[{"type":"text","text":"look"},` + part + `]}],` +
 			`"readTools":[],"visionInput":true,"galleryCacheDir":` + string(g) + `,"imageOffloadAt":100,"attachmentsDir":` + string(a) +

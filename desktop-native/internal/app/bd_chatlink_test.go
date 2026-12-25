@@ -15,7 +15,7 @@ import (
 // A card's message shows its task; what Alma added after the marker folds
 // away. A message without the marker is left as it is.
 func TestBdSplitContext(t *testing.T) {
-	ctxBlock := "[Board context] Added by Alma; the person sees only the task above.\n- Board: Alma 0.5 (b_1)\n- Card: c_2 “Fix login timeout”, In progress\n- Commands: alma board card c_2 · alma board move c_2 review"
+	ctxBlock := "[Board context] Added by Alma; the person sees only the task above.\n- Board: Alma 0.5 (b_1)\n- Card: c_2 “Fix login timeout”, In progress\n- Commands: astra-app board card c_2 · astra-app board move c_2 review"
 	cases := []struct {
 		name, in, task, ctx string
 	}{

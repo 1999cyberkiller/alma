@@ -1,7 +1,7 @@
 package herdr
 
-// POST /api/herdr/close (`alma herdr close`): the chat's tab closes, or its
-// whole workspace when `alma herdr new` opened that workspace and this is
+// POST /api/herdr/close (`astra-app herdr close`): the chat's tab closes, or its
+// whole workspace when `astra-app herdr new` opened that workspace and this is
 // its last chat. The checks, the choice and the opened list run here; the
 // hub call is Node's (B88's bridge op). On a machine with no herdr while
 // the lazy Node child is idle, the offline answer comes from here too.
@@ -116,7 +116,7 @@ func (s *Service) closeChat(w http.ResponseWriter, r *http.Request, body []byte,
 		}
 	}
 	if ws == nil {
-		rpcError(w, r, 200, "not_found", "no herdr chat "+pane+"; run `alma herdr chats`")
+		rpcError(w, r, 200, "not_found", "no herdr chat "+pane+"; run `astra-app herdr chats`")
 		return nil
 	}
 	others := 0

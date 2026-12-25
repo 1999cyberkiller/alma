@@ -83,9 +83,9 @@ describe('settings round trip', () => {
     });
 
     it('--client-only works for one launch without the setting', () => {
-        expect(clientOnlyRequested(['/Applications/Alma.app', '--client-only'], settings())).toBe(true);
-        expect(clientOnlyRequested(['/Applications/Alma.app'], settings({ clientOnly: true }))).toBe(true);
-        expect(clientOnlyRequested(['/Applications/Alma.app'], settings())).toBe(false);
+        expect(clientOnlyRequested(['/Applications/Astra.app', '--client-only'], settings())).toBe(true);
+        expect(clientOnlyRequested(['/Applications/Astra.app'], settings({ clientOnly: true }))).toBe(true);
+        expect(clientOnlyRequested(['/Applications/Astra.app'], settings())).toBe(false);
     });
 });
 

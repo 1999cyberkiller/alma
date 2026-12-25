@@ -14,7 +14,7 @@ import (
 )
 
 // sessionLink is a conversation's link.
-func sessionLink(id string) string { return "alma://thread/" + a1EncodeSegment(id) }
+func sessionLink(id string) string { return astraScheme + "://thread/" + a1EncodeSegment(id) }
 
 // sessionLinkParse reads alma://thread/<id> or
 // alma://thread/<id>/message/<slot>: the conversation and the message.
@@ -24,7 +24,7 @@ func sessionLinkParse(raw string) (id, slot string, ok bool) {
 		return "", "", false
 	}
 	u, err := url.Parse(raw)
-	if err != nil || !strings.EqualFold(u.Scheme, "alma") || u.Host != "thread" || u.RawQuery != "" || u.Fragment != "" {
+	if err != nil || !ownLinkScheme(u.Scheme) || u.Host != "thread" || u.RawQuery != "" || u.Fragment != "" {
 		return "", "", false
 	}
 	segs := strings.Split(strings.Trim(u.EscapedPath(), "/"), "/")

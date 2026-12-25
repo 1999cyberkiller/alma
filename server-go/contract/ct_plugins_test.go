@@ -37,8 +37,8 @@ func TestCtPluginsPath(t *testing.T) {
 	b := c.get("/api/plugins-path").Want(200).Obj()
 	assertShape(t, "plugins-path", b, obj{"globalPath": "string"})
 	p := str(b["globalPath"])
-	if !filepath.IsAbs(p) || !strings.HasSuffix(filepath.ToSlash(p), ".config/alma/plugins") {
-		t.Fatalf("globalPath = %q, want an absolute .../.config/alma/plugins", p)
+	if !filepath.IsAbs(p) || !strings.HasSuffix(filepath.ToSlash(p), ".config/astra-app/plugins") {
+		t.Fatalf("globalPath = %q, want an absolute .../.config/astra-app/plugins", p)
 	}
 }
 

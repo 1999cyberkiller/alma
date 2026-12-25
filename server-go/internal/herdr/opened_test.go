@@ -9,10 +9,10 @@ import (
 	"github.com/yetone/alma/server-go/internal/routetest"
 )
 
-// pseudoyu's report: `alma herdr new --cwd '~/Developer/alma'` on a machine
+// pseudoyu's report: `astra-app herdr new --cwd '~/Developer/alma'` on a machine
 // whose only workspace was ~ opened the chat in ~. The ~ expands to this
 // machine's home, a home workspace does not hold every folder under it, and
-// the workspace it opens is remembered for `alma herdr close`.
+// the workspace it opens is remembered for `astra-app herdr close`.
 func TestTaskTildeCwdOpensItsOwnWorkspace(t *testing.T) {
 	old := lookupHome
 	defer func() { lookupHome = old }()

@@ -15,7 +15,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-// Electron Alma runs as AppUserModelID com.yetone.alma
+// Electron Alma runs as AppUserModelID me.cyberkiller1999.astra.desk
 // (app.setAppUserModelId), the ID electron-builder writes into its
 // shortcuts; the taskbar groups the app's windows with its pinned button,
 // and toasts are attributed, by that ID. MyGo leaves the ID to the shell,
@@ -28,7 +28,7 @@ import (
 // such a shortcut (a zip or a development build) the process keeps the
 // shell's ID: toasts of an ID no shortcut has are dropped.
 
-const fa6AppUserModelID = "com.yetone.alma"
+const fa6AppUserModelID = "me.cyberkiller1999.astra.desk"
 
 type fa6GUID struct {
 	d1     uint32

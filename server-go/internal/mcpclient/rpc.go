@@ -1,5 +1,5 @@
 // Package mcpclient owns Alma's MCP client connections when the Go server
-// runs: it reads ~/.config/alma/mcp.json, connects to every configured
+// runs: it reads ~/.config/astra-app/mcp.json, connects to every configured
 // server (stdio, Streamable HTTP, legacy SSE), keeps their tools and
 // resources, and answers the /api/mcp-client routes. It is a port of
 // electron/mcp-client.ts (MCPClientManager) on top of the official

@@ -37,6 +37,6 @@ chmod +x "$MACOS_DIR/HapticTool"
 
 # Sign the app bundle (ad-hoc; electron-builder re-signs during packaging)
 echo "Signing HapticTool.app..."
-codesign --force --sign - --identifier com.yetone.alma.haptictool "$APP_DIR"
+codesign --force --sign - --identifier me.cyberkiller1999.astra.desk.haptictool "$APP_DIR"
 
 echo "Done: $APP_DIR ($(lipo -info "$MACOS_DIR/HapticTool"))"

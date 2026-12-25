@@ -26,7 +26,7 @@ describe('terminal locale (Discord: ylorn)', () => {
     });
 
     it('drops __CFBundleIdentifier so child processes do not check in as Alma in the Dock', () => {
-        const env = terminalEnv({ HOME: '/Users/a', __CFBundleIdentifier: 'com.yetone.alma' });
+        const env = terminalEnv({ HOME: '/Users/a', __CFBundleIdentifier: 'me.cyberkiller1999.astra.desk' });
         expect(env.__CFBundleIdentifier).toBeUndefined();
         expect(env.HOME).toBe('/Users/a');
     });

@@ -1,6 +1,6 @@
 package herdr
 
-// G141: the options `alma herdr follow` gives a watch (index.ts
+// G141: the options `astra-app herdr follow` gives a watch (index.ts
 // followOptions), and options.projectOf, server.ts's project lookup.
 
 import (

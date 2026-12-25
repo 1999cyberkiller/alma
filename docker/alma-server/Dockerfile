@@ -28,7 +28,7 @@ RUN test -n "$VERSION" || { echo "--build-arg VERSION=<x.y.z> is required" >&2; 
  && alma-server --version
 
 # Everything the server keeps — threads, settings, provider keys
-# (~/.local/share/alma) and the agents' own config in ~ — lives in the home
+# (~/.local/share/astra-app) and the agents' own config in ~ — lives in the home
 # directory, which is the one volume to keep.
 RUN useradd --create-home --uid 1000 --shell /bin/bash alma
 USER alma
@@ -39,9 +39,9 @@ VOLUME ["/home/alma"]
 
 # The web UI and API on 127.0.0.1 (run with host networking, see compose.yaml),
 # and the phone's direct connection on all interfaces.
-EXPOSE 23001 23019
+EXPOSE 24001 23019
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
-  CMD curl -fsS http://127.0.0.1:${ALMA_PORT:-23001}/api/health >/dev/null || exit 1
+  CMD curl -fsS http://127.0.0.1:${ALMA_PORT:-24001}/api/health >/dev/null || exit 1
 
 ENTRYPOINT ["tini", "--", "alma-server"]

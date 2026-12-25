@@ -26,7 +26,7 @@ func TestG376GalleryURLFix(t *testing.T) {
 	dataDir := t.TempDir()
 	var reindexed []string
 	reg := router.New("")
-	svc := &Service{DB: func() *sql.DB { return db }, PublicPort: 23001, DataDir: dataDir,
+	svc := &Service{DB: func() *sql.DB { return db }, PublicPort: 24001, DataDir: dataDir,
 		ThreadSync: func(context.Context, string, any) error { return nil },
 		Reindex: func(_ context.Context, _ *sql.DB, id string) (bool, error) {
 			reindexed = append(reindexed, id)
@@ -61,8 +61,8 @@ func TestG376GalleryURLFix(t *testing.T) {
 	}
 	setStale()
 
-	fixedA := strings.Replace(staleA, "localhost:9", "localhost:23001", 1)
-	fixedU := strings.Replace(staleU, "data:image/png;base64,AAAA", "http://localhost:23001/api/gallery/cache/u-0.png", 1)
+	fixedA := strings.Replace(staleA, "localhost:9", "localhost:24001", 1)
+	fixedU := strings.Replace(staleU, "data:image/png;base64,AAAA", "http://localhost:24001/api/gallery/cache/u-0.png", 1)
 	got := routetest.Obj(t, reg, "GET", "/api/threads/t", "", 200)
 	msgs := got.Val("messages").([]any)
 	if len(msgs) != 2 {

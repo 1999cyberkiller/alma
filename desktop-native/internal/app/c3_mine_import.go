@@ -33,7 +33,7 @@ var c3MineLSDir = func() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "alma", "Local Storage", "leveldb")
+	return filepath.Join(d, "astra-app", "Local Storage", "leveldb")
 }
 
 var c3MineImportOnce sync.Once

@@ -3,7 +3,7 @@
 // tool calls work and that NO `claude -p` subprocess is spawned.
 import WebSocket from 'ws';
 
-const BASE = 'http://localhost:23001';
+const BASE = 'http://localhost:24001';
 const MODEL = process.argv[2] || 'claude-subscription:claude-haiku-4-5-20251001';
 
 async function main() {
@@ -19,7 +19,7 @@ async function main() {
     if (!threadId) { console.log('NO THREAD', JSON.stringify(tJson).slice(0, 400)); process.exit(1); }
 
     // 2. open WS and send generate_response
-    const ws = new WebSocket('ws://localhost:23001/ws/threads');
+    const ws = new WebSocket('ws://localhost:24001/ws/threads');
     const events = [];
     let done = false;
 

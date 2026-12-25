@@ -21,7 +21,7 @@ import (
 // compaction carries its open items. A list Observe mirrors was written by
 // Node already.
 type Store struct {
-	Root string // ~/.config/alma/threads ("" = memory only)
+	Root string // ~/.config/astra-app/threads ("" = memory only)
 
 	mu   sync.Mutex
 	byID map[string][]any

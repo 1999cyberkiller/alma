@@ -380,7 +380,7 @@
   },
   {
    "op": "parse",
-   "stdout": "noise\nOK\t/h/alma/worktrees/app/brave-otter\tbrave-otter\tsrc/\n",
+   "stdout": "noise\nOK\t/h/astra-app/worktrees/app/brave-otter\tbrave-otter\tsrc/\n",
    "base": null,
    "name": "parse: OK after noise"
   },
@@ -458,8 +458,8 @@
   },
   {
    "op": "msys",
-   "p": "/c/Users/x/alma/worktrees/app/a-b",
-   "name": "msys /c/Users/x/alma/worktrees/app/a-b"
+   "p": "/c/Users/x/astra-app/worktrees/app/a-b",
+   "name": "msys /c/Users/x/astra-app/worktrees/app/a-b"
   },
   {
    "op": "msys",
@@ -498,7 +498,7 @@
     "brave-otter",
     "calm-fox"
    ],
-   "out": "OK\t/h/alma/worktrees/app/brave-otter\tbrave-otter\tsrc/\n",
+   "out": "OK\t/h/astra-app/worktrees/app/brave-otter\tbrave-otter\tsrc/\n",
    "name": "make: here, a subfolder"
   },
   {

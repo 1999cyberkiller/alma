@@ -1,7 +1,7 @@
 package herdr
 
-// The workspaces `alma herdr new` opened itself (it found none for the
-// folder), so `alma herdr close` (Node's POST /api/herdr/close) may close
+// The workspaces `astra-app herdr new` opened itself (it found none for the
+// folder), so `astra-app herdr close` (Node's POST /api/herdr/close) may close
 // the workspace along with its last chat, and never one the user had open
 // already: a bare array of workspace ids in
 // <DataDir>/herdr/opened-workspaces.json, as electron/herdr/opened.ts keeps it.

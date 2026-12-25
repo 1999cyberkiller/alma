@@ -27,7 +27,7 @@ func TestG28EnhancedEnv(t *testing.T) {
 	e := &orderedEnv{m: map[string]string{}}
 	e.set("PATH", "/usr/bin:/usr/local/bin")
 	e.set("HOME", home)
-	e.set("API_SERVER_PORT", "23001")
+	e.set("API_SERVER_PORT", "24001")
 	env := bashEnhancedEnv(e, home, "/cli", "/opt/app/dist", scratch)
 	parts := strings.Split(env["PATH"], ":")
 	if parts[0] != "/cli" || parts[1] != filepath.Join(home, ".local", "bin") || parts[2] != "/opt/bin" {
@@ -43,7 +43,7 @@ func TestG28EnhancedEnv(t *testing.T) {
 		t.Fatalf("PATH %q", env["PATH"])
 	}
 	if env["TMPDIR"] != scratch || env["TMP"] != scratch || env["TEMP"] != scratch || env["CI"] != "1" ||
-		env["DEBIAN_FRONTEND"] != "noninteractive" || env["ALMA_API_URL"] != "http://localhost:23001" || env["HOME"] != home {
+		env["DEBIAN_FRONTEND"] != "noninteractive" || env["ALMA_API_URL"] != "http://localhost:24001" || env["HOME"] != home {
 		t.Fatalf("env %v", env)
 	}
 }

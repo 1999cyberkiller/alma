@@ -55,13 +55,13 @@ interface RunResult {
 }
 
 const FALLBACK_CLI_VERSION = '1.0.51';
-const INSTALL_DIR = path.join(os.homedir(), '.config', 'alma', 'lark-cli');
+const INSTALL_DIR = path.join(os.homedir(), '.config', 'astra-app', 'lark-cli');
 const QR_URL_RE = /https?:\/\/[^\s'"]+\/page\/cli\?[^\s'"]+/;
 
 function debugLog(msg: string, ...args: unknown[]) {
     const line = `${new Date().toISOString()} ${msg} ${args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')}\n`;
     try {
-        const logDir = path.join(os.tmpdir(), 'alma-logs');
+        const logDir = path.join(os.tmpdir(), 'astra-app-logs');
         if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
         const date = new Date().toISOString().slice(0, 10);
         fs.appendFileSync(path.join(logDir, `lark-cli-${date}.log`), line);

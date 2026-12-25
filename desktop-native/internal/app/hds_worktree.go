@@ -2,7 +2,7 @@ package app
 
 // A herdr chat in a worktree of its own: in a workspace whose folder is a
 // git repository, a new tab can open on a fresh branch checked out under
-// ~/alma/worktrees/<repo>/<name>. The workspace remembers the choice and
+// ~/astra-app/worktrees/<repo>/<name>. The workspace remembers the choice and
 // the branch it starts from; the computer's Alma keeps both and makes the
 // worktree (electron/herdr/worktree.ts). The switch is in the New Tab
 // menu and the ⌘N picker; the base branch in the workspace's Worktree…

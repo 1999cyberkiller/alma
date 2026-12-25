@@ -40,7 +40,7 @@ const (
 )
 
 var (
-	selfApprovalRE = regexp.MustCompile(`\balma\s+personal\s+(approve|deny|settings|main)\b|/api/personal/(approvals|settings|main)\b`)
+	selfApprovalRE = regexp.MustCompile(`\b(?:alma|astra-app)\s+personal\s+(approve|deny|settings|main)\b|/api/personal/(approvals|settings|main)\b`)
 	cjkRE          = regexp.MustCompile(`[\x{3040}-\x{30ff}\x{3400}-\x{9fff}\x{ac00}-\x{d7af}]`)
 	skippedRE      = regexp.MustCompile(`^\[Skipped\]\s*`)
 	deliveryRE     = regexp.MustCompile(`^\[Delivery (Success|Skipped)\]`)
@@ -964,7 +964,7 @@ func (a *Agent) dispatchLocked(ctx context.Context, in DispatchInput) (*jsonx.Ob
 		}
 		note = append(note,
 			from+" Work on your own until it is done; nobody is watching this thread.",
-			DoneMeans+" Don't stop at a plan, a branch or an open PR when finishing is yours to do. Coding you hand to a herdr chat (`alma herdr new`/`send`) is followed by the main conversation until it is done; say in your conclusion which chat has it.",
+			DoneMeans+" Don't stop at a plan, a branch or an open PR when finishing is yours to do. Coding you hand to a herdr chat (`astra-app herdr new`/`send`) is followed by the main conversation until it is done; say in your conclusion which chat has it.",
 			"Only if it runs long and you reach a real milestone the user would want to hear about (found the options, hit a blocker), run `alma personal progress \"<one short line>\"`: it is texted to the user as is, so write it to them, in their language, the way a friend would. At most once or twice; never for routine steps.")
 		if in.Origin == "" {
 			// Alma's words, not the user's; a webhook's task is neither.

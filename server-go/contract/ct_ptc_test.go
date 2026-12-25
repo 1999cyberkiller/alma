@@ -32,9 +32,9 @@ func TestCtPTCStatsSeeded(t *testing.T) {
 		t.Skip("ALMA_CT_DATA is not set; run server-go/scripts/contract.sh")
 	}
 	home := filepath.Dir(data)
-	p := filepath.Join(home, ".local", "share", "alma", "ptc-stats.json")
+	p := filepath.Join(home, ".local", "share", "astra-app", "ptc-stats.json")
 	if runtime.GOOS == "darwin" {
-		p = filepath.Join(home, "Library", "Application Support", "alma", "ptc-stats.json")
+		p = filepath.Join(home, "Library", "Application Support", "astra-app", "ptc-stats.json")
 	}
 	if _, err := os.Stat(p); err != nil {
 		t.Skipf("no seeded %s", p)

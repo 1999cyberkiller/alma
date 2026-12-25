@@ -546,7 +546,7 @@ func (a *App) bdOpenFile(st *bdState, cardID string, x bdAttachment) {
 			path = ""
 			if b != nil {
 				if r, err := b.Request(a.ctx, http.MethodGet, bdFileURL(cardID, x.ID, 0), nil, nil); err == nil && r.OK {
-					dir := filepath.Join(os.TempDir(), "alma-board-files", x.ID)
+					dir := filepath.Join(os.TempDir(), "astra-app-board-files", x.ID)
 					if os.MkdirAll(dir, 0o755) == nil {
 						path = filepath.Join(dir, filepath.Base(x.Name))
 						if os.WriteFile(path, r.Raw, 0o644) != nil {

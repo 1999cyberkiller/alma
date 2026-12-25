@@ -19,7 +19,7 @@ import (
 func TestTtsB89SeededFiles(t *testing.T) {
 	c := newClient(t)
 	home := ctSandboxHome(t, c)
-	root := filepath.Join(home, ".config", "alma", "tts")
+	root := filepath.Join(home, ".config", "astra-app", "tts")
 	t.Cleanup(func() { _ = os.RemoveAll(root) })
 	_ = os.RemoveAll(root)
 	seed := func(p, data string) {

@@ -4,28 +4,28 @@ hist-video > (nothing)
 hist-voice > (nothing)
 hist-sticker > (nothing)
 ask-photo > POST /api.telegram.org/bot660:ct-upd-gmedia/sendMessage [content-type=application/json user-agent=node] {"chat_id":-100941,"text":"ct-gmedia seen it","reply_parameters":{"message_id":56}}
-turn 1 history [hh:mm] [Gus]: ct-gmedia-hist sunset [image: ~/.config/alma/groups/media/-100941_photo_<ms>.jpg]
-turn 1 history [hh:mm] [Gus]: [media] [file: ~/.config/alma/groups/media/-100941_doc_<ms>_notes.txt]
-turn 1 history [hh:mm] [Gus]: [media] [video: ~/.config/alma/groups/media/-100941_video_<ms>.mp4]
-turn 1 history [hh:mm] [Gus]: [media] [audio: ~/.config/alma/groups/media/-100941_audio_<ms>.ogg]
-turn 1 history [hh:mm] [Gus]: [media] [sticker: 🌅 set:ct_gm_set file:~/.config/alma/groups/media/-100941_sticker_<ms>.webp]
-turn 1 history [hh:mm] [Gus]: ct-gmedia-ask what is this [image: ~/.config/alma/groups/media/-100941_photo_<ms>.jpg]
+turn 1 history [hh:mm] [Gus]: ct-gmedia-hist sunset [image: ~/.config/astra-app/groups/media/-100941_photo_<ms>.jpg]
+turn 1 history [hh:mm] [Gus]: [media] [file: ~/.config/astra-app/groups/media/-100941_doc_<ms>_notes.txt]
+turn 1 history [hh:mm] [Gus]: [media] [video: ~/.config/astra-app/groups/media/-100941_video_<ms>.mp4]
+turn 1 history [hh:mm] [Gus]: [media] [audio: ~/.config/astra-app/groups/media/-100941_audio_<ms>.ogg]
+turn 1 history [hh:mm] [Gus]: [media] [sticker: 🌅 set:ct_gm_set file:~/.config/astra-app/groups/media/-100941_sticker_<ms>.webp]
+turn 1 history [hh:mm] [Gus]: ct-gmedia-ask what is this [image: ~/.config/astra-app/groups/media/-100941_photo_<ms>.jpg]
 turn 1 history 
-turn 1 text "[From: Gus (@ct_gus) [id:9402] [msg:56]] [Replying to Gus's message: \"ct-gmedia-hist sunset\" [photo attached]] ct-gmedia-ask what is this\n\n[Attached image files saved at: `~/.config/alma/chats/media/alma-telegram-reply-photo-<ms>.jpg`, `~/.config/alma/groups/media/alma-telegram-photo-<ms>.png`. You can use these paths for image editing/processing.]\n[Attachment saved: image (image/jpeg, 1 KB) from the user is at ~/data/attachments/<hash>/attachment.jpeg. Open it with Read when you can see images; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]\n[Attachment saved: image (image/png, 1 KB) from the user is at ~/data/attachments/<hash>/attachment.png. Open it with Read when you can see images; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]"
+turn 1 text "[From: Gus (@ct_gus) [id:9402] [msg:56]] [Replying to Gus's message: \"ct-gmedia-hist sunset\" [photo attached]] ct-gmedia-ask what is this\n\n[Attached image files saved at: `~/.config/astra-app/chats/media/alma-telegram-reply-photo-<ms>.jpg`, `~/.config/astra-app/groups/media/alma-telegram-photo-<ms>.png`. You can use these paths for image editing/processing.]\n[Attachment saved: image (image/jpeg, 1 KB) from the user is at ~/data/attachments/<hash>/attachment.jpeg. Open it with Read when you can see images; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]\n[Attachment saved: image (image/png, 1 KB) from the user is at ~/data/attachments/<hash>/attachment.png. Open it with Read when you can see images; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]"
 turn 1 file image/jpeg bytes of photos/g1.jpg
 turn 1 file image/png bytes of photos/g2.png
-groups -100941_<date>.log [hh:mm:ss] [msg:51] [Gus]: ct-gmedia-hist sunset [image: ~/.config/alma/groups/media/-100941_photo_<ms>.jpg]
-groups -100941_<date>.log [hh:mm:ss] [msg:52] [Gus]: [media] [file: ~/.config/alma/groups/media/-100941_doc_<ms>_notes.txt]
-groups -100941_<date>.log [hh:mm:ss] [msg:53] [Gus]: [media] [video: ~/.config/alma/groups/media/-100941_video_<ms>.mp4] [System hint: Use `alma video analyze "~/.config/alma/groups/media/-100941_video_<ms>.mp4"` for native video understanding, NOT ffmpeg]
-groups -100941_<date>.log [hh:mm:ss] [msg:54] [Gus]: [media] [audio: ~/.config/alma/groups/media/-100941_audio_<ms>.ogg]
-groups -100941_<date>.log [hh:mm:ss] [msg:55] [Gus]: [media] [sticker: 🌅 set:ct_gm_set file:~/.config/alma/groups/media/-100941_sticker_<ms>.webp]
-groups -100941_<date>.log [hh:mm:ss] [msg:56] [Gus]: ct-gmedia-ask what is this [image: ~/.config/alma/groups/media/-100941_photo_<ms>.jpg]
+groups -100941_<date>.log [hh:mm:ss] [msg:51] [Gus]: ct-gmedia-hist sunset [image: ~/.config/astra-app/groups/media/-100941_photo_<ms>.jpg]
+groups -100941_<date>.log [hh:mm:ss] [msg:52] [Gus]: [media] [file: ~/.config/astra-app/groups/media/-100941_doc_<ms>_notes.txt]
+groups -100941_<date>.log [hh:mm:ss] [msg:53] [Gus]: [media] [video: ~/.config/astra-app/groups/media/-100941_video_<ms>.mp4] [System hint: Use `alma video analyze "~/.config/astra-app/groups/media/-100941_video_<ms>.mp4"` for native video understanding, NOT ffmpeg]
+groups -100941_<date>.log [hh:mm:ss] [msg:54] [Gus]: [media] [audio: ~/.config/astra-app/groups/media/-100941_audio_<ms>.ogg]
+groups -100941_<date>.log [hh:mm:ss] [msg:55] [Gus]: [media] [sticker: 🌅 set:ct_gm_set file:~/.config/astra-app/groups/media/-100941_sticker_<ms>.webp]
+groups -100941_<date>.log [hh:mm:ss] [msg:56] [Gus]: ct-gmedia-ask what is this [image: ~/.config/astra-app/groups/media/-100941_photo_<ms>.jpg]
 groups -100941_<date>.log [hh:mm:ss] [msg:1201] [Alma (BOT)]: ct-gmedia seen it
-saved ~/.config/alma/chats/media/alma-telegram-reply-photo-<ms>.jpg bytes of photos/g1.jpg
-saved ~/.config/alma/groups/media/-100941_audio_<ms>.ogg bytes of voice/g5.oga
-saved ~/.config/alma/groups/media/-100941_doc_<ms>_notes.txt bytes of documents/g3.txt
-saved ~/.config/alma/groups/media/-100941_photo_<ms>.jpg bytes of photos/g1.jpg
-saved ~/.config/alma/groups/media/-100941_photo_<ms>.jpg bytes of photos/g2.png
-saved ~/.config/alma/groups/media/-100941_sticker_<ms>.webp bytes of stickers/g6.webp
-saved ~/.config/alma/groups/media/-100941_video_<ms>.mp4 bytes of videos/g4.mp4
-saved ~/.config/alma/groups/media/alma-telegram-photo-<ms>.png bytes of photos/g2.png
+saved ~/.config/astra-app/chats/media/alma-telegram-reply-photo-<ms>.jpg bytes of photos/g1.jpg
+saved ~/.config/astra-app/groups/media/-100941_audio_<ms>.ogg bytes of voice/g5.oga
+saved ~/.config/astra-app/groups/media/-100941_doc_<ms>_notes.txt bytes of documents/g3.txt
+saved ~/.config/astra-app/groups/media/-100941_photo_<ms>.jpg bytes of photos/g1.jpg
+saved ~/.config/astra-app/groups/media/-100941_photo_<ms>.jpg bytes of photos/g2.png
+saved ~/.config/astra-app/groups/media/-100941_sticker_<ms>.webp bytes of stickers/g6.webp
+saved ~/.config/astra-app/groups/media/-100941_video_<ms>.mp4 bytes of videos/g4.mp4
+saved ~/.config/astra-app/groups/media/alma-telegram-photo-<ms>.png bytes of photos/g2.png

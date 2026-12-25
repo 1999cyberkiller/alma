@@ -55,9 +55,9 @@ func TestHdsWtLogCentred(t *testing.T) {
 		t.Errorf("short lines: block centre %.1f, page centre %d", c, W/2)
 	}
 	hdsWtShot(t, tt, "short")
-	add("dir", "~/alma/worktrees/magpie/modest-starfish")
+	add("dir", "~/astra-app/worktrees/magpie/modest-starfish")
 	add("branch", "modest-starfish")
-	all := append(short, herdr.WorktreeStep{Step: "dir", Detail: "~/alma/worktrees/magpie/modest-starfish"}, herdr.WorktreeStep{Step: "branch", Detail: "modest-starfish"})
+	all := append(short, herdr.WorktreeStep{Step: "dir", Detail: "~/astra-app/worktrees/magpie/modest-starfish"}, herdr.WorktreeStep{Step: "branch", Detail: "modest-starfish"})
 	if c := centre(all...); math.Abs(float64(c-W/2)) > 1.5 {
 		t.Errorf("long line: block centre %.1f, page centre %d", c, W/2)
 	}

@@ -12,7 +12,7 @@ import { closeOwn, listed, open, ours, run, said, tabFor } from "./agent.js";
 import { STORE } from "./build.js";
 
 const VERSION = chrome.runtime.getManifest().version;
-const PORT = 23001;
+const PORT = 24001;
 
 // ---- the connection to Alma ----------------------------------------------
 

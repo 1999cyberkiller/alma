@@ -32,7 +32,7 @@ func (f *fakeHub) lastWatch() string {
 	return ""
 }
 
-// G141: `alma herdr follow --nudge-after/--max-nudges/--project` reach the
+// G141: `astra-app herdr follow --nudge-after/--max-nudges/--project` reach the
 // watch (index.ts followOptions), checked after the chat is found.
 func TestG141FollowOptions(t *testing.T) {
 	f := newHub()
@@ -83,7 +83,7 @@ func TestG141FollowOptions(t *testing.T) {
 	}
 	// The chat is looked for first.
 	wantJSON(t, routetest.Obj(t, reg, "POST", "/api/herdr/follow", `{"pane":"p7","task":"x","thread_id":"t9","nudge_after":1}`, 200),
-		`{"error":{"code":"pane_not_found","message":"no chat p7; see alma herdr chats"}}`)
+		`{"error":{"code":"pane_not_found","message":"no chat p7; see astra-app herdr chats"}}`)
 	// A name Go lowers its own way, or no database: Node's.
 	wantDefer(t, reg, "POST", "/api/herdr/follow", `{"pane":"p1","task":"x","thread_id":"t9","project":"İstanbul"}`)
 	s.DB = func() *sql.DB { return nil }

@@ -427,13 +427,13 @@ func hbIsOwnApp(f *hbFrontApp, ownPid int) bool {
 		return false
 	}
 	switch hbDeref(f.BundleID) {
-	case "com.yetone.alma", "com.github.Electron", "com.electron.electron":
+	case "me.cyberkiller1999.astra.desk", "com.github.Electron", "com.electron.electron":
 		return true
 	}
 	if f.Pid != nil && *f.Pid == ownPid {
 		return true
 	}
-	return strings.EqualFold(hbDeref(f.AppName), "alma")
+	return strings.EqualFold(hbDeref(f.AppName), "Astra")
 }
 
 // ---- renderHummingbirdContext ----

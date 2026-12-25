@@ -204,7 +204,7 @@ func TestE2EGb1PostHog(t *testing.T) {
 		pr := e.Properties
 		names[e.Event] = true
 		if pr["distinct_id"] != d0 || pr["$session_id"] != s0 || pr["token"] != "phc_gb1e2e" ||
-			pr["$process_person_profile"] != false || pr["$lib"] != "alma-native" || pr["$device_type"] != "Desktop" {
+			pr["$process_person_profile"] != false || pr["$lib"] != "astra-app-native" || pr["$device_type"] != "Desktop" {
 			t.Errorf("%s: %v", e.Event, pr)
 		}
 		if e.UUID == "" || e.Timestamp == "" {

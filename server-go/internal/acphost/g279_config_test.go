@@ -48,7 +48,7 @@ func TestG279BuildTurnACPConfig(t *testing.T) {
 		"an": `{"id":"an","name":"A","type":"anthropic","apiKey":"k-test","baseURL":"https://example.invalid"}`,
 	}
 	d := ConfigDeps{
-		Port: 23001,
+		Port: 24001,
 		Provider: func(_ context.Context, id string) (*jsonx.Object, error) {
 			if s, ok := linked[id]; ok {
 				return g279Obj(t, s), nil
@@ -92,7 +92,7 @@ func TestG279BuildTurnACPConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	for k, want := range map[string]string{
-		"ANTHROPIC_BASE_URL": "http://localhost:23001/anthropic-proxy/lp", "ANTHROPIC_AUTH_TOKEN": "k-test",
+		"ANTHROPIC_BASE_URL": "http://localhost:24001/anthropic-proxy/lp", "ANTHROPIC_AUTH_TOKEN": "k-test",
 		"ANTHROPIC_MODEL": "m-def", "ANTHROPIC_DEFAULT_OPUS_MODEL": "m-def", "ANTHROPIC_DEFAULT_HAIKU_MODEL": "m-h",
 		"CLAUDE_CODE_SUBAGENT_MODEL": "m-def", "FOO": "1", "bad-name": "<unset>", "N": "<unset>",
 	} {
@@ -131,7 +131,7 @@ func TestG279BuildTurnACPConfig(t *testing.T) {
 	if c, err = BuildTurnACPConfig(ctx, d, p, "gpt-x", ""); err != nil {
 		t.Fatal(err)
 	}
-	if val(c.APIProviderEnv, "OPENAI_BASE_URL") != "http://localhost:23001/proxy/ds" || val(c.APIProviderEnv, "OPENAI_API_KEY") != "k-test" ||
+	if val(c.APIProviderEnv, "OPENAI_BASE_URL") != "http://localhost:24001/proxy/ds" || val(c.APIProviderEnv, "OPENAI_API_KEY") != "k-test" ||
 		c.AuthMethodID != "api-key" || c.TargetModelID != "gpt-x" || c.Cwd != work || c.AdditionalDirectories != nil {
 		t.Errorf("codex: %+v (command %s %v)", c, c.Command, c.Args)
 	}

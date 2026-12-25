@@ -184,7 +184,7 @@ func TestDefaultProjectLocation(t *testing.T) {
 	db, _, s, _ := setupB85(t, home)
 	ctx := context.Background()
 	loc, err := s.defaultProjectLocation(ctx, db, "  ")
-	if err != nil || loc != filepath.Join(home, "Documents", "Alma", "project") {
+	if err != nil || loc != filepath.Join(home, "Documents", "Astra", "project") {
 		t.Fatalf("%q %v", loc, err)
 	}
 	exec(t, db, `INSERT INTO app_settings (id, settings_data) VALUES ('default', '{"general":{"sessionWorkspaceRoot":" ~/work "}}')`)
@@ -374,7 +374,7 @@ func TestAffinityCreate(t *testing.T) {
 		sigs = append(sigs, x)
 	}
 	rows.Close()
-	loc := filepath.Join(home, "Documents", "Alma", "rust-port")
+	loc := filepath.Join(home, "Documents", "Astra", "rust-port")
 	want := []string{
 		`open create:a,c,d ["a","d","c"] {"name":"Rust port","brief":"B","focus":"F","threads":[{"id":"a","title":"Ta","topic":"top a"},{"id":"d","title":"Td","topic":"top d"},{"id":"c","title":"Tc","topic":"top c"}],"conclusions":["same","only a","only d","only c"],"location":` + jsonx.MarshalString(loc) + `}`,
 		`rejected create:a,b,c,d ["a","d","c","b"] {"name":"","brief":"","focus":"","threads":[],"conclusions":[],"location":""}`,
@@ -417,7 +417,7 @@ func TestRevise(t *testing.T) {
 	revs := d.Val("revisions").([]any)
 	last, _ := jsonx.AsObject(revs[1])
 	last.Delete("at")
-	loc := filepath.Join(home, "Documents", "Alma", "new-name")
+	loc := filepath.Join(home, "Documents", "Astra", "new-name")
 	want := `{"id":"s","kind":"create","workspaceId":null,"threadIds":["a"],"draft":{"name":"New Name","brief":"B","focus":"F","threads":[{"id":"a","title":"A","topic":"ta"}],"conclusions":[],"location":` + jsonx.MarshalString(loc) + `,"revisions":[{"at":"0","feedback":"old"},{"feedback":"not the same"}]},"reason":"why","status":"open","createdAt":"c"}`
 	if got := jsonx.MarshalString(o); got != want {
 		t.Fatalf("got  %s\nwant %s", got, want)

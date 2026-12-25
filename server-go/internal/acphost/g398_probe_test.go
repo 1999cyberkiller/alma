@@ -25,7 +25,7 @@ func TestG398ProbeSession(t *testing.T) {
 	h := New(Deps{
 		Hooks:   &fakeHooks{},
 		DB:      func() *sql.DB { return nil },
-		APIPort: "23001",
+		APIPort: "24001",
 		Spawn: func(c string, a []string, cwd string, env []string, w io.Writer) (*acp.AgentProcess, error) {
 			mu.Lock()
 			envs = append(envs, env)

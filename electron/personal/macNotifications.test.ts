@@ -168,7 +168,7 @@ describe('apps', () => {
         expect(appName('com.example.coolapp')).toBe('Coolapp');
     });
     it('always skips Alma and system plumbing, and the muted ones', () => {
-        expect(isSkippedApp('com.yetone.Alma', [])).toBe(true);
+        expect(isSkippedApp('me.cyberkiller1999.astra.desk', [])).toBe(true);
         expect(isSkippedApp('com.apple.screentime.notifications', [])).toBe(true);
         expect(isSkippedApp('com.tinyspeck.slackmacgap', [])).toBe(false);
         expect(isSkippedApp('com.tinyspeck.slackmacgap', ['COM.tinyspeck.slackmacgap'])).toBe(true);
@@ -263,8 +263,8 @@ describe('MacNotificationWatcher', () => {
 
         rows.push(slack(2, 'new one'), slack(3, 'another'), {
             recId: 4,
-            bundleId: 'com.yetone.alma',
-            data: record('com.yetone.alma', { titl: 'Alma', body: 'its own' }),
+            bundleId: 'me.cyberkiller1999.astra.desk',
+            data: record('me.cyberkiller1999.astra.desk', { titl: 'Alma', body: 'its own' }),
         });
         w.poll(); // unchanged file: not read again
         expect(batches).toHaveLength(0);

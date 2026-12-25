@@ -69,7 +69,7 @@ func rcServer(t *testing.T, files map[string]string) (*api.Client, *[]string) {
 			mu.Unlock()
 			_ = json.NewEncoder(w).Encode(api.CmpUploadedFile{FilePath: "/remote/uploads/" + r.Header.Get("X-Alma-Filename"), Size: int64(len(b))})
 		case "/api/attachments/image":
-			_ = json.NewEncoder(w).Encode(api.CmpUploadedImage{URL: "http://localhost:23001/api/gallery/cache/upload-1.jpg"})
+			_ = json.NewEncoder(w).Encode(api.CmpUploadedImage{URL: "http://localhost:24001/api/gallery/cache/upload-1.jpg"})
 		case "/api/gallery/cache/upload-1.jpg":
 			_, _ = io.WriteString(w, "jpeg")
 		case "/api/fs/browse":
@@ -276,7 +276,7 @@ func TestRcLoopbackURLsReachTheRemoteServer(t *testing.T) {
 	if b, _, err := c.GwFetch(context.Background(), up.URL); err != nil || string(b) != "jpeg" { // the Gallery
 		t.Fatalf("gallery: %q %v", b, err)
 	}
-	local := api.NewClient("http://127.0.0.1:23001")
+	local := api.NewClient("http://127.0.0.1:24001")
 	if got := local.Own(up.URL); got != up.URL {
 		t.Fatalf("this computer's own URL rewritten: %s", got)
 	}

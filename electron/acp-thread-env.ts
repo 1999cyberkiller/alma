@@ -5,8 +5,8 @@
  * command's env. An ACP agent (codex-acp, Claude Code via ACP) runs commands
  * itself — Alma advertises no ACP `terminal` capability — so they inherit the
  * agent's env, which is fixed when Alma spawns it: codex-acp → codex
- * app-server → `zsh -lc …`. Without anything there, `alma herdr new` ran
- * thread-less and was not followed, and `alma herdr follow` failed with
+ * app-server → `zsh -lc …`. Without anything there, `astra-app herdr new` ran
+ * thread-less and was not followed, and `astra-app herdr follow` failed with
  * not_followed even from the main conversation (Discord: jplay0647).
  *
  * One agent process serves one conversation: acp-session-manager keys
@@ -30,7 +30,7 @@ export interface AcpTurnState {
 }
 
 export function defaultAcpTurnDir(): string {
-    return path.join(os.tmpdir(), 'alma-acp-turns');
+    return path.join(os.tmpdir(), 'astra-app-acp-turns');
 }
 
 /** One file per session (thread × provider); the key is hashed so any id is a safe name. */

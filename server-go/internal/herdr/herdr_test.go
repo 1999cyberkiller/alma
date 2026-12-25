@@ -247,8 +247,8 @@ func TestFile(t *testing.T) {
 	if w.Body.String() != "not a place agents keep images" {
 		t.Fatal(w.Body.String())
 	}
-	// Alma's own herdr/uploads directory lives under ~/Library/Application Support/alma on macOS.
-	libUploads := filepath.Join(home, "Library", "Application Support", "alma", "herdr", "uploads")
+	// Alma's own herdr/uploads directory lives under ~/Library/Application Support/astra-app on macOS.
+	libUploads := filepath.Join(home, "Library", "Application Support", "astra-app", "herdr", "uploads")
 	if !imagePathAllowed(filepath.Join(libUploads, "shot.jpg"), home, "/tmp", libUploads) {
 		t.Fatal("expected herdr/uploads inside ~/Library to be allowed")
 	}

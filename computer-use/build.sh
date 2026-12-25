@@ -89,6 +89,6 @@ chmod +x "$MACOS_DIR/AlmaComputerUse"
 # TCC identity. Real release builds are re-signed with Alma's Developer ID by
 # electron-builder when the whole app is notarised.
 echo "Signing Alma Computer Use.app..."
-codesign --force --sign - --identifier com.yetone.alma.computer-use "$APP_DIR"
+codesign --force --sign - --identifier me.cyberkiller1999.astra.desk.computer-use "$APP_DIR"
 
 echo "Done: $APP_DIR ($(lipo -info "$MACOS_DIR/AlmaComputerUse"))"

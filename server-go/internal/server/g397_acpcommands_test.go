@@ -51,7 +51,7 @@ func TestG397ACPCommandsConfig(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	s := &Server{cfg: Config{PublicPort: 23001}}
+	s := &Server{cfg: Config{PublicPort: 24001}}
 	mcp := s.acpConfigDeps(db).MCPServer
 	wd := func() (string, error) { return "/srv-cwd", nil }
 	prov := func(id string) *jsonx.Object {

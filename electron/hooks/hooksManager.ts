@@ -1,7 +1,7 @@
 /**
  * File-based Hooks Manager
  *
- * Loads hook configuration from ~/.config/alma/hooks.json and registers
+ * Loads hook configuration from ~/.config/astra-app/hooks.json and registers
  * shell-command handlers into the existing PluginHooksRegistry.
  * Watches the config file for external changes and auto-reloads.
  *
@@ -76,7 +76,7 @@ class HooksManager {
     private reloadTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor() {
-        this.configPath = path.join(app.getPath('home'), '.config', 'alma', CONFIG_FILE_NAME);
+        this.configPath = path.join(app.getPath('home'), '.config', 'astra-app', CONFIG_FILE_NAME);
     }
 
     // ========================================================================

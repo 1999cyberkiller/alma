@@ -38,7 +38,7 @@ func ctPut(t *testing.T, p, s string) {
 // mode).
 func TestPersonaContextTurn(t *testing.T) {
 	c := newClient(t)
-	cfg := filepath.Join(ctSandboxHome(t, c), ".config", "alma")
+	cfg := filepath.Join(ctSandboxHome(t, c), ".config", "astra-app")
 	tag := uniq("ct-persona")
 	today := time.Now().Format("2006-01-02")
 	ctPut(t, filepath.Join(cfg, "USER.md"), "---\nname: \"Ct Owner\"\n---\nprofile "+tag)

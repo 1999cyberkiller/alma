@@ -14,7 +14,7 @@ import (
 // effort, as a board card does (Discord: jym): the list and the efforts are
 // GET /api/herdr/models on this computer.
 
-// lgAlmaEfforts are the efforts an Alma unit's chat takes (alma lead spawn --effort).
+// lgAlmaEfforts are the efforts an Alma unit's chat takes (astra-app lead spawn --effort).
 var lgAlmaEfforts = []string{"off", "low", "medium", "high", "xhigh", "max"}
 
 // lgLaunch is what agent starts on, asked of the Legion's own computer

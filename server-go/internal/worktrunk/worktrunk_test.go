@@ -85,7 +85,7 @@ func TestB59Install(t *testing.T) {
 	if _, err := routetest.Do(t, reg, "POST", "/api/worktrunk/install", ""); !errors.Is(err, httpx.ErrDefer) {
 		t.Fatalf("empty body: %v", err)
 	}
-	managed := filepath.Join(home, ".alma", "bin", "wt")
+	managed := filepath.Join(home, ".astra-app", "bin", "wt")
 
 	releaseBase = "https://" + srv.Listener.Addr().String() + "/r/"
 	asset = tarGz(t, map[string]string{"wt-aarch64-apple-darwin/wt": script, "wt-aarch64-apple-darwin/README": "x"})
@@ -96,7 +96,7 @@ func TestB59Install(t *testing.T) {
 	if uas[len(uas)-1] != "Alma-App /d/v1.2.3/wt-aarch64-apple-darwin.tar.gz" {
 		t.Fatal(uas)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".alma", "bin", "wt-aarch64-apple-darwin")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".astra-app", "bin", "wt-aarch64-apple-darwin")); !os.IsNotExist(err) {
 		t.Fatal("nested dir kept")
 	}
 	if fi, _ := os.Stat(managed); fi.Mode().Perm() != 0o755 {

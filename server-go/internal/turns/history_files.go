@@ -188,7 +188,7 @@ func savedAttachmentNote(filename, mediaType string, n int, path string) string 
 		mediaType = "unknown type"
 	}
 	return fmt.Sprintf("[Attachment %s (%s, %s) was uploaded by the user and saved to: %s\n"+
-		"Read or process it from that path with your tools; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]",
+		"Read or process it from that path with your tools; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]",
 		label, mediaType, attachmentSize(float64(n)), path)
 }
 
@@ -230,7 +230,7 @@ func attachmentPathNote(d *jsonx.Object) string {
 		dims = ", " + jsonx.FormatNumber(w) + "x" + jsonx.FormatNumber(h)
 	}
 	return attachmentNotePrefix + " " + label + " (" + mediaType + dims + ", " + attachmentSize(size) + ") from the user is at " + p + ". " +
-		"Open it with Read when you can see images; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]"
+		"Open it with Read when you can see images; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]"
 }
 
 // processFilePartsInGo is processFilePartsToText (and its

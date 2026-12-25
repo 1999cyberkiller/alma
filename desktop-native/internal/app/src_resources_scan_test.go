@@ -93,7 +93,7 @@ func TestSrcEndpointURL(t *testing.T) {
 	for u, want := range map[string]bool{
 		"http://127.0.0.1:8931/mcp":            true,
 		"http://localhost:3845/sse":            true,
-		"http://127.0.0.1:23001/api/health":    true,
+		"http://127.0.0.1:24001/api/health":    true,
 		"http://localhost:8080/v1/models":      true,
 		"http://localhost:9000/healthz":        true,
 		"http://localhost:5173/":               false,

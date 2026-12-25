@@ -282,7 +282,7 @@ func TestChatStreamPi(t *testing.T) {
 		`{"type":"message","id":"u1","parentId":null,"timestamp":"2026-12-01T10:00:01.000Z","message":{"role":"user","content":[{"type":"text","text":"hi"},{"type":"text","text":"there"}],"timestamp":1764583201000}}`,
 	}
 	writeRows(t, file, rows...)
-	live := filepath.Join(home, ".cache", "alma", "pi-live", sid+".json")
+	live := filepath.Join(home, ".cache", "astra-app", "pi-live", sid+".json")
 	writeLive := func(text string) {
 		t.Helper()
 		os.MkdirAll(filepath.Dir(live), 0o755)

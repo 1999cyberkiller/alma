@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.yetone.alma.simtool</string>
+    <string>me.cyberkiller1999.astra.desk.simtool</string>
     <key>CFBundleExecutable</key>
     <string>SimTool</string>
     <key>CFBundleName</key>

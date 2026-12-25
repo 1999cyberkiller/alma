@@ -150,14 +150,14 @@ var bashSafeRes = jsRes(
 	`^node\s+--version(\s|$)`, `^node\s+-v(\s|$)`, `^python\s+--version(\s|$)`, `^python3?\s+-V(\s|$)`,
 	`^cargo\s+--version(\s|$)`, `^rustc\s+--version(\s|$)`, `^ps(\s|$)`, `^pgrep\s`, `^jobs(\s|$)`,
 	// Alma's own commands that only look (Discord: humorce).
-	`^alma\s+(--version|help|status|models)$`,
-	`^alma\s+browser\s+(status|tabs|help|snapshot|read|text|wait|console)(\s|$)`,
-	`^alma\s+(agent|bot|cron|memory|project|room|skill)\s+list(\s|$)`,
-	`^alma\s+(bot|plan|project)\s+show(\s|$)`,
-	`^alma\s+(plan|room)\s+status(\s|$)`,
-	`^alma\s+(memory|messages)\s+search(\s|$)`,
-	`^alma\s+project\s+current(\s|$)`,
-	`^alma\s+thread\s+info(\s|$)`,
+	`^(?:alma|astra-app)\s+(--version|help|status|models)$`,
+	`^(?:alma|astra-app)\s+browser\s+(status|tabs|help|snapshot|read|text|wait|console)(\s|$)`,
+	`^(?:alma|astra-app)\s+(agent|bot|cron|memory|project|room|skill)\s+list(\s|$)`,
+	`^(?:alma|astra-app)\s+(bot|plan|project)\s+show(\s|$)`,
+	`^(?:alma|astra-app)\s+(plan|room)\s+status(\s|$)`,
+	`^(?:alma|astra-app)\s+(memory|messages)\s+search(\s|$)`,
+	`^(?:alma|astra-app)\s+project\s+current(\s|$)`,
+	`^(?:alma|astra-app)\s+thread\s+info(\s|$)`,
 )
 
 // bashDangerRes is DANGEROUS_COMMAND_PATTERNS.

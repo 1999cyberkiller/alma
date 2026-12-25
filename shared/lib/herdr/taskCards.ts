@@ -1,17 +1,17 @@
 import type { UIMessage } from 'ai';
 
-/** A herdr chat a turn handed coding work to (`alma herdr new|send`), or only showed (`alma herdr card`). */
+/** A herdr chat a turn handed coding work to (`astra-app herdr new|send`), or only showed (`astra-app herdr card`). */
 export interface HerdrChatMade {
     paneId: string;
     agent: string;
     workspace: string;
     /** Not opened by this turn: continued (`send`), or shown (`card`). */
     reused: boolean;
-    /** Only shown (`alma herdr card`): nothing was sent to it. */
+    /** Only shown (`astra-app herdr card`): nothing was sent to it. */
     shown?: true;
 }
 
-// The fixed line `alma herdr` prints (see electron/herdr/task.ts taskLine), first
+// The fixed line `astra-app herdr` prints (see electron/herdr/task.ts taskLine), first
 // and last in its output: `Herdr chat started|continued: …` from new/send, and
 // `Herdr chat: …` (no verb) from `card`, for a chat that may be busy. Unanchored:
 // anything may lead it on its line (`✅ `, a shell prompt) and follow it (` — <tab>`).

@@ -81,7 +81,7 @@ alma thread wait <thread-id>... [--timeout 2h] [--ignore-shells] [--json]
 alma thread switch <thread-id>
 
 # Search across threads (via API)
-curl -s "http://localhost:23001/api/search/threads?q=QUERY&limit=10"
+curl -s "http://localhost:24001/api/search/threads?q=QUERY&limit=10"
 ```
 
 ## Fan-out / join

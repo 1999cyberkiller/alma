@@ -18,7 +18,7 @@ import (
 // cache of another schema, are Node's (nil).
 func TestTurnRowForBroadcastImages(t *testing.T) {
 	db, _, svc := setupB26(t)
-	svc.PublicPort = 23001
+	svc.PublicPort = 24001
 	ctx := context.Background()
 	exec(t, db, `DROP TABLE gallery_images`)
 	exec(t, db, `CREATE TABLE gallery_images (id TEXT PRIMARY KEY, message_id TEXT, file_path TEXT)`)
@@ -34,7 +34,7 @@ func TestTurnRowForBroadcastImages(t *testing.T) {
 		message(t, db, id, "t", id, ts, ts)
 		exec(t, db, `UPDATE chat_messages SET message = ? WHERE id = ?`, msg, id)
 	}
-	cache := `http://localhost:23001/api/gallery/cache/inline-x.png`
+	cache := `http://localhost:24001/api/gallery/cache/inline-x.png`
 	set("t--a", `{"id":"a","role":"assistant","parts":[{"type":"text","text":"hi"},{"type":"file","mediaType":"image/png","url":"`+cache+`"},`+
 		`{"type":"tool-shot","toolCallId":"c1","state":"output-available","output":{"a":1,"image_cache_file":"inline-y.png","mime_type":"image/png"}},`+
 		`{"type":"tool-other","toolCallId":"c2","output":{"image_cache_file":"z.png"}}]}`)
@@ -45,7 +45,7 @@ func TestTurnRowForBroadcastImages(t *testing.T) {
 	}
 	got := string(jsonx.Marshal(row.Val("message")))
 	want := `{"id":"a","role":"assistant","parts":[{"type":"text","text":"hi"},{"type":"file","mediaType":"image/png","url":"` + cache + `"},` +
-		`{"type":"tool-shot","toolCallId":"c1","state":"output-available","output":{"a":1,"mime_type":"image/png","image_url":"http://localhost:23001/api/gallery/cache/inline-y.png"}},` +
+		`{"type":"tool-shot","toolCallId":"c1","state":"output-available","output":{"a":1,"mime_type":"image/png","image_url":"http://localhost:24001/api/gallery/cache/inline-y.png"}},` +
 		`{"type":"tool-other","toolCallId":"c2","output":{"image_cache_file":"z.png"}}]}`
 	if got != want {
 		t.Errorf("message:\n%s\nwant\n%s", got, want)

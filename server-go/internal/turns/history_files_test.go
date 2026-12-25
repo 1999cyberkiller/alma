@@ -48,7 +48,7 @@ func TestG247HistoryFilesInGo(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	const base = "http://localhost:23001/api/gallery/cache/"
+	const base = "http://localhost:24001/api/gallery/cache/"
 	messages := func(pic string) string {
 		return `[{"id":"u","role":"user","parts":[{"type":"text","text":"look"},` +
 			`{"type":"file","mediaType":"image/jpeg","filename":"pic.jpg","url":"` + base + pic + `"},` +
@@ -102,12 +102,12 @@ func TestG247HistoryFilesInGo(t *testing.T) {
 		t.Fatal("PrepareTurnFile")
 	}
 	picPath := f.Path
-	wantNote := `[Attachment saved: "pic.jpg" (image/png, 3x2, 1 KB) from the user is at ` + picPath + `. Open it with Read when you can see images; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]`
+	wantNote := `[Attachment saved: "pic.jpg" (image/png, 3x2, 1 KB) from the user is at ` + picPath + `. Open it with Read when you can see images; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]`
 	if u[2].Type != "text" || u[2].Text != wantNote {
 		t.Errorf("path note:\n got %q\nwant %q", u[2].Text, wantNote)
 	}
 	if !strings.HasPrefix(u[3].Text, `[Attachment "clip.mp4" (video/mp4, 3 KB) was uploaded by the user and saved to: `+att) ||
-		!strings.HasSuffix(u[3].Text, "\nRead or process it from that path with your tools; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]") {
+		!strings.HasSuffix(u[3].Text, "\nRead or process it from that path with your tools; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]") {
 		t.Errorf("saved note: %q", u[3].Text)
 	}
 	if _, err := os.Stat(picPath); err != nil {
@@ -157,13 +157,13 @@ func TestG247Helpers(t *testing.T) {
 		}
 	}
 	for u, want := range map[string]string{
-		"http://localhost:23001/api/gallery/cache/upload-1.png": "upload-1.png",
+		"http://localhost:24001/api/gallery/cache/upload-1.png": "upload-1.png",
 		"http://127.0.0.1:23002/api/gallery/cache/inline-x":     "inline-x",
-		"http://localhost:23001/api/gallery/cache/..":           "",
-		"http://localhost:23001/api/gallery/cache/a%2Fb":        "",
-		"https://localhost:23001/api/gallery/cache/x":           "",
+		"http://localhost:24001/api/gallery/cache/..":           "",
+		"http://localhost:24001/api/gallery/cache/a%2Fb":        "",
+		"https://localhost:24001/api/gallery/cache/x":           "",
 		"http://example.invalid/api/gallery/cache/x":            "",
-		"http://localhost:23001/api/gallery/cache/x?y=1":        "",
+		"http://localhost:24001/api/gallery/cache/x?y=1":        "",
 	} {
 		if got := HistoryGalleryName(u); got != want {
 			t.Errorf("name %q = %q, want %q", u, got, want)

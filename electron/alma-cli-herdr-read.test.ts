@@ -1,5 +1,5 @@
 /**
- * `alma herdr read --lines N` prints the pane's last N lines, as tail -n.
+ * `astra-app herdr read --lines N` prints the pane's last N lines, as tail -n.
  * pane.read's `lines` is history above the whole screen, so `--lines 1`
  * printed a full screen; an agent watching a script that way spent its
  * context on screens (X: @shenggxhz).
@@ -49,7 +49,7 @@ async function read(url: string, ...args: string[]) {
     return stdout.replace(/\n$/, '').split('\n');
 }
 
-describe('alma herdr read', () => {
+describe('astra-app herdr read', () => {
     it('--lines 1 prints the last line only', async () => {
         const alma = await fakeAlma();
         expect(await read(alma.url, '--lines', '1')).toEqual(['screen 40']);

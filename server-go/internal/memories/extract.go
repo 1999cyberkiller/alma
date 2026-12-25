@@ -655,7 +655,7 @@ func (r *memoryRun) personOp(ctx context.Context, op memoryOp) {
 	log.Printf("[Memory] Routed to people profile: %s", name)
 }
 
-// runPeople is execFile('alma', ['people', 'append', name, fact]) with a
+// runPeople is execFile('astra-app', ['people', 'append', name, fact]) with a
 // 5 s timeout and ~/.local/bin, /usr/local/bin and /opt/homebrew/bin put
 // before PATH.
 func runPeople(ctx context.Context, name, fact string) error {
@@ -665,14 +665,14 @@ func runPeople(ctx context.Context, name, fact string) error {
 		if dir == "" {
 			continue
 		}
-		p := filepath.Join(dir, "alma")
+		p := filepath.Join(dir, "astra-app")
 		if st, err := os.Stat(p); err == nil && !st.IsDir() && st.Mode()&0o111 != 0 {
 			bin = p
 			break
 		}
 	}
 	if bin == "" {
-		return errors.New("spawn alma ENOENT")
+		return errors.New("spawn astra-app ENOENT")
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()

@@ -79,7 +79,7 @@ type Config struct {
 	// G21a (owned.go): the whole bot is Go's (BotInGo(), fixed at
 	// startup); Profile is the brand's lark-cli manager (connected, its
 	// profileArgs()); Fetch is networkFetch for the whisper upload; SelfieBin
-	// overrides /usr/local/bin/alma (tests).
+	// overrides /usr/local/bin/astra-app (tests).
 	BotInGo   bool
 	Profile   func(brand string) (configured bool, profileArgs []string)
 	Fetch     func(ctx context.Context, url string, headers [][2]string, body []byte) (status int, resp []byte, err error)

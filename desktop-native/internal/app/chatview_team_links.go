@@ -167,7 +167,7 @@ func (a *App) cvTeamSelToolbar(c *ui.Context, p *theme.Palette, st *cvTeamState)
 // one of these. Any goroutine.
 func (a *App) CVTeamOpenURL(raw string) bool {
 	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "alma" {
+	if err != nil || !ownLinkScheme(u.Scheme) {
 		return false
 	}
 	route := strings.TrimRight(u.Host+u.Path, "/")

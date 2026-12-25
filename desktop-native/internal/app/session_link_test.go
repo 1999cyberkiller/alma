@@ -12,6 +12,7 @@ func TestSessionLinkParse(t *testing.T) {
 		ok           bool
 	}{
 		{"alma://thread/abc", "abc", "", true},
+		{"astra-app://thread/abc", "abc", "", true},
 		{"  alma://thread/abc/\n", "abc", "", true},
 		{"ALMA://thread/a%20b%2Fc", "a b/c", "", true},
 		{"alma://thread/abc/message/s1", "abc", "s1", true},

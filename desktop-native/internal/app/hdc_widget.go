@@ -1,6 +1,6 @@
 package app
 
-// A page an agent in a herdr pane sends with `alma send widget` (electron/
+// A page an agent in a herdr pane sends with `astra-app send widget` (electron/
 // herdr/send-skill.ts) shows in the herdr chat as Alma's own chat shows a
 // widgetRenderer call: drawn inline, sized to itself, in the app's theme
 // (bpWidgetFor). Its send-prompt goes to the pane's agent.
@@ -9,7 +9,7 @@ package app
 // pane reads it here; another computer's pane (or a pane on one of hc's
 // machines) has it brought over through that computer's server, as the
 // phones do: GET /api/herdr/sent, which serves only what the pane's own
-// `alma send` calls sent (server-go/internal/herdr/sent.go), or
+// `astra-app send` calls sent (server-go/internal/herdr/sent.go), or
 // /api/herdr/machine/read for an hc machine's. Reading the path here
 // instead found nothing, and the widget vanished without a word (email:
 // a MacBook driving a Mac mini's herdr).
@@ -33,7 +33,7 @@ import (
 	"github.com/yetone/alma/desktop-native/internal/theme"
 )
 
-// hdcWidgetLimit is the most a widget page may be, as `alma send widget` allows.
+// hdcWidgetLimit is the most a widget page may be, as `astra-app send widget` allows.
 const hdcWidgetLimit = 1 << 20
 
 // What a widget's place in the chat shows.

@@ -5,14 +5,14 @@ import { parseHerdrChats } from '../../../../shared/lib/herdr/taskCards';
 // 2026-12-06: the agent named herdr chats by pane id only (`w2:p7`), which tells
 // the user nothing and can't be tapped. The rule that every chat a reply mentions
 // gets its card ships in the bundled skills, for every user, not only in one
-// person's ~/.config/alma/SYSTEM.md.
+// person's ~/.config/astra-app/SYSTEM.md.
 const read = (skill: string) => readFileSync(new URL(`../${skill}/SKILL.md`, import.meta.url), 'utf8');
 
 describe('herdr card rule in the bundled skills', () => {
     it('herdr: every chat a reply mentions gets its card, busy or not', () => {
         const s = read('herdr');
         expect(s).toContain('## Rule: every herdr chat you mention gets its card');
-        expect(s).toContain('run `alma herdr card --pane <pane>`');
+        expect(s).toContain('run `astra-app herdr card --pane <pane>`');
         expect(s).toContain('One card per chat. Mention three chats, give three cards');
         expect(s).toContain('A busy chat is never a reason to skip its card.');
         expect(s).toContain('an id without its card tells them nothing');
@@ -23,7 +23,7 @@ describe('herdr card rule in the bundled skills', () => {
     it('personal-agent: the main conversation carries the card of each chat it tells the user about', () => {
         const s = read('personal-agent');
         expect(s).toContain('that reply carries the chat\'s card, one card per chat you mention');
-        expect(s).toContain('run `alma herdr card --pane <pane>` in the same turn');
+        expect(s).toContain('run `astra-app herdr card --pane <pane>` in the same turn');
         expect(s).toContain('do it even while the chat is busy');
     });
 

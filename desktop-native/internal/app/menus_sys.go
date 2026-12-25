@@ -306,7 +306,7 @@ func pmLocalSet(key string, v bool) {
 // menusDeepLink is deepLinkIn: the first alma:// argument.
 func menusDeepLink(args []string) string {
 	for _, s := range args {
-		if strings.HasPrefix(strings.ToLower(s), "alma://") {
+		if scheme, _, ok := strings.Cut(s, "://"); ok && ownLinkScheme(scheme) {
 			return s
 		}
 	}

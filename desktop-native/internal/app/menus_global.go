@@ -105,7 +105,7 @@ func (a *App) MenusRegisterOpenHandlers() {
 // instance without one only brings the window forward.
 func (a *App) menusLinks() {
 	if mygo.App.IsPackaged() {
-		if err := mygo.App.RegisterURLScheme("alma"); err != nil {
+		if err := mygo.App.RegisterURLScheme(astraScheme); err != nil {
 			log.Printf("[DeepLink] %v", err)
 		}
 	}
@@ -149,7 +149,7 @@ var menusArgs = func() []string { return os.Args[1:] }
 func (a *App) menusDeliverLink(raw string) {
 	a.menusShowWindow()
 	u, err := url.Parse(raw)
-	if err != nil || !strings.EqualFold(u.Scheme, "alma") {
+	if err != nil || !ownLinkScheme(u.Scheme) {
 		return
 	}
 	a.updRestoreMarkExplicit()

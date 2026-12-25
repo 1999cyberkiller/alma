@@ -20,7 +20,7 @@ func TestMakeDMGLayout(t *testing.T) {
 		t.Skip("hdiutil is macOS-only")
 	}
 	dir := t.TempDir()
-	app := filepath.Join(dir, "Alma.app")
+	app := filepath.Join(dir, "Astra.app")
 	res := filepath.Join(app, "Contents", "Resources")
 	if err := os.MkdirAll(res, 0o755); err != nil {
 		t.Fatal(err)
@@ -54,7 +54,7 @@ func TestMakeDMGLayout(t *testing.T) {
 			t.Error("Applications lacks the folder icon resource")
 		}
 	}
-	for _, f := range []string{"Alma.app/Contents/Info.plist", ".DS_Store", ".VolumeIcon.icns", ".background/background.tiff"} {
+	for _, f := range []string{"Astra.app/Contents/Info.plist", ".DS_Store", ".VolumeIcon.icns", ".background/background.tiff"} {
 		if !exists(filepath.Join(mnt, f)) {
 			t.Errorf("image lacks %s", f)
 		}
@@ -68,7 +68,7 @@ func TestMakeDMGLayout(t *testing.T) {
 		n := int(binary.BigEndian.Uint32(got[i+8:]))
 		bg = got[i+12 : min(i+12+n, len(got))]
 	}
-	if want, _ := dsStore(dmgRecords("Alma.app", bg)); bg == nil || string(got) != string(want) {
+	if want, _ := dsStore(dmgRecords("Astra.app", bg)); bg == nil || string(got) != string(want) {
 		t.Error(".DS_Store is not mygo's layout with a background")
 	}
 	resolved, err = output("", "/usr/bin/osascript", "-l", "JavaScript", "-e",

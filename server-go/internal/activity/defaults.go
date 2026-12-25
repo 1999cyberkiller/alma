@@ -78,7 +78,7 @@ func upgradeSensitiveApps(list []any) []any {
 func DefaultConfig(home string) *jsonx.Object {
 	c := jsonx.NewObject()
 	c.Set("enabled", true)
-	c.Set("outputDir", filepath.Join(home, ".alma", "activity-records"))
+	c.Set("outputDir", filepath.Join(home, ".astra-app", "activity-records"))
 	c.Set("snapshotDebounceMs", 8_000.0)
 	c.Set("heartbeatIntervalMs", 120_000.0)
 	c.Set("idleThresholdMs", 30_000.0)

@@ -90,7 +90,7 @@ func TestOwnsSocket(t *testing.T) {
 		target, host, pathname string
 		want                   bool
 	}{
-		{"/api/herdr-remote/x", "127.0.0.1:23001", "/api/herdr-remote/x", true},
+		{"/api/herdr-remote/x", "127.0.0.1:24001", "/api/herdr-remote/x", true},
 		{"/api/herdr-remote/x", "localhost", "/api/herdr-remote/x", true},
 		{"/ws/herdr", "localhost", "/ws/herdr", false},
 		{"/api/herdr-remote/x", "", "/api/herdr-remote/x", false},

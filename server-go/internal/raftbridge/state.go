@@ -16,7 +16,7 @@ import (
 
 // The SDK's state session (RaftStateSession + SeenFrontier) as the bridge
 // uses it, saved where raft-bridge.ts's file store keeps it:
-// ~/.config/alma/raft-state-<sha256(credential)[:12]>.json, so Node and Go
+// ~/.config/astra-app/raft-state-<sha256(credential)[:12]>.json, so Node and Go
 // read and write the same file.
 
 const stateSchema = "raft-sdk-state.v1"
@@ -24,7 +24,7 @@ const stateSchema = "raft-sdk-state.v1"
 // StatePath is raft-bridge.ts's stateFile.
 func StatePath(home, cred string) string {
 	sum := sha256.Sum256([]byte(cred))
-	return filepath.Join(home, ".config", "alma", "raft-state-"+hex.EncodeToString(sum[:])[:12]+".json")
+	return filepath.Join(home, ".config", "astra-app", "raft-state-"+hex.EncodeToString(sum[:])[:12]+".json")
 }
 
 // targetSeen is one target's frontier record ("" context: null).

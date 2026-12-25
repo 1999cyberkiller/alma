@@ -48,7 +48,7 @@ function wav(seconds: number, rate = 16000, extraChunk = false): Uint8Array {
 describe('voiceNotePath', () => {
     it('keeps gallery-cache paths, from a localhost URL too', () => {
         expect(voiceNotePath('/api/gallery/cache/attachment-ab12.m4a')).toBe('/api/gallery/cache/attachment-ab12.m4a');
-        expect(voiceNotePath('http://localhost:23001/api/gallery/cache/attachment-ab12.m4a?x=1')).toBe('/api/gallery/cache/attachment-ab12.m4a');
+        expect(voiceNotePath('http://localhost:24001/api/gallery/cache/attachment-ab12.m4a?x=1')).toBe('/api/gallery/cache/attachment-ab12.m4a');
     });
     it('refuses anything else', () => {
         for (const bad of [

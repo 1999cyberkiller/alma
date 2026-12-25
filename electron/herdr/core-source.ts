@@ -722,7 +722,7 @@ export class HerdrCoreSource {
     private machine(name: string): RemoteMachine {
         let m = this.machines.get(name);
         if (!m) {
-            m = new RemoteMachine(name, this.execOn, this.options.mirrorDir ?? path.join(os.tmpdir(), 'alma-herdr-machines'));
+            m = new RemoteMachine(name, this.execOn, this.options.mirrorDir ?? path.join(os.tmpdir(), 'astra-app-herdr-machines'));
             this.machines.set(name, m);
         }
         return m;
@@ -844,7 +844,7 @@ export class HerdrCoreSource {
             if (id) return { agent: 'pi', kind: 'id', value: id };
         }
         if (isPiAgent(agent) && !machine) {
-            // The session alma-live.ts wrote for this foreground pi/omp pid.
+            // The session astra-app-live.ts wrote for this foreground pi/omp pid.
             const ext = this.piPidSession(t, this.piPidOf(t, agent));
             if (ext) return { agent: 'pi', kind: 'id', value: ext.sessionId };
         }
@@ -881,7 +881,7 @@ export class HerdrCoreSource {
         });
     }
 
-    /** Authoritative session id for a pi/omp terminal when alma-live.ts reported it for the current foreground pid. */
+    /** Authoritative session id for a pi/omp terminal when astra-app-live.ts reported it for the current foreground pid. */
     private piExtSession(t: CoreTerminal, agent: string | null, pid: number | null): string | null {
         if (!isPiAgent(agent) || !pid) return null;
         const machine = machineOf(t.address);
@@ -1477,7 +1477,7 @@ export class HerdrCoreSource {
             const mineAll = terminals.filter(t => machineOf(t.address) === name);
             const theirs = mine.map(paneOf);
             for (const f of machine.codex.find(theirs, undefined, undefined, held(mineAll))) found.push({ address: f.paneId, value: `codex:id:${f.sessionId}`, by: FOUND_BY });
-            // A pi's or omp's, from that machine's session files (and alma-live.ts when present).
+            // A pi's or omp's, from that machine's session files (and astra-app-live.ts when present).
             const remoteUpdated = new Set<string>();
             for (const f of machine.piFind(theirs, (kind, id) => heldBy(name, kind, id))) {
                 found.push({ address: f.paneId, value: f.value, ...(f.by ? { by: f.by } : {}) });
@@ -1494,7 +1494,7 @@ export class HerdrCoreSource {
         }
 
         const now = Date.now();
-        // A pi's label is only Alma's guess unless alma-live.ts reported it for
+        // A pi's label is only Alma's guess unless astra-app-live.ts reported it for
         // the foreground pid, so unverified labels are looked at again.
         const piPanes = panes.filter(p => isPiAgent(p.agent) && p.cwd);
         if (this.piWatchFrom === null) this.piWatchFrom = now;

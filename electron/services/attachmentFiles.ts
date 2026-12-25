@@ -177,7 +177,7 @@ function formatSize(bytes: number): string {
 /** What the model sees in place of a file it can't take inline. */
 export function savedAttachmentNote(filename: string | undefined, mediaType: string | undefined, bytes: number, filePath: string): string {
     const label = filename ? `"${filename}"` : 'file';
-    return `[Attachment ${label} (${mediaType || 'unknown type'}, ${formatSize(bytes)}) was uploaded by the user and saved to: ${filePath}\nRead or process it from that path with your tools; when you hand this work to another agent (alma herdr new/send, alma personal dispatch), put this path in the task.]`;
+    return `[Attachment ${label} (${mediaType || 'unknown type'}, ${formatSize(bytes)}) was uploaded by the user and saved to: ${filePath}\nRead or process it from that path with your tools; when you hand this work to another agent (astra-app herdr new/send, alma personal dispatch), put this path in the task.]`;
 }
 
 /** True for a URL this Alma server itself serves (a stored attachment), which no provider can reach. */

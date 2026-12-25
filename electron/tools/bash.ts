@@ -371,7 +371,7 @@ export const bashTool = tagNativeTool(
                 if (context?.threadId) {
                     envExtra.ALMA_THREAD_ID = context.threadId;
                     // Expose the in-flight assistant message + this tool call so
-                    // `alma send photo` can splice the image INTO the current message
+                    // `astra-app send photo` can splice the image INTO the current message
                     // (as an inline part right after this bash call) instead of
                     // appending a brand-new assistant bubble after it.
                     if (context.messageId) envExtra.ALMA_MESSAGE_ID = context.messageId;

@@ -98,7 +98,7 @@ func TestG39cGroupVoice(t *testing.T) {
 	if h := jsonx.MarshalString(s.ledger().op(obj("call", "view", "chatId", float64(-100)))); !strings.Contains(h, `"text":"🎤 \"hello there\""`) {
 		t.Fatalf("history %s", h)
 	}
-	logFile := filepath.Join(home, ".config", "alma", "chats", "-100_"+time.Now().UTC().Format("2006-01-02")+".log")
+	logFile := filepath.Join(home, ".config", "astra-app", "chats", "-100_"+time.Now().UTC().Format("2006-01-02")+".log")
 	if data, err := os.ReadFile(logFile); err != nil || !strings.Contains(string(data), `[msg:3] [Amy]: 🎤 "hello there"`) {
 		t.Fatalf("chat log %q %v", data, err)
 	}

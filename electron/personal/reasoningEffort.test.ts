@@ -275,7 +275,7 @@ describe('reasoningEffort inheritance (POST /api/threads, Personal Agent, CLI)',
             expect(calls.at(-1)).toMatchObject({ method: 'POST', url: '/api/threads', body: { title: 'test low', reasoningEffort: 'low' } });
         });
 
-        it('forwards --effort on `alma personal dispatch`, `alma personal send`, `alma lead send`, and `alma lead handoff`', async () => {
+        it('forwards --effort on `alma personal dispatch`, `alma personal send`, `astra-app lead send`, and `astra-app lead handoff`', async () => {
             const env = { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: 'th_lead' };
             calls.length = 0;
 

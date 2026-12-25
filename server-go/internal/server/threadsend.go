@@ -207,7 +207,7 @@ func (s *Server) threadSendIdle(w http.ResponseWriter, r *http.Request, b []byte
 				}
 			}
 			// If an active Lead dispatches to a brand-new empty thread via `alma thread send`
-			// (instead of `alma lead spawn`), link & attach it so it nests under the Lead.
+			// (instead of `astra-app lead spawn`), link & attach it so it nests under the Lead.
 			if s.leads != nil && s.leads.IsLeadThread(in.fromThreadID) {
 				var msgCount int
 				var curParent sql.NullString

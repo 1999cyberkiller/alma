@@ -1,5 +1,5 @@
 // Package api is the native client's view of the Alma backend: its JSON
-// types and an HTTP/WebSocket client for 127.0.0.1:23001.
+// types and an HTTP/WebSocket client for 127.0.0.1:24001.
 //
 // Types mirror shared/types/chat.ts and electron/database-schema.ts. Fields the
 // native client does not interpret are kept verbatim (Extra / Raw) so a

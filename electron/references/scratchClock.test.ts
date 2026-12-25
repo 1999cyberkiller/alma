@@ -21,7 +21,7 @@ describe('startScratchClock', () => {
     it('never sweeps when the Go server owns the tray', () => {
         vi.useFakeTimers();
         const sweep = vi.fn(async () => {});
-        expect(startScratchClock(sweep, 'http://127.0.0.1:23001')).toBe(false);
+        expect(startScratchClock(sweep, 'http://127.0.0.1:24001')).toBe(false);
         vi.advanceTimersByTime(10 * 60_000);
         expect(sweep).not.toHaveBeenCalled();
     });

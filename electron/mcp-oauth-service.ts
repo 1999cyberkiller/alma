@@ -34,7 +34,7 @@ const MSG_REPLACED =
 export type EndedOAuthPage = { status: number; success: boolean; message: string; at: number };
 
 // Dynamic server port (set by main.ts after server starts)
-let serverPort = 23001;
+let serverPort = 24001;
 
 /**
  * Set the server port for OAuth redirect URI

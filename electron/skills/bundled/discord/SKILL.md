@@ -21,7 +21,7 @@ Alma can connect to Discord via a bot and participate in guild channels.
 
 ```bash
 # Set Discord settings via API
-curl -X PUT http://localhost:23001/api/settings \
+curl -X PUT http://localhost:24001/api/settings \
   -H "Content-Type: application/json" \
   -d '{
     "discord": {
@@ -37,17 +37,17 @@ curl -X PUT http://localhost:23001/api/settings \
 
 ```bash
 # Send a text message to a Discord channel
-curl -s http://localhost:23001/api/discord/send \
+curl -s http://localhost:24001/api/discord/send \
   -H "Content-Type: application/json" \
   -d '{"channelId": "CHANNEL_ID", "message": "Hello from Alma!"}'
 
 # Send a photo
-curl -s http://localhost:23001/api/discord/send-photo \
+curl -s http://localhost:24001/api/discord/send-photo \
   -H "Content-Type: application/json" \
   -d '{"channelId": "CHANNEL_ID", "filePath": "/path/to/image.jpg", "caption": "Check this out!"}'
 
 # Send a file
-curl -s http://localhost:23001/api/discord/send-file \
+curl -s http://localhost:24001/api/discord/send-file \
   -H "Content-Type: application/json" \
   -d '{"channelId": "CHANNEL_ID", "filePath": "/path/to/doc.pdf", "caption": "Here you go"}'
 ```

@@ -156,7 +156,7 @@ func groupSettingNum(chatID int64, key string, def float64) float64 {
 	if err != nil {
 		return def
 	}
-	data, err := os.ReadFile(filepath.Join(home, ".config", "alma", "group-settings.json"))
+	data, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "group-settings.json"))
 	if err != nil {
 		return def
 	}
@@ -494,7 +494,7 @@ func (b *Bot) analyzeEmotion(chatID int64) {
 		b.logf("analyzeContextEmotion error: %v", err)
 		return
 	}
-	dir := filepath.Join(home, ".config", "alma", "emotions", "context")
+	dir := filepath.Join(home, ".config", "astra-app", "emotions", "context")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		b.logf("analyzeContextEmotion error: %v", err)
 		return
@@ -527,7 +527,7 @@ func (b *Bot) indexSticker(setName string) {
 	if err != nil {
 		return
 	}
-	dir := filepath.Join(home, ".config", "alma", "stickers")
+	dir := filepath.Join(home, ".config", "astra-app", "stickers")
 	indexPath := filepath.Join(dir, "index.json")
 	// readIndex: the parsed index (nil: absent or unparseable), and whether
 	// Node would handle it differently (not an object).

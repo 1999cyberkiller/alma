@@ -166,7 +166,7 @@ func gwcDataDir() string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(d, "alma")
+		dir = filepath.Join(d, "astra-app")
 	}
 	return dir
 }

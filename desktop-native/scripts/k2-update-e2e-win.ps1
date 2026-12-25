@@ -31,7 +31,7 @@ $swKey = "HKCU:\Software\$guid"
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if (Test-Path $uninstKey) { Remove-Item -Recurse -Force $t; throw "an Alma is installed for this user ($uninstKey): not touching it" }
 if (Test-Path $swKey) { Remove-Item -Recurse -Force $t; throw "$swKey exists: not touching it" }
-$hadRun = $null -ne (Get-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue)
+$hadRun = $null -ne (Get-ItemProperty $runKey -Name 'me.cyberkiller1999.astra.desk' -ErrorAction SilentlyContinue)
 $links = @(
     (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alma.lnk'),
     (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alma.lnk'))
@@ -146,7 +146,7 @@ http.createServer((req, res) => {
     }
     Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($t, 'OrdinalIgnoreCase') } | Stop-Process -Force -ErrorAction SilentlyContinue
     foreach ($k in $uninstKey, $swKey) { if (Test-Path $k) { Remove-Item $k -Recurse -Force } }
-    if (-not $hadRun) { Remove-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue }
+    if (-not $hadRun) { Remove-ItemProperty $runKey -Name 'me.cyberkiller1999.astra.desk' -ErrorAction SilentlyContinue }
     try {
         Get-NetFirewallApplicationFilter -ErrorAction Stop | Where-Object { $_.Program -and $_.Program.StartsWith($t, 'OrdinalIgnoreCase') } |
             Get-NetFirewallRule | ForEach-Object { Write-Host "removed firewall rule $($_.DisplayName)"; Remove-NetFirewallRule -Name $_.Name }
@@ -164,6 +164,6 @@ http.createServer((req, res) => {
     if (Test-Path $t) { $left += $t }
     foreach ($k in $uninstKey, $swKey) { if (Test-Path $k) { $left += $k } }
     foreach ($l in $links) { if ((Test-Path $l) -and ($hadLinks -notcontains $l)) { $left += $l } }
-    if (-not $hadRun -and (Get-ItemProperty $runKey -Name 'com.yetone.alma' -ErrorAction SilentlyContinue)) { $left += 'Run\com.yetone.alma' }
+    if (-not $hadRun -and (Get-ItemProperty $runKey -Name 'me.cyberkiller1999.astra.desk' -ErrorAction SilentlyContinue)) { $left += 'Run\me.cyberkiller1999.astra.desk' }
     if ($left) { Write-Host "LEFT BEHIND: $($left -join '; ')" } else { Write-Host 'clean: no install, keys, shortcuts or temp folder left' }
 }

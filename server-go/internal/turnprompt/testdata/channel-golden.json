@@ -3,24 +3,24 @@
     "source": "telegram",
     "fixture": {},
     "system": {
-      "length": 6429,
-      "sha256": "bbe05d1443feed214415edc6959d5396a3ff85bebb47296b1ac490ba69a72231"
+      "length": 6434,
+      "sha256": "ed346e1a5fc6f0577134615727be540c4f4985ae8aa88ca3a863563a53ccdcf4"
     },
     "dynamic": {
-      "length": 428,
-      "sha256": "b9a9b7db28bfe8d22086ab40854d81170b65794f08726fa2e62e2d85dbed6975"
+      "length": 433,
+      "sha256": "fd0f89597fb0a0ff495707a83d05b9bfa7ab371ce2340bdbaa8cf39c4dcfdbc1"
     }
   },
   {
     "source": "telegram-group",
     "fixture": {},
     "system": {
-      "length": 11885,
-      "sha256": "7ff1f8d90be874d98524a038e000675331f48571d3e2373fdc86d3e731734832"
+      "length": 11900,
+      "sha256": "f6f4f1abfc7caa7621975b2b0e945f1eebc3e86e772b7db3f1dafdcc94f858cc"
     },
     "dynamic": {
-      "length": 428,
-      "sha256": "b9a9b7db28bfe8d22086ab40854d81170b65794f08726fa2e62e2d85dbed6975"
+      "length": 433,
+      "sha256": "fd0f89597fb0a0ff495707a83d05b9bfa7ab371ce2340bdbaa8cf39c4dcfdbc1"
     }
   },
   {

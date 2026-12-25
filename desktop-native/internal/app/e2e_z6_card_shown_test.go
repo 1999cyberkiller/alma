@@ -2,7 +2,7 @@
 
 package app
 
-// `alma herdr card --pane P`: the card of a chat that is mid-turn (send
+// `astra-app herdr card --pane P`: the card of a chat that is mid-turn (send
 // refuses it), so the user can still open it from the reply. It reads
 // "herdr chat", not "New herdr chat" or "continued": nothing was sent.
 
@@ -26,7 +26,7 @@ func TestE2EZ6HerdrCardShown(t *testing.T) {
 		`✅ Herdr chat: w2-p7 [claude] in "alma" — Fix login timeout`
 	n3aInject(t, h.base, h.main, "assistant", []any{
 		map[string]any{"type": "tool-Bash", "toolCallId": "c1", "state": "output-available",
-			"input": map[string]any{"command": "alma herdr card --pane w2-p7"}, "output": out},
+			"input": map[string]any{"command": "astra-app herdr card --pane w2-p7"}, "output": out},
 		map[string]any{"type": "text", "text": "It's still working, in this chat."},
 	})
 	mt := h.mt

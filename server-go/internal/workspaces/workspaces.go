@@ -87,7 +87,7 @@ type Service struct {
 	// RemoteCall is getRemoteDaemon(hostId).call (remotehosts.Daemons.Call,
 	// G380); nil leaves a remote workspace's file reads to Node.
 	RemoteCall func(ctx context.Context, hostID, method string, params map[string]any, timeout time.Duration) (json.RawMessage, error)
-	// SessionRoot resolves general.sessionWorkspaceRoot (default ~/Documents/Alma).
+	// SessionRoot resolves general.sessionWorkspaceRoot (default ~/Documents/Astra).
 	SessionRoot func(ctx context.Context, db *sql.DB) (string, error)
 }
 

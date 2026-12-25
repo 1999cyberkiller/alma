@@ -118,7 +118,7 @@ type Facts struct {
 	// BotIdentityPrompt adds multi-bot identity & isolated memory instructions
 	// when a non-default personal agent bot (or Bot Room speaker) runs this turn.
 	BotIdentityPrompt string `json:"botIdentityPrompt,omitempty"`
-	// Isolated is isolated blind-review mode (`alma lead spawn --isolated`):
+	// Isolated is isolated blind-review mode (`astra-app lead spawn --isolated`):
 	// only the task prompt, core system/tool behavior, and SECURITY.md;
 	// withholds SOUL.md, USER.md, file memory, mood, active tasks, crew
 	// catalog, recall prompts, and cross-session references (Discord: Been).

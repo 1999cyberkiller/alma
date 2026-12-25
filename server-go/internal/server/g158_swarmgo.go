@@ -2,7 +2,7 @@ package server
 
 // G158: swarms on Go. Node's SwarmService (electron/swarm) kept each
 // swarm's files and rang its members' doorbells, so a running swarm kept
-// Node awake ("active swarm") and every `alma swarm …` call went through
+// Node awake ("active swarm") and every `astra-app swarm …` call went through
 // it. Where herdr is Go's (G136), the swarm service is too
 // (internal/swarm): its routes are served here, its doorbell runs on the
 // herdr runtime, and Node, started with ALMA_GO_SWARMS=1, builds none.

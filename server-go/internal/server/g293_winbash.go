@@ -165,7 +165,7 @@ func winTmpdir(e *orderedEnv) string {
 func bashScratchDirWin(e *orderedEnv, home string) string {
 	base := getFold(e, "ALMA_USER_DATA_DIR")
 	if base == "" {
-		base = filepath.Join(home, ".config", "alma")
+		base = filepath.Join(home, ".config", "astra-app")
 	}
 	dir := filepath.Join(base, "scratch")
 	if os.MkdirAll(dir, 0o777) == nil {
@@ -188,7 +188,7 @@ func bashEnhancedEnvWin(e *orderedEnv, home, cliDir, dirname, scratch string) ma
 	if cliDir != "" {
 		add = append(add, cliDir)
 	}
-	add = append(add, filepath.Join(local, "Alma", "bin"), filepath.Join(dirname, "..", "..", "bin"))
+	add = append(add, filepath.Join(local, "Astra", "bin"), filepath.Join(dirname, "..", "..", "bin"))
 	var dirs []string
 	for _, d := range add {
 		if !containsStr(have, d) {
@@ -264,13 +264,13 @@ func bashRtkWin(ctx context.Context, db *sql.DB, e *orderedEnv, home, resources,
 	if pwsh {
 		return &nodebridge.TurnNativeRtk{
 			Prefix:     "& '" + strings.ReplaceAll(bin, "'", "''") + "' ",
-			DBPath:     filepath.Join(appData, "alma", "rtk-tracking.db"),
+			DBPath:     filepath.Join(appData, "astra-app", "rtk-tracking.db"),
 			PowerShell: true,
 		}
 	}
 	return &nodebridge.TurnNativeRtk{
 		Prefix: shellQuoteSingle(strings.ReplaceAll(bin, `\`, "/")) + " ",
-		DBPath: filepath.Join(appData, "alma", "rtk-tracking.db"),
+		DBPath: filepath.Join(appData, "astra-app", "rtk-tracking.db"),
 		Binary: bin,
 	}
 }

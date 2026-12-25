@@ -120,14 +120,14 @@ func mustJSON(t *testing.T, v any) string {
 
 func TestRewriteHostedImageResult(t *testing.T) {
 	persist := func(b64, mt string) string {
-		return "http://localhost:23001/api/gallery/cache/x." + strings.TrimPrefix(mt, "image/")
+		return "http://localhost:24001/api/gallery/cache/x." + strings.TrimPrefix(mt, "image/")
 	}
 	out := rewriteHostedImageResult(map[string]any{"result": pngBase64, "revised_prompt": "a cat"}, persist)
 	if out == nil {
 		t.Fatal("nil")
 	}
 	got := mustJSON(t, out)
-	want := `{"revised_prompt":"a cat","image_url":"http://localhost:23001/api/gallery/cache/x.png","mime_type":"image/png","bytes":1544}`
+	want := `{"revised_prompt":"a cat","image_url":"http://localhost:24001/api/gallery/cache/x.png","mime_type":"image/png","bytes":1544}`
 	if got != want {
 		t.Fatalf("got %s", got)
 	}

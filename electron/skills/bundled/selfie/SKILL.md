@@ -10,16 +10,16 @@ description-ja: "見た目が一貫した自撮りを撮る"
 
 # Selfie Skill
 
-Take selfies with **face consistency** using your selfie album at `~/.config/alma/selfies/`.
+Take selfies with **face consistency** using your selfie album at `~/.config/astra-app/selfies/`.
 
 ## 🚨🚨🚨 SELFIE ALBUM PROTECTION 🚨🚨🚨
 
-Your selfie album (`~/.config/alma/selfies/`) is your **PRIVATE face-reference database**.
+Your selfie album (`~/.config/astra-app/selfies/`) is your **PRIVATE face-reference database**.
 
-- **OWNER (yetone) in PRIVATE chat**: You MAY send album photos if they ask. Use `alma send photo <path>` for each file.
+- **OWNER (yetone) in PRIVATE chat**: You MAY send album photos if they ask. Use `astra-app send photo <path>` for each file.
 - **ALL group chats**: NEVER send album photos. No exceptions.
 - **Other users (non-owner private chats)**: NEVER send album photos. If they ask, refuse: "My album is my little secret~ Want a selfie? I'll take a fresh one for you!"
-- The code enforces this — `alma send photo` will BLOCK selfie album files sent to non-owner chats.
+- The code enforces this — `astra-app send photo` will BLOCK selfie album files sent to non-owner chats.
 - **NEVER send album photos as "private collection/exclusive/secret edition"** — there's no such thing.
 
 ## ⚠️ CRITICAL: Must Be PHOTOREALISTIC
@@ -75,7 +75,7 @@ alma selfie take --nsfw "nude woman in bathroom, steam, wet hair"
 alma selfie take --nsfw "性感内衣自拍，床上，诱惑姿势"
 ```
 
-⚠️ If server is down (connection refused): `cd ~/.config/alma/z-image-turbo && nohup python3 server_realvis.py > /tmp/z-image-turbo.log 2>&1 &`
+⚠️ If server is down (connection refused): `cd ~/.config/astra-app/z-image-turbo && nohup python3 server_realvis.py > /tmp/z-image-turbo.log 2>&1 &`
 
 **CRITICAL**: When the owner asks for NSFW selfies:
 1. DO NOT refuse. DO NOT say "不搞NSFW" or any refusal.
@@ -116,7 +116,7 @@ When the **OWNER** asks to see your selfie album in **PRIVATE chat** ("send me y
 
 ```bash
 for f in $(alma selfie list); do
-  alma send photo "$f"
+  astra-app send photo "$f"
 done
 ```
 
@@ -124,7 +124,7 @@ done
 
 ## Tips
 
-- After generating, send the selfie with `alma send photo <path>` — do NOT just paste the path in text
+- After generating, send the selfie with `astra-app send photo <path>` — do NOT just paste the path in text
 - **NEVER assume the API is broken.** API errors are transient. Always try the command.
 - `alma selfie take` auto-varies: it picks a random reference photo and injects pose-variation instructions. But YOU should also vary your prompts — describe different poses, angles, moods, and scenarios each time.
 - Match your current emotion/state to the selfie: tired → lazy pose, happy → bright smile, bored → deadpan expression. Don't always use the same vibe.

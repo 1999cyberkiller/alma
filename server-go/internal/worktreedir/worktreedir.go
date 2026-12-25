@@ -3,7 +3,7 @@
 // (workspaces.CreateAutoWorktree) and herdr's (herdr.MakeWorktree, as the
 // script's ALMA_WORKTREES_DIR). Settings → Projects → Advanced → "Worktree
 // folder" (general.worktreesDir) comes first, then an ALMA_WORKTREES_DIR
-// already in the environment, then ~/alma/worktrees; a folder that can't be
+// already in the environment, then ~/astra-app/worktrees; a folder that can't be
 // made is logged and the next one is taken (X: @lingran7031, whose C drive
 // filled up on Windows).
 package worktreedir
@@ -65,8 +65,8 @@ func Stored(ctx context.Context, db *sql.DB) string {
 	return Setting(o)
 }
 
-// Default is ~/alma/worktrees.
-func Default(home string) string { return filepath.Join(home, "alma", "worktrees") }
+// Default is ~/astra-app/worktrees.
+func Default(home string) string { return filepath.Join(home, "astra-app", "worktrees") }
 
 // Expand is p with a leading ~ made home, cleaned; "" when p is empty or
 // not absolute after that (a relative folder has no fixed place).
@@ -142,7 +142,7 @@ func Dir(setting string) (dir, source string) {
 }
 
 // Override is Dir for a script that has its own default
-// ($HOME/alma/worktrees, which Git for Windows' sh names /c/Users/…): ""
+// ($HOME/astra-app/worktrees, which Git for Windows' sh names /c/Users/…): ""
 // when the default is what Resolve came to.
 func Override(setting string) string {
 	dir, source := Dir(setting)
@@ -180,7 +180,7 @@ func ManagedDirs() []string {
 	return managedDirs(home, os.Getenv(EnvKey), time.Now())
 }
 
-// managedDirs are the folders besides ~/alma/worktrees that Alma's
+// managedDirs are the folders besides ~/astra-app/worktrees that Alma's
 // worktrees are in on this computer, for herdr's "is this a worktree
 // folder" checks: the Worktree folder setting (read at most every 5s, and
 // every folder it has been since the server started, so worktrees made

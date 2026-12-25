@@ -104,7 +104,7 @@ func (s *Service) orphanedChat(ctx context.Context, db *sql.DB, id string) (stri
 	documents := filepath.Join(home, "Documents")
 	var roots []string
 	if session.Bool {
-		roots = []string{sessionRoot(ctx, db, home, documents), filepath.Join(documents, "Alma")}
+		roots = []string{sessionRoot(ctx, db, home, documents), filepath.Join(documents, "Astra")}
 	} else {
 		if s.DataDir == "" {
 			return "", false
@@ -146,7 +146,7 @@ func sessionRoot(ctx context.Context, db *sql.DB, home, documents string) string
 			}
 		}
 	}
-	return filepath.Join(documents, "Alma")
+	return filepath.Join(documents, "Astra")
 }
 
 // deleteWorkspaceRow is databaseService.deleteWorkspace for a workspace no

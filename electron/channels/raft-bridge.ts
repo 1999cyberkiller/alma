@@ -6,7 +6,7 @@
  * conversation, and each finished turn is posted back to that conversation.
  *
  * Settings: settings.raft = { enabled, credential (sk_agent_*), serverUrl?, defaultModel? }.
- * The inbox cursor and seen frontier are kept in ~/.config/alma/raft-state-<key>.json,
+ * The inbox cursor and seen frontier are kept in ~/.config/astra-app/raft-state-<key>.json,
  * so a restart neither loses nor repeats a batch.
  */
 
@@ -87,7 +87,7 @@ function log(...args: unknown[]) {
 
 function stateFile(credential: string): string {
     const key = crypto.createHash('sha256').update(credential).digest('hex').slice(0, 12);
-    return path.join(os.homedir(), '.config', 'alma', `raft-state-${key}.json`);
+    return path.join(os.homedir(), '.config', 'astra-app', `raft-state-${key}.json`);
 }
 
 function fileStateStore(file: string): RaftStateStore {

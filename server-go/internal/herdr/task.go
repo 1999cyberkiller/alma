@@ -502,8 +502,8 @@ func isTempOrWorktreeDir(cwd string, isWorktree bool) bool {
 	}
 	if home != "" && home != "~" {
 		h := trimSlash(home)
-		addBase(h + "/alma/worktrees")
-		addBase(h + "/.alma/worktrees")
+		addBase(h + "/astra-app/worktrees")
+		addBase(h + "/.astra-app/worktrees")
 	}
 	if envDir := jsTrim(os.Getenv("ALMA_WORKTREES_DIR")); envDir != "" {
 		if tildeRe.MatchString(envDir) && home != "" && home != "~" {
@@ -790,7 +790,7 @@ func (t *taskResult) json() *jsonx.Object {
 	return o
 }
 
-// taskLine is the line `alma herdr` prints for the chat it handed work to.
+// taskLine is the line `astra-app herdr` prints for the chat it handed work to.
 func taskLine(r *taskResult) string {
 	verb := "started"
 	if r.reused {
@@ -901,7 +901,7 @@ func (h *hubSession) failIfTrustPrompt(pane string) error {
 		return nil
 	}
 	return rpcErr("agent_blocked", "the new chat "+pane+" is waiting on the user at \""+q+"\", so the task was not sent. "+
-		"Ask the user whether to trust that folder; then `alma herdr answer --pane "+pane+" --option "+strconv.Itoa(trustYes(screen))+"` and `alma herdr send --pane "+pane+" \"<task>\"`")
+		"Ask the user whether to trust that folder; then `astra-app herdr answer --pane "+pane+" --option "+strconv.Itoa(trustYes(screen))+"` and `astra-app herdr send --pane "+pane+" \"<task>\"`")
 }
 
 func (h *hubSession) paste(pane, text string) error {
@@ -963,7 +963,7 @@ func (h *hubSession) confirmStarted(pane string, sent any) error {
 		}
 	}
 	return rpcErr("not_started", "the task was typed into "+pane+" but the agent didn't start on it, even after pressing Enter "+strconv.Itoa(submitRetries)+" more times. "+
-		"Look at that chat (`alma herdr read --pane "+pane+"`): the task may still be sitting in its input box")
+		"Look at that chat (`astra-app herdr read --pane "+pane+"`): the task may still be sitting in its input box")
 }
 
 func (h *hubSession) prompt(target, pane, text string, waitReady bool) error {
@@ -1150,10 +1150,10 @@ func (h *hubSession) sendTask(req taskRequest) (*taskResult, error) {
 			}
 		}
 		if ws == nil {
-			return nil, rpcErr("not_found", "no herdr chat "+req.pane+"; run `alma herdr chats`")
+			return nil, rpcErr("not_found", "no herdr chat "+req.pane+"; run `astra-app herdr chats`")
 		}
 		if chat.agent == "" {
-			return nil, rpcErr("no_agent", req.pane+" is a shell with no agent in it; type a command into it with `alma herdr run --pane "+req.pane+" \"<command>\"`, or open a new chat in "+ws.label)
+			return nil, rpcErr("no_agent", req.pane+" is a shell with no agent in it; type a command into it with `astra-app herdr run --pane "+req.pane+" \"<command>\"`, or open a new chat in "+ws.label)
 		}
 		if chat.status == "working" {
 			return nil, rpcErr("busy", busyText(req.pane))
@@ -1173,7 +1173,7 @@ func (h *hubSession) sendTask(req taskRequest) (*taskResult, error) {
 		return res, nil
 	}
 
-	// `~/code` from a caller on another computer (alma herdr --computer)
+	// `~/code` from a caller on another computer (astra-app herdr --computer)
 	// is this computer's home; herdr takes no ~.
 	if tildeRe.MatchString(req.cwd) {
 		home, _ := lookupHome()
@@ -1205,10 +1205,10 @@ func (h *hubSession) sendTask(req taskRequest) (*taskResult, error) {
 		}
 		if ws == nil {
 			if req.cwd == "" {
-				return nil, rpcErr("not_found", "no herdr workspace matches \""+req.workspace+"\"; run `alma herdr workspaces`, or pass --cwd <folder> --new-workspace to create one")
+				return nil, rpcErr("not_found", "no herdr workspace matches \""+req.workspace+"\"; run `astra-app herdr workspaces`, or pass --cwd <folder> --new-workspace to create one")
 			}
 			if !req.newWorkspace {
-				return nil, rpcErr("not_found", "no open herdr workspace matches \""+req.workspace+"\"; run `alma herdr workspaces` to see open workspaces, or pass --new-workspace to create a new workspace")
+				return nil, rpcErr("not_found", "no open herdr workspace matches \""+req.workspace+"\"; run `astra-app herdr workspaces` to see open workspaces, or pass --new-workspace to create a new workspace")
 			}
 		}
 	} else if req.cwd != "" {
@@ -1249,7 +1249,7 @@ func (h *hubSession) sendTask(req taskRequest) (*taskResult, error) {
 		}
 		// Step D: refuse implicit workspace creation unless explicitly requested.
 		if ws == nil && !req.newWorkspace {
-			return nil, rpcErr("not_found", "no open herdr workspace matches \""+trimSlash(req.cwd)+"\"; run `alma herdr workspaces` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace")
+			return nil, rpcErr("not_found", "no open herdr workspace matches \""+trimSlash(req.cwd)+"\"; run `astra-app herdr workspaces` and pass --workspace <name|id> to open a tab in an existing workspace, or pass --new-workspace to create a new workspace")
 		}
 	} else {
 		return nil, rpcErr("bad_request", "say where: --pane, --workspace or --cwd")
@@ -1615,11 +1615,11 @@ func appendAttachmentPaths(task string, as []savedAttachment) string {
 // busyText and blockedText are task.ts's: a chat that can't take work now can
 // still be shown to the user, by the card command (bin/alma `herdr card`).
 func busyText(pane string) string {
-	return pane + " is in the middle of a turn, so it can't take a task now. To only show the user where it is, run `alma herdr card --pane " + pane + "` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one"
+	return pane + " is in the middle of a turn, so it can't take a task now. To only show the user where it is, run `astra-app herdr card --pane " + pane + "` (its card, nothing sent); to hand work over, wait until it is free, pick a free chat or open a new one"
 }
 
 func blockedText(pane string) string {
-	return pane + " is waiting on the user (`alma herdr answer --pane " + pane + "` answers its screen). To only show the user where it is, run `alma herdr card --pane " + pane + "`; to hand work over, pick a free chat or open a new one"
+	return pane + " is waiting on the user (`astra-app herdr answer --pane " + pane + "` answers its screen). To only show the user where it is, run `astra-app herdr card --pane " + pane + "`; to hand work over, pick a free chat or open a new one"
 }
 
 // coreFirst is coreFirst: Herdr Core's workspaces ahead of the old herdr's,

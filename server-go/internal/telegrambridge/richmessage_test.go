@@ -298,7 +298,7 @@ func TestSendRichMessageAndFallback(t *testing.T) {
 
 		// Verify chat log contains readable text, not raw JSON.
 		day := time.Now().UTC().Format("2006-01-02")
-		data, err := os.ReadFile(filepath.Join(home, ".config", "alma", "chats", "5_"+day+".log"))
+		data, err := os.ReadFile(filepath.Join(home, ".config", "astra-app", "chats", "5_"+day+".log"))
 		if err != nil {
 			t.Fatal(err)
 		}

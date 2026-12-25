@@ -98,9 +98,9 @@ func TestGd1SettingsRoundTrip(t *testing.T) {
 		gd1Eq(t, fresh["remoteLaunch"], map[string]any{"openOnLaunch": "local", "clientOnly": false})
 	})
 	t.Run("--client-only works for one launch without the setting", func(t *testing.T) {
-		gd1Eq(t, gd1ClientOnlyRequested([]string{"/Applications/Alma.app", "--client-only"}, gd1Settings(nil)), true)
-		gd1Eq(t, gd1ClientOnlyRequested([]string{"/Applications/Alma.app"}, gd1Settings(func(s *gd1RemoteLaunch) { s.ClientOnly = true })), true)
-		gd1Eq(t, gd1ClientOnlyRequested([]string{"/Applications/Alma.app"}, gd1Settings(nil)), false)
+		gd1Eq(t, gd1ClientOnlyRequested([]string{"/Applications/Astra.app", "--client-only"}, gd1Settings(nil)), true)
+		gd1Eq(t, gd1ClientOnlyRequested([]string{"/Applications/Astra.app"}, gd1Settings(func(s *gd1RemoteLaunch) { s.ClientOnly = true })), true)
+		gd1Eq(t, gd1ClientOnlyRequested([]string{"/Applications/Astra.app"}, gd1Settings(nil)), false)
 	})
 }
 

@@ -50,7 +50,7 @@ describe('turnHistoryForGo (request build R4b)', () => {
     });
 
     it('G247: sends gallery-cache file parts with files and recordAttachments when Go runs the file steps', () => {
-        const gallery = 'http://localhost:23001/api/gallery/cache/';
+        const gallery = 'http://localhost:24001/api/gallery/cache/';
         const r = req(
             [
                 { type: 'file', mediaType: 'image/png', url: gallery + 'inline-1' },

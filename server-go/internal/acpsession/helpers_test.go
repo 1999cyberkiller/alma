@@ -84,12 +84,12 @@ func TestToolErrorText(t *testing.T) {
 }
 
 func TestWithReadableToolError(t *testing.T) {
-	u := failed(t, `{"rawOutput":{"formatted_output":"bad","exit_code":1},"title":"alma herdr follow"}`)
+	u := failed(t, `{"rawOutput":{"formatted_output":"bad","exit_code":1},"title":"astra-app herdr follow"}`)
 	n := map[string]any{"sessionId": "s", "update": u}
 	out := WithReadableToolError(n)
 	ou := out["update"].(map[string]any)
 	want := []any{map[string]any{"type": "content", "content": map[string]any{"type": "text", "text": "bad\n(exit code 1)"}}}
-	if !reflect.DeepEqual(ou["rawOutput"], want) || ou["title"] != "alma herdr follow" || ou["toolCallId"] != "call_1" || out["sessionId"] != "s" {
+	if !reflect.DeepEqual(ou["rawOutput"], want) || ou["title"] != "astra-app herdr follow" || ou["toolCallId"] != "call_1" || out["sessionId"] != "s" {
 		t.Fatalf("%v", out)
 	}
 	if !reflect.DeepEqual(u["rawOutput"], map[string]any{"formatted_output": "bad", "exit_code": 1.0}) {

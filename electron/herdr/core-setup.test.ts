@@ -323,8 +323,8 @@ describe('coreEnv', () => {
     });
 
     it('drops the bundled runtime on macOS too, and leaves a dev server alone', () => {
-        const env = { ALMA_NATIVE_BUNDLE: '1', PATH: '/Applications/Alma.app/Contents/Resources/runtime:/opt/homebrew/bin:/usr/bin' };
-        expect(coreEnv(env, 'darwin', '/Applications/Alma.app/Contents/Resources/runtime/alma-server').PATH).toBe('/opt/homebrew/bin:/usr/bin');
+        const env = { ALMA_NATIVE_BUNDLE: '1', PATH: '/Applications/Astra.app/Contents/Resources/runtime:/opt/homebrew/bin:/usr/bin' };
+        expect(coreEnv(env, 'darwin', '/Applications/Astra.app/Contents/Resources/runtime/alma-server').PATH).toBe('/opt/homebrew/bin:/usr/bin');
         const dev = { PATH: '/usr/local/bin:/usr/bin' };
         expect(coreEnv(dev, 'darwin', '/usr/local/bin/node')).toBe(dev);
     });

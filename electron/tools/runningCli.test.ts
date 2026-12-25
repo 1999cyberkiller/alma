@@ -31,7 +31,7 @@ describe('CLI ownership follows the running Alma, not a global installation', ()
         expect(await readFile(path.join(installed, 'alma'), 'utf8')).toBe(old);
     });
     it('only enables Electron Node mode for development and produces bounded Windows wrappers', () => {
-        expect(runningCliWrappers('/Applications/Alma.app/Bun', '/Applications/Alma.app/cli/alma', false).posix).not.toContain('ELECTRON_RUN_AS_NODE');
+        expect(runningCliWrappers('/Applications/Astra.app/Bun', '/Applications/Astra.app/cli/alma', false).posix).not.toContain('ELECTRON_RUN_AS_NODE');
         const wrappers = runningCliWrappers('C:\\Apps\\100% Alma\\Electron.exe', 'C:\\Apps\\cli\\alma', true);
         expect(wrappers.windows).toContain('setlocal\r\nset "ELECTRON_RUN_AS_NODE=1"');
         expect(wrappers.windows).toContain('100%% Alma');

@@ -25,7 +25,7 @@ func Register(r *router.Registry) {
 		if err != nil || home == "" {
 			return httpx.ErrDefer
 		}
-		p := filepath.Join(home, ".config", "alma", "skills")
+		p := filepath.Join(home, ".config", "astra-app", "skills")
 		if _, err := os.Stat(p); err != nil {
 			if err := os.MkdirAll(p, 0o777); err != nil {
 				return httpx.ErrDefer // Node's 500 carries fs's own message

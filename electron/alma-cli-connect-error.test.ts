@@ -15,7 +15,7 @@ const cliPath = path.resolve(process.cwd(), 'bin/alma');
 
 /** Make fetch fail the way undici does inside a no-network sandbox. */
 const epermFetch = `data:text/javascript,${encodeURIComponent(
-    "globalThis.fetch = async () => { const cause = Object.assign(new Error('connect EPERM 127.0.0.1:23001 - Local (0.0.0.0:0)'), { code: 'EPERM' }); throw new TypeError('fetch failed', { cause }); };"
+    "globalThis.fetch = async () => { const cause = Object.assign(new Error('connect EPERM 127.0.0.1:24001 - Local (0.0.0.0:0)'), { code: 'EPERM' }); throw new TypeError('fetch failed', { cause }); };"
 )}`;
 
 async function runCli(args: string[], env: Record<string, string>, nodeArgs: string[] = []) {
@@ -39,7 +39,7 @@ async function closedPort(): Promise<number> {
 
 describe('alma CLI connection errors', () => {
     it('a sandbox EPERM is reported as blocked, not as Alma being down', async () => {
-        const { code, stderr } = await runCli(['config', 'list'], { ALMA_API_URL: 'http://127.0.0.1:23001' }, ['--import', epermFetch]);
+        const { code, stderr } = await runCli(['config', 'list'], { ALMA_API_URL: 'http://127.0.0.1:24001' }, ['--import', epermFetch]);
         expect(code).toBe(1);
         expect(stderr).toContain('EPERM');
         expect(stderr).toContain('blocked');
@@ -56,7 +56,7 @@ describe('alma CLI connection errors', () => {
     });
 
     it('`alma status` tells a blocked connection apart too', async () => {
-        const { code, stdout } = await runCli(['status'], { ALMA_API_URL: 'http://127.0.0.1:23001' }, ['--import', epermFetch]);
+        const { code, stdout } = await runCli(['status'], { ALMA_API_URL: 'http://127.0.0.1:24001' }, ['--import', epermFetch]);
         expect(code).toBe(1);
         expect(stdout).toContain('EPERM');
         expect(stdout).not.toContain('not running');

@@ -59,7 +59,7 @@ func TestG279c2bIdleACP(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	s := &Server{cfg: Config{PublicPort: 23001}}
+	s := &Server{cfg: Config{PublicPort: 24001}}
 	req := func() *turnprep.Request {
 		p := wtDir
 		return &turnprep.Request{Workspace: &turnprep.WorkspaceInputs{Path: &p}}
