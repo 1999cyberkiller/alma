@@ -260,7 +260,8 @@ struct DevThreadsSurface: View {
         }
         let files = DevChatFilesFixture.enabled ? [DevChatFilesFixture.reply(threadId: threadId, at: iso(1))] : []
         let guide = DevBrowserGuideFixture.enabled ? DevBrowserGuideFixture.turn(threadId: threadId, at: iso(1)) : []
-        return (rows + files + guide).compactMap(ChatMessage.init)
+        let workLog = DevSimpleFixture.workLog(threadId, at: iso(1))
+        return (rows + files + guide + workLog).compactMap(ChatMessage.init)
     }
 
     /// Recently Deleted's fixture: (thread, days since it was deleted).

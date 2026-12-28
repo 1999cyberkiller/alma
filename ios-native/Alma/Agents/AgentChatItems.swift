@@ -272,6 +272,7 @@ enum AgentStepsSummary {
 /// persisted tool-model summary when settled, or a crisp deterministic
 /// fallback while loading / offline. The desktop's StepsGroup.
 private struct AgentStepsGroup: View {
+    @Environment(\.simpleTranscript) private var simple
     let items: [HerdrChatItem]
     var prevTime: Date? = nil
     var span: TimeInterval? = nil
@@ -311,39 +312,56 @@ private struct AgentStepsGroup: View {
                 return hasThinking ? "\(String(localized: "Thought")) · \(base)" : base
             }()
             VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    withAnimation(Motion.snappy) { open.toggle() }
-                } label: {
-                    HStack(spacing: 5) {
-                        if live { Spinner(size: .mini) }
-                        Text(headerText)
-                            .lineLimit(1)
-                            .truncationMode(aiSummary != nil ? .tail : .middle)
-                            // No shimmer: the spinner says a step runs, and the
-                            // working bar below is the page's one shimmer.
-                        // How long the run took, beside its line and never cut by it.
-                        if !live, let span {
-                            Text(AgentTurnFooter.duration(span))
-                                .monospacedDigit()
-                                .foregroundStyle(Theme.Text.tertiary)
-                                .lineLimit(1)
-                                .fixedSize()
+                if simple, !live {
+                    SimpleWorkLog(title: headerText, failed: tools.contains(where: \.isError)) {
+                        ForEach(items) { item in
+                            if let tool = item.tool, tool.name != "Task", tool.name != "Agent" {
+                                let title = tool.summary.flatMap { $0.isEmpty ? nil : $0 } ?? AgentStepsSummary.prettyName(tool.name)
+                                SimpleWorkStep(title: title, icon: AgentToolCard.icon(for: tool.name),
+                                               failed: tool.isError, single: items.count == 1) {
+                                    ToolDetail(tool: tool, inSheet: true)
+                                }
+                            } else {
+                                // A subagent presents from this sheet, not the page behind it.
+                                AgentChatItemView(item: item).environment(\.openHerdrSubagent, nil)
+                            }
                         }
-                        if running == nil, tools.contains(where: \.isError) {
-                            Image(systemName: "exclamationmark.circle").font(.caption)
-                        }
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.semibold))
-                            .rotationEffect(.degrees(open ? 90 : 0))
                     }
-                    .font(.footnote)
-                    .foregroundStyle(Theme.Text.secondary)
-                    .contentShape(Rectangle())
+                } else {
+                    Button {
+                        withAnimation(Motion.snappy) { open.toggle() }
+                    } label: {
+                        HStack(spacing: 5) {
+                            if live { Spinner(size: .mini) }
+                            Text(headerText)
+                                .lineLimit(1)
+                                .truncationMode(aiSummary != nil ? .tail : .middle)
+                                // No shimmer: the spinner says a step runs, and the
+                                // working bar below is the page's one shimmer.
+                            // How long the run took, beside its line and never cut by it.
+                            if !live, let span {
+                                Text(AgentTurnFooter.duration(span))
+                                    .monospacedDigit()
+                                    .foregroundStyle(Theme.Text.tertiary)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                            }
+                            if running == nil, tools.contains(where: \.isError) {
+                                Image(systemName: "exclamationmark.circle").font(.caption)
+                            }
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.semibold))
+                                .rotationEffect(.degrees(open ? 90 : 0))
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(Theme.Text.secondary)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .zIndex(1)
                 }
-                .buttonStyle(.plain)
-                .zIndex(1)
 
-                if open {
+                if open && (!simple || live) {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                             if item.kind == .thinking {
@@ -591,6 +609,7 @@ private struct AssistantText: View {
 }
 
 private struct UserBubble: View {
+    @Environment(\.simpleTranscript) private var simple
     let item: HerdrChatItem
     @State private var selecting = false
     @Environment(\.herdrCites) private var cites
@@ -633,7 +652,7 @@ private struct UserBubble: View {
                         .citeInset(cite, hasText: !rest.isEmpty)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .background(Theme.Bubble.user, in: RoundedRectangle(cornerRadius: Theme.Radius.bubble, style: .continuous))
+                        .modifier(PromptBubble(simple: simple, agent: true))
                         // Hidden while the composer's words fly into it.
                         .sendFlightTarget(item.id)
                         .sendRippleLeaf()
@@ -1424,7 +1443,7 @@ struct AgentToolCard: View {
                 }
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: icon)
+                    Image(systemName: Self.icon(for: tool.name))
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(Theme.Text.secondary)
                         .frame(width: 18)
@@ -1477,8 +1496,8 @@ struct AgentToolCard: View {
         }
     }
 
-    private var icon: String {
-        switch tool.name {
+    static func icon(for name: String) -> String {
+        switch name {
         case "Bash", "BashOutput", "eval": "terminal"
         case "Read": "doc.text"
         case "Write": "square.and.pencil"
@@ -1487,19 +1506,26 @@ struct AgentToolCard: View {
         case "WebFetch", "WebSearch": "globe"
         case "Task", "Agent": "person.2"
         case "TodoWrite", "todo_write", "todowrite", "update_plan", "update_steps": "checklist"
-        default: tool.name.hasPrefix("mcp__") ? "puzzlepiece.extension" : "wrench.and.screwdriver"
+        default: name.hasPrefix("mcp__") ? "puzzlepiece.extension" : "wrench.and.screwdriver"
         }
     }
 }
 
 private struct ToolDetail: View {
     let tool: HerdrToolCall
+    var inSheet = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             switch tool.name {
             case "Bash":
-                if let cmd = tool.string("command") { CodeBlockView(source: "```sh\n\(cmd)\n```") }
+                if let cmd = tool.string("command") {
+                    if inSheet {
+                        SimpleWorkText(title: String(localized: "Command"), text: cmd, language: "sh")
+                    } else {
+                        CodeBlockView(source: "```sh\n\(cmd)\n```")
+                    }
+                }
             case "Edit":
                 EditDiff(old: tool.string("old_string") ?? "", new: tool.string("new_string") ?? "")
             case "MultiEdit":
@@ -1537,20 +1563,26 @@ private struct ToolDetail: View {
             }
             let isTodoTool = tool.name == "TodoWrite" || tool.name == "todo_write" || tool.name == "todowrite" || tool.name == "update_plan" || tool.name == "update_steps"
             if let result = tool.result, !result.isEmpty, (!isTodoTool || tool.isError) {
-                let text = Text(CodeURL.linked(result, color: tool.isError ? Theme.Text.destructive : Theme.Text.secondary))
-                    .font(.terminalFace(size: 12))
-                    .foregroundStyle(tool.isError ? Theme.Text.destructive : Theme.Text.secondary)
-                    .modifier(SelectableUnlessLinked(linked: !CodeURL.words(in: result).isEmpty))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                // Short output takes its own height; a ScrollView alone
-                // would always take the whole 260pt and leave a gap.
-                ViewThatFits(in: .vertical) {
-                    text.fixedSize(horizontal: false, vertical: true)
-                    ScrollView(.vertical) { text }.frame(height: 260)
+                if inSheet {
+                    SimpleWorkText(title: String(localized: "Output"), text: result,
+                                   tint: tool.isError ? Theme.Text.destructive : nil)
+                        .modifier(LoopbackOpensOnComputer())
+                } else {
+                    let text = Text(CodeURL.linked(result, color: tool.isError ? Theme.Text.destructive : Theme.Text.secondary))
+                        .font(.terminalFace(size: 12))
+                        .foregroundStyle(tool.isError ? Theme.Text.destructive : Theme.Text.secondary)
+                        .modifier(SelectableUnlessLinked(linked: !CodeURL.words(in: result).isEmpty))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // Short output takes its own height; a ScrollView alone
+                    // would always take the whole 260pt and leave a gap.
+                    ViewThatFits(in: .vertical) {
+                        text.fixedSize(horizontal: false, vertical: true)
+                        ScrollView(.vertical) { text }.frame(height: 260)
+                    }
+                    .frame(maxHeight: 260)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .modifier(LoopbackOpensOnComputer())
                 }
-                .frame(maxHeight: 260)
-                .fixedSize(horizontal: false, vertical: true)
-                .modifier(LoopbackOpensOnComputer())
             }
         }
     }

@@ -34,11 +34,14 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
     /// under a view that is partly clear.
     private let veil = UIView()
     private let cover = UIView()
+    private let tabHint = UIImageView()
+    private var hintTab: SimpleTab?
     private lazy var pages = host(SimplePages(nav: nav))
     private lazy var bar = host(SimpleTabBar(nav: nav) { [weak self] in self?.scrub($0) }, insets: false)
     /// Built a moment after the page, and kept: built as it is first pulled
     /// out, it held up the slide.
     private lazy var drawer = host(SimpleDrawer(nav: nav))
+    private var drawerInstalled = false
     private let pan = SidePan()
     private lazy var tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
     /// Gestures of the page's own that follow the same finger.
@@ -89,6 +92,11 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
             c.didMove(toParent: self)
         }
         leaf.insertSubview(veil, aboveSubview: pages.view)
+        tabHint.isAccessibilityElement = false
+        tabHint.contentMode = .scaleAspectFit
+        tabHint.tintColor = UIColor(SimplePalette.ink)
+        tabHint.alpha = 0
+        veil.addSubview(tabHint)
         page.close = { [weak self] in self?.nav.closeList() }
         for g in [pan, tap] {
             g.delegate = self
@@ -96,13 +104,14 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         }
         pan.addTarget(self, action: #selector(panned))
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .milliseconds(180))
             self?.addDrawer()
         }
     }
 
     private func addDrawer() {
-        guard drawer.parent == nil else { return }
+        guard !drawerInstalled else { return }
+        drawerInstalled = true
         addChild(drawer)
         view.insertSubview(drawer.view, at: 0)
         view.insertSubview(cover, aboveSubview: drawer.view)
@@ -114,7 +123,9 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        NotificationCenter.default.removeObserver(self, name: KeyboardGuideTracker.changed, object: nil)
         guard let keyboard = view.window.flatMap(KeyboardGuideTracker.install) else { return }
+        bar.view.isHidden = keyboard.docked
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved), name: KeyboardGuideTracker.changed, object: keyboard)
     }
 
@@ -134,13 +145,16 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         pages.view.bounds = all
         pages.view.center = page.center
         veil.frame = all
+        tabHint.bounds = CGRect(x: 0, y: 0, width: 48, height: 48)
+        tabHint.center = CGPoint(x: all.midX, y: (all.height - foot) / 2)
         bar.view.frame = CGRect(x: 0, y: all.height - foot, width: all.width, height: foot)
         // Room for the tabs under every page, whatever is pushed on it. The
         // keyboard covers both.
         let room = SimpleMetrics.tabGap + SimpleMetrics.tabHeight + band
         if pages.additionalSafeAreaInsets.bottom != room { pages.additionalSafeAreaInsets.bottom = room }
-        if drawer.parent != nil {
-            drawer.view.frame = CGRect(x: 0, y: 0, width: reach, height: all.height)
+        if drawerInstalled {
+            drawer.view.bounds = CGRect(x: 0, y: 0, width: reach, height: all.height)
+            drawer.view.center = CGPoint(x: reach / 2, y: all.midY)
             cover.frame = all
         }
         if open, !dragging, page.layer.animationKeys() == nil { move(to: reach) }
@@ -166,11 +180,14 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         veil.alpha = 0.6 * part
         bar.view.alpha = 1 - 0.6 * part
         cover.alpha = 1 - part
+        let inset: CGFloat = UIAccessibility.isReduceMotionEnabled ? 0 : 26
+        drawer.view.transform = CGAffineTransform(translationX: -inset * (1 - part), y: 0)
     }
 
     /// The page leaves its place: the screen's round corners, and an edge.
     private func lift() {
         addDrawer()
+        if drawer.view.isHidden { move(to: shift) }
         drawer.view.isHidden = false
         let corner = view.safeAreaInsets.bottom > 0 ? SimpleMetrics.pageCorner : 0
         leaf.clipsToBounds = true
@@ -185,6 +202,8 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         lift()
         feel(opens)
         open = opens
+        drawer.view.isUserInteractionEnabled = opens
+        drawer.view.accessibilityElementsHidden = !opens
         pages.view.isUserInteractionEnabled = !opens
         bar.view.isUserInteractionEnabled = !opens
         page.isAccessibilityElement = opens
@@ -227,16 +246,16 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
             hideKeyboard()
             // Caught on its way: from where it is seen.
             start = page.layer.presentation()?.affineTransform().tx ?? shift
-            for v in [page, veil, bar.view!, cover] { v.layer.removeAllAnimations() }
             lift()
+            for v in [page, veil, bar.view!, cover, drawer.view!] { v.layer.removeAllAnimations() }
             move(to: start)
         case .changed:
             let x = min(reach, max(0, start + pan.translation(in: view).x))
             move(to: x)
-            feel(x > reach / 2)
+            feel(SimpleMotion.drawerFeedback(x / reach, wasOpen: felt))
         case .ended, .cancelled, .failed:
             let speed = pan.state == .ended ? pan.velocity(in: view).x : 0
-            let opens = shift + speed * 0.2 > reach / 2
+            let opens = SimpleMotion.drawerOpens(shift: shift, reach: reach, speed: speed, cancelled: pan.state != .ended, wasOpen: open)
             settle(opens, speed: speed)
             if opens { nav.openList() } else { nav.closeList() }
         default: break
@@ -282,9 +301,19 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
     /// page is up: the page goes as the finger leaves its tab, and the next
     /// one comes in from the other side.
     private func scrub(_ off: CGFloat?) {
+        if off != nil, hintTab != nav.tab {
+            hintTab = nav.tab
+            let icon = nav.tab.icon
+            tabHint.image = UIImage(named: "astra-tab-\(icon.rawValue)")?.withRenderingMode(.alwaysTemplate)
+                ?? UIImage(systemName: icon.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 42))
+        }
+        let distance = UIAccessibility.isReduceMotionEnabled ? 0 : (off ?? 0)
         let place = {
-            self.veil.alpha = min(1, pow(2 * abs(off ?? 0), 2))
-            self.pages.view.transform = CGAffineTransform(translationX: -80 * (off ?? 0), y: 0)
+            let fade = min(1, pow(2 * abs(distance), 2))
+            self.veil.alpha = fade
+            self.tabHint.alpha = 0.08 * fade
+            self.tabHint.transform = CGAffineTransform(translationX: -60 * distance, y: 0)
+            self.pages.view.transform = CGAffineTransform(translationX: -80 * distance, y: 0)
         }
         if off == nil { UIView.animate(springDuration: 0.25, bounce: 0, animations: place) } else { place() }
     }

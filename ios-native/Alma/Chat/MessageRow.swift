@@ -384,6 +384,7 @@ private struct UserRow: View {
     let message: ChatMessage
     let generating: Bool
     let turnFold: [TurnFold.Segment]
+    @Environment(\.simpleTranscript) private var simple
     let steerState: SteeringDeliveryState?
     @Environment(ThreadModel.self) private var thread: ThreadModel?
     @Environment(\.personalChat) private var personal
@@ -465,7 +466,7 @@ private struct UserRow: View {
                         .citeInset(cite, hasText: !parsed.plain.isEmpty)
                         .padding(.horizontal, 15)
                         .padding(.vertical, 10)
-                        .personalGlass(RoundedRectangle(cornerRadius: 20, style: .continuous), .light, shadow: false)
+                        .modifier(PromptBubble(simple: simple, agent: false))
                         // Hidden while the composer's words fly into it.
                         .sendFlightTarget(message.sendKey)
                         .sendRippleLeaf(selectable: true)
@@ -477,7 +478,7 @@ private struct UserRow: View {
                 if (message.metadata.versionCount ?? 1) > 1 {
                     VersionPager(message: message, locked: generating)
                 }
-                if let thread, TurnFold.shows(turnFold) {
+                if !simple, let thread, TurnFold.shows(turnFold) {
                     TurnFoldButton(control: TurnFold.Control(anyOpen: TurnFold.anyOpen(turnFold, choices: thread.segmentFold, defaultOpen: DevFlags.expandAll)) {
                         // All at once and without a transition: a dozen rails sliding together reads as a jolt.
                         var t = Transaction()
@@ -2291,6 +2292,7 @@ struct ToolLine: View {
 
 struct ToolDetailSheet: View {
     let part: Part
+    var embedded = false
     @Environment(\.dismiss) private var dismiss
 
     /// Shell-style outputs ({stdout, stderr, exitCode}) read as a terminal
@@ -2412,65 +2414,72 @@ struct ToolDetailSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    // The row's reading ("Show working tree status…") leads the
-                    // sheet unless it is literally the primary input shown below.
-                    let label = ToolRowLabel.from(part)
-                    if !label.object.isEmpty, label.object != primaryInput?.value.trimmingCharacters(in: .whitespacesAndNewlines) {
-                        Text(label.object)
-                            .font(label.mono ? .body.monospaced() : .body.weight(.medium))
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    statusLine
-                    if let e = part.errorText {
-                        Text(e).font(.callout).foregroundStyle(Theme.Text.destructive)
-                    }
-                    if let changes {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(part.toolName == "Write" ? String(localized: "Content") : String(localized: "Changes"))
-                                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            let path = input["file_path"]?.string ?? input["path"]?.string ?? ""
-                            ForEach(changes) { ch in
-                                DiffView(rows: LineDiff.rows(LineDiff.diff(ch.old, ch.new)), path: path, old: ch.old, new: ch.new, firstLine: ch.start)
-                            }
-                        }
-                    } else if let p = primaryInput {
-                        codeSection(p.key.replacingOccurrences(of: "_", with: " ").capitalized, p.value)
-                    } else if !input.isNull, input.object == nil {
-                        codeSection(String(localized: "Input"), input.string ?? input.prettyText)
-                    }
-                    let extras = secondaryInputs
-                    if !extras.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            ForEach(extras, id: \.0) { k, v in
-                                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                    Text(k).font(.caption.weight(.semibold)).foregroundStyle(.secondary).frame(width: 96, alignment: .leading)
-                                    Text(v).font(.callout).textSelection(.enabled)
-                                }
-                            }
-                        }
-                    }
-                    if let sh = shell {
-                        if !sh.stdout.isEmpty { codeSection(String(localized: "Output"), sh.stdout) }
-                        if !sh.stderr.isEmpty { codeSection(String(localized: "Errors"), sh.stderr, tint: Theme.Text.destructive) }
-                        if sh.stdout.isEmpty, sh.stderr.isEmpty, part.state == "output-available" {
-                            Text("No output").font(.callout).foregroundStyle(.tertiary)
-                        }
-                    } else {
-                        codeSection(String(localized: "Output"), outputText)
+        if embedded {
+            details
+        } else {
+            NavigationStack {
+                ScrollView { details.padding(Theme.Spacing.gutter) }
+                    .navigationTitle(ToolRowLabel.from(part).verb)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            // The row's reading ("Show working tree status…") leads the
+            // sheet unless it is literally the primary input shown below.
+            let label = ToolRowLabel.from(part)
+            if !label.object.isEmpty, label.object != primaryInput?.value.trimmingCharacters(in: .whitespacesAndNewlines) {
+                Text(label.object)
+                    .font(label.mono ? .body.monospaced() : .body.weight(.medium))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            statusLine
+            if let e = part.errorText {
+                Text(e).font(.callout).foregroundStyle(Theme.Text.destructive)
+            }
+            if let changes {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(part.toolName == "Write" ? String(localized: "Content") : String(localized: "Changes"))
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    let path = input["file_path"]?.string ?? input["path"]?.string ?? ""
+                    ForEach(changes) { ch in
+                        DiffView(rows: LineDiff.rows(LineDiff.diff(ch.old, ch.new)), path: path, old: ch.old, new: ch.new, firstLine: ch.start)
                     }
                 }
-                .padding(Theme.Spacing.gutter)
+            } else if let p = primaryInput {
+                let heading = p.key.replacingOccurrences(of: "_", with: " ").capitalized
+                codeSection(embedded && p.key == "command" ? String(localized: "Command") : heading, p.value,
+                            language: p.key == "command" ? "sh" : nil)
+            } else if !input.isNull, input.object == nil {
+                codeSection(String(localized: "Input"), input.string ?? input.prettyText)
             }
-            .navigationTitle(ToolRowLabel.from(part).verb)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            let extras = secondaryInputs
+            if !extras.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(extras, id: \.0) { k, v in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(k).font(.caption.weight(.semibold)).foregroundStyle(.secondary).frame(width: 96, alignment: .leading)
+                            Text(v).font(.callout).textSelection(.enabled)
+                        }
+                    }
+                }
+            }
+            if let sh = shell {
+                if !sh.stdout.isEmpty { codeSection(String(localized: "Output"), sh.stdout) }
+                if !sh.stderr.isEmpty { codeSection(String(localized: "Errors"), sh.stderr, tint: Theme.Text.destructive) }
+                if sh.stdout.isEmpty, sh.stderr.isEmpty, part.state == "output-available" {
+                    Text("No output").font(.callout).foregroundStyle(.tertiary)
+                }
+            } else {
+                codeSection(String(localized: "Output"), outputText)
+            }
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
     }
 
     @ViewBuilder
@@ -2478,7 +2487,7 @@ struct ToolDetailSheet: View {
         let sh = shell
         HStack(spacing: 6) {
             switch part.state {
-            case "output-error":
+            case "output-error", "output-denied":
                 Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.Text.destructive)
                 Text("Failed")
             case "output-available":
@@ -2514,7 +2523,7 @@ struct ToolDetailSheet: View {
         .foregroundStyle(.secondary)
     }
 
-    private struct CodeRow: Identifiable {
+    struct CodeRow: Identifiable {
         let id: Int
         let text: String
     }
@@ -2522,7 +2531,7 @@ struct ToolDetailSheet: View {
     /// One row per line, long lines continued on further rows. A single `Text`
     /// holding a long output grew past what Core Animation will draw and the
     /// box came up empty (same failure as `SourceView`).
-    private static func codeRows(_ text: String) -> [CodeRow] {
+    static func codeRows(_ text: String) -> [CodeRow] {
         let wrap = 160
         let body = text.count > 40_000 ? String(text.prefix(40_000)) + "\n…" : text
         var rows: [CodeRow] = []
@@ -2538,8 +2547,10 @@ struct ToolDetailSheet: View {
     }
 
     @ViewBuilder
-    private func codeSection(_ title: String, _ text: String, tint: Color? = nil) -> some View {
-        if !text.isEmpty {
+    private func codeSection(_ title: String, _ text: String, tint: Color? = nil, language: String? = nil) -> some View {
+        if embedded, !text.isEmpty {
+            SimpleWorkText(title: title, text: text, tint: tint, language: language)
+        } else if !text.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 ScrollView(.horizontal, showsIndicators: false) {

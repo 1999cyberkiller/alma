@@ -2535,7 +2535,7 @@ struct AgentsHomeView: View {
     /// pick) and defer making the tab, in a worktree of its own when the
     /// workspace's switch is on, until the first message is sent; bare
     /// terminals in a worktree start creating right away.
-    static func openCreating(_ agent: AgentKind?, in ws: HerdrWorkspace, cwd: String?, agents: AgentFleet, app: AppModel, failedAway: @escaping (String) -> Void) {
+    static func openCreating(_ agent: AgentKind?, in ws: HerdrWorkspace, cwd: String?, agents: AgentFleet, app: AppModel, dictate: Bool = false, failedAway: @escaping (String) -> Void) {
         let current = agents.snapshot.workspace(ws.id) ?? ws
         let picker = agent.map { kind in
             AgentLaunchPicker(
@@ -2549,6 +2549,7 @@ struct AgentsHomeView: View {
             agentName: agent?.shortName,
             base: current.worktree.base,
             lazy: agent?.hasChat == true,
+            dictate: dictate,
             worktree: current.worktreeOn,
             agent: agent,
             picker: picker,

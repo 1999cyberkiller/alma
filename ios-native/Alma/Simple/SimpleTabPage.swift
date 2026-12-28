@@ -6,6 +6,7 @@ import SwiftUI
 /// on the keyboard.
 struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
     let title: LocalizedStringKey
+    let prompt: LocalizedStringKey
     let nav: SimpleNav
     @Binding var query: String
     let refresh: () async -> Void
@@ -14,6 +15,7 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
     @ViewBuilder var more: More
     @ViewBuilder var foot: Foot
     @State private var searching = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         ScrollView {
@@ -32,7 +34,7 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
         .simpleFootBand {
             Group {
                 if searching {
-                    SimpleSearchBar(query: $query) {
+                    SimpleSearchBar(prompt: prompt, query: $query, focused: $focused) {
                         withAnimation(Motion.snappy) { searching = false }
                     }
                 } else {
@@ -48,7 +50,11 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     Haptics.selection()
-                    withAnimation(Motion.snappy) { searching = true }
+                    if searching {
+                        focused = true
+                    } else {
+                        withAnimation(Motion.snappy) { searching = true }
+                    }
                 } label: {
                     SimpleBarLabel("Search", .search)
                 }
@@ -133,24 +139,25 @@ struct SimpleLinkNote: View {
 }
 
 /// The search on a page: it takes the keyboard as it comes, and rests on it.
-private struct SimpleSearchBar: View {
+struct SimpleSearchBar: View {
+    let prompt: LocalizedStringKey
     @Binding var query: String
+    var focused: FocusState<Bool>.Binding
     let close: () -> Void
-    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            SimpleSearchField(query: $query, focused: $focused, height: 52)
-                .accessibilityIdentifier("simpleSearchField")
+            SimpleSearchField(query: $query, focused: focused, height: 52, prompt: prompt)
             SimpleGlassButton(title: "Close", icon: .x, size: 52) {
                 query = ""
-                focused = false
+                focused.wrappedValue = false
                 close()
             }
+            .accessibilityIdentifier("simpleSearchClose")
         }
         .padding(.horizontal, SimpleMetrics.gutter)
         .padding(.bottom, 8)
-        .onAppear { focused = true }
+        .onAppear { focused.wrappedValue = true }
     }
 }
 
@@ -158,16 +165,34 @@ struct SimpleSearchField: View {
     @Binding var query: String
     var focused: FocusState<Bool>.Binding
     let height: CGFloat
+    var prompt: LocalizedStringKey = "Search"
+    var identifier = "simpleSearchField"
     @Namespace private var glassSpace
 
     var body: some View {
         HStack(spacing: 10) {
             if focused.wrappedValue || !query.isEmpty { AstraGlyph(.search, size: 22).foregroundStyle(SimplePalette.ink) }
-            TextField("Search", text: $query, prompt: Text("Search").foregroundStyle(SimplePalette.faint))
+            TextField(prompt, text: $query, prompt: Text(prompt).foregroundStyle(SimplePalette.faint))
                 .font(.body)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
                 .focused(focused)
+                .accessibilityIdentifier(identifier)
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                    focused.wrappedValue = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(SimplePalette.secondary)
+                        .frame(width: 36, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+                .accessibilityIdentifier("simpleSearchClear")
+            }
         }
         .padding(.horizontal, 17)
         .frame(height: height)

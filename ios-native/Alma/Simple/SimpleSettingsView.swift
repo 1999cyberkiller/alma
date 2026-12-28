@@ -31,8 +31,19 @@ struct SimpleSettingsView: View {
                     NavigationLink { SimpleDevicePage { dismiss() } } label: { row(.monitor, "Device", app.pairing?.title) }
                 }
                 SimpleGroup {
-                    NavigationLink { lookPage } label: { row(.palette, "Appearance", nil) }
+                    NavigationLink { lookPage } label: { row(.palette, "Appearance", appearanceTitle) }
                     NavigationLink { notifyPage } label: { row(.bell, "Notifications", notifies ? notifyLevel.title : String(localized: "Off")) }
+                }
+                SimpleGroup {
+                    SimpleMemoryRow()
+                    NavigationLink { SimpleTranslationPage() } label: {
+                        row(.globe, "Live translation", LiveTranslator.shared.mode.label)
+                    }
+                    .accessibilityIdentifier("settings.translation")
+                    NavigationLink { SimplePermissionPage() } label: {
+                        row(.shield, "Permissions", permissionTitle)
+                    }
+                    .accessibilityIdentifier("settings.permissions")
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     SimpleGroup {
@@ -50,11 +61,39 @@ struct SimpleSettingsView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { SimpleBarLabel("Close", .x) }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        SimpleSheetPage(title: "About") {
+                            SimpleGroup {
+                                SimpleGroupRow(icon: .star, title: "Version", value: Bundle.main.versionString) {}
+                                SimpleGroupRow(icon: .monitor, title: "Connection") {
+                                    status.font(.callout).foregroundStyle(SimplePalette.secondary)
+                                }
+                                NavigationLink { ConnectionLogView() } label: { row(.sliders, "Connection log", nil) }
+                            }
+                        }
+                    } label: { Label("About", systemImage: "info.circle") }
+                    .accessibilityIdentifier("settings.about")
+                }
             }
         }
         .presentationDetents([.large])
         .presentationBackground(SimplePalette.sheet)
         .task { await app.refreshNotificationStatus() }
+        .task(id: app.connectionGeneration) { await app.refreshSettings() }
+    }
+
+    private var appearanceTitle: String {
+        switch appearance {
+        case "light": String(localized: "Light")
+        case "dark": String(localized: "Dark")
+        default: String(localized: "System")
+        }
+    }
+
+    private var permissionTitle: String? {
+        guard app.settingsKnown else { return nil }
+        return app.settings.autoApprove ? String(localized: "Automatic") : String(localized: "Ask every time")
     }
 
     private func row(_ icon: AstraIcon, _ title: LocalizedStringKey, _ value: String?) -> some View {

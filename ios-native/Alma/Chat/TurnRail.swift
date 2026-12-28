@@ -27,6 +27,8 @@ struct TurnRailMark: Identifiable, Equatable {
 @Observable
 final class TurnRailReading {
     private(set) var current: Int?
+    /// The closest prompt above the page. Only the floating button observes it.
+    private(set) var previous: Int?
     @ObservationIgnored private let tracker = TurnRailTracker()
     @ObservationIgnored private var opened = false
     /// The height of the reading area.
@@ -56,10 +58,14 @@ final class TurnRailReading {
         take(tracker.report(id, top: top, marks: marks, viewport: viewport, atEnd: atEnd, firstLoadedId: firstLoadedId))
     }
 
-    func reset() { tracker.reset() }
+    func reset() {
+        tracker.reset()
+        previous = nil
+    }
 
     private func take(_ now: Int?) {
         if now != current { current = now }
+        if previous != tracker.previous { previous = tracker.previous }
     }
 }
 
@@ -78,6 +84,7 @@ final class TurnRailTracker {
     /// opening user row left the lazy stack (or before `turns` expanded the
     /// rail) holds its place instead of snapping to tick 0.
     private var lastId: String?
+    private(set) var previous: Int?
 
     /// Resets cached positions when switching to another conversation.
     func reset() {
@@ -85,6 +92,7 @@ final class TurnRailTracker {
         positions.removeAll(keepingCapacity: true)
         positionsOf = .empty
         lastId = nil
+        previous = nil
     }
 
     /// True while the row for `id` is currently laid out in the transcript.
@@ -106,6 +114,7 @@ final class TurnRailTracker {
     }
 
     func current(marks: [TurnRailMark], viewport: CGFloat, atEnd: Bool, firstLoadedId: String? = nil) -> Int? {
+        previous = nil
         guard !marks.isEmpty else { return nil }
         // At the end it is the last message, laid out or not: one that isn't
         // has yet to say where it is, or is far above its long reply. The
@@ -126,7 +135,14 @@ final class TurnRailTracker {
         // The rows laid out, in rail order: the last whose top is above the
         // line, before the first one below it.
         let laidOut = tops.compactMap { id, y in positions[id].map { (i: $0, y: y) } }.sorted { $0.i < $1.i }
-        if let first = laidOut.first?.i {
+        if let row = laidOut.first {
+            let first = row.i
+            // Leave the arriving prompt clear. Once it goes under the bar
+            // the button goes back to its start, even in a one-turn chat.
+            if !atEnd {
+                if row.y < -12 { previous = first }
+                else if row.y > 56, first > 0 { previous = first - 1 }
+            }
             var found: Int?
             for row in laidOut {
                 if row.y <= line { found = row.i } else { break }
@@ -140,15 +156,18 @@ final class TurnRailTracker {
         // No user message is currently laid out (e.g. a long active turn whose
         // opening message sits above the loaded page or left the lazy stack).
         if let lastId, let idx = positions[lastId] {
+            if !atEnd { previous = idx }
             return idx
         }
         if let firstLoadedId, let idx = positions[firstLoadedId] {
             let picked = max(0, idx - 1)
             lastId = marks[picked].id
+            if !atEnd, idx > 0 { previous = picked }
             return picked
         }
         let last = marks.count - 1
         lastId = marks[last].id
+        if !atEnd { previous = last }
         return last
     }
 }

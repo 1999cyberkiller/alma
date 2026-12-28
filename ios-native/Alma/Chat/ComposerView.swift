@@ -356,7 +356,11 @@ struct ComposerView: View {
     /// a new chat's words wait in a place of their own till then.
     private var draftKey: String? {
         if model.draftId == nil || model.thread != nil { return model.threadId }
-        return simple ? SimpleUI.newChatDraft : nil
+        return simple ? SimpleUI.draftKey(in: model.workspaceId) : nil
+    }
+
+    static func hasDraft(_ key: String, mac: String?) -> Bool {
+        keptAttachments[MacScope.key(key, mac)] != nil || ComposerDrafts.hasDraft(key, mac: mac)
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

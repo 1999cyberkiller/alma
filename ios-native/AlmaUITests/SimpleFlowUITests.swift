@@ -21,6 +21,62 @@ final class SimpleFlowUITests: XCTestCase {
         return app
     }
 
+    func testWorkLogOpensWithoutExpandingTheConversation() {
+        let app = launch("light", at: "worklog")
+        let summary = app.buttons["simpleWorkLog"].firstMatch
+        guard summary.waitForExistence(timeout: 15), settles({ summary.isHittable }) else {
+            XCTFail("No settled work log in the fixture")
+            return
+        }
+        let y = summary.frame.midY
+        summary.tap()
+        let step = app.buttons["simpleWorkStep"].firstMatch
+        XCTAssertTrue(step.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["simpleWorkCopy"].firstMatch.exists)
+        step.tap()
+        XCTAssertTrue(app.buttons["simpleWorkCopy"].firstMatch.waitForExistence(timeout: 5))
+        shot("worklog")
+        app.navigationBars.buttons["关闭"].firstMatch.tap()
+        XCTAssertTrue(step.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(settles { summary.isHittable && abs(summary.frame.midY - y) < 4 })
+    }
+
+    func testProjectDiscussionsAndSearch() {
+        let app = launch("light", at: "projects")
+        let project = app.staticTexts["Astra-site"].firstMatch
+        XCTAssertTrue(project.waitForExistence(timeout: 15))
+        project.tap()
+        let list = app.buttons["simpleDiscussions"].firstMatch
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        list.tap()
+        let group = app.buttons["simpleGroup.todo"].firstMatch
+        XCTAssertTrue(group.waitForExistence(timeout: 5))
+        group.tap()
+        app.buttons["simpleSearch"].firstMatch.tap()
+        let field = app.textFields["simpleSearchField"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("首页")
+        let result = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "首页文案")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        app.buttons["simpleSearchClear"].firstMatch.tap()
+        XCTAssertTrue(field.exists)
+        app.buttons["simpleSearchClose"].firstMatch.tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(settles { !result.exists })
+        group.tap()
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        shot("project-chats")
+    }
+
+    func testCreationsOpenTheirSourceChat() {
+        let app = launch("dark", at: "artifacts")
+        let chat = app.buttons["simplePictureChat"].firstMatch
+        XCTAssertTrue(chat.waitForExistence(timeout: 15))
+        chat.tap()
+        XCTAssertTrue(settles { app.buttons["simpleTab.chat"].firstMatch.isSelected })
+        XCTAssertTrue(app.textViews["composerField"].firstMatch.waitForExistence(timeout: 10))
+    }
+
     private func walk(_ look: String) {
         let app = launch(look)
         let tabs = ["chat", "projects", "code", "artifacts"].map { app.buttons["simpleTab.\($0)"].firstMatch }

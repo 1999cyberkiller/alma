@@ -1,6 +1,22 @@
 /* The Send Message shortcut's summary (AlmaIntents.swift). */
 "Send ${text} to Alma" = "把 ${text} 发给 Astra";
 
+/* Simple interface */
+"What are you working on? (optional)" = "想在这个项目里做什么？（选填）";
+"Describe your goal" = "描述项目目标";
+"Your goal will open as a draft in the first chat." = "项目目标会填入第一条对话草稿，确认后再发送。";
+"Project chats" = "项目讨论";
+"Needs attention" = "需要关注";
+"Clear filter" = "清除筛选";
+"Filter sessions" = "筛选会话";
+"Search projects" = "搜索项目";
+"Search creations" = "搜索作品";
+"Search chats" = "搜索对话";
+"Clear search" = "清空搜索";
+"Project name" = "项目名称";
+"Merged" = "已合并";
+"Reconnect" = "重新连接";
+
 /* The button atop an agent chat that loads the page before the first row (AgentPaneView.swift). */
 "Load earlier messages" = "加载更早的消息";
 
@@ -2446,3 +2462,4 @@
 "Agents' replies, translated as they are written." = "Agent 回复时，边写边翻译。";
 "Chats, projects and files are those of the computer picked here." = "对话、项目和文件都来自这里选中的电脑。";
 "Attach %lld" = "添加 %lld 项";
+"Previous message" = "上一条消息";

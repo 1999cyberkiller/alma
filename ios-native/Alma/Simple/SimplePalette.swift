@@ -11,6 +11,8 @@ enum SimplePalette {
     static let edge = Theme.dyn(0xe0e0e0, 0x414141)
     static let ink = Theme.dyn(0x121212, 0xf5f5f5)
     static let title = Theme.dyn(0x000000, 0xffffff)
+    /// A prompt stays distinct from a tool or a reply in both transcripts.
+    static let prompt = Theme.dyn(0xe1ebf9, 0x25374e)
     static let greeting = Theme.dyn(0x303030, 0xcacaca)
     /// A section's name, a time, a row's second line.
     static let secondary = Theme.dyn(0x5e5e5e, 0xa5a5a5)
@@ -82,5 +84,23 @@ enum SimpleTime {
         if days < 7 { return date.formatted(.dateTime.weekday(.abbreviated)) }
         if calendar.isDate(date, equalTo: now, toGranularity: .year) { return date.formatted(.dateTime.month().day()) }
         return date.formatted(.dateTime.year().month().day())
+    }
+}
+
+/// The user's own messages share a fill in the simple interface. Keep
+/// the full interface's two treatments for the ordinary and agent chats.
+struct PromptBubble: ViewModifier {
+    let simple: Bool
+    let agent: Bool
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.bubble, style: .continuous)
+        if simple {
+            content.background(SimplePalette.prompt, in: shape)
+        } else if agent {
+            content.background(Theme.Bubble.user, in: shape)
+        } else {
+            content.personalGlass(shape, .light, shadow: false)
+        }
     }
 }

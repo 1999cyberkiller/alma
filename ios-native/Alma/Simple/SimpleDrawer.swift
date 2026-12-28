@@ -19,7 +19,7 @@ enum SimpleChats {
             if t.isBackgroundRun, !kept { continue }
             if search.isEmpty {
                 if t.isArchived { s.archived += 1; continue }
-            } else if !t.displayTitle.localizedCaseInsensitiveContains(search) {
+            } else if !t.displayTitle.localizedStandardContains(search) {
                 continue
             }
             if kept { s.kept.append(t) } else { s.recent.append(t) }
@@ -86,7 +86,7 @@ struct SimpleDrawer: View {
     private static let margin: CGFloat = 24
 
     var body: some View {
-        let search = query.trimmingCharacters(in: .whitespaces)
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let c = memo("\(filter.rawValue)|\(search)") { Self.contents(app, search: search, filter: filter) }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -198,7 +198,7 @@ struct SimpleDrawer: View {
 
     private func project(_ p: Workspace) -> some View {
         Button {
-            nav.show(SimpleRoute.project(p.id), in: .projects)
+            nav.openProject(p.id, app)
         } label: {
             line { AstraGlyph(SimpleProjectMark.icon(p.id)).foregroundStyle(SimpleProjectMark.color(p.id)) }
                 title: { Text(verbatim: p.displayName) } mark: { EmptyView() }
@@ -214,8 +214,17 @@ struct SimpleDrawer: View {
 
     @ViewBuilder
     private func chat(_ t: ChatThread, pinned: Bool) -> some View {
+        let selected = nav.tab == .chat && nav.holds(t.id)
         SimpleChatRow(thread: t, icon: pinned ? .message : nil, rename: $rename, nav: nav) { nav.open(t.id) }
             .padding(.horizontal, Self.margin)
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(SimplePalette.pill)
+                        .padding(.horizontal, 10)
+                }
+            }
+            .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func session(_ s: SimpleSession) -> some View {
@@ -246,8 +255,7 @@ struct SimpleDrawer: View {
                 SimpleGlassButton(title: "Settings", icon: .settings, size: 48) { app.settingsOpen = true }
                     .accessibilityIdentifier("simpleSettings")
             }
-            SimpleSearchField(query: $query, focused: $searching, height: 48)
-                .accessibilityIdentifier("simpleDrawerSearch")
+            SimpleSearchField(query: $query, focused: $searching, height: 48, identifier: "simpleDrawerSearch")
             if searching || !query.isEmpty {
                 SimpleGlassButton(title: "Close", icon: .x, size: 48) {
                     query = ""
@@ -291,12 +299,12 @@ struct SimpleDrawer: View {
         if filter == .all {
             let byId = Dictionary(app.projectWorkspaces.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             c.projects = SimplePins.shared.ids(app.pairing?.id).compactMap { byId[$0] }
-                .filter { search.isEmpty || $0.displayName.localizedCaseInsensitiveContains(search) }
+                .filter { search.isEmpty || $0.displayName.localizedStandardContains(search) }
         }
         let sessions = (app.agentFleet(only: app.pairing?.id ?? "").map { SimpleSession.all($0) } ?? []).filter { a in
             // A computer that doesn't say when a chat moved has no place for
             // it in a list by time; the Code page lists it.
-            guard a.date != nil, search.isEmpty || a.title.localizedCaseInsensitiveContains(search) else { return false }
+            guard a.date != nil, search.isEmpty || a.title.localizedStandardContains(search) || a.detail.localizedStandardContains(search) else { return false }
             switch filter {
             case .all: return true
             case .unread: return a.mark == .waiting
@@ -403,7 +411,20 @@ struct SimpleChatRow: View {
             Haptics.selection()
             Task { await app.toggleFavorite(thread) }
         } label: { Label { Text(kept ? "Unpin" : "Pin") } icon: { AstraIcon.pin.image } }
-        if !thread.isArchived, !thread.isGenerating, !app.hasActiveSubagent(thread.id) {
+        if showsTime {
+            Menu {
+                ForEach(ThreadGrouping.gtdStatuses, id: \.id) { status in
+                    Button {
+                        Haptics.selection()
+                        Task { await app.setThreadStatus(thread.id, to: status.id) }
+                    } label: {
+                        Label(status.title, systemImage: thread.gtdStatus == status.id ? "checkmark" : status.symbol)
+                    }
+                    .disabled(status.id == "archived" && (thread.isGenerating || app.hasActiveSubagent(thread.id)))
+                }
+            } label: { Label("Set Status", systemImage: "checklist") }
+            .disabled(!app.status.isOnline)
+        } else if !thread.isArchived, !thread.isGenerating, !app.hasActiveSubagent(thread.id) {
             Button { Task { await app.archiveThread(thread.id) } } label: { Label { Text("Archive") } icon: { AstraIcon.archive.image } }
                 .disabled(!app.status.isOnline)
         }

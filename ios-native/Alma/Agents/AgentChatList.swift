@@ -129,6 +129,7 @@ struct AgentRowEnvironment {
     var flight: SendFlight
     var arrivals: HerdrArrivals
     var paneID: String
+    var simple = false
     var computer: String?
     var openURL: OpenURLAction
     var openOnComputer: OpenOnComputer?
@@ -149,6 +150,7 @@ struct AgentRowEnvironment {
     /// page's latest (TranscriptActions), so only their being there counts.
     func differs(from other: Self) -> Bool {
         paneID != other.paneID
+            || simple != other.simple
             || app !== other.app
             || lightbox !== other.lightbox
             || flight !== other.flight
@@ -228,6 +230,7 @@ private struct AgentRowEnvironmentReader: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .environment(\.simpleTranscript, env.simple)
             .environment(\.commandRuns, env.runs)
             .environment(\.herdrCites, env.cites)
             .environment(\.herdrTurnUsers, env.turnUsers)

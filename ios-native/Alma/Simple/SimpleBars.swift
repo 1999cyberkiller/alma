@@ -119,13 +119,35 @@ struct SimpleChatBar: ViewModifier {
 
     func body(content: Content) -> some View {
         if let simple {
+            let project = simple.isHome ? nil : projectID
             content
-                .barWithoutTitle(Text(verbatim: title), project: simple.isHome ? nil : model.workspaceId)
+                .barWithoutTitle(Text(verbatim: title), project: project)
                 .toolbar {
                     if simple.isHome {
                         ToolbarItem(placement: .topBarLeading) { SimpleMenuButton(nav: simple.nav, waiting: othersWaiting) }
                     }
-                    if model.tail.count > 0 {
+                    if let project {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button {
+                                Haptics.selection()
+                                let route = SimpleRoute.project(project)
+                                if let i = simple.nav.path.lastIndex(of: route) {
+                                    simple.nav.path = Array(simple.nav.path.prefix(through: i))
+                                } else {
+                                    simple.nav.path.append(route)
+                                }
+                            } label: { Label("Project chats", systemImage: "checklist") }
+                            .accessibilityIdentifier("simpleDiscussions")
+                        }
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Menu {
+                                Button { simple.nav.newChat(app, in: project, ask: .write) } label: {
+                                    Label { Text("New Chat") } icon: { AstraIcon.pencil.image }
+                                }
+                                menuItems
+                            } label: { SimpleBarLabel("More", .ellipsis) }
+                        }
+                    } else if model.tail.count > 0 {
                         trailing(simple.nav)
                     } else if simple.isHome {
                         ToolbarItem(placement: .topBarTrailing) { privateButton }
@@ -138,6 +160,13 @@ struct SimpleChatBar: ViewModifier {
         } else {
             content
         }
+    }
+
+    private var projectID: String? {
+        if let thread = model.thread {
+            return ThreadGrouping.project(for: thread, in: app.workspaces)?.id
+        }
+        return model.workspaceId
     }
 
     @ToolbarContentBuilder
@@ -216,8 +245,9 @@ struct SimpleTabBar: View {
     /// How far the sliding finger is from the middle of the tab it is on,
     /// in tabs; nil once it lifts.
     let scrub: (CGFloat?) -> Void
-    /// The tab a slide began on: it keeps its pill till the finger lifts.
-    @State private var from: SimpleTab?
+    /// One moving pill, even half-way between two pages.
+    @State private var position: CGFloat?
+    @Environment(\.accessibilityReduceMotion) private var still
     @State private var hold: Task<Void, Never>?
     @GestureState private var touching = false
 
@@ -228,6 +258,13 @@ struct SimpleTabBar: View {
                 ForEach(SimpleTab.allCases) { icon($0).frame(maxWidth: .infinity) }
             }
             .padding(.horizontal, step / 2)
+            .background {
+                Capsule().fill(SimplePalette.pill)
+                    .frame(width: min(68, step), height: SimpleMetrics.tabHeight + 7)
+                    .position(x: step * ((position ?? CGFloat(nav.tab.index)) + 1), y: SimpleMetrics.tabHeight / 2)
+                    .animation(still || position != nil ? nil : .spring(duration: 0.24, bounce: 0.1), value: position)
+                    .animation(still || position != nil ? nil : .snappy(duration: 0.22), value: nav.tab)
+            }
             .padding(.top, Self.over)
             .frame(maxHeight: .infinity, alignment: .top)
             .contentShape(Rectangle())
@@ -238,8 +275,8 @@ struct SimpleTabBar: View {
             guard !touching else { return }
             hold?.cancel()
             hold = nil
-            guard from != nil else { return }
-            from = nil
+            guard position != nil else { return }
+            position = nil
             scrub(nil)
         }
         .accessibilityElement(children: .contain)
@@ -250,9 +287,6 @@ struct SimpleTabBar: View {
         let on = nav.tab == tab
         return AstraTabGlyph(icon: tab.icon, selected: on)
             .frame(width: 68, height: SimpleMetrics.tabHeight)
-            .background {
-                if on || from == tab { Capsule().fill(SimplePalette.pill).padding(.vertical, -3.5) }
-            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(tab.title)
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -263,7 +297,7 @@ struct SimpleTabBar: View {
     /// The tab under a sliding finger, by name, clear of the finger.
     private var name: some View {
         ZStack {
-            if from != nil {
+            if position != nil {
                 Text(nav.tab.title)
                     .contentTransition(.identity)
                     .font(.caption.weight(.semibold))
@@ -275,31 +309,31 @@ struct SimpleTabBar: View {
                     .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.spring(duration: 0.25, bounce: 0.2), value: from == nil)
-        .animation(.spring(duration: 0.25, bounce: 0.2), value: nav.tab)
+        .animation(still ? nil : .spring(duration: 0.25, bounce: 0.2), value: position == nil)
+        .animation(still ? nil : .spring(duration: 0.25, bounce: 0.2), value: nav.tab)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
     private func touch(_ step: CGFloat) -> some Gesture {
         /// Where a finger is along the bar, counted in tabs.
-        func along(_ g: DragGesture.Value) -> CGFloat { min(CGFloat(SimpleTab.allCases.count - 1), max(0, g.location.x / step - 1)) }
+        func along(_ g: DragGesture.Value) -> CGFloat { min(CGFloat(SimpleTab.allCases.count - 1), max(0, g.location.x / max(1, step) - 1)) }
         func tab(_ g: DragGesture.Value) -> SimpleTab { SimpleTab.allCases[Int(along(g).rounded())] }
         return DragGesture(minimumDistance: 0)
             .updating($touching) { _, on, _ in on = true }
             .onChanged { g in
                 if nav.plus != nil {
                     nav.point(at: -g.location.y)
-                } else if from != nil || abs(g.translation.width) > 8 {
+                } else if position != nil || abs(g.translation.width) > 8 {
                     hold?.cancel()
-                    if from == nil { from = nav.tab }
-                    // A little past the half-way line, so that a finger
-                    // resting on it doesn't turn the page back and forth.
-                    if abs(along(g) - CGFloat(nav.tab.index)) > 0.55 {
-                        Haptics.impact(.light)
-                        nav.tab = tab(g)
+                    let x = along(g)
+                    position = x
+                    let index = SimpleMotion.tab(at: x, current: nav.tab.index, count: SimpleTab.allCases.count)
+                    if index != nav.tab.index {
+                        Haptics.selection()
+                        nav.tab = SimpleTab.allCases[index]
                     }
-                    scrub(along(g) - CGFloat(nav.tab.index))
+                    scrub(x - CGFloat(index))
                 } else if hold == nil {
                     Haptics.prepare(.light)
                     let held = tab(g)
@@ -314,7 +348,7 @@ struct SimpleTabBar: View {
             .onEnded { g in
                 if nav.plus != nil {
                     nav.pickPointed()
-                } else if from == nil {
+                } else if position == nil {
                     Haptics.impact(.light)
                     nav.pick(tab(g))
                 }

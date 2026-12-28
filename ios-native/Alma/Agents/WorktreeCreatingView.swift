@@ -81,6 +81,7 @@ final class WorktreeCreation: Identifiable {
     fileprivate(set) var pendingFileNames: [String] = []
     /// Live draft in the composer (the first prompt before submit, or follow-up text while preparing).
     var draft = ""
+    var dictateOnOpen = false
     /// Pending uploads attached in the lazy composer.
     var attachments: [Attachment] = []
     /// Last upload failure message shown above the lazy composer.
@@ -163,6 +164,7 @@ final class WorktreeCreations {
         agentName: String? = nil,
         base: String,
         lazy: Bool = false,
+        dictate: Bool = false,
         worktree: Bool = true,
         agent: AgentKind? = nil,
         picker: AgentLaunchPicker? = nil,
@@ -192,6 +194,7 @@ final class WorktreeCreations {
             loadCommands: loadCommands,
             loadMentions: loadMentions
         )
+        c.dictateOnOpen = lazy && dictate
         items[c.id] = c
         if !lazy {
             run(c, worktree: true)
@@ -340,6 +343,8 @@ final class WorktreeCreations {
 struct WorktreeCreatingView: View {
     let id: String
     @Environment(\.chatHeaderInPage) private var headerInPage
+    @Environment(\.simpleTranscript) private var simple
+    @State private var dictation = Dictation()
     @State private var focusRequest = 0
     @State private var choosingPhotos = false
     @State private var takingPhoto = false
@@ -402,9 +407,17 @@ struct WorktreeCreatingView: View {
         .onAppear {
             guard let c else { return }
             c.shown = true
-            if c.lazy && c.pendingPrompt == nil { focusRequest += 1 }
+            if c.lazy && c.pendingPrompt == nil && !c.dictateOnOpen { focusRequest += 1 }
         }
-        .onDisappear { if let c { creations.left(c) } }
+        .task(id: id) {
+            guard !Task.isCancelled, let c, c.dictateOnOpen else { return }
+            c.dictateOnOpen = false
+            await dictation.start()
+        }
+        .onDisappear {
+            if dictation.state != .idle { dictation.cancel() }
+            if let c { creations.left(c) }
+        }
     }
 
     private func headerSubtitle(_ c: WorktreeCreation) -> String {
@@ -766,65 +779,73 @@ struct WorktreeCreatingView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, Theme.Spacing.gutter)
             }
-            AgentComposerCard(onTap: { focusRequest += 1 }) {
-                AgentComposerField(
-                    text: $bindable.draft,
-                    placeholder: placeholder,
-                    focusRequest: focusRequest,
-                    onReturn: submit,
-                    onEscape: {
-                        guard listShown else { return false }
-                        slashClosed = true
-                        return true
-                    },
-                    onEndEditing: { if listShown { slashClosed = true } },
-                    pieces: {
-                        ComposerMarks.agentPieces($0, commands: AgentCommand.builtIn(agentRaw) + (c.ownCommands ?? []),
-                                                  sigil: mentionSigil, mentions: c.mentions ?? [])
-                    },
-                    onPasteImages: { images in
-                        guard c.canUpload else { return }
-                        let room = max(0, WorktreeCreation.maxAttachments - c.attachments.count)
-                        for image in images.prefix(room) {
-                            Task { await attachImage(c, image: image) }
+            if dictation.state != .idle {
+                DictationPill(dictation: dictation, onSend: { words in
+                    c.draft = c.draft.isEmpty ? words : c.draft + " " + words
+                    focusRequest += 1
+                }, sendSymbol: "checkmark", sendLabel: "Use these words")
+                .padding(.horizontal, SimpleMetrics.gutter)
+            } else {
+                AgentComposerCard(simple: simple, onTap: { focusRequest += 1 }) {
+                    AgentComposerField(
+                        text: $bindable.draft,
+                        placeholder: placeholder,
+                        focusRequest: focusRequest,
+                        onReturn: submit,
+                        onEscape: {
+                            guard listShown else { return false }
+                            slashClosed = true
+                            return true
+                        },
+                        onEndEditing: { if listShown { slashClosed = true } },
+                        pieces: {
+                            ComposerMarks.agentPieces($0, commands: AgentCommand.builtIn(agentRaw) + (c.ownCommands ?? []),
+                                                      sigil: mentionSigil, mentions: c.mentions ?? [])
+                        },
+                        onPasteImages: { images in
+                            guard c.canUpload else { return }
+                            let room = max(0, WorktreeCreation.maxAttachments - c.attachments.count)
+                            for image in images.prefix(room) {
+                                Task { await attachImage(c, image: image) }
+                            }
+                        }
+                    )
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .frame(minHeight: 36)
+                    .background {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { focusRequest += 1 }
+                    }
+                    if c.canUpload {
+                        AgentAttachButton(simple: simple, disabled: c.attachments.count >= WorktreeCreation.maxAttachments) {
+                            var rows = [AttachMenuItem(title: String(localized: "Photos & Videos"), image: "photo.on.rectangle") { choosingPhotos = true }]
+                            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                                rows.append(AttachMenuItem(title: String(localized: "Take Photo"), image: "camera") { takingPhoto = true })
+                            }
+                            rows.append(AttachMenuItem(title: String(localized: "Files"), image: "folder") { choosingFiles = true })
+                            return rows
                         }
                     }
-                )
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .frame(minHeight: 36)
-                .background {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture { focusRequest += 1 }
-                }
-                if c.canUpload {
-                    AgentAttachButton(disabled: c.attachments.count >= WorktreeCreation.maxAttachments) {
-                        var rows = [AttachMenuItem(title: String(localized: "Photos & Videos"), image: "photo.on.rectangle") { choosingPhotos = true }]
-                        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                            rows.append(AttachMenuItem(title: String(localized: "Take Photo"), image: "camera") { takingPhoto = true })
+                    // The permission mode, level and model the agent starts on,
+                    // until the first message goes, where a running chat has them.
+                    if c.pendingPrompt == nil, let picker = c.picker, picker.shown {
+                        if picker.supportsPermissionMode { AgentMoreButton { permissionItems(picker) } }
+                        if !picker.state.efforts.isEmpty {
+                            AgentEffortButton(state: picker.state) { level in
+                                Haptics.selection()
+                                picker.choose(effort: level)
+                            }
                         }
-                        rows.append(AttachMenuItem(title: String(localized: "Files"), image: "folder") { choosingFiles = true })
-                        return rows
-                    }
-                }
-                // The permission mode, level and model the agent starts on,
-                // until the first message goes, where a running chat has them.
-                if c.pendingPrompt == nil, let picker = c.picker, picker.shown {
-                    if picker.supportsPermissionMode { AgentMoreButton { permissionItems(picker) } }
-                    if !picker.state.efforts.isEmpty {
-                        AgentEffortButton(state: picker.state) { level in
+                        AgentModelButton(state: picker.state) { model, custom in
                             Haptics.selection()
-                            picker.choose(effort: level)
+                            picker.choose(model: model, custom: custom)
                         }
                     }
-                    AgentModelButton(state: picker.state) { model, custom in
-                        Haptics.selection()
-                        picker.choose(model: model, custom: custom)
-                    }
+                    AgentSendButton(canSend: canSend, sending: c.busy, action: submit)
+                        .animation(Motion.snappy, value: canSend)
                 }
-                AgentSendButton(canSend: canSend, sending: c.busy, action: submit)
-                    .animation(Motion.snappy, value: canSend)
             }
         }
         .padding(.top, 8)

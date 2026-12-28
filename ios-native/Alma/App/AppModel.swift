@@ -1703,10 +1703,11 @@ final class AppModel {
 
     /// Make a folder on the computer a project (or find the project it
     /// already is), and have it in the list before returning.
-    func createProject(path: String) async throws -> Workspace {
+    func createProject(path: String, name suggested: String? = nil) async throws -> Workspace {
         guard let api else { throw RelayError.notConnected }
-        let name = path.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? path
-        let ws = try await api.createProject(path: path, name: name.isEmpty ? path : name)
+        let folder = path.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? path
+        let name = suggested?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let ws = try await api.createProject(path: path, name: name.isEmpty ? folder : name)
         if let i = workspaces.firstIndex(where: { $0.id == ws.id }) { workspaces[i] = ws } else { workspaces.append(ws) }
         await refreshWorkspaces()
         return ws

@@ -18,6 +18,14 @@ enum SimpleUI {
     /// Where the words typed into a new chat wait until they are sent: its
     /// row on the computer is only made then, so it has no id of its own.
     static let newChatDraft = "simple-new"
+
+    /// A new project's first message must never include the unsent words
+    /// or attachments of a different project.
+    static func draftKey(in project: String?) -> String {
+        guard let project else { return newChatDraft }
+        return newChatDraft + ":" + project
+    }
+
     /// What the greeting calls the reader (Settings); empty: nothing.
     static let nameKey = "ui.simple.name"
 }
@@ -195,11 +203,30 @@ final class SimpleNav {
         }
     }
 
+    /// Continue the latest ordinary discussion. Never reveal a private
+    /// conversation just because its project was tapped.
+    func openProject(_ id: String, _ app: AppModel) {
+        let chat = SimpleProjectPage.chats(app, in: id).first {
+            !$0.isBackgroundRun && !$0.isHidden && $0.raw["isIncognito"]?.bool != true
+        }
+        show(chat?.id ?? SimpleRoute.project(id), in: .projects)
+    }
+
     /// A new chat. One nothing was sent in yet is still new.
     func newChat(_ app: AppModel, in project: String? = nil, ask: ComposerAsk? = nil) {
         let model = app.openThreadModel(home)
-        let blank = home.hasPrefix("draft-") && made[home] == nil && (model?.tail.count ?? 0) == 0
-        if blank, let model, model.workspaceId != project { model.applyProject(project) }
+        var blank = home.hasPrefix("draft-") && made[home] == nil && (model?.tail.count ?? 0) == 0
+        if blank, let model, model.workspaceId != project {
+            // A mounted composer already holds the previous draft. A fresh
+            // model restores the destination's own draft on appearance.
+            let old = SimpleUI.draftKey(in: model.workspaceId)
+            let next = SimpleUI.draftKey(in: project)
+            if ComposerView.hasDraft(old, mac: model.mac) || ComposerView.hasDraft(next, mac: model.mac) {
+                blank = false
+            } else {
+                model.applyProject(project)
+            }
+        }
         place {
             if !blank { home = Self.fresh() }
             projects[home] = project
@@ -221,7 +248,7 @@ final class SimpleNav {
             last = SimplePlusRow(title: "New Chat", icon: .pencil) { self.newChat(app) }
         case .projects:
             rows = SimpleProjectsView.rows(app, pins: [], sort: .recent, search: "").rest.prefix(4).map { r in
-                SimplePlusRow(title: "\(r.project.displayName)", icon: SimpleProjectMark.icon(r.id)) { self.show(SimpleRoute.project(r.id), in: .projects) }
+                SimplePlusRow(title: "\(r.project.displayName)", icon: SimpleProjectMark.icon(r.id)) { self.openProject(r.id, app) }
             }
             last = SimplePlusRow(title: "New Project", icon: .plus, disabled: !app.status.isOnline) { self.begin(.project, in: .projects) }
         case .code:
@@ -230,7 +257,7 @@ final class SimpleNav {
             }
             last = SimplePlusRow(title: "Start a coding task", icon: .plus, disabled: !app.status.isOnline) { self.begin(.task, in: .code) }
         case .artifacts:
-            rows = gallery.images.prefix(4).map { i in
+            rows = Array(gallery.images.lazy.filter { !$0.threadId.isEmpty }.prefix(4)).map { i in
                 SimplePlusRow(title: "\(ChatThread.displayTitle(i.threadTitle))", icon: .image) { self.open(i.threadId) }
             }
             last = SimplePlusRow(title: "All pictures", icon: .layoutGrid) { self.show(SimpleRoute.pictures, in: .artifacts) }
@@ -292,5 +319,7 @@ struct SimpleChat: Equatable {
 }
 
 extension EnvironmentValues {
+    /// Also passed into the independent hosting configurations of both lists.
+    @Entry var simpleTranscript = false
     @Entry var simpleChat: SimpleChat? = nil
 }
