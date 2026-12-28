@@ -131,6 +131,7 @@ struct ActivitySegment: View {
     /// every bot's thinking out one after another (yetone, room "all").
     var foldedWhileLive: Bool = false
 
+    @Environment(\.simpleTranscript) private var simple
     @State private var selected: Part?
     @Environment(WorkspaceModel.self) private var workspace: WorkspaceModel?
     @Environment(ThreadModel.self) private var thread: ThreadModel?
@@ -167,6 +168,18 @@ struct ActivitySegment: View {
 
     var body: some View {
         let phases = phases
+        // Pending approvals, subagent transcripts and live progress keep
+        // their own controls. The sheet only describes completed work.
+        if simple, !live, !holdOpen, !foldedWhileLive, phases.allSatisfy(\.settled),
+           phases.contains(where: { $0.kind != .thinking }),
+           !parts.contains(where: { SubagentCall.isSubagent($0) }) {
+            workLog(phases)
+        } else {
+            inlineActivity(phases)
+        }
+    }
+
+    private func inlineActivity(_ phases: [ActivityPhase]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             header(phases)
                 .zIndex(1)
@@ -183,6 +196,46 @@ struct ActivitySegment: View {
                 ToolDetailSheet(part: p)
             }
         }
+    }
+
+    private func workLog(_ phases: [ActivityPhase]) -> some View {
+        let tools = parts.filter(\.isTool)
+        let ai = ToolGroupSummaryStore.shared.summary(for: ToolGroupSummaries.almaKey(for: parts))
+        let title: String
+        if let ai, !ai.isEmpty {
+            title = ai
+        } else if phases.count == 1, let phase = phases.first {
+            let words = phase.label(live: false, seconds: nil)
+            title = [words.verb, words.rest].filter { !$0.isEmpty }.joined(separator: " ")
+        } else {
+            title = tools.count == 1 ? String(localized: "1 tool used") : String(localized: "\(tools.count) tools used")
+        }
+        return SimpleWorkLog(title: title, failed: tools.contains(where: Self.failed)) {
+            ForEach(phases) { phase in
+                if phase.kind == .thinking {
+                    let words = phase.label(live: false, seconds: seconds(phase, in: phases))
+                    SimpleWorkStep(title: [words.verb, words.rest].joined(separator: " "), icon: phase.kind.icon,
+                                   failed: false, single: false) {
+                        Text(ReasoningRow.joined(phase.parts.map(\.text)))
+                            .font(.subheadline)
+                            .foregroundStyle(SimplePalette.secondary)
+                            .textSelection(.enabled)
+                    }
+                } else {
+                    ForEach(phase.parts) { part in
+                        let label = ToolRowLabel.from(part)
+                        let name = [label.verb, label.object].filter { !$0.isEmpty }.joined(separator: " ")
+                        SimpleWorkStep(title: name, icon: phase.kind.icon, failed: Self.failed(part), single: parts.count == 1) {
+                            ToolDetailSheet(part: part, embedded: true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    nonisolated private static func failed(_ part: Part) -> Bool {
+        part.state == "output-error" || part.state == "output-denied"
     }
 
     // MARK: Header

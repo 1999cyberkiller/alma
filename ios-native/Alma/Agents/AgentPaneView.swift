@@ -1056,6 +1056,7 @@ private struct SessionMissText: View {
 // MARK: - Chat
 
 private struct AgentChatView: View {
+    @Environment(\.simpleTranscript) private var simple
     @AppEnvironment private var app
     @Environment(\.herdrComputer) private var computer
     @Environment(\.scenePhase) private var scenePhase
@@ -2479,6 +2480,7 @@ private struct AgentChatView: View {
             flight: model.flight,
             arrivals: model.arrivals,
             paneID: model.paneID,
+            simple: simple,
             computer: computer,
             openURL: openURL,
             openOnComputer: openOnComputer,
@@ -2506,7 +2508,7 @@ private struct AgentChatView: View {
                 stillWater: stillWater,
                 railGrip: railGrip,
                 railHeld: railHeld,
-                showsIndicator: marks.count <= 1 || finding,
+                showsIndicator: simple || marks.count <= 1 || finding,
                 onLoadEarlier: { loadOlder() },
                 onFollowChanged: { if following != $0 { following = $0 } },
                 onAtBottomChanged: { if atBottom != $0 { atBottom = $0 } },
@@ -2605,7 +2607,15 @@ private struct AgentChatView: View {
         return live
             .onChange(of: atBottom) { railReading.sync(marks, atEnd: atBottom, firstLoadedId: firstLoadedUserId) }
             .onChange(of: marksKey, initial: true) { railReading.sync(marks, atEnd: atBottom, firstLoadedId: firstLoadedUserId) }
-            .turnRail(marks, reading: railReading, hidden: finding, grip: railGrip, hold: { railHeld = $0 }) { railJump($0) }
+            .turnRail(marks, reading: railReading, hidden: simple || finding, grip: railGrip, hold: { railHeld = $0 }) { railJump($0) }
+            .overlay(alignment: .top) {
+                if simple, !finding, !atBottom, !following, !showsHideKeyboard {
+                    SimplePreviousMessage(marks: marks, reading: railReading, jump: railJump)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if simple, showsEndArrow, !finding { endArrow.padding(.bottom, 8) }
+            }
             // A message sent is a message the reader wants to see land,
             // wherever they were reading.
             .onChange(of: sentCount) { followToEnd() }
@@ -2618,7 +2628,7 @@ private struct AgentChatView: View {
                     if showsHideKeyboard {
                         HideKeyboardButton(size: Self.endArrowSize, identifier: "agentHideKeyboard")
                     }
-                    if showsEndArrow && arrowLane == nil {
+                    if showsEndArrow && arrowLane == nil && (!simple || finding) {
                         endArrow
                     }
                 }
@@ -2653,7 +2663,7 @@ private struct AgentChatView: View {
 
     /// The chips' line, when the ↓ fits at its end beside them.
     private var arrowLane: CGRect? {
-        guard let lane = chipLane, !finding, lane.height > 0, bandFrame.width > 0 else { return nil }
+        guard !simple, let lane = chipLane, !finding, lane.height > 0, bandFrame.width > 0 else { return nil }
         return lane.maxX + 8 <= bandFrame.maxX - 16 - Self.endArrowSize ? lane : nil
     }
 
@@ -4477,6 +4487,10 @@ struct AgentComposerCalls {
 /// worked: about a seventh of the work of a new step (PM-433). What it reads
 /// of the models, and its own state, it watches itself.
 private struct AgentComposer: View, Equatable {
+    @Environment(\.simpleTranscript) private var simplePage
+    private var simple: Bool { simplePage && chat != nil }
+    @State private var showSimpleModels = false
+    @State private var showSimpleUsage = false
     let agents: AgentsModel
     let pane: HerdrPane
     /// The paired computer the pane is on, for its kept draft.
@@ -4764,7 +4778,9 @@ private struct AgentComposer: View, Equatable {
                     .padding(.vertical, 6)
                 }
             }
-            AgentComposerCard(chat: chat, onTap: { draftFocus += 1 }) {
+            AgentComposerCard(chat: chat, simple: simple,
+                              compact: simple && (text.isEmpty || dictation.state != .idle),
+                              onTap: { draftFocus += 1 }) {
                 if dictation.state != .idle {
                     // Speaking: the words gather here, then go into the
                     // field to read over and send.
@@ -4790,11 +4806,11 @@ private struct AgentComposer: View, Equatable {
                         for image in images.prefix(6) { Task { await attach(image) } }
                     }
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { wordsOrigin.rect = $0 }
-                        .padding(.leading, 12)
-                        .padding(.trailing, 12 + agentOptimizeTrailingWidth)
-                        .padding(.vertical, 7)
+                        .padding(.leading, simple ? 5 : 12)
+                        .padding(.trailing, simple ? 5 : 12 + agentOptimizeTrailingWidth)
+                        .padding(.vertical, simple ? 5 : 7)
                         .frame(minHeight: 36)
-                        .overlay(alignment: .bottomTrailing) { agentOptimizeAccessories }
+                        .overlay(alignment: .bottomTrailing) { if !simple { agentOptimizeAccessories } }
                         // The padding around the text takes a tap too, as the
                         // chat's composer does: only the text view did.
                         .background {
@@ -4805,21 +4821,19 @@ private struct AgentComposer: View, Equatable {
                         // A quick swipe up or down brings back what was sent (ComposerHistory).
                         .background(HistorySwipe(enabled: attachments.isEmpty, onSwipe: recallHistory))
                 }
-                AgentAttachButton {
-                    [AttachMenuItem(title: String(localized: "Photos & Videos"), image: "photo.on.rectangle") { choosingPhotos = true },
-                     AttachMenuItem(title: String(localized: "Take Photo"), image: "camera") { takingPhoto = true },
-                     AttachMenuItem(title: String(localized: "Files"), image: "folder") { choosingFiles = true }]
-                }
-                if !moreItems.isEmpty { AgentMoreButton { moreItems } }
-                if let picker = modelPicker {
-                    if !picker.efforts.isEmpty { AgentEffortButton(state: picker) { switchEffort($0) } }
-                    AgentModelButton(state: picker, onModel: switchModel, request: modelRequest)
-                } else if chat?.settings.model != nil || quickCommands.contains("model") {
-                    AgentOwnModelButton(model: chat?.settings.model,
-                                        onSwitch: quickCommands.contains("model") ? { pick("/model") } : nil)
-                }
-                if let settings = chat?.settings {
-                    AgentContextButton(settings: settings, onCompact: canCompact ? { pick("/compact") } : nil)
+                AgentAttachButton(simple: simple) { attachmentItems }
+                if !simple {
+                    if !moreItems.isEmpty { AgentMoreButton { moreItems } }
+                    if let picker = modelPicker {
+                        if !picker.efforts.isEmpty { AgentEffortButton(state: picker) { switchEffort($0) } }
+                        AgentModelButton(state: picker, onModel: switchModel, request: modelRequest)
+                    } else if chat?.settings.model != nil || quickCommands.contains("model") {
+                        AgentOwnModelButton(model: chat?.settings.model,
+                                            onSwitch: quickCommands.contains("model") ? { pick("/model") } : nil)
+                    }
+                    if let settings = chat?.settings {
+                        AgentContextButton(settings: settings, onCompact: canCompact ? { pick("/compact") } : nil)
+                    }
                 }
                 ZStack {
                     if showsMic {
@@ -4850,6 +4864,19 @@ private struct AgentComposer: View, Equatable {
                     }
                 }
                 .frame(width: ComposerTools.sendSize, height: ComposerTools.sendSize)
+            }
+            .sheet(isPresented: $showSimpleUsage) {
+                if let usage = simpleUsage {
+                    SimpleContextMeter(usage: usage)
+                        .padding(.horizontal, 8)
+                        .presentationDetents([.height(180), .large])
+                        .presentationDragIndicator(.visible)
+                }
+            }
+            .sheet(isPresented: $showSimpleModels) {
+                if let picker = modelPicker {
+                    AgentModelSheet(state: picker, onModel: switchModel)
+                }
             }
             .task(id: (pane.agent ?? "") + "\u{0}" + (pane.cwd ?? "")) {
                 // Asked first: the answer is what `launch` gives once it's in.
@@ -5359,7 +5386,7 @@ private struct AgentComposer: View, Equatable {
             // Alma's own list, not the picker on the agent's terminal.
             text = ""
             Haptics.selection()
-            modelRequest += 1
+            if simple { showSimpleModels = true } else { modelRequest += 1 }
             return
         }
         // A path with a space in it is quoted, so it stays one path.
@@ -5428,6 +5455,53 @@ private struct AgentComposer: View, Equatable {
     }
 
     private var canCompact: Bool { modelPicker != nil || quickCommands.contains("compact") }
+
+    private var simpleUsage: ContextUsage? {
+        guard let settings = chat?.settings, let tokens = settings.contextTokens,
+              let window = settings.contextWindow, window > 0 else { return nil }
+        return ContextUsage(percent: Double(tokens) * 100 / Double(window), totalTokens: tokens, contextWindow: window)
+    }
+
+    /// On a phone in simple mode, keep the same choices within reach
+    /// without a permanent second row next to the field.
+    private var attachmentItems: [AttachMenuItem] {
+        var rows = [
+            AttachMenuItem(title: String(localized: "Photos & Videos"), image: "photo.on.rectangle") { choosingPhotos = true },
+            AttachMenuItem(title: String(localized: "Take Photo"), image: "camera") { takingPhoto = true },
+            AttachMenuItem(title: String(localized: "Files"), image: "folder") { choosingFiles = true }
+        ]
+        guard simple else { return rows }
+        if let picker = modelPicker {
+            if picker.showsModel {
+                rows.append(AttachMenuItem(title: String(localized: "Model, \(picker.modelName)"), image: "cpu",
+                                           startsGroup: true) { showSimpleModels = true })
+            }
+            if !picker.efforts.isEmpty {
+                let levels = picker.efforts.reversed().map { level in
+                    AttachMenuItem(title: ModelPickerView.label(level), checked: level == picker.effort) {
+                        Haptics.selection()
+                        switchEffort(level)
+                    }
+                }
+                rows.append(AttachMenuItem(title: String(localized: "Reasoning effort, \(picker.effortName)"),
+                                           image: "brain", children: levels))
+            }
+        } else if quickCommands.contains("model") {
+            rows.append(AttachMenuItem(title: String(localized: "Switch model…"), image: "cpu", startsGroup: true) { pick("/model") })
+        }
+        if let usage = simpleUsage {
+            rows.append(AttachMenuItem(title: String(localized: "Context \(usage.shown)% full"), image: "chart.pie") {
+                showSimpleUsage = true
+            })
+        } else if let tokens = chat?.settings.contextTokens {
+            rows.append(AttachMenuItem(title: String(localized: "Context: \(ContextUsage.tokens(tokens)) tokens"), disabled: true))
+        }
+        let more = moreItems
+        if !more.isEmpty {
+            rows.append(AttachMenuItem(title: String(localized: "More"), image: "ellipsis", children: more))
+        }
+        return rows
+    }
 
     /// What More holds: what the chat can do beyond a message.
     private var moreItems: [AttachMenuItem] {

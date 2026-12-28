@@ -40,46 +40,95 @@ final class SimpleGallery {
     private(set) var loaded = false
     private(set) var more = false
     private(set) var failure: String?
-    @ObservationIgnored private var offset = 0
+    private(set) var offset = 0
     @ObservationIgnored private var loading = false
-    /// The computer they are from.
+    @ObservationIgnored private var generation: Int?
+    @ObservationIgnored private var lastChatChange: Date?
+    @ObservationIgnored private var request = 0
     @ObservationIgnored private var mac: String?
     private static let page = 60
 
-    func refresh(_ app: AppModel) async {
-        guard let api = app.api, !loading else { return }
-        loading = true
-        defer { loading = false }
-        let asked = app.pairing?.id
-        if asked != mac {
-            images = []
-            loaded = false
-            mac = asked
-        }
-        do {
-            let r = try await api.galleryImages(offset: 0, limit: Self.page)
-            guard app.pairing?.id == asked else { return }
-            if images != r.images { images = r.images }
-            offset = r.count
-            more = r.more
-            loaded = true
-            failure = nil
-        } catch is CancellationError {
-        } catch {
-            failure = error.localizedDescription
+    /// A return from the grid keeps the pages a reader already scrolled through.
+    func prepare(_ app: AppModel) async {
+        if !loaded || generation != app.connectionGeneration || mac != app.pairing?.id || lastChatChange != app.threads.first?.updatedAt {
+            await refresh(app)
         }
     }
 
+    func refresh(_ app: AppModel) async {
+        if mac != app.pairing?.id {
+            request += 1
+            mac = app.pairing?.id
+            images = []
+            offset = 0
+            loaded = false
+            more = false
+            failure = nil
+            loading = false
+        }
+        await fetch(app, replacing: true)
+    }
+
     func loadMore(_ app: AppModel) async {
-        guard more, !loading, let api = app.api, app.pairing?.id == mac else { return }
+        guard more, !loading, mac == app.pairing?.id else { return }
+        await fetch(app, replacing: false)
+    }
+
+    /// Refresh supersedes an outstanding page. A late reply (including a
+    /// failure) must never land in a different computer's gallery.
+    private func fetch(_ app: AppModel, replacing: Bool) async {
+        guard let api = app.api else { return }
+        let asked = app.pairing?.id
+        let connection = app.connectionGeneration
+        let latestChat = app.threads.first?.updatedAt
+        request += 1
+        let ticket = request
+        let start = replacing ? 0 : offset
         loading = true
-        defer { loading = false }
-        let asked = mac
-        guard let r = try? await api.galleryImages(offset: offset, limit: Self.page), app.pairing?.id == asked else { return }
-        let had = Set(images.map(\.id))
-        images += r.images.filter { !had.contains($0.id) }
-        offset += r.count
-        more = r.more
+        failure = nil
+        defer { if ticket == request { loading = false } }
+        do {
+            let r = try await api.galleryImages(offset: start, limit: Self.page)
+            guard ticket == request, connection == app.connectionGeneration, asked == app.pairing?.id, !Task.isCancelled else { return }
+            var seen = replacing ? Set<String>() : Set(images.map(\.id))
+            let fresh = r.images.filter { seen.insert($0.id).inserted }
+            if replacing {
+                if images != fresh { images = fresh }
+            } else {
+                images += fresh
+            }
+            offset = start + r.count
+            more = r.more && r.count > 0
+            if replacing { lastChatChange = latestChat }
+            generation = connection
+            loaded = true
+        } catch {
+            guard ticket == request, connection == app.connectionGeneration, asked == app.pairing?.id, !Task.isCancelled, !(error is CancellationError) else { return }
+            failure = error.localizedDescription
+        }
+    }
+}
+
+/// Pagination follows the visible results. A search may have no hits on
+/// the current page, so the last matching card cannot drive this.
+private struct SimpleGalleryFoot: View {
+    @AppEnvironment private var app
+    let gallery: SimpleGallery
+
+    var body: some View {
+        if let failure = gallery.failure, app.status.isOnline {
+            VStack(spacing: 8) {
+                Text(failure).font(.footnote).foregroundStyle(SimplePalette.secondary)
+                Button("Retry") { Task { await gallery.refresh(app) } }
+            }
+            .padding(.horizontal, SimpleMetrics.margin)
+            .padding(.vertical, 20)
+            .frame(maxWidth: .infinity)
+        } else if gallery.more, app.status.isOnline {
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .task(id: gallery.offset) { await gallery.loadMore(app) }
+        }
     }
 }
 
@@ -124,23 +173,23 @@ struct SimpleArtifactsView: View {
 
     var body: some View {
         let gallery = nav.gallery
-        let search = query.trimmingCharacters(in: .whitespaces)
-        let shown = search.isEmpty ? gallery.images : gallery.images.filter { $0.threadTitle.localizedCaseInsensitiveContains(search) }
-        SimpleTabPage(title: "Creations", nav: nav, query: $query, refresh: { await gallery.refresh(app) }) {
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let shown = search.isEmpty ? gallery.images : gallery.images.filter { $0.threadTitle.localizedStandardContains(search) }
+        SimpleTabPage(title: "Creations", prompt: "Search creations", nav: nav, query: $query, refresh: { await gallery.refresh(app) }) {
             if gallery.images.isEmpty {
-                empty(gallery)
+                if gallery.failure == nil && !gallery.more { empty(gallery) }
             } else {
                 if search.isEmpty {
                     SimplePicturesCard(images: gallery.images) { nav.path = [SimpleRoute.pictures] }
                         .padding(.top, 22)
                 }
-                if shown.isEmpty { SimpleEmpty(title: "No results") }
+                if shown.isEmpty, !gallery.more, gallery.failure == nil { SimpleEmpty(title: "No results") }
                 ForEach(shown) { image in
-                    SimplePictureCard(image: image, open: { open(image) }, chat: { nav.open(image.threadId) })
+                    SimplePictureCard(image: image, open: { open(image, in: shown) }, chat: { nav.open(image.threadId) })
                         .padding(.top, 12)
-                        .onAppear { if image.id == gallery.images.last?.id { Task { await gallery.loadMore(app) } } }
                 }
             }
+            SimpleGalleryFoot(gallery: gallery)
         } more: {
             Menu {
                 Button {
@@ -164,17 +213,14 @@ struct SimpleArtifactsView: View {
                 }
             }
         }
-        .modifier(SimpleLightbox(lightbox: lightbox, gallery: gallery))
-        .task(id: app.connectionGeneration) { await gallery.refresh(app) }
-        .onAppear { Task { await gallery.refresh(app) } }
+        .modifier(SimpleLightbox(lightbox: lightbox))
+        .task(id: app.connectionGeneration) { await gallery.prepare(app) }
     }
 
     @ViewBuilder
     private func empty(_ gallery: SimpleGallery) -> some View {
         if gallery.loaded {
             SimpleEmpty(title: "Nothing here yet", detail: "Pictures made or sent in your chats are kept here.")
-        } else if let failure = gallery.failure, app.status.isOnline {
-            SimpleEmpty(title: "Couldn't load", detail: "\(failure)")
         } else if app.status.isOnline {
             ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
         }
@@ -185,9 +231,11 @@ struct SimpleArtifactsView: View {
         nav.newChat(app, ask: what)
     }
 
-    private func open(_ image: GalleryImage) {
+    private func open(_ image: GalleryImage, in results: [GalleryImage]) {
+        let generation = app.connectionGeneration
         Task {
-            guard let picture = await ImageCache.shared.image(for: image.url, api: app.api) else { return }
+            guard let picture = await ImageCache.shared.image(for: image.url, api: app.api), generation == app.connectionGeneration else { return }
+            lightbox.gallery = { results.map(\.url) }
             lightbox.show(picture, url: image.url)
         }
     }
@@ -196,11 +244,11 @@ struct SimpleArtifactsView: View {
 /// The viewer over a page of gallery pictures, swiping through them all.
 private struct SimpleLightbox: ViewModifier {
     @Bindable var lightbox: Lightbox
-    let gallery: SimpleGallery
+    @AppEnvironment private var app
 
     func body(content: Content) -> some View {
         content
-            .onAppear { lightbox.gallery = { gallery.images.map(\.url) } }
+            .onChange(of: app.pairing?.id) { lightbox.item = nil }
             .fullScreenCover(item: $lightbox.item) { item in
                 ImageLightboxView(item: item, dismiss: { lightbox.item = nil }).presentationBackground(.clear)
             }
@@ -280,12 +328,14 @@ private struct SimplePictureCard: View {
                     .foregroundStyle(SimplePalette.ink)
                     .lineLimit(1)
                     .padding(.top, 8)
-                    .padding(.horizontal, 24)
+                    .padding(.leading, 24)
+                    .padding(.trailing, image.threadId.isEmpty ? 24 : 72)
                 Text(image.createdAt.map { SimpleTime.words($0) } ?? " ")
                     .font(.subheadline)
                     .foregroundStyle(SimplePalette.secondary)
                     .padding(.top, 3)
-                    .padding(.horizontal, 24)
+                    .padding(.leading, 24)
+                    .padding(.trailing, image.threadId.isEmpty ? 24 : 72)
                     .padding(.bottom, 16.5)
             }
             .background(SimplePalette.card, in: edge)
@@ -301,6 +351,22 @@ private struct SimplePictureCard: View {
         }
         .padding(.horizontal, SimpleMetrics.gutter)
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("simplePictureCard")
+        .overlay(alignment: .bottomTrailing) {
+            if !image.threadId.isEmpty {
+                Button(action: chat) {
+                    AstraGlyph(.message, size: 20)
+                        .foregroundStyle(SimplePalette.secondary)
+                        .frame(width: 44, height: 44)
+                        .background(SimplePalette.pill, in: Circle())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Open Chat")
+                .accessibilityIdentifier("simplePictureChat")
+                .padding(.trailing, SimpleMetrics.gutter + 16)
+                .padding(.bottom, 15)
+            }
+        }
     }
 }
 
@@ -313,13 +379,15 @@ struct SimplePicturesPage: View {
     var body: some View {
         let gallery = nav.gallery
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            LazyVStack(alignment: .leading, spacing: 20) {
                 SimplePageTitle(Text("All pictures"))
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
                     ForEach(gallery.images) { image in
                         Button {
+                            let generation = app.connectionGeneration
                             Task {
-                                guard let picture = await ImageCache.shared.image(for: image.url, api: app.api) else { return }
+                                guard let picture = await ImageCache.shared.image(for: image.url, api: app.api), generation == app.connectionGeneration else { return }
+                                lightbox.gallery = { gallery.images.map(\.url) }
                                 lightbox.show(picture, url: image.url)
                             }
                         } label: {
@@ -329,13 +397,15 @@ struct SimplePicturesPage: View {
                         }
                         .buttonStyle(.pressable)
                         .contextMenu {
-                            Button { nav.open(image.threadId) } label: { Label { Text("Open Chat") } icon: { AstraIcon.message.image } }
+                            if !image.threadId.isEmpty {
+                                Button { nav.open(image.threadId) } label: { Label { Text("Open Chat") } icon: { AstraIcon.message.image } }
+                            }
                         }
                         .accessibilityLabel(Text(verbatim: ChatThread.displayTitle(image.threadTitle)))
-                        .onAppear { if image.id == gallery.images.last?.id { Task { await gallery.loadMore(app) } } }
                     }
                 }
                 .padding(.horizontal, SimpleMetrics.gutter)
+                SimpleGalleryFoot(gallery: gallery)
             }
             .padding(.bottom, 24)
         }
@@ -345,7 +415,7 @@ struct SimplePicturesPage: View {
         .barWithoutTitle(Text("All pictures"))
         .barYieldsToReading()
         .refreshable { await gallery.refresh(app) }
-        .task { if !gallery.loaded { await gallery.refresh(app) } }
-        .modifier(SimpleLightbox(lightbox: lightbox, gallery: gallery))
+        .task(id: app.connectionGeneration) { await gallery.prepare(app) }
+        .modifier(SimpleLightbox(lightbox: lightbox))
     }
 }

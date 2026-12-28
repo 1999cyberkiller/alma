@@ -5,7 +5,7 @@ import UIKit
 /// The computer behind the simple interface in a run with no pairing
 /// (ALMA_DEV_SCREEN=threads ALMA_DEV_SIMPLE=1): DevThreadsSurface's chats
 /// under Chinese titles, projects, the stand-in agents, pictures, models and
-/// settings. ALMA_DEV_SIMPLE_AT=projects|code|artifacts|pictures|drawer|more
+/// settings. ALMA_DEV_SIMPLE_AT=projects|code|artifacts|pictures|drawer|more|worklog
 /// opens there.
 enum DevSimpleFixture {
     private static let env = ProcessInfo.processInfo.environment
@@ -50,6 +50,24 @@ enum DevSimpleFixture {
         app.devUseAgents(AgentsModel(backend: FakeHerdrBackend(reachable: true)), snapshot: nil)
     }
 
+    /// Deterministic examples for the sheet test. No command is run.
+    static func workLog(_ threadId: String, at: JSONValue) -> [JSONValue] {
+        guard enabled, env["ALMA_DEV_SIMPLE_AT"] == "worklog", threadId == "c5" else { return [] }
+        let parts: [JSONValue] = [
+            ["type": "tool-Bash", "toolCallId": "build", "state": "output-available",
+             "input": ["command": "swift build", "description": "编译项目"], "output": ["stdout": "Build complete."]],
+            ["type": "tool-Bash", "toolCallId": "test", "state": "output-available",
+             "input": ["command": "swift test", "description": "运行测试"], "output": ["stdout": "Tests passed."]],
+            ["type": "text", "text": "编译和测试都通过了。"]
+        ]
+        return [
+            ["id": "work-question", "threadId": .string(threadId), "createdAt": at,
+             "message": ["role": "user", "parts": [["type": "text", "text": "检查刚才的修改。"]]]],
+            ["id": "work-answer", "threadId": .string(threadId), "createdAt": at,
+             "message": ["role": "assistant", "parts": .array(parts)]]
+        ]
+    }
+
     @MainActor
     static func open(_ nav: SimpleNav) {
         switch env["ALMA_DEV_SIMPLE_AT"] {
@@ -59,6 +77,7 @@ enum DevSimpleFixture {
         case "pictures": nav.show(SimpleRoute.pictures, in: .artifacts)
         case "drawer": nav.openList()
         case "more": nav.ask = .more
+        case "worklog": nav.open("c5")
         default: break
         }
     }

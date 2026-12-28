@@ -513,6 +513,7 @@ struct ChatView: View {
                     let labelText = model.isGenerating ? "Follow live reply" : showCount ? "Jump to \(unseenBelow) new" : "Scroll to bottom"
                     Button {
                         Haptics.selection()
+                        railRevealTask?.cancel()
                         unseenBelow = 0
                         withAnimation(Motion.snappy) { follow = true }
                         listController.scrollToBottom(animated: !reduceMotion)
@@ -526,10 +527,10 @@ struct ChatView: View {
             }
             .animation(Motion.snappy, value: showsHideKeyboard)
             .animation(Motion.snappy, value: model.composerMicShown)
-            .padding(.trailing, 16)
+            .padding(.trailing, simple ? 0 : 16)
             // Its bottom 8pt above the band's top.
             .padding(.bottom, inBand ? 0 : 8)
-            .offset(y: inBand ? -(36 + 8) : 0)
+            .offset(y: inBand ? (simple ? -48 : -44) : 0)
         }
     }
 
@@ -560,7 +561,7 @@ struct ChatView: View {
         }
         .foregroundStyle(Theme.Text.primary)
         .padding(.horizontal, widened ? 12 : 0)
-        .frame(minWidth: 36, minHeight: 36)
+        .frame(minWidth: simple ? 40 : 36, minHeight: simple ? 40 : 36)
         .floatingChrome(Capsule(), interactive: false)
         .contentShape(Capsule())
     }
@@ -595,12 +596,22 @@ struct ChatView: View {
             ))
     }
 
+    private func jumpToPrompt(_ id: String) {
+        railRevealTask?.cancel()
+        railRevealTask = nil
+        if model.isListed(id) {
+            model.jump(to: id, top: true)
+        } else {
+            railRevealTask = Task { await model.reveal(id, pages: 100, top: true) }
+        }
+    }
+
     @ViewBuilder
     private var chatScrollLayer: some View {
         // A long thread is held a page at a time: the rail marks every
         // message sent on its path (ThreadModel.fetchTurns), not only those.
         let railData = railMarksCache.compute(
-            personalChat: personalChat || simple,
+            personalChat: personalChat,
             threadId: model.threadId,
             revision: model.userMarksRevision,
             messageCount: model.tail.count,
@@ -617,6 +628,7 @@ struct ChatView: View {
             model: model,
             lightbox: lightbox,
             personalChat: personalChat,
+            simple: simple,
             openOnComputer: openOnComputer,
             herdrComputer: herdrComputer,
             citeJumper: citeJumper,
@@ -665,6 +677,7 @@ struct ChatView: View {
                     if atBottom != now { withAnimation(Motion.snappy) { atBottom = now } }
                 },
                 onDraggingChanged: { now in
+                    if simple, now { railRevealTask?.cancel() }
                     if dragging != now { dragging = now }
                 },
                 onViewportChanged: { v in
@@ -722,18 +735,14 @@ struct ChatView: View {
                 }
             }
         }
-        .turnRail(marks, reading: railReading, grip: railGrip, hold: { railHeld = $0 }) { id in
-            railRevealTask?.cancel()
-            railRevealTask = nil
-            if model.isListed(id) {
-                model.jump(to: id, top: true)
-            } else {
-                // Not held yet: earlier pages are read until it is.
-                railRevealTask = Task { await model.reveal(id, pages: 100, top: true) }
+        .turnRail(marks, reading: railReading, hidden: simple, grip: railGrip, hold: { railHeld = $0 }, jump: jumpToPrompt)
+        .overlay(alignment: .top) {
+            if simple, !atBottom, !follow, !model.composerFocused {
+                SimplePreviousMessage(marks: marks, reading: railReading, jump: jumpToPrompt)
             }
         }
-        .task(id: personalChat || simple || model.earlierCount == 0 ? "" : (model.tail.lastUserId ?? "-")) {
-            if !personalChat, !simple { await model.fetchTurns() }
+        .task(id: personalChat || model.earlierCount == 0 ? "" : (model.tail.lastUserId ?? "-")) {
+            if !personalChat { await model.fetchTurns() }
         }
         .modifier(TurnRailSync(marksKey: marksKey, atBottom: atBottom) {
             railReading.sync(marks, atEnd: atBottom, firstLoadedId: firstLoadedUserId)
@@ -839,7 +848,7 @@ struct ChatView: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }
                 toEndButton(inBand: false)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(maxWidth: .infinity, alignment: simple ? .center : .trailing)
             }
             .readableColumn()
             .animation(Motion.snappy, value: model.branching)
@@ -911,7 +920,7 @@ struct ChatView: View {
             .background(alignment: .top) { if simple { SimpleFootFade(page: SimplePalette.page) } }
             // On the band, not the scroll view: there the band's fade
             // is drawn over it and dims its lower half.
-            .overlay(alignment: .topTrailing) { toEndButton(inBand: true) }
+            .overlay(alignment: simple ? .top : .topTrailing) { toEndButton(inBand: true) }
             .overlay(alignment: .topLeading) { statusRow(inBand: true) }
         }
         .overlay { if !simple { ChristmasSnow(model: model) } }

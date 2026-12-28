@@ -7,12 +7,14 @@ struct SimpleGreeting: View {
     let model: ThreadModel
     @AppStorage(SimpleUI.nameKey) private var name = ""
 
+    @ScaledMetric(relativeTo: .title2) private var size: CGFloat = 38
+
     var body: some View {
-        VStack(spacing: 18) {
-            Image("AstraLogo")
+        VStack(spacing: 12) {
+            Image("AstraStar")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 138)
+                .frame(width: min(size, 56), height: min(size, 56))
                 .accessibilityHidden(true)
             // The hour turns while the page is open.
             TimelineView(.everyMinute) { context in

@@ -214,6 +214,7 @@ private struct SimplePage: View {
             ArchivedThreadsView()
         case _ where AgentRoute.isAgentPage(id):
             AgentRoute.page(for: id)
+                .environment(\.simpleTranscript, true)
         default:
             ChatView(model: nav.model(id, app))
                 .environment(\.simpleChat, SimpleChat(isHome: false, nav: nav))

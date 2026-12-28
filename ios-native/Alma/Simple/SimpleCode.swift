@@ -55,11 +55,35 @@ struct SimpleSession: Identifiable, Equatable {
 /// The agents that write code on the computer: which computer, and their
 /// chats. The full page of them (workspaces, archive, boards) is in the menu.
 struct SimpleCodeView: View {
+    enum Filter: String, CaseIterable {
+        case all, waiting, working, merged
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .all: "All"
+            case .waiting: "Needs attention"
+            case .working: "Working"
+            case .merged: "Merged"
+            }
+        }
+
+        func includes(_ mark: SimpleSession.Mark) -> Bool {
+            switch self {
+            case .all: true
+            case .waiting: mark == .waiting
+            case .working: mark == .working
+            case .merged: mark == .merged
+            }
+        }
+    }
+
     @AppEnvironment private var app
     let nav: SimpleNav
     /// The agent the last task was started with.
     @AppStorage("ui.simple.code.agent") private var lastAgent = AgentKind.claude.rawValue
     @State private var query = ""
+    @State private var filter: Filter = .all
+    @State private var memo = ObservedMemo<String, [SimpleSession]>()
     @State private var newWorkspace = false
     @State private var startError: String?
 
@@ -67,13 +91,21 @@ struct SimpleCodeView: View {
 
     var body: some View {
         let fleet = fleet
-        let sessions = fleet.map { SimpleSession.all($0) } ?? []
-        SimpleTabPage(title: "Code", nav: nav, query: $query, refresh: { fleet?.kick() }) {
+        let sessions = memo(app.pairing?.id ?? "") {
+            app.agentFleet(only: app.pairing?.id ?? "").map { SimpleSession.all($0) } ?? []
+        }
+        SimpleTabPage(title: "Code", prompt: "Filter sessions", nav: nav, query: $query, refresh: { fleet?.kick() }) {
             SimpleSectionLabel("Device")
             device.padding(.bottom, 2)
             tasks(fleet, sessions)
         } more: {
             Menu {
+                Picker("Filter", selection: $filter) {
+                    ForEach(Filter.allCases, id: \.self) { value in
+                        Text(value.title).tag(value)
+                    }
+                }
+                .pickerStyle(.inline)
                 Button {
                     Haptics.selection()
                     newWorkspace = true
@@ -88,13 +120,17 @@ struct SimpleCodeView: View {
             }
             .accessibilityIdentifier("simpleCodeMore")
         } foot: {
-            SimpleComposerLook(hint: "Start a coding task", write: { start(fleet, sessions) }, dictate: { start(fleet, sessions) }) {
+            SimpleComposerLook(hint: "Start a coding task", write: { start(fleet, sessions) }, dictate: { start(fleet, sessions, dictate: true) }) {
                 Menu { starters(fleet) } label: { SimpleRoundGlyph { AstraGlyph(.plus, size: 22) } }
                     .menuOrder(.fixed)
                     .accessibilityLabel("Start a coding task")
             }
             .disabled(!ready(fleet))
             .opacity(ready(fleet) ? 1 : 0.4)
+        }
+        .onChange(of: app.pairing?.id) {
+            filter = .all
+            query = ""
         }
         .onChange(of: nav.start, initial: true) {
             guard nav.start == .task else { return }
@@ -118,12 +154,18 @@ struct SimpleCodeView: View {
     // MARK: The computer
 
     @ViewBuilder private var device: some View {
-        if app.pairings.count > 1 {
+        if app.pairings.count > 1 || !app.status.isOnline {
             Menu {
+                if !app.status.isOnline {
+                    Button {
+                        app.retryConnection()
+                    } label: { Label { Text("Reconnect") } icon: { AstraIcon.refresh.image } }
+                    .disabled(app.pairing == nil)
+                }
                 ForEach(app.pairings) { p in
                     Button {
                         Haptics.selection()
-                        app.switchTo(p.id)
+                        if p.id != app.pairing?.id { app.switchTo(p.id) }
                     } label: {
                         if p.id == app.pairing?.id { Label(p.title, systemImage: "checkmark") } else { Text(p.title) }
                     }
@@ -147,6 +189,17 @@ struct SimpleCodeView: View {
                 .font(.body)
                 .lineLimit(1)
             Spacer(minLength: 8)
+            Group {
+                switch app.status {
+                case .online: Text("Connected")
+                case .connecting: Text("Connecting…")
+                case .offline: Text("Offline")
+                case .unpaired: Text("Not paired")
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(SimplePalette.secondary)
+            .lineLimit(1)
             if choices {
                 VStack(spacing: -4) {
                     AstraGlyph(.chevronDown, size: 14, turn: .degrees(180))
@@ -158,15 +211,17 @@ struct SimpleCodeView: View {
         .padding(.horizontal, SimpleMetrics.margin)
         .frame(minHeight: SimpleMetrics.row)
         .contentShape(Rectangle())
-        .accessibilityValue(app.status.isOnline ? Text("Connected") : Text("Offline"))
+        .accessibilityIdentifier("simpleCodeDevice")
     }
 
     // MARK: Their chats
 
     @ViewBuilder
     private func tasks(_ fleet: AgentFleet?, _ sessions: [SimpleSession]) -> some View {
-        let search = query.trimmingCharacters(in: .whitespaces)
-        let shown = search.isEmpty ? sessions : sessions.filter { $0.title.localizedCaseInsensitiveContains(search) || $0.detail.localizedCaseInsensitiveContains(search) }
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let shown = sessions.filter {
+            filter.includes($0.mark) && (search.isEmpty || $0.title.localizedStandardContains(search) || $0.detail.localizedStandardContains(search))
+        }
         if let model = fleet?.primary?.model, !model.herdrOnline, let setup = model.herdrSetup, setup.phase != .unsupported {
             CoreSetupRow(setup: setup, agents: model)
                 .padding(.horizontal, SimpleMetrics.margin)
@@ -178,7 +233,26 @@ struct SimpleCodeView: View {
                 SimpleEmpty(title: "No coding agents on this computer", detail: "Update Alma on the computer, then set up herdr in its settings.")
             }
         } else if !sessions.isEmpty {
-            SimpleSectionLabel("Recent tasks")
+            if filter == .all {
+                SimpleSectionLabel("Recent tasks")
+            } else {
+                Button { filter = .all } label: {
+                    HStack(spacing: 8) {
+                        Text(filter.title)
+                        AstraGlyph(.x, size: 15)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(SimplePalette.ink)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 34)
+                    .background(SimplePalette.pill, in: Capsule())
+                }
+                .buttonStyle(.pressable)
+                .padding(.horizontal, SimpleMetrics.margin)
+                .padding(.top, 23)
+                .padding(.bottom, 8)
+                .accessibilityHint("Clear filter")
+            }
             if shown.isEmpty { SimpleEmpty(title: "No results").padding(.top, -20) }
             ForEach(shown) { s in
                 Button {
@@ -209,20 +283,20 @@ struct SimpleCodeView: View {
     }
 
     /// Where the last task ran, with the agent it was given to.
-    private func start(_ fleet: AgentFleet?, _ sessions: [SimpleSession]) {
+    private func start(_ fleet: AgentFleet?, _ sessions: [SimpleSession], dictate: Bool = false) {
         guard let fleet, let ws = sessions.lazy.compactMap({ fleet.snapshot.workspace($0.workspaceID) }).first ?? fleet.snapshot.workspaces.first else { return }
         let can = fleet.startable(in: ws.id).filter(\.hasChat)
         guard let agent = AgentKind(rawValue: lastAgent).flatMap({ can.contains($0) ? $0 : nil }) ?? can.first else {
             nav.path = [AgentRoute.workspace(ws.id)]
             return
         }
-        start(agent, in: ws, fleet)
+        start(agent, in: ws, fleet, dictate: dictate)
     }
 
-    private func start(_ agent: AgentKind, in ws: HerdrWorkspace, _ fleet: AgentFleet) {
+    private func start(_ agent: AgentKind, in ws: HerdrWorkspace, _ fleet: AgentFleet, dictate: Bool = false) {
         Haptics.impact(.light)
         lastAgent = agent.rawValue
-        AgentsHomeView.openCreating(agent, in: ws, cwd: fleet.snapshot.workspaceFolder(for: ws), agents: fleet, app: app) { startError = $0 }
+        AgentsHomeView.openCreating(agent, in: ws, cwd: fleet.snapshot.workspaceFolder(for: ws), agents: fleet, app: app, dictate: dictate) { startError = $0 }
     }
 
     /// Which agent, and where: the choices + holds.

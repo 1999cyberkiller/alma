@@ -8,6 +8,8 @@ import SwiftUI
 struct AgentComposerCard<Content: View>: View {
     /// The chat it writes to, for the snow on it at Christmas.
     var chat: AgentChatModel?
+    var simple = false
+    var compact = false
     /// A tap on the card itself is a tap on the field.
     var onTap: () -> Void
     /// The field first, then the tools (`ComposerBarLayout`'s keys say which
@@ -15,37 +17,44 @@ struct AgentComposerCard<Content: View>: View {
     @ViewBuilder var content: () -> Content
     @Namespace private var glassSpace
 
-    private static var radius: CGFloat { 22 }
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Self.radius, style: .continuous) }
+    private var radius: CGFloat { simple ? SimpleMetrics.barHeight / 2 : 22 }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: radius, style: .continuous) }
 
     var body: some View {
-        ComposerBarLayout(card: true) { content() }
+        ComposerBarLayout(card: !compact, spacing: simple ? 8 : 2, rowGap: simple ? 6 : 2) { content() }
             .composerGlassContainer(spacing: 4)
-            .padding(8)
+            .padding(simple ? 10 : 8)
             // No minHeight here: on a short page it let the card be squashed
             // to that, under its own field and buttons, which hung out.
             // Not interactive glass: it would swell under an open menu and
             // take the taps on its lowest row (see AttachMenuButton).
-            .composerGlassPiece(shape, id: "bar", in: glassSpace)
+            .composerGlassPiece(shape, id: "bar", in: glassSpace, tint: simple ? SimplePalette.bar : nil)
             .contentShape(shape)
             .onTapGesture(perform: onTap)
-            .overlay(alignment: .top) { ChristmasPile(chat: chat, radius: Self.radius) }
-            .padding(.horizontal, Theme.Spacing.gutter)
+            .overlay(alignment: .top) { if !simple { ChristmasPile(chat: chat, radius: radius) } }
+            .padding(.horizontal, simple ? SimpleMetrics.gutter : Theme.Spacing.gutter)
     }
 }
 
 /// The card's +.
 struct AgentAttachButton: View {
+    var simple = false
     var disabled = false
     var items: () -> [AttachMenuItem]
     @State private var open = false
     @State private var pressed = false
 
     var body: some View {
-        Image(systemName: "plus")
-            .font(.system(size: 19, weight: .regular))
-            .foregroundStyle(Theme.Personal.ink.opacity(disabled ? 0.35 : 1))
-            .frame(width: ComposerTools.size, height: ComposerTools.size)
+        Group {
+            if simple {
+                SimpleRoundGlyph { AstraGlyph(.plus, size: 22) }
+            } else {
+                Image(systemName: "plus")
+                    .font(.system(size: 19, weight: .regular))
+                    .foregroundStyle(Theme.Personal.ink.opacity(disabled ? 0.35 : 1))
+                    .frame(width: ComposerTools.size, height: ComposerTools.size)
+            }
+        }
             .scaleEffect(pressed ? 0.96 : 1)
             .opacity(pressed ? 0.85 : 1)
             .accessibilityHidden(true)

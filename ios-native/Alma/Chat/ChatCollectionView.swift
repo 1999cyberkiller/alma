@@ -36,6 +36,7 @@ struct ChatCellEnvironment {
     let model: ThreadModel
     let lightbox: Lightbox
     let personalChat: Bool
+    let simple: Bool
     let openOnComputer: OpenOnComputer?
     let herdrComputer: String?
     let citeJumper: CiteJumper?
@@ -49,7 +50,7 @@ struct ChatCellEnvironment {
     /// Whether a row built in the other one has to be told of this one.
     @MainActor
     func differs(from other: Self) -> Bool {
-        model !== other.model || personalChat != other.personalChat || holdSettledActivity != other.holdSettledActivity
+        model !== other.model || simple != other.simple || personalChat != other.personalChat || holdSettledActivity != other.holdSettledActivity
             || herdrComputer != other.herdrComputer || botIM != other.botIM
     }
 }
@@ -149,6 +150,7 @@ private struct ChatMessageCellHost: View {
         }
         .modifier(SendRippleBoxModifier(box: rippleBox))
         .environment(\.sendRippleLeaves, true)
+        .environment(\.simpleTranscript, env.simple)
         .environment(\.touchRipples, box.touchRipples)
         .environment(\.citeMark, payload.citeMark)
         .environment(\.personalChat, env.personalChat)

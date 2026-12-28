@@ -119,6 +119,50 @@ final class SimpleUITests: XCTestCase {
         XCTAssertNil(nav.ask)
     }
 
+    func testProjectDraftDoesNotFollowANewProject() {
+        let app = AppModel()
+        let nav = SimpleNav()
+        let first = UUID().uuidString, next = UUID().uuidString
+        nav.newChat(app, in: first)
+        let before = nav.home
+        let model = nav.model(before, app)
+        let key = SimpleUI.draftKey(in: first)
+        ComposerDrafts.save(key, "keep these words here", mac: model.mac)
+        defer { ComposerDrafts.save(key, "", mac: model.mac) }
+        nav.newChat(app, in: next)
+        XCTAssertNotEqual(nav.home, before)
+        XCTAssertEqual(nav.model(nav.home, app).workspaceId, next)
+        XCTAssertEqual(ComposerDrafts.load(key, mac: model.mac), "keep these words here")
+        XCTAssertNil(ComposerDrafts.load(SimpleUI.draftKey(in: next), mac: model.mac))
+    }
+
+    func testProjectOpensOrdinaryChatAcrossWorktreesWithoutRevealingPrivateChats() throws {
+        let app = AppModel()
+        let nav = SimpleNav()
+        let root = try XCTUnwrap(Workspace(["id": "root", "name": "Project"]))
+        let child = try XCTUnwrap(Workspace(["id": "child", "parentWorkspaceId": "root", "isWorktree": true]))
+        let hidden = try XCTUnwrap(ChatThread(["id": "private", "workspaceId": "root", "isIncognito": true]))
+        let archived = try XCTUnwrap(ChatThread(["id": "old", "workspaceId": "root", "metadata": ["gtdStatus": "archived"]]))
+        let recent = try XCTUnwrap(ChatThread(["id": "recent", "workspaceId": "child"]))
+        app.devSeedThreads([hidden, archived, recent], workspaces: [root, child])
+        nav.openProject(root.id, app)
+        XCTAssertEqual(nav.tab, .projects)
+        XCTAssertEqual(nav.path, [recent.id])
+        app.devSeedThreads([hidden, archived], workspaces: [root, child])
+        nav.openProject(root.id, app)
+        XCTAssertEqual(nav.path, [SimpleRoute.project(root.id)])
+    }
+
+    func testSessionFiltersFollowLiveMarks() {
+        typealias Filter = SimpleCodeView.Filter
+        XCTAssertTrue(Filter.all.includes(.none))
+        XCTAssertTrue(Filter.waiting.includes(.waiting))
+        XCTAssertTrue(Filter.merged.includes(.merged))
+        XCTAssertFalse(Filter.merged.includes(.working))
+        XCTAssertTrue(Filter.working.includes(.working))
+        XCTAssertFalse(Filter.working.includes(.waiting))
+    }
+
     func testPinsAreEachComputersOwn() throws {
         let d = try suite()
         let pins = SimplePins(defaults: d)

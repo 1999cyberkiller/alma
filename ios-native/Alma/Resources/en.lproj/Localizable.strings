@@ -1,7 +1,24 @@
 "Send ${text} to Alma" = "Send ${text} to Astra";
 
+/* Simple interface */
+"What are you working on? (optional)" = "What are you working on? (optional)";
+"Describe your goal" = "Describe your goal";
+"Your goal will open as a draft in the first chat." = "Your goal will open as a draft in the first chat.";
+"Project chats" = "Project chats";
+"Needs attention" = "Needs attention";
+"Clear filter" = "Clear filter";
+"Filter sessions" = "Filter sessions";
+"Search projects" = "Search projects";
+"Search creations" = "Search creations";
+"Search chats" = "Search chats";
+"Clear search" = "Clear search";
+"Project name" = "Project name";
+"Merged" = "Merged";
+"Reconnect" = "Reconnect";
+
 /* The button atop an agent chat that loads the page before the first row (AgentPaneView.swift). */
 "Load earlier messages" = "Load earlier messages";
+"Previous message" = "Previous message";
 
 /* Fit to phone screen (remote desktop) */
 "Fit to phone screen" = "Fit to phone screen";

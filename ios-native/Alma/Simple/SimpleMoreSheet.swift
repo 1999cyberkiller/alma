@@ -19,11 +19,14 @@ struct SimpleMoreSheet: View {
                 VStack(spacing: 15) {
                     SimpleGroup {
                         row(.cpu, "Model", value: app.models.first { $0.id == id }?.name, identifier: "simpleMore.model") { picking = true }
-                        toggle(.brain, "Memory", isOn: Binding { app.settings.memoryEnabled } set: { app.setMemoryEnabled($0) })
+                        if model.tail.count > 0, let usage = model.contextUsage, usage.contextWindow > 0 {
+                            SimpleContextMeter(usage: usage)
+                        }
+                        SimpleMemoryRow()
                         row(.globe, "Live translation", value: LiveTranslator.shared.mode == .original ? nil : LiveTranslator.shared.mode.label) { path = [.translation] }
                     }
                     SimpleGroup {
-                        row(.shield, "Permissions", value: app.settings.autoApprove ? String(localized: "Automatic") : String(localized: "Ask every time"),
+                        row(.shield, "Permissions", value: app.settingsKnown ? (app.settings.autoApprove ? String(localized: "Automatic") : String(localized: "Ask every time")) : nil,
                             identifier: "simpleMore.permission") { path = [.permission] }
                         row(.monitor, "Device", value: app.pairing?.title) { path = [.device] }
                     }
@@ -49,7 +52,7 @@ struct SimpleMoreSheet: View {
                 }
             }
         }
-        .presentationDetents([typeSize.isAccessibilitySize ? .large : .height(427)])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(427), .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(SimplePalette.sheet)
         .sheet(isPresented: $picking) {
@@ -68,13 +71,45 @@ struct SimpleMoreSheet: View {
         .buttonStyle(.pressableRow)
         .accessibilityIdentifier(identifier)
     }
+}
 
-    private func toggle(_ icon: AstraIcon, _ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
-        SimpleGroupRow(icon: icon, title: title) {
-            Toggle(title, isOn: isOn).labelsHidden().tint(SimplePalette.toggle)
-                // The arrows' own edge: they are drawn inside their box.
+/// The model's per-conversation window, independent of billing or subscription limits.
+struct SimpleContextMeter: View {
+    let usage: ContextUsage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Text("Context").font(.body)
+                Spacer()
+                Text(verbatim: "\(usage.shown)%").monospacedDigit()
+            }
+            .foregroundStyle(SimplePalette.ink)
+            ProgressView(value: min(100, max(0, usage.percent)), total: 100)
+                .tint(SimplePalette.toggle)
+            Text(verbatim: "\(ContextUsage.tokens(usage.totalTokens)) / \(ContextUsage.tokens(usage.contextWindow)) tokens")
+                .font(.footnote)
+                .foregroundStyle(SimplePalette.secondary)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Context: \(ContextUsage.tokens(usage.totalTokens)) / \(ContextUsage.tokens(usage.contextWindow)) tokens (\(usage.shown)%)"))
+    }
+}
+
+/// Both entry points change the same setting on the paired computer.
+struct SimpleMemoryRow: View {
+    @AppEnvironment private var app
+
+    var body: some View {
+        SimpleGroupRow(icon: .brain, title: "Memory") {
+            Toggle("Memory", isOn: Binding { app.settings.memoryEnabled } set: { app.setMemoryEnabled($0) })
+                .labelsHidden()
+                .tint(SimplePalette.toggle)
                 .padding(.trailing, 3)
                 .disabled(!app.settingsKnown || !app.status.isOnline)
+                .accessibilityIdentifier("simpleMemory")
         }
     }
 }
@@ -180,7 +215,7 @@ struct SimpleNote: View {
 
 /// Agents' replies in another language as they are written
 /// (Chat/LiveTranslate.swift).
-private struct SimpleTranslationPage: View {
+struct SimpleTranslationPage: View {
     var body: some View {
         let lt = LiveTranslator.shared
         SimpleSheetPage(title: "Live translation") {
@@ -204,7 +239,7 @@ private struct SimpleTranslationPage: View {
 }
 
 /// Settings › General › "Auto-approve all tool requests" on the computer.
-private struct SimplePermissionPage: View {
+struct SimplePermissionPage: View {
     @AppEnvironment private var app
 
     var body: some View {
