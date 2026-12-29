@@ -452,10 +452,9 @@ struct SentFileButton<Label: View>: View {
             defer { loading = false }
             do {
                 let data: Data
-                if route.hasPrefix("/") {
-                    data = try await HerdrSent.fetch(backend, route: route)
-                } else if let path = AlmaAPI.backendImagePath(for: route) {
-                    // A chat's file part: the Mac's own URL (localhost) or a file on it.
+                // A leading slash can also be an absolute file, not just
+                // an API route. Resolve it the same way as the size request.
+                if let path = AlmaAPI.backendImagePath(for: route) {
                     data = try await HerdrSent.fetch(backend, route: path)
                 } else if let api = app?.api(on: computer) {
                     // A data: URL, or a file on the open web.

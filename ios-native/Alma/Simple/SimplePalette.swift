@@ -25,6 +25,7 @@ enum SimplePalette {
     static let card = Theme.dyn(0xffffff, 0x222222)
     /// A card with no edge.
     static let ground = Theme.dyn(0xf2f2f2, 0x222222)
+    static let attachment = Theme.dyn(0xf6f6f6, 0x262626)
     /// What an icon stands on, on that ground.
     static let tile = Theme.dyn(0xe5e5e5, 0x343434)
     /// A page seen from above, before what is on it has come.

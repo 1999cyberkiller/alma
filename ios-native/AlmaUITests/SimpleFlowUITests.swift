@@ -539,6 +539,7 @@ final class SimpleFlowUITests: XCTestCase {
         point(0.08).press(forDuration: 0.08, thenDragTo: point(0.84), withVelocity: .slow, thenHoldForDuration: 0.25)
         XCTAssertTrue(settles { compose.isHittable })
         XCTAssertTrue(app.staticTexts["最近对话"].firstMatch.exists)
+        shot("drawer-open")
         point(0.78).press(forDuration: 0.08, thenDragTo: point(0.06), withVelocity: .slow, thenHoldForDuration: 0.25)
         XCTAssertTrue(settles { list.isHittable && !compose.isHittable })
     }
@@ -1082,6 +1083,36 @@ final class SimpleFlowUITests: XCTestCase {
         chat.tap()
         XCTAssertTrue(settles { app.buttons["simpleTab.chat"].firstMatch.isSelected })
         XCTAssertTrue(app.textViews["composerField"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    func testChatFilesOpenTableAndSource() {
+        let app = launch("light", at: "article")
+        defer { app.terminate() }
+        let files = app.buttons["simpleChatFiles"].firstMatch
+        guard files.waitForExistence(timeout: 25) else { return XCTFail("Missing conversation files") }
+        shot("files")
+        files.tap()
+        shot("file-list")
+        guard app.navigationBars["文件"].firstMatch.waitForExistence(timeout: 8) else { return XCTFail("Missing file list") }
+        // The same file is also visible in the conversation behind the sheet.
+        let csv = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "行李清单.csv", "chat.file")).firstMatch
+        for _ in 0..<4 where !csv.isHittable {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.88))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -290)))
+        }
+        guard csv.isHittable else { return XCTFail("Missing CSV") }
+        csv.tap()
+        let source = app.buttons["显示源码"].firstMatch
+        guard source.waitForExistence(timeout: 8) else {
+            shot("failed-table")
+            return XCTFail("CSV did not open as a table")
+        }
+        shot("table")
+        source.tap()
+        let rendered = app.buttons["显示渲染效果"].firstMatch
+        XCTAssertTrue(rendered.waitForExistence(timeout: 4))
+        rendered.tap()
+        XCTAssertTrue(source.waitForExistence(timeout: 4))
     }
 
     func testArticleLight() { article("light") }

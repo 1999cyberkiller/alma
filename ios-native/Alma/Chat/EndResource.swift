@@ -44,17 +44,20 @@ struct EndResource: Identifiable, Equatable, Sendable {
     }
 
     /// A file in a message or one an agent sent, at `url`.
-    init(url: String, name: String, picture: Bool = false) {
+    init(url: String, name: String, picture: Bool = false, title: String? = nil) {
         kind = .file
         target = url
-        title = nil
+        self.title = title
         detail = nil
         file = name
         self.picture = picture
     }
 
-    init(_ part: Part) {
-        self.init(url: part.url ?? "", name: ChatFilePart.name(part), picture: (part.mediaType ?? "").hasPrefix("image/"))
+    init(_ part: Part) { self.init(part, title: nil) }
+
+    init(_ part: Part, title: String?) {
+        let picture = part.mediaType?.lowercased().hasPrefix("image/") == true
+        self.init(url: part.url ?? "", name: ChatFilePart.name(part), picture: picture, title: title)
     }
 
     /// What the card is called: the given title, or the file's name.

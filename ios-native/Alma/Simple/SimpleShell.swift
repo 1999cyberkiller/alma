@@ -88,7 +88,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         view.backgroundColor = UIColor(SimplePalette.drawer)
         view.addSubview(page)
         page.addSubview(leaf)
-        page.layer.shadowRadius = 2.5
+        page.layer.shadowRadius = 4
         page.layer.shadowOffset = .zero
         leaf.backgroundColor = UIColor(SimplePalette.page)
         leaf.layer.cornerCurve = .continuous
@@ -205,8 +205,8 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         // The border tracks the page, including a finger held at the closed edge.
         let edge = min(1, max(0, x / 12))
         leaf.layer.cornerRadius = view.safeAreaInsets.bottom > 0 ? SimpleMetrics.pageCorner * edge : 0
-        leaf.layer.borderWidth = 0.7 * edge
-        page.layer.shadowOpacity = 0.24 * Float(edge)
+        leaf.layer.borderWidth = 0.5 * edge
+        page.layer.shadowOpacity = 0.16 * Float(edge)
         let part = x / reach
         page.transform = CGAffineTransform(translationX: x, y: 0)
         veil.alpha = 0.6 * part
@@ -243,7 +243,8 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         page.isAccessibilityElement = opens
         let end = opens ? reach : 0, way = end - shift
         let still = UIAccessibility.isReduceMotionEnabled
-        UIView.animate(springDuration: still ? 0.15 : 0.28, bounce: 0, initialSpringVelocity: abs(way) > 1 ? speed / way : 0, delay: 0,
+        let velocity = still ? 0 : SimpleMotion.settlingVelocity(speed: speed, distance: way)
+        UIView.animate(springDuration: still ? 0.15 : 0.32, bounce: 0, initialSpringVelocity: velocity, delay: 0,
                        options: [.allowUserInteraction, .beginFromCurrentState]) {
             self.move(to: end)
             if blank { self.veil.alpha = 1 }
@@ -279,6 +280,9 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
             start = min(reach, max(0, page.layer.presentation()?.affineTransform().tx ?? shift))
             lift()
             for v in [page, leaf, veil, bar.view!, cover] { v.layer.removeAllAnimations() }
+            // The recognizer has already travelled a few points by .began.
+            // Keep the presentation position when catching a moving spring.
+            pan.setTranslation(.zero, in: view)
             move(to: start)
         case .changed:
             let x = min(reach, max(0, start + pan.translation(in: view).x))

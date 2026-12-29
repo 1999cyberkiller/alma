@@ -5,6 +5,7 @@ import SwiftUI
 struct SheetPreview: View {
     let sheet: DelimitedSheet
     let truncated: Bool
+    @ScaledMetric(relativeTo: .subheadline) private var minimumCell: CGFloat = 76
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,7 +14,9 @@ struct SheetPreview: View {
                     .font(.caption).foregroundColor(.secondary).padding(10)
             }
             GeometryReader { geo in
-                let width = max(134, geo.size.width / CGFloat(max(sheet.columns, 1)) - 24)
+                // Allow four short columns on a phone. Wider sheets and
+                // larger text keep a readable width and scroll sideways.
+                let width = max(minimumCell, geo.size.width / CGFloat(max(sheet.columns, 1)) - 20)
                 ScrollView([.horizontal, .vertical]) {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         Section {
@@ -42,7 +45,8 @@ struct SheetPreview: View {
                     .monospacedDigit()
                     .frame(width: width, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(12)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 12)
             }
         }
     }

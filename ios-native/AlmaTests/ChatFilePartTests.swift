@@ -37,7 +37,7 @@ final class ChatFilePartTests: XCTestCase {
                 ["type": "file", "filename": "report.pdf", "url": "/tmp/report.pdf"]
             ]],
             "metadata": ["endResources": [
-                ["type": "file", "path": "/tmp/report.pdf"],
+                ["type": "file", "path": "/tmp/report.pdf", "title": "项目报告 1.2.pdf"],
                 ["type": "file", "path": "/tmp/photo.JPG"],
                 ["type": "file", "path": "/tmp/map.png"]
             ]]
@@ -45,6 +45,13 @@ final class ChatFilePartTests: XCTestCase {
         XCTAssertEqual(message.galleryTargets, ["/tmp/photo.JPG", "/tmp/map.png"])
         XCTAssertEqual(message.remainingResources.map(\.target), ["/tmp/map.png"])
         XCTAssertEqual(message.endResources.count, 3)
+        let inline = message.inlineResources(message.parts)
+        XCTAssertEqual(inline.map(\.cardTitle), ["photo", "项目报告 1.2"])
+        XCTAssertEqual(inline.last?.file, "report.pdf")
+        XCTAssertEqual(inline.last?.target, "/tmp/report.pdf")
+        let files = ChatMessage.chatFiles([message, message])
+        XCTAssertEqual(files.map(\.cardTitle), ["photo", "项目报告 1.2", "map"])
+        XCTAssertEqual(files[1].route, "/api/files-abs-binary?path=/tmp/report.pdf")
     }
 
     func testNameFallsBackToTheURLAndType() {

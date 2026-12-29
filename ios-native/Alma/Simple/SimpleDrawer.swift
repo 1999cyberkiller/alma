@@ -470,9 +470,9 @@ private extension View {
     func drawerSelection(_ selected: Bool) -> some View {
         background {
             if selected {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(SimplePalette.pill)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, SimpleMetrics.gutter)
                     .padding(.vertical, 2)
             }
         }

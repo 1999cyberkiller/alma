@@ -55,7 +55,7 @@ final class ThreadModel {
             let nextTail = MessagesTail(messages)
             if nextTail != tail { tail = nextTail }
             guard !suppressSubagentRefresh else { return }
-            refreshSubagentCache()
+            refreshMessageActions()
             nonStreamingMutationTick &+= 1
             userMarksRevision &+= 1
             recentStreamingIds.removeAll(keepingCapacity: true)
@@ -68,6 +68,7 @@ final class ThreadModel {
     /// Cached subagent presence and calls, refreshed on structural/tool changes
     /// rather than scanning every message on pure text delta flushes.
     private(set) var hasSubagentCalls = false
+    private(set) var hasChatFiles = false
     private(set) var subagentCalls: [Part] = []
     @ObservationIgnored private var suppressSubagentRefresh = false
     /// Monotonic revision bumped whenever non-streaming message mutations occur
@@ -243,7 +244,7 @@ final class ThreadModel {
         guard !cached.messages.isEmpty, !loaded, loadError == nil, messages.isEmpty else { return }
         if thread == nil { thread = cached.thread }
         messages = cached.messages
-        refreshSubagentCache()
+        refreshMessageActions()
         takeServerPath(cached.thread.activePath)
         fromCache = true
     }
@@ -1527,13 +1528,19 @@ final class ThreadModel {
         return nil
     }
 
-    private func refreshSubagentCache() {
+    private func refreshMessageActions() {
         var found: [Part] = []
+        var files = false
         for m in messages {
-            for p in m.parts where SubagentCall.isSubagent(p) {
-                found.append(p.withThread(m.threadId))
+            if !files, m.role == .assistant, m.metadata.raw["endResources"] != nil {
+                files = m.endResources.contains { $0.kind == .file }
+            }
+            for p in m.parts {
+                if p.kind == .file, let url = p.url, !url.isEmpty { files = true }
+                if SubagentCall.isSubagent(p) { found.append(p.withThread(m.threadId)) }
             }
         }
+        if hasChatFiles != files { hasChatFiles = files }
         let hasAny = !found.isEmpty
         if hasSubagentCalls != hasAny { hasSubagentCalls = hasAny }
         if subagentCalls != found { subagentCalls = found }

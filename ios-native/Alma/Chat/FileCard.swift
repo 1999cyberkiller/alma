@@ -25,6 +25,15 @@ extension FileKind {
             }
         }
 
+        var tint: Color? {
+            switch self {
+            case .document: Theme.dyn(0x245da9, 0x89b9ff)
+            case .sheet: Theme.dyn(0x23774c, 0x77c99e)
+            case .slides: Theme.dyn(0xb34c26, 0xffab85)
+            default: nil
+            }
+        }
+
         var word: String {
             switch self {
             case .document: String(localized: "Document")
@@ -103,6 +112,53 @@ private struct FileFacts: View {
     }
 }
 
+/// Read the thread only while the sheet is visible. The main toolbar
+/// observes the cached presence flag, never the streaming message array.
+struct ChatFilesSheet: View {
+    let model: ThreadModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(ChatMessage.chatFiles(model.messages)) { file in
+                        SentFileButton(name: file.file, route: file.target) { loading in
+                            HStack(spacing: 14) {
+                                let sort = FileKind.sort(file.file)
+                                AstraGlyph(sort.icon, size: 20)
+                                    .foregroundStyle(SimplePalette.secondary)
+                                    .opacity(loading ? 0 : 1)
+                                    .overlay { if loading { Spinner(size: .small) } }
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(verbatim: file.file)
+                                        .font(.allo(.callout))
+                                        .foregroundStyle(SimplePalette.ink)
+                                        .lineLimit(1).truncationMode(.middle)
+                                    FileFacts(file: file.file, url: file.target)
+                                        .font(.allo(.footnote))
+                                        .foregroundStyle(SimplePalette.secondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .padding(.horizontal, 28)
+                            .frame(minHeight: 68)
+                            .contentShape(Rectangle())
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Files")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { SimpleBarLabel("Close", .x) }
+                }
+            }
+        }
+    }
+}
+
 /// Any file but a picture or a video.
 struct FileCard: View {
     /// Its own name, which says what it is.
@@ -117,9 +173,12 @@ struct FileCard: View {
     var loading = false
 
     var body: some View {
+        let sort = FileKind.sort(file)
+        let tint = icon == .globe ? nil : sort.tint
         AttachmentCardLayout(
-            icon: AstraGlyph(icon ?? FileKind.sort(file).icon, size: 20)
-                .foregroundStyle(SimplePalette.faint)
+            tint: tint,
+            icon: AstraGlyph(icon ?? sort.icon, size: 18)
+                .foregroundStyle(tint ?? SimplePalette.faint)
                 .opacity(loading ? 0 : 1)
                 .overlay { if loading { Spinner(size: .small) } },
             title: Text(verbatim: title ?? EndResource.displayName(file: file))

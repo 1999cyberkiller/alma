@@ -18,12 +18,20 @@ final class SimpleMotionTests: XCTestCase {
         let height: CGFloat = 800
         func top(_ progress: CGFloat) -> CGFloat { DrawerReveal.offset(progress: progress, height: height) }
         XCTAssertEqual(top(-0.1) + height * DrawerReveal.feather, 0)
-        XCTAssertEqual(top(1.1), height)
-        XCTAssertEqual(top(0.5) + height * DrawerReveal.feather / 2, height / 2)
-        // At half travel, the first 200 points are clear and the last
-        // 200 are still covered. Reversing across the midpoint retraces it.
+        XCTAssertEqual(top(1.1), top(1))
+        XCTAssertGreaterThanOrEqual(top(0.93), height)
+        // Halfway down the track the first 250 points are clear and the
+        // last 150 are covered. Retracing the drag has no time dependency.
         let drag: [CGFloat] = [0.25, 0.5, 0.75, 0.5, 0.25]
-        XCTAssertEqual(drag.map(top), [-100, 200, 500, 200, -100])
+        XCTAssertEqual(drag.map(top), [-75, 250, 575, 250, -75])
+    }
+
+    func testDrawerReleaseNearStopsAndOnReversal() {
+        XCTAssertEqual(SimpleMotion.settlingVelocity(speed: 900, distance: 180), 5)
+        XCTAssertEqual(SimpleMotion.settlingVelocity(speed: -900, distance: -180), 5)
+        XCTAssertEqual(SimpleMotion.settlingVelocity(speed: -900, distance: 180), 0)
+        XCTAssertEqual(SimpleMotion.settlingVelocity(speed: 1800, distance: 2), 12)
+        XCTAssertEqual(SimpleMotion.settlingVelocity(speed: 1800, distance: 0), 0)
     }
 
     func testDrawerFeedbackCrossesTheMiddleOnlyOnce() {
