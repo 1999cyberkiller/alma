@@ -575,6 +575,7 @@
 "Show Keyboard" = "显示键盘";
 "Show Sidebar" = "显示侧边栏";
 "Show all · %lld more" = "显示全部 · 还有 %lld 个";
+"Show all" = "显示全部";
 "Show chat" = "显示对话";
 "Show keyboard" = "显示键盘";
 "Sends the next key or typed letter with Control held; double-tap to keep it held" = "按住 Control 发送下一个按键或字母；连按两下保持按住";
@@ -2527,7 +2528,7 @@
 "Update Alma on the computer, then set up herdr in its settings." = "先更新电脑上的 Astra，再到它的设置里装好 herdr。";
 "No tasks yet" = "还没有任务";
 "Say what to build or fix below. An agent works on it on your computer." = "在下面写要做什么或修什么，智能体会在你的电脑上完成。";
-"Make a picture, a document or a design" = "制作图片、文档或设计";
+"Make a document, slides or a design" = "制作文档、演示文稿或设计";
 "All pictures" = "全部图片";
 "Nothing here yet" = "这里还没有内容";
 "Pictures made or sent in your chats are kept here." = "对话里生成或发送过的图片会收在这里。";
@@ -2715,3 +2716,13 @@
 "Your answer" = "等你回答";
 "New Bot or Room" = "新建机器人或房间";
 "Previous message" = "上一条消息";
+"Document" = "文档";
+"Spreadsheet" = "表格";
+"Slides" = "演示文稿";
+"Web page" = "网页";
+"Video" = "视频";
+"Data" = "数据";
+"Grid" = "网格";
+"List" = "列表";
+"Latest" = "最新";
+"Documents, slides, sheets and pages made in your chats show here." = "对话里做出的文档、演示文稿、表格和网页会放在这里。";

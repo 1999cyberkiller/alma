@@ -8,7 +8,7 @@ enum SimplePalette {
     /// has it too: the page's edge tells them apart.
     static let page = Theme.Personal.page
     static let drawer = page
-    static let edge = Theme.dyn(0xe0e0e0, 0x414141)
+    static let edge = Theme.dyn(0xcbcbcb, 0x414141)
     static let ink = Theme.dyn(0x121212, 0xf5f5f5)
     static let title = Theme.dyn(0x000000, 0xffffff)
     /// A section's name, a time, a row's second line.
@@ -25,6 +25,10 @@ enum SimplePalette {
     static let card = Theme.dyn(0xffffff, 0x222222)
     /// A card with no edge.
     static let ground = Theme.dyn(0xf2f2f2, 0x222222)
+    /// What an icon stands on, on that ground.
+    static let tile = Theme.dyn(0xe5e5e5, 0x343434)
+    /// A page seen from above, before what is on it has come.
+    static let sheetOfPaper = Theme.dyn(0xffffff, 0x2d2d2d)
     static let cardEdge = Theme.dyn(0xd2d2d2, 0x343434)
     static let question = Theme.dyn(0xe5effb, 0x1d2530)
     static let projectQuestion = Theme.dyn(0xfcebec, 0x40282b)

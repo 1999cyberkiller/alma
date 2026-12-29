@@ -124,7 +124,7 @@ struct FilePreviewView: View {
                     Button {
                         Haptics.selection()
                         quoting = true
-                    } label: { Label("Quote selection", systemImage: "text.quote") }
+                    } label: { Label("Quote selection", .scrollText) }
                     .accessibilityLabel("Quote selection")
                     .accessibilityIdentifier("fileQuote.open")
                 }
@@ -134,7 +134,7 @@ struct FilePreviewView: View {
                     Button {
                         Haptics.selection()
                         desktopSite.toggle()
-                    } label: { Label(desktopSite ? "Mobile Layout" : "Desktop Layout", systemImage: desktopSite ? "iphone" : "desktopcomputer") }
+                    } label: { Label(desktopSite ? "Mobile Layout" : "Desktop Layout", desktopSite ? .smartphone : .monitor) }
                     .contentTransition(.symbolEffect(.replace))
                     .accessibilityLabel(desktopSite ? "Mobile Layout" : "Desktop Layout")
                     .accessibilityIdentifier("filePreview.desktopSite")
@@ -150,7 +150,7 @@ struct FilePreviewView: View {
                             openingInBrowser = false
                         }
                     } label: {
-                        if openingInBrowser { ProgressView() } else { Label("Open in built-in browser", systemImage: "safari") }
+                        if openingInBrowser { ProgressView() } else { Label("Open in built-in browser", .compass) }
                     }
                     .disabled(openingInBrowser)
                     .accessibilityLabel("Open in built-in browser")
@@ -164,8 +164,7 @@ struct FilePreviewView: View {
                         withAnimation(Motion.snappy) { showSource.toggle() }
                     } label: {
                         Label(showSource ? (isPage ? "Show page" : "Show rendered") : "Show source",
-                              systemImage: !showSource ? "chevron.left.forwardslash.chevron.right"
-                              : FileKind.isHTML(name) ? "globe" : FileKind.isSVG(name) ? "photo" : "doc.richtext")
+                              showSource ? FileKind.sort(name).icon : .codeXml)
                     }
                     .accessibilityLabel(showSource ? (isPage ? "Show page" : "Show rendered") : "Show source")
                 }
@@ -173,7 +172,7 @@ struct FilePreviewView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if let shareURL, content?.tooLarge == false || document != nil {
                     ShareLink(item: shareURL) {
-                        Label("Share file", systemImage: "square.and.arrow.up")
+                        Label("Share file", .share)
                     }
                     .accessibilityLabel("Share file")
                 }
@@ -185,12 +184,11 @@ struct FilePreviewView: View {
                         Haptics.impact(.light)
                         copied = true
                         Task { try? await Task.sleep(for: .seconds(1.2)); copied = false }
-                    } label: { Label("Copy contents", systemImage: copied ? "checkmark" : "doc.on.doc") }
-                    .contentTransition(.symbolEffect(.replace))
+                    } label: { Label("Copy contents", copied ? .circleCheck : .copy) }
                     .accessibilityLabel("Copy contents")
                 } else if let image {
                     ShareLink(item: Image(uiImage: image), preview: SharePreview(name, image: Image(uiImage: image))) {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label("Share", .share)
                     }
                 }
             }
@@ -307,7 +305,7 @@ struct SourceView: View {
 
     /// Same font the highlighter stamps on its output, so the gutter lines up.
     private static var uiFont: UIFont {
-        UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .callout).pointSize, weight: .regular)
+        UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .code).pointSize, weight: .regular)
     }
     private static var charWidth: CGFloat {
         ("0000000000" as NSString).size(withAttributes: [.font: uiFont]).width / 10

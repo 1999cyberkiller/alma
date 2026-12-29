@@ -6,21 +6,6 @@
 import SwiftUI
 
 extension View {
-    /// iOS 27: the navigation bar shrinks away as the page is read down and
-    /// comes back as it is read up.
-    @ViewBuilder
-    func barYieldsToReading() -> some View {
-        #if compiler(>=6.4)
-        if #available(iOS 27.0, *) {
-            toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-        } else {
-            self
-        }
-        #else
-        self
-        #endif
-    }
-
     /// The page's name for Back's menu and VoiceOver, and none in the bar.
     /// An empty principal item, and not `toolbar(removing: .title)`: with
     /// that alone iOS 27.3 still drew the title on a stack's first page.
@@ -31,6 +16,34 @@ extension View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     if let project { SimpleProjectPill(id: project) } else { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+                }
+            }
+    }
+}
+
+/// The bar of a page that begins with its own large title: its buttons stay,
+/// and the name takes its place between them once the title has gone by.
+struct SimpleTitleBar: ViewModifier {
+    let title: Text
+    @State private var gone = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrolledPast(50) { gone = $0 }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    title
+                        .font(.allo(.body, weight: .semibold))
+                        .foregroundStyle(SimplePalette.title)
+                        // Apart from a page of the other colour going by under it.
+                        .shadow(color: SimplePalette.page, radius: 8)
+                        .lineLimit(1)
+                        .blur(radius: gone ? 0 : 5)
+                        .opacity(gone ? 1 : 0)
+                        .animation(.smooth(duration: 0.18), value: gone)
+                        .accessibilityHidden(true)
                 }
             }
     }
@@ -142,7 +155,7 @@ struct SimpleChatBar: ViewModifier {
                                 } else {
                                     simple.nav.path.append(route)
                                 }
-                            } label: { Label("Project chats", systemImage: "checklist") }
+                            } label: { Label("Project chats", .layers) }
                             .accessibilityIdentifier("simpleDiscussions")
                         }
                         ToolbarItem(placement: .topBarTrailing) {
@@ -232,15 +245,17 @@ struct SimpleChatBar: ViewModifier {
 
 // MARK: - The foot
 
-/// One coordinate system for the pill, its label and the four icon fills.
-/// Integer positions are icon centres. A finger between two centres lights
-/// both neighbours; only the text/haptic decision has hysteresis.
-struct SimpleTabPosition {
+/// One coordinate system for the pill, its name, the four icons and the four
+/// pages. Whole numbers are the tabs; past the ends the bar gives a little.
+struct SimpleTabPosition: Equatable {
     let value: CGFloat
 
     init(_ value: CGFloat) {
-        self.value = min(CGFloat(SimpleTab.allCases.count - 1), max(0, value))
+        let end = min(CGFloat(SimpleTab.allCases.count - 1), max(0, value))
+        self.value = end + min(0.06, max(-0.06, (value - end) * 0.1))
     }
+
+    init(_ tab: SimpleTab) { value = CGFloat(tab.index) }
 
     var nearest: SimpleTab { SimpleTab.allCases[Int(value.rounded())] }
 
@@ -248,31 +263,19 @@ struct SimpleTabPosition {
         SimpleTab.allCases[SimpleMotion.tab(at: value, current: previous.index, count: SimpleTab.allCases.count)]
     }
 
-    func fill(_ tab: SimpleTab) -> CGFloat {
-        let t = max(0, 1 - abs(value - CGFloat(tab.index)))
-        return t * t * (3 - 2 * t)
-    }
+    /// How much of a tab's icon is filled.
+    func fill(_ tab: SimpleTab) -> CGFloat { max(0, 1 - abs(value - CGFloat(tab.index))) }
 
-    /// The tag tracks gently near a stop, then catches up across the gap.
-    /// Text settles independently so a hold between tabs leaves a whole word.
-    var phase: CGFloat {
-        let base = floor(value)
-        let t = value - base
-        return base + t * t * (3 - 2 * t)
-    }
+    /// How much of a tab's page is seen: none from half-way to the next one,
+    /// so that two are never on screen together.
+    func opacity(_ tab: SimpleTab) -> CGFloat { max(0, 1 - 2 * abs(value - CGFloat(tab.index))) }
 
-    func labelCenter(step: CGFloat) -> CGFloat {
-        step * (1 + 0.26 * value + 0.74 * phase)
-    }
-
-    func markOpacity(_ tab: SimpleTab) -> CGFloat {
-        let t = max(0, 1 - 2 * abs(value - CGFloat(tab.index)))
-        return t * (2 - t)
-    }
+    /// How far a tab's page is from its place, in the page's widths.
+    func shift(_ tab: SimpleTab) -> CGFloat { 0.3 * (CGFloat(tab.index) - value) }
 }
 
 /// The four tabs, along the foot of every page. A tap picks one; a finger
-/// sliding along them previews each tab in turn; held, a tab shows what was
+/// sliding along them moves the page with it; held, a tab shows what was
 /// last open in it.
 struct SimpleTabBar: View {
     /// Room for a finger over the icons.
@@ -280,17 +283,17 @@ struct SimpleTabBar: View {
 
     @AppEnvironment private var app
     let nav: SimpleNav
-    /// Preview the tab under the finger without mounting it or changing its
-    /// navigation path. Only the final selection becomes a live page.
-    let scrub: (SimpleTab?, CGFloat) -> Void
+    /// Where the finger is along the tabs, nil as it lifts. The tab under it
+    /// becomes a live page only then.
+    let scrub: (SimpleTabPosition?) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var preview: SimpleTab?
-    @State private var position: CGFloat = 0
-    @State private var dragStretch: CGFloat = 0
+    @State private var position = SimpleTabPosition(.chat)
+    @State private var stretch: CGFloat = 0
     @State private var bounces: [SimpleTab: Int] = [:]
     @State private var pressed: SimpleTab?
     @GestureState private var touching = false
-    @ScaledMetric(relativeTo: .caption) private var labelHeight: CGFloat = 27
+    @ScaledMetric(relativeTo: .footnote) private var labelHeight: CGFloat = 30
 
     private var activePreview: SimpleTab? {
         #if DEBUG
@@ -303,25 +306,27 @@ struct SimpleTabBar: View {
     var body: some View {
         GeometryReader { geo in
             let step = geo.size.width / CGFloat(SimpleTab.allCases.count + 1)
-            let shownPreview = activePreview
-            let active = shownPreview ?? nav.plus?.tab ?? nav.tab
-            let cursor = SimpleTabPosition(preview == nil ? CGFloat(active.index) : position)
-            let center = step * (1 + cursor.value)
-            let height = SimpleMetrics.tabHeight + 7
-            let pillBase = min(step - 2, 68)
-            let pillWidth = pillBase + (reduceMotion ? 0 : dragStretch)
-            let settling = preview == nil && !reduceMotion
+            let sliding = activePreview != nil
+            let active = activePreview ?? pressed ?? nav.plus?.tab ?? nav.tab
+            let cursor = preview == nil ? SimpleTabPosition(active) : position
+            let middle = Self.over + SimpleMetrics.tabHeight / 2
+            let grown: CGFloat = sliding && !reduceMotion ? 1.1 : 1
+            // Under the finger the pill starts small; the lift lets it go.
+            let small = pressed != nil && pressed != nav.tab && nav.plus == nil && !reduceMotion
             ZStack(alignment: .topLeading) {
                 Capsule()
                     .fill(SimplePalette.pill)
-                    .frame(width: pillWidth, height: height)
-                    .animation(reduceMotion ? nil : .smooth(duration: 0.13), value: dragStretch)
-                    .position(x: center, y: Self.over + SimpleMetrics.tabHeight / 2)
-                    .animation(settling ? .spring(duration: 0.26, bounce: 0.10) : nil, value: center)
+                    .frame(width: min(step - 2, 68) * grown + stretch, height: (SimpleMetrics.tabHeight + 7) * grown)
+                    .scaleEffect(small ? 0.82 : 1)
+                    .animation(small ? nil : .spring(duration: 0.12, bounce: 0.1), value: small)
+                    .animation(.smooth(duration: 0.13), value: stretch)
+                    .animation(.smooth(duration: 0.13), value: grown)
+                    .position(x: step * (1 + cursor.value), y: middle)
                     .accessibilityHidden(true)
                 HStack(spacing: 0) {
                     ForEach(SimpleTab.allCases) { tab in
-                        icon(tab, fill: cursor.fill(tab)).frame(maxWidth: .infinity)
+                        icon(tab, fill: sliding ? cursor.fill(tab) : tab == nav.plus?.tab ?? nav.tab ? 1 : tab == pressed ? 0.5 : 0, lift: grown > 1 ? cursor.opacity(tab) : 0)
+                            .frame(maxWidth: .infinity)
                     }
                 }
                 .padding(.horizontal, step / 2)
@@ -331,18 +336,11 @@ struct SimpleTabBar: View {
             .contentShape(Rectangle())
             .simultaneousGesture(touch(step, width: geo.size.width))
             .overlay(alignment: .topLeading) {
-                let base = Self.over - SimpleMetrics.tabGap - SimpleMetrics.barHeight / 2
-                if shownPreview != nil {
-                    SimpleSwitchFoot(tab: active)
-                        .frame(width: geo.size.width, height: SimpleMetrics.barHeight)
-                        .position(x: geo.size.width / 2, y: base)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-                name(active)
-                    .position(x: cursor.labelCenter(step: step),
-                              y: base - SimpleMetrics.barHeight / 2 - labelHeight / 2 - 9)
-                    .animation(reduceMotion || shownPreview == nil ? nil : .smooth(duration: 0.085), value: cursor.value)
+                // It leans after the finger, and jumps to the next tab's.
+                let x = step * (1 + CGFloat(active.index) + 0.35 * (cursor.value - CGFloat(active.index)))
+                name(active, shown: sliding)
+                    .position(x: x, y: middle - 24 - 10.5 - labelHeight / 2)
+                    .animation(sliding && !reduceMotion ? .smooth(duration: 0.2) : nil, value: x)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -355,7 +353,7 @@ struct SimpleTabBar: View {
         }
         #if DEBUG
         .onChange(of: nav.devScrub, initial: true) { _, next in
-            scrub(next, 0)
+            scrub(next.map { SimpleTabPosition($0) })
         }
         #endif
         .onDisappear { finish() }
@@ -364,20 +362,21 @@ struct SimpleTabBar: View {
     }
 
     private func finish() {
-        dragStretch = 0
         pressed = nil
         guard preview != nil else { return }
-        preview = nil
-        scrub(nil, 0)
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.2, bounce: 0)) {
+            preview = nil
+            stretch = 0
+        }
+        scrub(nil)
     }
 
-    private func icon(_ tab: SimpleTab, fill: CGFloat) -> some View {
+    private func icon(_ tab: SimpleTab, fill: CGFloat, lift: CGFloat) -> some View {
         let on = nav.tab == tab
-        let isPressed = pressed == tab && !reduceMotion
         return AstraTabGlyph(icon: tab.icon, fill: fill, bounceTrigger: bounces[tab, default: 0])
-            .animation(preview == nil && !reduceMotion ? .smooth(duration: 0.22) : nil, value: fill)
-            .scaleEffect(isPressed ? 0.88 : 1.0)
-            .animation(reduceMotion ? nil : .spring(duration: 0.18, bounce: 0.3), value: isPressed)
+            .animation(pressed == nil ? nil : .linear(duration: 0.1), value: fill)
+            .scaleEffect(1 + 0.1 * lift)
+            .offset(y: -2 * lift)
             .frame(maxWidth: .infinity, minHeight: SimpleMetrics.tabHeight + 7)
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
@@ -393,42 +392,29 @@ struct SimpleTabBar: View {
             .simultaneousGesture(
                 LongPressGesture(minimumDuration: 0.35, maximumDistance: 8).onEnded { _ in
                     guard nav.plus == nil, preview == nil else { return }
-                    Haptics.tabTick(0.42)
+                    Haptics.tabTick(1)
                     nav.plus = SimplePlusMenu(rows: nav.recents(tab, app), tab: tab)
                 }
             )
     }
 
-    /// A single strip slides through a fixed aperture. The texts keep a
-    /// line-height of separation even if the gesture reverses mid-transition.
-    private func name(_ active: SimpleTab) -> some View {
-        let visible = activePreview != nil
-        return VStack(spacing: 0) {
-            ForEach(SimpleTab.allCases) { tab in
-                Text(tab.title)
-                    .font(.allo(.caption, weight: .semibold))
-                    .foregroundStyle(Color(white: 0.10))
-                    .fixedSize()
-                    .frame(height: labelHeight)
-            }
-        }
-        .fixedSize()
-        .offset(y: -CGFloat(active.index) * labelHeight)
-        .animation(reduceMotion || !visible ? nil : .smooth(duration: 0.17), value: active)
-        .frame(height: labelHeight, alignment: .top)
-        .mask(LinearGradient(stops: [
-            .init(color: .clear, location: 0), .init(color: .black, location: 0.19),
-            .init(color: .black, location: 0.81), .init(color: .clear, location: 1)
-        ], startPoint: .top, endPoint: .bottom))
-        .padding(.horizontal, 14)
-        .frame(minWidth: 56)
-        .fixedSize()
-        .background(.white, in: Capsule())
-        .overlay(Capsule().stroke(.black.opacity(0.07), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
-        .scaleEffect(visible || reduceMotion ? 1 : 0.78, anchor: .bottom)
-        .opacity(visible ? 1 : 0)
-        .animation(.smooth(duration: visible ? 0.13 : 0.10), value: visible)
+    /// The tab's name over the finger, as dark as a page's one button.
+    private func name(_ active: SimpleTab, shown: Bool) -> some View {
+        Text(active.title)
+            .font(.allo(.footnote, weight: .semibold))
+            .foregroundStyle(SimplePalette.onButton)
+            .contentTransition(.identity)
+            .fixedSize()
+            .padding(.horizontal, 15)
+            .frame(height: labelHeight)
+            .background(SimplePalette.button, in: Capsule())
+            .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+            // Its words change at once, and fade with it as it goes.
+            .compositingGroup()
+            .geometryGroup()
+            .offset(y: shown || reduceMotion ? 0 : 10)
+            .opacity(shown ? 1 : 0)
+            .animation(.smooth(duration: 0.16), value: shown)
     }
 
     private func touch(_ step: CGFloat, width: CGFloat) -> some Gesture {
@@ -447,19 +433,16 @@ struct SimpleTabBar: View {
                 if let menu = nav.plus {
                     point(g, in: menu)
                 } else if preview != nil || abs(g.translation.width) > 8 {
-                    let x = along(g)
+                    let at = along(g)
                     let last = preview ?? nav.tab
                     // A small dead zone at a boundary avoids a repeated haptic.
-                    let next = x.label(keeping: last)
-                    if next != last {
-                        Haptics.tabTick()
-                    }
-                    let speed = min(14, abs(g.velocity.width) * 0.014)
-                    dragStretch = max(4, speed)
+                    let next = at.label(keeping: last)
+                    if next != last { Haptics.tabTick() }
+                    stretch = reduceMotion ? 0 : min(9, abs(g.velocity.width) * 0.01)
                     pressed = nil
                     preview = next
-                    position = x.value
-                    scrub(next, x.value - CGFloat(next.index))
+                    position = at
+                    scrub(at)
                 } else {
                     pressed = along(g).nearest
                 }
@@ -480,32 +463,6 @@ struct SimpleTabBar: View {
                     nav.pick(target)
                 }
             }
-    }
-}
-
-/// The cover owns the same fixed footprint as the real dock. While a
-/// finger previews a tab no live page or keyboard is mounted underneath it.
-private struct SimpleSwitchFoot: View {
-    let tab: SimpleTab
-
-    private var hint: LocalizedStringKey {
-        switch tab {
-        case .chat, .projects: "Ask Astra"
-        case .code: "Start a coding task"
-        case .artifacts: "Make a picture, a document or a design"
-        }
-    }
-
-    var body: some View {
-        if tab == .projects {
-            SimpleWideButton(title: "New Project", icon: .plus) {}
-                .transition(.identity)
-        } else {
-            SimpleComposerLook(hint: hint, write: {}, dictate: {}, speak: {}) {
-                SimpleRoundGlyph { AstraGlyph(.plus, size: 22) }
-            }
-            .transition(.identity)
-        }
     }
 }
 
@@ -596,11 +553,11 @@ struct SimpleWideButton: View {
                 Text(title).font(.allo(.body, weight: .semibold))
             }
             .foregroundStyle(SimplePalette.onButton)
-            .frame(maxWidth: .infinity, minHeight: SimpleMetrics.barHeight)
+            .frame(maxWidth: .infinity, minHeight: SimpleMetrics.row)
             .background(SimplePalette.button, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.pressable)
-        .padding(.horizontal, SimpleMetrics.gutter)
+        .padding(.horizontal, 24)
     }
 }

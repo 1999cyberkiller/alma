@@ -164,7 +164,7 @@ struct CodeFace: Equatable {
         let key = Key(type: type, bold: bold, scale: scale)
         if let hit = known[key] { return hit }
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(type))
-        let size = UIFont.preferredFont(forTextStyle: .callout, compatibleWith: traits).pointSize
+        let size = UIFont.preferredFont(forTextStyle: .code, compatibleWith: traits).pointSize
         let font = UIFont.monospacedSystemFont(ofSize: size, weight: bold ? .semibold : .regular)
         func up(_ v: CGFloat) -> CGFloat { (v * scale).rounded(.up) / scale }
         // The gap is the text style's, which only SwiftUI knows: asked once.
@@ -205,7 +205,7 @@ struct CodeFace: Equatable {
         var range: NSRange { NSRange(location: Int(start), length: Int(length)) }
     }
 
-    nonisolated static let inset: CGFloat = 12
+    nonisolated static let inset: CGFloat = 16
 
     private struct Cut {
         let width: CGFloat

@@ -111,7 +111,7 @@ enum PersonalSessionPhase: Equatable {
         case .running: Theme.dyn(0x5b7fbf, 0x7f9dd6)
         case .done: Theme.dyn(0x4f9a6b, 0x67b583)
         case .failed: Theme.dyn(0xc9574f, 0xe58a82)
-        case .waiting, .skipped, .idle: Theme.dyn(0x85858d, 0x8b8b94)
+        case .waiting, .skipped, .idle: Theme.dyn(0x868686, 0x8c8c8c)
         }
     }
 }

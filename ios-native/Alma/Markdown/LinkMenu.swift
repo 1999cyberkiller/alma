@@ -80,7 +80,7 @@ struct LinkMenuItems: View {
                     Menu {
                         choices(url)
                     } label: {
-                        Label(WebLinks.describe(url), systemImage: "link")
+                        Label(verbatim: WebLinks.describe(url), .globe)
                     }
                 }
             }
@@ -90,15 +90,15 @@ struct LinkMenuItems: View {
     @ViewBuilder private func choices(_ url: URL) -> some View {
         Button {
             UIApplication.shared.open(url)
-        } label: { Label("Open in Safari", systemImage: "safari") }
+        } label: { Label("Open in Safari", .compass) }
         if let openOnComputer {
             Button {
                 openOnComputer(url)
-            } label: { Label("Open on Computer", systemImage: "desktopcomputer") }
+            } label: { Label("Open on Computer", .monitor) }
         }
         Button {
             UIPasteboard.general.url = url
             Haptics.impact(.light)
-        } label: { Label("Copy Link", systemImage: "link") }
+        } label: { Label("Copy Link", .copy) }
     }
 }

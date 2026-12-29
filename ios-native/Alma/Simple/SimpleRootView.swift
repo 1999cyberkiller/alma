@@ -178,7 +178,7 @@ private struct SimpleStack: View {
                 case .chat: SimpleHome(nav: nav)
                 case .projects: SimpleProjectsView(nav: nav)
                 case .code: SimpleCodeView(nav: nav)
-                case .artifacts: SimpleArtifactsView(nav: nav)
+                case .artifacts: SimpleWorksView(nav: nav)
                 }
             }
             .toolbar(.hidden, for: .tabBar)

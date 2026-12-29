@@ -445,7 +445,7 @@ struct BotIMRow: View {
                     .frame(maxWidth: maxContent, alignment: info.side == .mine ? .trailing : .leading)
             }
             ForEach(files) { part in
-                ChatFilePart(part: part)
+                FileStack(files: [EndResource(part)], mine: info.side == .mine)
                     .frame(maxWidth: maxContent, alignment: info.side == .mine ? .trailing : .leading)
             }
             // A greeting at Christmas hangs a stocking (Christmas.swift).

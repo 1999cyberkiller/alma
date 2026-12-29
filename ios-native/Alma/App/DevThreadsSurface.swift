@@ -107,7 +107,7 @@ struct DevThreadsSurface: View {
             let unseen = (ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_UNSEEN"] ?? "").split(separator: ",").enumerated()
             app.devSeedUnseen(Dictionary(uniqueKeysWithValues: unseen.map { (String($1), Date().addingTimeInterval(-Double($0 + 1) * 240)) }))
             if DevSimpleFixture.enabled {
-                let pages = app.threads.map { ($0, DevSimpleFixture.conversation($0.id) ?? Self.conversation($0.id)) }
+                let pages = app.threads.map { ($0, (DevSimpleFixture.conversation($0.id) ?? Self.conversation($0.id)) + DevSimpleWorks.handedOver($0)) }
                 DevSimpleFixture.seed(app, chats: FakeFarBackend(milliseconds: 0, pages: pages))
             }
 

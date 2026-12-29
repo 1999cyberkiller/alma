@@ -27,7 +27,8 @@ enum Haptics {
         gen.prepare()
     }
 
-    @MainActor static func tabTick(_ strength: CGFloat = 0.26) {
+    /// Another tab: light, but strong enough to be felt through a tap.
+    @MainActor static func tabTick(_ strength: CGFloat = 0.65) {
         let gen = generator(.light)
         gen.impactOccurred(intensity: strength)
         gen.prepare()

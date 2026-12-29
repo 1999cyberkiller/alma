@@ -31,6 +31,7 @@ struct SimpleMoreSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
                 .padding(.bottom, 20)
+                .environment(\.defaultMinListRowHeight, 56)
             }
             .modifier(SimpleSheetScrolling())
             .background(SimplePalette.sheet.ignoresSafeArea())
@@ -49,7 +50,7 @@ struct SimpleMoreSheet: View {
                 }
             }
         }
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(427), .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(452), .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(SimplePalette.sheet)
         .task { await app.refreshSettings() }
@@ -130,14 +131,15 @@ struct SimpleGroupRow<Trailing: View>: View {
     var opens = false
     @ViewBuilder var trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var scaled: CGFloat = 22
+    @Environment(\.defaultMinListRowHeight) private var least
+    @ScaledMetric(relativeTo: .body) private var scaled: CGFloat = 24
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
         let mark = min(scaled, 34)
         let ink = tint ?? SimplePalette.ink
         HStack(spacing: 8) {
-            if let icon { AstraGlyph(icon, size: mark).foregroundStyle(ink).padding(.trailing, 7) }
+            if let icon { AstraGlyph(icon, size: mark).foregroundStyle(ink).padding(.trailing, 8) }
             if let value {
                 // The short layout must fit both pieces of text at full width.
                 // Move a long value below its label instead of truncating it.
@@ -177,15 +179,15 @@ struct SimpleGroupRow<Trailing: View>: View {
                     .lineLimit(1)
             }
             trailing
-            if opens { AstraGlyph(.chevronDown, size: 15, turn: .degrees(-90)).foregroundStyle(SimplePalette.secondary.opacity(0.8)) }
+            if opens { AstraGlyph(.chevronDown, size: 17, turn: .degrees(-90)).foregroundStyle(SimplePalette.secondary) }
         }
         .foregroundStyle(ink)
-        .padding(.horizontal, 18)
-        .frame(minHeight: 52)
+        .padding(.horizontal, 20)
+        .frame(minHeight: max(51.3, least))
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) {
             // The last row's falls under the card's own edge.
-            SimplePalette.line.frame(height: 0.6).padding(.leading, icon == nil ? 18 : 33 + mark).padding(.trailing, 18).offset(y: 0.6)
+            SimplePalette.line.frame(height: 0.6).padding(.leading, icon == nil ? 20 : 36 + mark).padding(.trailing, 20).offset(y: 0.6)
         }
     }
 }
@@ -256,7 +258,7 @@ struct SimpleSheetPage<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: gap) { content }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 14)
+                .padding(.vertical, 16)
         }
         .modifier(SimpleSheetScrolling())
         .background(SimplePalette.sheet.ignoresSafeArea())

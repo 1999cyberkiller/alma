@@ -92,10 +92,11 @@ struct SimpleDrawer: View {
     /// A page's margin here, and the width a row's mark has at the other end.
     private static let margin: CGFloat = 24
 
-    /// Calendar days, not a fixed number of seconds (DST and time-zone changes).
+    /// The week that ends today, in calendar days: not a fixed number of
+    /// seconds (DST and time-zone changes).
     static func cutoff(at now: Date, calendar: Calendar = .current) -> Date {
         let day = calendar.startOfDay(for: now)
-        return calendar.date(byAdding: .day, value: -1, to: day) ?? day
+        return calendar.date(byAdding: .day, value: -6, to: day) ?? day
     }
 
     var body: some View {
@@ -164,12 +165,11 @@ struct SimpleDrawer: View {
         .refreshable { await app.refreshThreads() }
         .safeAreaInset(edge: .top, spacing: 0) {
             Text(verbatim: "Astra")
-                .font(.custom("TimesNewRomanPSMT", size: 34, relativeTo: .largeTitle))
+                .font(.custom("TimesNewRomanPSMT", size: 28, relativeTo: .largeTitle))
                 .foregroundStyle(SimplePalette.ink)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .padding(.horizontal, Self.margin)
-                .padding(.top, 2)
-                .padding(.bottom, 6)
+                .padding(.bottom, 8)
                 .background(alignment: .bottom) { SimpleTopGlass(page: SimplePalette.drawer) }
                 .accessibilityAddTraits(.isHeader)
         }
@@ -203,7 +203,7 @@ struct SimpleDrawer: View {
             line { Image("AstraStar").resizable().frame(width: 27, height: 27).frame(width: 24) } title: { Text(verbatim: "Astra") } mark: { EmptyView() }
         }
         .buttonStyle(.pressableRow)
-        .padding(.top, 11)
+        .padding(.top, 2.5)
         .accessibilityIdentifier("simpleAlma")
     }
 
@@ -319,7 +319,7 @@ struct SimpleDrawer: View {
                 } label: {
                     AstraGlyph(.pencil, size: 23, turn: .degrees(composeTilt))
                         .foregroundStyle(SimplePalette.onButton)
-                        .frame(width: 49, height: 49)
+                        .frame(width: 48, height: 48)
                         .background(SimplePalette.button, in: Circle())
                         .contentShape(Circle())
                 }
@@ -332,9 +332,8 @@ struct SimpleDrawer: View {
         .animation(Motion.snappy, value: searching)
         .padding(.horizontal, Self.margin)
         .padding(.top, 14)
-        // Round buttons in a round corner: they sit a little into the
-        // system's margin, as near the screen's foot as its side.
-        .padding(.bottom, keyboard || BottomLine.homeInset == 0 ? 8 : 4)
+        // Round buttons in a round corner: they sit into the system's margin.
+        .padding(.bottom, keyboard || BottomLine.homeInset == 0 ? 8 : 28 - BottomLine.homeInset)
         .background {
             LinearGradient(stops: [
                 .init(color: SimplePalette.drawer.opacity(0), location: 0),
@@ -595,7 +594,7 @@ struct SimpleChatRow: View {
                     }
                     .disabled(status.id == "archived" && !app.canArchive(thread))
                 }
-            } label: { Label("Set Status", systemImage: "checklist") }
+            } label: { Label("Set Status", .layers) }
             .disabled(!app.status.isOnline)
         } else if app.canArchive(thread) {
             Button { Task { await app.archiveThread(thread.id) } } label: { Label { Text("Archive") } icon: { AstraIcon.archive.image } }

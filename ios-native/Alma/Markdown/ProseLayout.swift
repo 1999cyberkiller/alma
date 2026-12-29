@@ -87,7 +87,7 @@ final class ProseLayout {
 
     struct Mark {
         let kind: ProseDoc.Marker
-        /// Its box: a number's is drawn from its top right corner.
+        /// Its box: a number's is drawn from its top left corner.
         let box: CGRect
         let unit: Int
         let dim: Bool
@@ -132,7 +132,6 @@ final class ProseLayout {
             leaves.append(leaf)
             y += l.gap
             for q in doc.quotes where q.first == i { bars.append(Bar(x: q.x, top: y, from: l.start)) }
-            y += l.pad
             for m in l.marks {
                 let box: CGRect = switch m.kind {
                 case .bullet: metrics.bullet.offsetBy(dx: m.x + m.width - metrics.column, dy: y)

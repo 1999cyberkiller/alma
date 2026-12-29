@@ -38,15 +38,15 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
     private lazy var bar = host(
         SimpleTabBar(
             nav: nav,
-            scrub: { [weak self] in self?.scrub($0, offset: $1) }
+            scrub: { [weak self] in self?.scrub($0) }
         ),
         insets: false
     )
-    private let tabMark = UIView()
-    private let previewLayers = SimpleTab.allCases.map { (tab: $0, view: UIImageView()) }
-    private var previewStyle: UIUserInterfaceStyle?
-    private var preview: SimpleTab?
-    private var previewIcons: [String: UIImage] = [:]
+    /// What stands for a page the finger slides past: its tab's symbol.
+    private let marks = SimpleTab.allCases.map { (tab: $0, view: UIImageView()) }
+    private var markStyle: UIUserInterfaceStyle?
+    /// The page a finger on the tabs is moving.
+    private var held: SimpleTab?
     /// Built a moment after the page, and kept: built as it is first pulled
     /// out, it held up the slide.
     private lazy var drawer = host(SimpleDrawer(nav: nav))
@@ -87,8 +87,8 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         view.backgroundColor = UIColor(SimplePalette.drawer)
         view.addSubview(page)
         page.addSubview(leaf)
-        page.layer.shadowRadius = 10
-        page.layer.shadowOffset = CGSize(width: -1, height: 0)
+        page.layer.shadowRadius = 2.5
+        page.layer.shadowOffset = .zero
         leaf.backgroundColor = UIColor(SimplePalette.page)
         leaf.layer.cornerCurve = .continuous
         veil.backgroundColor = UIColor(SimplePalette.page)
@@ -101,17 +101,11 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
             c.didMove(toParent: self)
         }
         leaf.insertSubview(veil, aboveSubview: pages.view)
-        tabMark.isAccessibilityElement = false
-        tabMark.alpha = 0
-        tabMark.bounds.size = CGSize(width: 64, height: 64)
-        for (_, mark) in previewLayers {
-            mark.frame = tabMark.bounds
-            mark.contentMode = .scaleAspectFit
-            mark.isAccessibilityElement = false
-            tabMark.addSubview(mark)
+        for (_, mark) in marks {
+            mark.alpha = 0
+            mark.bounds.size = CGSize(width: 50, height: 50)
+            leaf.insertSubview(mark, aboveSubview: veil)
         }
-        tabMark.isUserInteractionEnabled = false
-        leaf.insertSubview(tabMark, aboveSubview: veil)
         page.close = { [weak self] in self?.nav.closeList() }
         for g in [pan, tap] {
             g.delegate = self
@@ -138,7 +132,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        preparePreviews()
+        drawMarks()
         guard let keyboard = view.window.flatMap(KeyboardGuideTracker.install) else { return }
         bar.view.isHidden = keyboard.docked
         let center = NotificationCenter.default
@@ -162,7 +156,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         pages.view.bounds = all
         pages.view.center = page.center
         veil.frame = all
-        if preview == nil { tabMark.center = page.center }
+        if held == nil { place(SimpleTabPosition(nav.tab), marks: 0) }
         bar.view.frame = CGRect(x: 0, y: all.height - foot, width: all.width, height: foot)
         // Room for the tabs under every page, whatever is pushed on it. The
         // keyboard covers both.
@@ -195,14 +189,14 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         let edge = min(1, max(0, x / 12))
         leaf.layer.cornerRadius = view.safeAreaInsets.bottom > 0 ? SimpleMetrics.pageCorner * edge : 0
         leaf.layer.borderWidth = 0.7 * edge
-        page.layer.shadowOpacity = 0.14 * Float(edge)
+        page.layer.shadowOpacity = 0.24 * Float(edge)
         let part = x / reach
         page.transform = CGAffineTransform(translationX: x, y: 0)
         veil.alpha = 0.6 * part
         bar.view.alpha = 1 - 0.6 * part
         cover.alpha = 1 - part
-        let inset: CGFloat = UIAccessibility.isReduceMotionEnabled ? 0 : 26
-        drawer.view.transform = CGAffineTransform(translationX: -inset * (1 - part), y: 0)
+        let size = UIAccessibility.isReduceMotionEnabled ? 1 : 0.965 + 0.035 * part
+        drawer.view.transform = CGAffineTransform(scaleX: size, y: size)
     }
 
     /// The page leaves its place: the screen's round corners, and an edge.
@@ -227,7 +221,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         page.isAccessibilityElement = opens
         let end = opens ? reach : 0, way = end - shift
         let still = UIAccessibility.isReduceMotionEnabled
-        UIView.animate(springDuration: still ? 0.15 : 0.34, bounce: 0, initialSpringVelocity: abs(way) > 1 ? speed / way : 0, delay: 0,
+        UIView.animate(springDuration: still ? 0.15 : 0.28, bounce: 0, initialSpringVelocity: abs(way) > 1 ? speed / way : 0, delay: 0,
                        options: [.allowUserInteraction, .beginFromCurrentState]) {
             self.move(to: end)
             if blank { self.veil.alpha = 1 }
@@ -315,59 +309,53 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
 
     // MARK: The tabs
 
-    private func previewIcon(for tab: SimpleTab) -> UIImage? {
-        let style = traitCollection.userInterfaceStyle
-        let key = "\(tab.rawValue)|\(style.rawValue)"
-        if let cached = previewIcons[key] { return cached }
-        let isDark = style == .dark
-        let markColor = isDark ? Color(white: 1, opacity: 0.33) : Color(white: 0, opacity: 0.23)
-        let cutColor = Color(uiColor: UIColor(SimplePalette.page).resolvedColor(with: traitCollection))
-        let renderer = ImageRenderer(
-            content: AstraTabGlyph(icon: tab.icon, fill: 1, size: 64, inkOverride: markColor, cutOverride: cutColor)
-                .environment(\.colorScheme, isDark ? .dark : .light)
-        )
-        renderer.scale = max(2, traitCollection.displayScale)
-        let image = renderer.uiImage?.withRenderingMode(.alwaysOriginal)
-        if let image { previewIcons[key] = image }
-        return image
+    private func drawMarks() {
+        guard markStyle != traitCollection.userInterfaceStyle else { return }
+        markStyle = traitCollection.userInterfaceStyle
+        let dark = markStyle == .dark
+        for (tab, mark) in marks {
+            let renderer = ImageRenderer(
+                content: AstraTabGlyph(icon: tab.icon, fill: 1, size: 50,
+                                       inkOverride: dark ? Color(white: 1, opacity: 0.33) : Color(white: 0, opacity: 0.13),
+                                       cutOverride: Color(uiColor: UIColor(SimplePalette.page).resolvedColor(with: traitCollection)))
+                    .environment(\.colorScheme, dark ? .dark : .light)
+            )
+            renderer.scale = max(2, traitCollection.displayScale)
+            mark.image = renderer.uiImage
+        }
     }
 
-    private func preparePreviews() {
-        guard previewStyle != traitCollection.userInterfaceStyle else { return }
-        previewStyle = traitCollection.userInterfaceStyle
-        for (tab, mark) in previewLayers { mark.image = previewIcon(for: tab) }
+    /// Every page lies beside the next, and the finger draws them past: the
+    /// one it began on is the page itself, the others are their symbols.
+    private func place(_ at: SimpleTabPosition, marks strength: CGFloat = 1) {
+        let width = UIAccessibility.isReduceMotionEnabled ? 0 : view.bounds.width
+        for (tab, mark) in marks {
+            mark.center = CGPoint(x: page.bounds.midX + at.shift(tab) * width, y: page.bounds.midY)
+            mark.alpha = tab == held ? 0 : at.opacity(tab) * strength
+        }
+        guard let held else { return }
+        pages.view.transform = CGAffineTransform(translationX: at.shift(held) * width, y: 0)
+        veil.alpha = 1 - at.opacity(held)
     }
 
-    /// Animate the cover once on entry and exit. Inside the gesture, derive
-    /// every layer directly from touch, even across several tabs in one frame.
-    private func scrub(_ tab: SimpleTab?, offset: CGFloat) {
-        let still = UIAccessibility.isReduceMotionEnabled
-        let wasScrubbing = preview != nil
-        preview = tab
-        if let tab {
-            preparePreviews()
-            let cursor = SimpleTabPosition(CGFloat(tab.index) + offset)
-            for (item, mark) in previewLayers {
-                // Only the symbol inside this cell is visible. Luminance reaches
-                // zero at its boundary, so reversing never shows a pair of marks.
-                mark.alpha = cursor.markOpacity(item)
+    private func scrub(_ at: SimpleTabPosition?) {
+        if let at {
+            if held == nil {
+                held = nav.tab
+                drawMarks()
             }
-            let dx = still ? 0 : (cursor.value - 1.5) * min(15, view.bounds.width * 0.036)
-            tabMark.center = CGPoint(x: page.bounds.midX + dx, y: page.bounds.midY)
-            guard !wasScrubbing else { return }
-            if !still { tabMark.transform = CGAffineTransform(scaleX: 0.9, y: 0.9) }
-            UIView.animate(withDuration: 0.14, delay: 0,
-                           options: [.allowUserInteraction, .beginFromCurrentState, .curveEaseOut]) {
-                self.veil.alpha = 1
-                self.tabMark.alpha = 1
-                self.tabMark.transform = .identity
+            place(at)
+        } else if let from = held {
+            // The new page is put up in its place, still covered.
+            if from != nav.tab {
+                pages.view.transform = .identity
+                veil.alpha = 1
             }
-        } else if wasScrubbing {
-            UIView.animate(withDuration: 0.20, delay: 0,
-                           options: [.allowUserInteraction, .beginFromCurrentState, .curveEaseOut]) {
+            held = nil
+            UIView.animate(withDuration: 0.15, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState, .curveEaseOut]) {
+                self.place(SimpleTabPosition(self.nav.tab), marks: 0)
+                self.pages.view.transform = .identity
                 self.veil.alpha = 0
-                self.tabMark.alpha = 0
-                self.tabMark.transform = still ? .identity : CGAffineTransform(scaleX: 0.90, y: 0.90)
             }
         }
     }

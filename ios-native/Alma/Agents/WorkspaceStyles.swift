@@ -89,11 +89,11 @@ struct WorkspaceFace: Identifiable, Equatable {
 private enum Ink {
     /// A card at rest and the chosen one lifted off it: --pill and --card in
     /// light; dark raises by lightening, so --card and --pill-hover there.
-    static let rest = Theme.dyn(0xf1f1f4, 0x232327)
-    static let lifted = Theme.dyn(0xffffff, 0x36363d)
+    static let rest = Theme.dyn(0xf1f1f1, 0x232323)
+    static let lifted = Theme.dyn(0xffffff, 0x373737)
     /// The step between them (--pill-hover; --pill in dark): the deck's
     /// middle card.
-    static let between = Theme.dyn(0xe9e9ee, 0x2d2d33)
+    static let between = Theme.dyn(0xeaeaea, 0x2e2e2e)
     static let hairline: CGFloat = 0.75
     static let waiting = AgentStatus.blocked.color
     /// Strong ease-out (UI motion rule), for the deck's card coming in.

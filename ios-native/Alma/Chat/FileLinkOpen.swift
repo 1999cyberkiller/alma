@@ -95,7 +95,7 @@ private struct FileLinkSheet: View {
                     FilePreviewView(ws: source, path: source.name)
                 } else if let source {
                     VStack(spacing: 14) {
-                        FileChip(name: name, mediaType: "")
+                        FileCard(file: name).padding(.horizontal, 16)
                         Button("Share") {
                             if let url = try? source.copy() { shared = ExportedFiles(urls: [url]) }
                         }

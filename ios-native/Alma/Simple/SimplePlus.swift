@@ -172,13 +172,13 @@ struct SimplePlusOverlay: View {
                         .padding(.leading, left)
                         .padding(.bottom, under)
                         .transition(reduceMotion ? AnyTransition.opacity
-                            : AnyTransition.scale(scale: 0.3, anchor: UnitPoint(x: x / (left + menu.width), y: 1 - y / (menu.height + under)))
+                            : AnyTransition.scale(scale: 0.5, anchor: UnitPoint(x: x / (left + menu.width), y: 1 - y / (menu.height + under)))
                                 .combined(with: .opacity))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             .onChange(of: geo.size.width) { nav.plus = nil }
-            .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.3, bounce: 0.12), value: nav.plus == nil)
+            .animation(nav.plus == nil ? .easeIn(duration: 0.1) : reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.2, bounce: 0), value: nav.plus == nil)
         }
         .ignoresSafeArea()
     }
@@ -188,7 +188,7 @@ private struct SimplePlusCard: View {
     let menu: SimplePlusMenu
     let nav: SimpleNav
     @Namespace private var glassSpace
-    @ScaledMetric(relativeTo: .title3) private var icon: CGFloat = 22
+    @ScaledMetric(relativeTo: .title3) private var icon: CGFloat = 27.5
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
@@ -254,12 +254,12 @@ private struct SimplePlusCard: View {
                     .padding(.horizontal, 20)
                     .frame(height: menu.rowHeight)
                 } else {
-                    HStack(spacing: 15.5) {
+                    HStack(spacing: 14.5) {
                         AstraGlyph(r.icon, size: min(icon, menu.rowHeight - 6))
-                        Text(r.title).font(.allo(.body))
+                        Text(r.title).font(.allo(.title3)).minimumScaleFactor(0.75)
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 22.5)
+                    .padding(.horizontal, 22)
                     .frame(height: menu.rowHeight)
                 }
             }

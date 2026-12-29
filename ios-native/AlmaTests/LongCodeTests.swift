@@ -66,8 +66,8 @@ import XCTest
                 let page = CodePage(text, face: face(type), wraps: false)
                 let host = UIHostingController(rootView: Text(verbatim: text).font(.code).fixedSize().dynamicTypeSize(type).environment(\.displayScale, 3))
                 let size = host.sizeThatFits(in: CGSize(width: 100_000, height: 100_000))
-                XCTAssertEqual(page.height(for: 300) - 24, size.height, accuracy: 0.34, "\(type) \(text.prefix(12))")
-                XCTAssertEqual(page.natural - 24, size.width, accuracy: 1, "\(type) \(text.prefix(12))")
+                XCTAssertEqual(page.height(for: 300) - 32, size.height, accuracy: 0.34, "\(type) \(text.prefix(12))")
+                XCTAssertEqual(page.natural - 32, size.width, accuracy: 1, "\(type) \(text.prefix(12))")
             }
         }
     }
@@ -84,10 +84,10 @@ import XCTest
                 said += page.text.substring(with: row.range)
                 last = Int(row.start + row.length)
                 let line = CTLineCreateWithAttributedString(page.string(row.range, paint: nil))
-                XCTAssertLessThanOrEqual(CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line), width - 24 + 0.5)
+                XCTAssertLessThanOrEqual(CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line), width - 32 + 0.5)
             }
             XCTAssertEqual(said, text)
-            XCTAssertEqual(page.height(for: width), page.face.height(rows.count) + 24)
+            XCTAssertEqual(page.height(for: width), page.face.height(rows.count) + 32)
         }
     }
 
@@ -111,12 +111,15 @@ import XCTest
         XCTAssertEqual(CodeSheet.near(81_000...82_000, reach: 0, pitch: 20, count: 1000), 0..<0)
         XCTAssertEqual(CodeSheet.near(19_950...22_000, reach: 0, pitch: 20, count: 999), 249..<250)
 
-        let (window, list, sheet) = stand(CodePage(String(repeating: "let value = 1\n", count: 2000), face: face(), wraps: false))
-        for y in [0, 5, 300, 20_000, 41_000, 12_000, 0] as [CGFloat] {
+        let page = CodePage(String(repeating: "let value = 1\n", count: 2000), face: face(), wraps: false)
+        let (window, list, sheet) = stand(page)
+        // The last screen but a line, whatever a line's height.
+        let end = page.face.pitch * 2000 - 620
+        for y in [0, 5, 300, 20_000, end, 12_000, 0] as [CGFloat] {
             list.contentOffset.y = y
             list.layoutIfNeeded()
-            let high = 21 * CGFloat(CodeSheet.size)
-            let first = max(0, Int((y - 12) / high)), last = min(500, Int((y + 600 - 12) / high))
+            let high = page.face.pitch * CGFloat(CodeSheet.size)
+            let first = max(0, Int((y - 16) / high)), last = min(500, Int((y + 600 - 16) / high))
             for n in first...last { XCTAssertNotNil(sheet.pieces[n]?.tiles[0], "\(y): \(n)") }
             XCTAssertLessThan(sheet.pieces.count, 24)
         }
@@ -152,7 +155,7 @@ import XCTest
                 func look(_ view: some View) throws -> [UInt8] {
                     try pixels(view.dynamicTypeSize(type).environment(\.colorScheme, dark ? .dark : .light), wide: wide, dark: dark)
                 }
-                let old = try look(HighlightedCode(code: text, language: language, streaming: false).fixedSize().padding(12).frame(width: wide, alignment: .leading).clipped())
+                let old = try look(HighlightedCode(code: text, language: language, streaming: false).fixedSize().padding(16).frame(width: wide, alignment: .leading).clipped())
                 let new = try look(LongCode(code: text, language: language, wraps: false, streaming: false).frame(width: wide))
                 XCTAssertEqual(old.count, new.count)
                 var off = 0, most = 0

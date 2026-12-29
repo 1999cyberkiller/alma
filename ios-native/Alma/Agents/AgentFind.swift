@@ -171,6 +171,7 @@ struct AgentFindRenderer: TextRenderer {
 
     func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
         let origin = layout.first?.first?.characterIndices.min()
+        InlineCodeBox.draw(layout, in: &ctx)
         // Each glyph (a run's element is a one-glyph slice) with the match
         // it is in, -1 for none, and each match's block a line.
         var blocks: [(CGRect, Int)] = []

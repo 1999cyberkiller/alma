@@ -434,6 +434,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
     private weak var touchRipples: TouchRipples?
     private var stillWater = true
     private var railHeld = false
+    private var placeKept = false
 
     // Scroll & pin state (kept local to avoid SwiftUI re-render loops)
     private(set) var follow = true
@@ -984,6 +985,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
             collectionView.topEdgeEffect.isHidden = view.env.simpleChat != nil
         }
         self.env = view.env
+        view.env.model.keepPlace = { [weak self] in self?.keepPlace() }
         self.threadId = view.env.model.threadId
         self.messages = view.messages
         if isGenerating, !view.isGenerating { ahead.wake(after: RowsAhead.settled) }
@@ -1586,6 +1588,10 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
                 } else if collectionView.contentOffset.y < minY - 1 {
                     setOffsetSafely(minY, animated: false)
                 }
+                if placeKept, !contentGrew, maxY - collectionView.contentOffset.y <= Self.atVeryEndSlack {
+                    placeKept = false
+                    setFollow(true)
+                }
             }
             reportMetricsIfChanged()
             reportVisibleRailRows()
@@ -1969,6 +1975,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         stopGlide()
+        placeKept = false
         isProgrammaticScroll = false
         isUserDragging = true
         userInteracted = true
@@ -2043,6 +2050,16 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
     }
 
     // MARK: - SwiftUI State Sync Helpers (async to never re-enter layout pass)
+
+    /// What the reader opens grows downwards, past the foot, and the row they
+    /// touched stays under the finger. Folded again, the page follows its end
+    /// as before.
+    private func keepPlace() {
+        guard follow else { return }
+        stopGlide()
+        placeKept = true
+        setFollow(false)
+    }
 
     private func setFollow(_ value: Bool) {
         guard follow != value else { return }

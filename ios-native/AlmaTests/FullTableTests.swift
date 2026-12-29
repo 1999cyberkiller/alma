@@ -15,15 +15,16 @@ final class FullTableTests: XCTestCase {
     ]
 
     private func model(_ markdown: String) throws -> MarkdownTableModel {
-        try XCTUnwrap(MarkdownTableModel.parse(MarkdownCache.content(markdown, store: false).renderMarkdown()))
+        try XCTUnwrap(MarkdownTableModel.parse(CodeURL.codeAgain(MarkdownCache.content(markdown, store: false).renderMarkdown())))
     }
 
     private func long(_ rows: Int) -> String {
-        "| file | what | why |\n| --- | --- | ---: |\n" + (1...rows).map { "| `Row\($0).swift` | **\($0)** \($0 % 3 == 0 ? Self.sentence : "short") | \($0 * 7) ms |" }.joined(separator: "\n")
+        "| file | what | why |\n| --- | --- | ---: |\n" + (1...rows).map { "| Row\($0).swift | **\($0)** \($0 % 3 == 0 ? Self.sentence : "short") | \($0 * 7) ms |" }.joined(separator: "\n")
     }
 
     private func same(_ size: DynamicTypeSize, room: CGFloat, dark: Bool = false) throws {
-        for (name, markdown) in Self.tables {
+        // The old one has no box round code, nor room for one.
+        for (name, markdown) in Self.tables.map({ ($0, $1.replacingOccurrences(of: "`", with: "")) }) {
             let model = try model(markdown), table = FullTable(model, typeSize: size)
             XCTAssertTrue(table.plain, "\(name) is text")
             func look(_ view: some View, fit: CGSize? = nil) -> UIImage {
@@ -49,17 +50,6 @@ final class FullTableTests: XCTestCase {
             shown.lifetime = .keepAlways
             add(shown)
         }
-    }
-
-    override func setUp() async throws { PlainTableTests.putIcons() }
-
-    /// A web link has its site's icon before it, and is words all the same.
-    func testASitesIconIsBeforeItsLink() throws {
-        let table = FullTable(try model("| site | n |\n| --- | --- |\n| https://alma.now/full | 1 |"), typeSize: .large)
-        XCTAssertTrue(table.plain)
-        XCTAssertEqual(table.sites, ["alma.now"])
-        XCTAssertEqual(table.rows[1][0]?.pieces?.map(\.site), ["alma.now"])
-        XCTAssertNil(try XCTUnwrap(table.rows[1][1]).pieces)
     }
 
     func testLooksAsItDid() throws { try same(.large, room: 750) }

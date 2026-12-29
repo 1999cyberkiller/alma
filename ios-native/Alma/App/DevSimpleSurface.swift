@@ -5,7 +5,7 @@ import UIKit
 /// The computer behind the simple interface in a run with no pairing
 /// (ALMA_DEV_SCREEN=threads ALMA_DEV_SIMPLE=1): DevThreadsSurface's chats
 /// under Chinese titles, projects, the stand-in agents, models and
-/// settings. ALMA_DEV_SIMPLE_AT=projects|code|artifacts|pictures|drawer|more
+/// settings. ALMA_DEV_SIMPLE_AT=projects|code|artifacts|article|pictures|drawer|more
 /// opens there.
 enum DevSimpleFixture {
     private static let env = ProcessInfo.processInfo.environment
@@ -35,15 +35,6 @@ enum DevSimpleFixture {
                 "createdAt": .string(date),
                 "updatedAt": .string(date),
             ])
-        }
-        // The glass test needs rows above and below the viewport. Use only
-        // the simulated computer's workspace links; never seed a user's cache.
-        if env["ALMA_DEV_SIMPLE_AT"] == "creations-scroll" {
-            return result.map { row in
-                guard case .object(var o) = row else { return row }
-                o["artifactWorkspaceId"] = .string("w1")
-                return .object(o)
-            }
         }
         return result
     }
@@ -81,6 +72,7 @@ enum DevSimpleFixture {
     /// Only the two screenshot conversations use these rows.
     static func conversation(_ threadId: String) -> [ChatMessage]? {
         if env["ALMA_DEV_SIMPLE_AT"] == "worklog" { return nil }
+        if let article = DevSimpleWorks.article(threadId) { return article }
         guard threadId == "c2" || threadId == "c5" else { return nil }
         let turns: [(String, String)] = threadId == "c2" ? [
             ("周末想去海边散步，你有什么建议？", "可以去东海岸公园。沿着海边慢慢走，累了找一棵大树坐一会儿。\n\n喜欢清静一点，还是想顺路吃点东西？"),
@@ -148,10 +140,10 @@ enum DevSimpleFixture {
     static func open(_ nav: SimpleNav, _ app: AppModel) {
         switch env["ALMA_DEV_SIMPLE_AT"] {
         case "stream": nav.model(nav.home, app).devTurn = true
-        case "chat", "commands": nav.open("c2")
+        case "chat", "commands", "article": nav.open("c2")
         case "projects": nav.tab = .projects
         case "code": nav.tab = .code
-        case "artifacts", "creations-scroll", "picture-link": nav.tab = .artifacts
+        case "artifacts": nav.tab = .artifacts
         case "pictures": nav.show(SimpleRoute.pictures, in: .artifacts)
         case "drawer": nav.openList()
         case "more": nav.ask = .more
@@ -201,12 +193,10 @@ private final class FakeSimpleBackend: Backend, @unchecked Sendable {
             return Self.ok(lock.withLock { settings })
         }
         if route == "/api/gallery/images" {
-            let link = ProcessInfo.processInfo.environment["ALMA_DEV_SIMPLE_AT"] == "picture-link"
-            let entry: JSONValue = ["id": "test-image", "threadId": "c6", "threadTitle": "新年卡片文案", "url": "/api/gallery/cache/test.png"]
-            return Self.ok(["images": .array(link ? [entry] : []), "hasMore": false])
+            return Self.ok(["images": [], "hasMore": false])
         }
-        if route == "/api/gallery/cache/test.png" {
-            return HTTPResponse(status: 200, headers: ["content-type": "image/png"], body: Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")!)
+        if route == "/api/files-abs-binary", let file = DevSimpleWorks.file(path) {
+            return HTTPResponse(status: 200, headers: ["Content-Length": "\(file.count)"], body: method == "HEAD" ? Data() : file)
         }
         return try await chats.request(method, path, headers: headers, body: body)
     }

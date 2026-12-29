@@ -172,14 +172,10 @@ struct ActivitySegment: View {
     }
 
     var body: some View {
-        if simple, !railOpen, !live, !holdOpen, !foldedWhileLive, phases.allSatisfy(\.settled),
+        if simple, !live, !holdOpen, !foldedWhileLive, phases.allSatisfy(\.settled),
            phases.contains(where: { $0.kind != .thinking }),
            !parts.contains(where: { SubagentCall.isSubagent($0) || $0.output["running"]?.bool == true }) {
-            if let run = SimpleRun(parts: parts) {
-                SimpleRunRow(run: run)
-            } else {
-                workLog(phases)
-            }
+            simpleLine(phases)
         } else {
             inlineActivity
         }
@@ -205,44 +201,28 @@ struct ActivitySegment: View {
         }
     }
 
-    private func workLog(_ phases: [ActivityPhase]) -> some View {
+    private func simpleLine(_ phases: [ActivityPhase]) -> some View {
         let tools = parts.filter(\.isTool)
-        let ai = ToolGroupSummaryStore.shared.summary(for: ToolGroupSummaries.almaKey(for: parts))
         let title: String
-        if let ai, !ai.isEmpty {
+        if let ai = ToolGroupSummaryStore.shared.summary(for: ToolGroupSummaries.almaKey(for: parts)), !ai.isEmpty {
             title = ai
-        } else if phases.count == 1, let phase = phases.first {
-            let words = phase.label(live: false, seconds: nil)
-            title = [words.verb, words.rest].filter { !$0.isEmpty }.joined(separator: " ")
+        } else if parts.count == 1 {
+            let step = SimpleStep(parts[0])
+            title = step.note.isEmpty ? step.title : step.title + " " + step.note
+        } else if phases.count == 1 {
+            let words = phases[0].label(live: false, seconds: nil)
+            title = words.rest.isEmpty ? words.verb : words.verb + " " + words.rest
         } else {
             title = tools.count == 1 ? String(localized: "1 tool used") : String(localized: "\(tools.count) tools used")
         }
-        return SimpleWorkLog(title: title, failed: tools.contains(where: Self.failed)) {
-            ForEach(phases) { phase in
-                if phase.kind == .thinking {
-                    let words = phase.label(live: false, seconds: seconds(phase, in: phases))
-                    SimpleWorkStep(title: [words.verb, words.rest].joined(separator: " "), icon: phase.kind.icon,
-                                   failed: false, single: false) {
-                        Text(ReasoningRow.joined(phase.parts.map(\.text)))
-                            .font(.allo(.subheadline))
-                            .foregroundStyle(SimplePalette.secondary)
-                            .textSelection(.enabled)
-                    }
-                } else {
-                    ForEach(phase.parts) { part in
-                        let label = ToolRowLabel.from(part)
-                        let name = [label.verb, label.object].filter { !$0.isEmpty }.joined(separator: " ")
-                        SimpleWorkStep(title: name, icon: phase.kind.icon, failed: Self.failed(part), single: parts.count == 1) {
-                            ToolDetailSheet(part: part, embedded: true)
-                        }
-                    }
-                }
+        return SimpleStepsLine(title: title, failed: tools.contains(where: SimpleStep.failed),
+                               open: Binding { railOpen } set: { thread?.keepPlace(); userOpen = $0 }) {
+            phases.flatMap { phase in
+                guard phase.kind == .thinking else { return phase.parts.map { SimpleStep($0) } }
+                let words = phase.label(live: false, seconds: seconds(phase, in: phases))
+                return [SimpleStep(thought: ReasoningRow.joined(phase.parts.map(\.text)), title: words.verb + " " + words.rest)]
             }
         }
-    }
-
-    nonisolated private static func failed(_ part: Part) -> Bool {
-        part.state == "output-error" || part.state == "output-denied"
     }
 
     // MARK: Header
@@ -280,16 +260,12 @@ struct ActivitySegment: View {
                     }
                     if let simpleChat {
                         if !simpleChat.inProject {
-                            Image(systemName: "chevron.right")
-                                .font(.footnote)
+                            AstraGlyph(.chevronDown, size: 16, turn: .degrees(railOpen ? 0 : -90))
                                 .foregroundStyle(SimplePalette.secondary)
-                                .rotationEffect(.degrees(railOpen ? 90 : 0))
                         }
                     } else {
-                        Image(systemName: "chevron.down")
-                            .font(.caption2.weight(.semibold))
+                        AstraGlyph(.chevronDown, size: 14, turn: .degrees(railOpen ? 180 : 0))
                             .foregroundStyle(.tertiary)
-                            .rotationEffect(.degrees(railOpen ? 180 : 0))
                     }
                     Spacer(minLength: 0)
                 }
@@ -377,10 +353,8 @@ struct ActivitySegment: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     labelText(l.verb, l.rest, emphasis: 0.85)
-                                    Image(systemName: "chevron.down")
-                                        .font(.allo(.caption2, weight: .semibold))
+                                    AstraGlyph(.chevronDown, size: 14, turn: .degrees(open ? 180 : 0))
                                         .foregroundStyle(.tertiary)
-                                        .rotationEffect(.degrees(open ? 180 : 0))
                                     Spacer(minLength: 0)
                                 }
                                 .padding(.vertical, 5)

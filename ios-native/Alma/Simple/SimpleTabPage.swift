@@ -42,8 +42,7 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
             }
             .padding(.top, 6)
         }
-        .barWithoutTitle(Text(title))
-        .barYieldsToReading()
+        .modifier(SimpleTitleBar(title: Text(title)))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { SimpleMenuButton(nav: nav) }
             ToolbarItem(placement: .topBarTrailing) {

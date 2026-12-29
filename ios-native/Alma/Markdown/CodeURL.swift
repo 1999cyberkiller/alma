@@ -134,6 +134,37 @@ enum CodeURL {
         return out
     }
 
+    private static let linkedCode = try! NSRegularExpression(pattern: #"\[(`([^`\n]+)`)\]\((?:http://)?\2\)"#)
+
+    /// The links of `linkCode` as code again, for Foundation, which forgets
+    /// that a link's words are code. PlainLook makes them links once more.
+    static func unlinkCode(_ markdown: String) -> String {
+        guard markdown.contains("[`") else { return markdown }
+        let out = NSMutableString(string: markdown)
+        for m in linkedCode.matches(in: markdown, range: NSRange(location: 0, length: out.length)).reversed() {
+            guard let u = url(out.substring(with: m.range(at: 2))), isMade(u) else { continue }
+            out.replaceCharacters(in: m.range, with: out.substring(with: m.range(at: 1)))
+        }
+        return out as String
+    }
+
+    private static let bareLink = try! NSRegularExpression(pattern: #"<(https?://[^<>\s]+)>"#)
+
+    /// The same for Markdown that cmark wrote back, where there is no source
+    /// to read (a table's MarkdownContent): a link whose words are its address
+    /// is written <https://a.b>, its code forgotten. An address written bare
+    /// as well as in code is taken for code here.
+    static func codeAgain(_ rendered: String) -> String {
+        guard rendered.contains("<http") else { return rendered }
+        let out = NSMutableString(string: rendered)
+        for m in bareLink.matches(in: rendered, range: NSRange(location: 0, length: out.length)).reversed() {
+            let words = out.substring(with: m.range(at: 1))
+            guard let u = url(words), isMade(u) else { continue }
+            out.replaceCharacters(in: m.range, with: "`" + words + "`")
+        }
+        return out as String
+    }
+
     // MARK: Output
 
     /// A command's output with its addresses links; `dress` gives them

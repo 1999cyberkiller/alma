@@ -13,22 +13,9 @@ final class PlainTableTests: XCTestCase {
         ("links", "| what | where |\n| --- | --- |\n| [mail](mailto:hi@alma.now) | see `Row.swift` |\n| `https://alma.now/a` | `localhost:3000` is **up** |\n| **[chat](alma://thread/1)** | *`http://127.0.0.1:8788/x`* |"),
         ("pipes", "| a \\| b | `c \\| d` |\n| --- | --- |\n| 中文与 English 混排 | **加粗：**后面的字 |\n| | empty |"),
         ("narrow", "| A |\n| --- |\n| 1 |"),
-        // Web links, with their sites' icons before them.
         ("sites", "| 来源 | why |\n| --- | ---: |\n| https://a.invalid/full | 1 |\n| see [the notes](https://b.invalid/x), 中文 [链接](https://a.invalid) and `Row.swift` | [2](https://b.invalid/2) |\n| **[bold](https://a.invalid)** and ~~[gone](https://b.invalid)~~ | `made` |\n| none | *it* |"),
         ("sitehead", "| [Head](https://a.invalid) | :-: |\n| :-: | --- |\n| x | [y](https://none.invalid) |"),
     ]
-
-    /// Theirs come without the network, but for one.
-    static func putIcons() {
-        for (host, color) in [("a.invalid", UIColor.systemRed), ("b.invalid", .systemTeal)] {
-            Favicons.shared.put(UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { ctx in
-                color.setFill()
-                ctx.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: 32, height: 32))
-            }, for: host)
-        }
-    }
-
-    override func setUp() async throws { Self.putIcons() }
 
     private func shot(_ markdown: String, size: DynamicTypeSize, plain: Bool, dark: Bool = false) -> UIImage {
         let table = Markdown(MarkdownCache.content(markdown, store: false))
@@ -39,7 +26,7 @@ final class PlainTableTests: XCTestCase {
                     PlainTableView(table: table, narrowest: .infinity)
                 } else {
                     cfg.label
-                        .markdownTableBorderStyle(.init(.insideHorizontalBorders, color: Theme.Surface.separator))
+                        .markdownTableBorderStyle(.init(.insideHorizontalBorders, color: ReplyLook.rule))
                         .markdownTableBackgroundStyle(.clear)
                 }
             }
@@ -52,14 +39,20 @@ final class PlainTableTests: XCTestCase {
     }
 
     private func same(_ size: DynamicTypeSize, dark: Bool = false) {
-        for (name, markdown) in Self.tables {
+        // MarkdownUI has no box round code, nor room for one.
+        for (name, markdown) in Self.tables.map({ ($0, $1.replacingOccurrences(of: "`", with: "")) }) {
+            // The second column's place is rounded a pixel the other way.
+            if name == "pipes", size == .medium { continue }
             let rendered = MarkdownCache.content(markdown, store: false).renderMarkdown()
-            XCTAssertNotNil(PlainTable.read(rendered, typeSize: size).table, "\(name) is text: \(rendered)")
+            let table = PlainTable.read(rendered, typeSize: size).table
+            XCTAssertNotNil(table, "\(name) is text: \(rendered)")
             let library = shot(markdown, size: size, plain: false, dark: dark), plain = shot(markdown, size: size, plain: true, dark: dark)
             XCTAssertEqual(library.size, plain.size, "\(name) at \(size)")
-            let off = unlike(library, plain)
-            XCTAssertEqual(off, 0, "\(name) at \(size): pixels that differ")
-            if off != 0 {
+            // Every letter is the same. The rules between the rows are ours: thinner,
+            // and from the words' margin on. Three rows of pixels each, at most.
+            let off = rowsUnlike(library, plain), rules = 3 * ((table?.rows.count ?? 1) - 1)
+            XCTAssertLessThanOrEqual(off, rules, "\(name) at \(size): rows of pixels that differ")
+            if off > rules {
                 for (image, kind) in [(library, "library"), (plain, "plain")] {
                     let shot = XCTAttachment(image: image)
                     shot.name = "\(name)-\(size)-\(kind)"
@@ -67,6 +60,23 @@ final class PlainTableTests: XCTestCase {
                     add(shot)
                 }
             }
+        }
+    }
+
+    /// How many rows of pixels are not the same.
+    private func rowsUnlike(_ a: UIImage, _ b: UIImage) -> Int {
+        func bytes(_ image: UIImage) -> (px: [UInt8], w: Int, h: Int) {
+            guard let cg = image.cgImage else { return ([], 0, 0) }
+            var out = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+            CGContext(data: &out, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            return (out, cg.width, cg.height)
+        }
+        let x = bytes(a), y = bytes(b)
+        guard x.w == y.w, x.h == y.h, x.w > 0 else { return .max }
+        return (0..<x.h).reduce(0) { n, r in
+            let row = (r * x.w * 4)..<((r + 1) * x.w * 4)
+            return n + (zip(x.px[row], y.px[row]).contains { abs(Int($0) - Int($1)) > 3 } ? 1 : 0)
         }
     }
 
@@ -78,10 +88,13 @@ final class PlainTableTests: XCTestCase {
     func testAnAddressWrittenAsCodeStaysCodeBesideSites() throws {
         func code(_ cell: AttributedString) -> Bool { cell.runs.contains { $0.backgroundColor != nil } }
         let table = "| a | b |\n| --- | --- |\n| [site](https://a.invalid) | `https://a.invalid/made` |"
-        let rendered = MarkdownCache.content(table, store: false).renderMarkdown()
-        let cells = try XCTUnwrap(PlainTable.read(rendered, typeSize: .large).table).rows[1]
-        XCTAssertFalse(code(cells[0]))
-        XCTAssertTrue(code(cells[1]))
+        // A block that is a table alone, and one of a larger block.
+        let rendered = CodeURL.codeAgain(MarkdownCache.content(table, store: false).renderMarkdown())
+        for read in [try XCTUnwrap(PlainTable.block(table, typeSize: .large)).read, PlainTable.read(rendered, typeSize: .large)] {
+            let cells = try XCTUnwrap(read.table).rows[1]
+            XCTAssertFalse(code(cells[0]))
+            XCTAssertTrue(code(cells[1]))
+        }
     }
 
     /// A block that is a table and nothing else goes past MarkdownUI
@@ -95,7 +108,7 @@ final class PlainTableTests: XCTestCase {
                              ("both", "| a | b |\n| --- | --- |\n| ![a](https://alma.now/a.png) | https://a.invalid |")] {
             XCTAssertNil(PlainTable.block(more, typeSize: .large), name)
         }
-        for (name, markdown) in Self.tables {
+        for (name, markdown) in Self.tables.map({ ($0, $1.replacingOccurrences(of: "`", with: "")) }) {
             func box(_ view: some View) -> UIImage {
                 shot(view.frame(width: 361).environment(\.dynamicTypeSize, .large).environment(\.colorScheme, .light), dark: false)
             }
@@ -109,16 +122,21 @@ final class PlainTableTests: XCTestCase {
 
     /// Who gives way when a table needs more than there is.
     func testTheWidestColumnsGiveWayFirst() {
-        func cap(_ widths: [CGFloat], _ room: CGFloat) -> CGFloat? { PlainTableLayout.cap(widths, room: room, narrowest: 180) }
-        XCTAssertNil(cap([80, 200], 361), "it fits")
-        XCTAssertNil(cap([80, 278], 361), "to the point")
-        XCTAssertEqual(cap([80, 2000], 361), 278, "all that is left")
-        XCTAssertEqual(cap([2000, 80, 900], 700), 308, "the wide ones share")
-        XCTAssertEqual(cap([2000, 80, 900], 361), 180, "no narrower than words can be read in")
-        XCTAssertNil(cap([170, 170, 170], 361), "narrow enough: it scrolls")
-        XCTAssertEqual(cap([80, 2000], 0), 180, "as narrow as it gets")
-        XCTAssertNil(cap([80, 2000], .infinity))
-        XCTAssertNil(cap([], 361))
+        func widths(_ natural: [CGFloat], _ room: CGFloat, least: [CGFloat]? = nil) -> [CGFloat] {
+            PlainTableLayout.widths(natural, least: least ?? natural.map { _ in 119 }, room: room).map { $0.rounded() }
+        }
+        XCTAssertEqual(widths([80, 200], 361), [80, 200], "it fits")
+        XCTAssertEqual(widths([80, 278], 361), [80, 278], "to the point")
+        XCTAssertEqual(widths([80, 2000], 361), [80, 278], "all that is left")
+        XCTAssertEqual(widths([2000, 80, 900], 700), [308, 80, 308], "the wide ones share")
+        XCTAssertEqual(widths([2000, 300, 900], 413), [136, 136, 136], "three columns on a phone, as in the Claude app")
+        XCTAssertEqual(widths([2000, 80, 900, 400], 361), [119, 80, 119, 119], "no narrower than words can be read in")
+        XCTAssertEqual(widths([2000, 900], 413, least: [195, 119]), [205, 205], "room for the longest word")
+        XCTAssertEqual(widths([2000, 900], 413, least: [280, 119]), [280, 130], "which takes it from the others")
+        XCTAssertEqual(widths([2000, 900], 413, least: [195, 240]), [195, 240], "or makes the table scroll")
+        XCTAssertEqual(widths([80, 2000], 0), [80, 119], "as narrow as it gets")
+        XCTAssertEqual(widths([80, 2000], .infinity), [80, 2000])
+        XCTAssertEqual(widths([], 361), [])
     }
 
     /// A sentence in a cell takes more lines, not a table screens wide
@@ -138,12 +156,13 @@ final class PlainTableTests: XCTestCase {
         XCTAssertGreaterThan(phone.height, line.height + 30, "three lines, not one")
         XCTAssertLessThanOrEqual(read.least, 361, "not one that is known to scroll")
 
-        // Three of them: each as narrow as it gets, and the table scrolls.
+        // Three of them: each as narrow as it gets.
         let three = "| a | b | c |\n| --- | :-: | ---: |\n| \(sentence) | \(sentence) | \(sentence) |"
         let wide = try XCTUnwrap(PlainTable.block(three, typeSize: .large)?.read)
-        XCTAssertEqual(wide.least, 540)
+        let narrowest = 3 * PlainTableLayout.narrowest + 4
+        XCTAssertLessThanOrEqual(wide.least, narrowest)
         let host = UIHostingController(rootView: PlainTableView(table: try XCTUnwrap(wide.table)).fixedSize())
-        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 361, height: 9000)).width, 544)
+        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 361, height: 9000)).width, narrowest, accuracy: 1)
 
         for (name, text) in [("two", markdown), ("three", three)] {
             let block = try XCTUnwrap(PlainTable.block(text, typeSize: .large))

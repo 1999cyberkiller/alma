@@ -33,7 +33,7 @@ struct ApprovalCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
-                Image(systemName: "hand.raised.fill").foregroundStyle(request.danger ? Theme.Text.destructive : Theme.Status.waiting)
+                AstraGlyph(.shield, size: 18).foregroundStyle(request.danger ? Theme.Text.destructive : Theme.Status.waiting)
                 // The server words it in English; a known title reads in the app's language.
                 Text(LocalizedStringKey(request.title.isEmpty ? "Allow Bash Command?" : request.title))
                     .font(.allo(.subheadline, weight: .semibold))

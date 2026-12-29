@@ -53,10 +53,9 @@ struct MermaidBlockView: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                Divider()
                 if showCode {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HighlightedCode(code: code, language: "mermaid", streaming: false).padding(12)
+                        HighlightedCode(code: code, language: "mermaid", streaming: false).padding(.horizontal, CodeBlockView.padding).padding(.bottom, CodeBlockView.padding)
                     }
                     .copySweep(triggeredAt: copiedAt)
                 } else {
@@ -64,9 +63,7 @@ struct MermaidBlockView: View {
                         .copySweep(triggeredAt: copiedAt)
                 }
             }
-            .background(Theme.Surface.code)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous).strokeBorder(Theme.Surface.separator.opacity(0.5)))
+            .replyBox()
             .fullScreenCover(isPresented: $full) {
                 MermaidFullView(code: code, dark: scheme == .dark)
             }
@@ -75,14 +72,12 @@ struct MermaidBlockView: View {
 
     private var header: some View {
         HStack(spacing: 2) {
-            Text("mermaid")
-                .font(.allo(.caption, weight: .medium))
-                .foregroundStyle(.secondary)
+            Text("mermaid").font(.allo(.footnote))
             Spacer()
-            headerButton(showCode ? "point.3.connected.trianglepath.dotted" : "chevron.left.forwardslash.chevron.right") {
+            headerButton(showCode ? .image : .codeXml, showCode ? "Diagram" : "Code") {
                 showCode.toggle()
             }
-            headerButton(copied ? "checkmark" : "doc.on.doc", tint: copied ? Motion.copiedTint(scheme) : nil) {
+            headerButton(copied ? .circleCheck : .copy, copied ? "Copied" : "Copy") {
                 UIPasteboard.general.string = code
                 Haptics.impact(.light)
                 copyTask?.cancel()
@@ -95,22 +90,17 @@ struct MermaidBlockView: View {
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(Theme.Surface.code.opacity(0.6))
+        .foregroundStyle(SimplePalette.secondary)
+        .padding(.leading, CodeBlockView.padding)
+        .padding(.trailing, 3)
     }
 
-    private func headerButton(_ icon: String, tint: Color? = nil, action: @escaping () -> Void) -> some View {
+    private func headerButton(_ icon: AstraIcon, _ name: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(tint ?? Color.secondary)
-                .contentTransition(.symbolEffect(.replace))
-                .animation(Motion.pop, value: icon)
-                .frame(width: 28, height: 24)
-                .contentShape(Rectangle())
+            AstraGlyph(icon, size: 18).frame(width: 40, height: 40).contentShape(Rectangle())
         }
-        .buttonStyle(PressableStyle(scale: 0.92, dim: 0.75))
+        .buttonStyle(.pressable)
+        .accessibilityLabel(name)
     }
 
     private var diagram: some View {
@@ -151,13 +141,11 @@ private struct MermaidFullView: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            Theme.Surface.code.ignoresSafeArea()
+            SimplePalette.page.ignoresSafeArea()
             MermaidWebView(code: code, dark: dark, full: true) { _ in }
                 .ignoresSafeArea(edges: .bottom)
             Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 26, height: 26)
+                AstraGlyph(.x, size: 22).frame(width: 26, height: 26)
             }
             .glassButton(.circle)
             .padding(16)

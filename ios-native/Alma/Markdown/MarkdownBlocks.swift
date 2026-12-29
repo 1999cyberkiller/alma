@@ -570,9 +570,21 @@ enum MarkdownCache {
     }
 
     /// A prose block's text as the parser gets it.
-    nonisolated static func rewritten(_ block: String) -> String {
-        WebLinks.decorate(CodeURL.linkCode(CJKStrong.rescue(WinPaths.protect(InlineHTML.rewrite(block)))))
+    nonisolated static func rewritten(_ block: String) -> String { WebLinks.decorate(CodeURL.linkCode(marked(block))) }
+
+    nonisolated private static func marked(_ block: String) -> String { CJKStrong.rescue(WinPaths.protect(InlineHTML.rewrite(block))) }
+
+    /// Written back in Markdown's own words, for Foundation to read. Code that
+    /// is an address stays code, and PlainLook makes it a link: cmark would
+    /// write [`https://a.b`](https://a.b) back as <https://a.b>.
+    nonisolated static func written(_ block: String) -> String {
+        let words = marked(block)
+        // It also notes the addresses (CodeURL.isMade).
+        guard block.contains("`"), CodeURL.linkCode(words) != words else { return content(block).renderMarkdown() }
+        return MarkdownInlineImages.content(WebLinks.decorate(words)).renderMarkdown()
     }
+
+    nonisolated static func html(_ text: String) -> String { MarkdownContent(text).renderHTML() }
 
     /// One prose block, rewritten and parsed. `store: false` for the block
     /// still being streamed into, which will not be asked for again.
@@ -586,7 +598,6 @@ enum MarkdownCache {
 }
 
 struct MarkdownText: View, Equatable {
-    @Environment(\.replySpacing) private var spacing
     let text: String
     var streaming = false
     // Settings → Text Size, or the phone's own (Design/TextSize.swift).
@@ -627,11 +638,13 @@ struct MarkdownText: View, Equatable {
     }
 
     private var blocksView: some View {
-        VStack(alignment: .leading, spacing: spacing.blockGap) {
+        let rows = rows
+        return VStack(alignment: .leading, spacing: 0) {
             // One view for a row however it shows, so it keeps its state
             // from being written to written.
-            ForEach(rows) { row in
+            ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
                 MarkdownBlockRow(block: row.shown, live: !row.written, tail: row.tail, prose: row.prose).equatable()
+                    .padding(.top, i == 0 ? 0 : ReplyLook.room(rows[i - 1].block.parts.last, row.block.parts.first))
             }
         }
         .modifier(LoopbackOpensOnComputer())
@@ -649,19 +662,92 @@ struct MarkdownText: View, Equatable {
     }
 }
 
-/// Keep the same paragraph breaks and list columns in all three renderers.
-enum ReplySpacing: Hashable, Sendable {
-    case standard, conversation
+/// How a reply is set, for all three renderers: headings are the size of the
+/// words and told apart by weight and room, a list keeps its items together,
+/// and code sits in a small box of its own.
+enum ReplyLook {
+    enum Part { case text, item, heading }
 
-    var blockGap: CGFloat { self == .conversation ? 19 : 10 }
+    static let gap: CGFloat = 19, item: CGFloat = 11, overHeading: CGFloat = 27, underHeading: CGFloat = 9
 
-    func bulletColumn(_ size: CGFloat, standard: CGFloat) -> CGFloat {
-        self == .conversation ? size.rounded() : standard
+    /// From one paragraph, item or heading to the next. MarkdownUI takes the
+    /// larger of what the two ask for, and a heading draws in what is under it.
+    static func room(_ above: Part, _ below: Part) -> CGFloat {
+        let asked = below == .heading ? overHeading : below == .item ? item : gap
+        return above == .heading ? max(gap, asked) - headingTuck : asked
+    }
+
+    static let headingTuck = gap - underHeading
+
+    static func scale(_ heading: Int) -> CGFloat { heading == 1 ? 1.2 : 1 }
+
+    /// A list's words start this far in. SwiftUI puts 8 between the two.
+    static func column(_ size: CGFloat) -> CGFloat { (size * 24 / 17).rounded() - 8 }
+
+    /// Two digits need more than the column: their words start 5 after them.
+    static let numberTuck: CGFloat = 3
+
+    static let link = Theme.dyn(0x164ba1, 0x8ab4f0)
+    static let rule = SimplePalette.line
+    static let codeFill = Color(uiColor: UIColor { t in
+        let dark = t.userInterfaceStyle == .dark
+        return UIColor(hex: t[ReplyCard.self] ? (dark ? 0x191919 : 0xffffff) : (dark ? 0x2b2b2b : 0xefefef))
+    })
+    static let codeEdge = SimplePalette.cardEdge
+    /// A block of code, and what else stands in a box in a reply.
+    static let block = Color(uiColor: UIColor { t in
+        let dark = t.userInterfaceStyle == .dark
+        return UIColor(hex: t[ReplyCard.self] ? (dark ? 0x191919 : 0xffffff) : (dark ? 0x222222 : 0xf6f6f6))
+    })
+    static let corner = Theme.Radius.code
+    /// What the box reaches past its letters, and the words round it make room for.
+    static let codeRoom: CGFloat = 4.5
+}
+
+extension MarkdownBlock {
+    /// What it begins and ends with, as far as the room round it goes.
+    var parts: (first: ReplyLook.Part, last: ReplyLook.Part) {
+        guard kind == .prose else { return (.text, .text) }
+        let lines = text.utf8.split(separator: UInt8(ascii: "\n"))
+        func part(_ line: Substring.UTF8View?) -> ReplyLook.Part {
+            guard let line = line?.drop(while: { $0 == 32 }) else { return .text }
+            let mark = line.prefix { $0 != 32 && $0 != 9 }
+            guard mark.count < line.count, let end = mark.last else { return .text }
+            if mark.allSatisfy({ $0 == UInt8(ascii: "#") }) { return .heading }
+            let number = mark.dropLast()
+            let item = number.isEmpty ? "-*+".utf8.contains(end) : ".)".utf8.contains(end) && number.allSatisfy { (48...57).contains($0) }
+            return item ? .item : .text
+        }
+        // Nothing leaves a list but a blank line, which ends the block too.
+        let last = part(lines.last)
+        return (part(lines.first), last == .text && lines.contains { part($0) == .item } ? .item : last)
     }
 }
 
+private extension EnvironmentValues {
+    @Entry var replyListGap: CGFloat?
+}
+
+/// What goes above a paragraph: everything in a list is as close as its items.
+private struct ReplyMargin: ViewModifier {
+    @Environment(\.replyListGap) private var inList
+
+    func body(content: Content) -> some View { content.markdownMargin(top: inList ?? ReplyLook.gap) }
+}
+
+/// Whether a reply is on a grey card, where code's box is the page's colour.
+struct ReplyCard: UITraitDefinition, EnvironmentKey, UITraitBridgedEnvironmentKey {
+    static let defaultValue = false
+    static let affectsColorAppearance = true
+    static func read(from traits: UITraitCollection) -> Bool { traits[ReplyCard.self] }
+    static func write(to traits: inout UIMutableTraits, value: Bool) { traits[ReplyCard.self] = value }
+}
+
 extension EnvironmentValues {
-    @Entry var replySpacing: ReplySpacing = .standard
+    var replyCard: Bool {
+        get { self[ReplyCard.self] }
+        set { self[ReplyCard.self] = newValue }
+    }
 }
 
 /// One block of a reply. Equatable, so while a reply streams only the block
@@ -675,7 +761,6 @@ struct MarkdownBlockRow: View, Equatable {
     let tail: Double
     /// Drawn by us while it is written (ProseFlow).
     var prose: ProseLive?
-    @Environment(\.replySpacing) private var spacing
     @Environment(\.dynamicTypeSize) private var typeSize
 
     // A live block follows its own text (ProseLive.version).
@@ -718,10 +803,11 @@ struct MarkdownBlockRow: View, Equatable {
                             }
                         } else {
                             Markdown(MarkdownCache.content(block.text, store: !live))
-                                .markdownTheme(.alma(typeSize, spacing: spacing))
+                                .markdownTheme(.alma(typeSize))
                                 .markdownImageProvider(AlmaImageProvider(fontSize: typeSize.markdownBody))
                                 .markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: typeSize.markdownBody))
                                 .modifier(StreamTail(tail: tail))
+                                .padding(.bottom, block.parts.last == .heading ? ReplyLook.headingTuck : 0)
                                 .transition(.identity)
                         }
                     }
@@ -737,7 +823,7 @@ struct MarkdownBlockRow: View, Equatable {
 }
 
 extension MarkdownUI.Theme {
-    @MainActor private static var almaSized: [ReplySpacing: [DynamicTypeSize: MarkdownUI.Theme]] = [:]
+    @MainActor private static var almaSized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
     @MainActor private static var almaFullscreenTableSized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
     @MainActor private static var almaTableCellHeaderSized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
     @MainActor private static var almaTableCellBodySized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
@@ -747,27 +833,16 @@ extension MarkdownUI.Theme {
     /// up to 28 pt. The only way in, so every Markdown view takes its size
     /// from here; a theme given `markdownBody` as is was scaled again by
     /// MarkdownUI (DynamicTypeSize.markdownThemePoints).
-    @MainActor static func alma(_ typeSize: DynamicTypeSize, spacing: ReplySpacing = .standard) -> MarkdownUI.Theme {
-        if let theme = almaSized[spacing]?[typeSize] { return theme }
+    @MainActor static func alma(_ typeSize: DynamicTypeSize) -> MarkdownUI.Theme {
+        if let theme = almaSized[typeSize] { return theme }
         let body = typeSize.markdownBody
-        var theme = almaTheme(typeSize.markdownThemePoints(body), bodySize: body)
-        if spacing == .conversation {
-            // MarkdownUI draws rich lists and the live text on older systems.
-            let column = spacing.bulletColumn(body, standard: round(1.5 * body))
-            theme = theme.bulletedListMarker { item in
-                let icon = item.listLevel == 1 ? "circle.fill" : item.listLevel == 2 ? "circle" : "square.fill"
-                Image(systemName: icon)
-                    .font(.system(size: round(body / 3)))
-                    .frame(minWidth: column, alignment: .trailing)
-                    .accessibilityHidden(true)
-            }
-        }
-        almaSized[spacing, default: [:]][typeSize] = theme
+        let theme = almaTheme(typeSize.markdownThemePoints(body), bodySize: body)
+        almaSized[typeSize] = theme
         return theme
     }
 
     @MainActor private static func almaTheme(_ size: CGFloat, bodySize: CGFloat) -> MarkdownUI.Theme {
-        let cellMathSize = round(bodySize * 15.0 / 17.0)
+        let column = ReplyLook.column(bodySize)
         return MarkdownUI.Theme()
         .text {
             FontFamily(.custom(Allo.faces[0]))
@@ -780,46 +855,50 @@ extension MarkdownUI.Theme {
             FontFamily(.system())
             FontFamilyVariant(.monospaced)
             FontSize(.em(0.9))
-            BackgroundColor(Theme.Surface.inlineCode)
+            BackgroundColor(ReplyLook.codeFill)
             CodeLinkLook()
         }
         // A cite that jumped here marks its passage in the paragraph.
-        .paragraph { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).lineSpacing(3).citeMarkable { cfg.content.renderPlainText() }.sendRippleLeaf() }
+        .paragraph { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).lineSpacing(3).citeMarkable { cfg.content.renderPlainText() }.sendRippleLeaf().modifier(ReplyMargin()) }
         // Headings must also wrap vertically without truncating to a single
         // ellipsized line inside ScrollView/LazyVStack (Discord: watsonldac).
-        .heading1 { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).markdownTextStyle { FontWeight(.semibold); FontSize(.em(1.35)) }.markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: round(bodySize * 1.35))).padding(.top, 4).sendRippleLeaf() }
-        .heading2 { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).markdownTextStyle { FontWeight(.semibold); FontSize(.em(1.2)) }.markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: round(bodySize * 1.2))).padding(.top, 2).sendRippleLeaf() }
-        .heading3 { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).markdownTextStyle { FontWeight(.semibold); FontSize(.em(1.05)) }.markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: round(bodySize * 1.05))).sendRippleLeaf() }
-        .heading4 { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).markdownTextStyle { FontWeight(.semibold) }.sendRippleLeaf() }
-        .heading5 { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).markdownTextStyle { FontWeight(.semibold) }.sendRippleLeaf() }
-        .heading6 { cfg in cfg.label.fixedSize(horizontal: false, vertical: true).markdownTextStyle { FontWeight(.semibold) }.sendRippleLeaf() }
-        .link { ForegroundColor(Theme.accent) }
+        .heading1 { almaHeading($0, 1, bodySize) }
+        .heading2 { almaHeading($0, 2, bodySize) }
+        .heading3 { almaHeading($0, 3, bodySize) }
+        .heading4 { almaHeading($0, 4, bodySize) }
+        .heading5 { almaHeading($0, 5, bodySize) }
+        .heading6 { almaHeading($0, 6, bodySize) }
+        .link { ForegroundColor(ReplyLook.link); UnderlineStyle(.single) }
         .blockquote { cfg in
             cfg.label
                 .padding(.leading, 12)
-                // The text colour, faint: the separator grey is the grey of
-                // the personal page and vanished on it.
-                .overlay(alignment: .leading) { Rectangle().fill(Theme.Text.primary.opacity(0.22)).frame(width: 2) }
-                .foregroundStyle(.secondary)
+                .overlay(alignment: .leading) { Rectangle().fill(SimplePalette.cardEdge).frame(width: 2) }
+                .foregroundStyle(SimplePalette.secondary)
+                .modifier(ReplyMargin())
         }
-        .listItem { cfg in cfg.label.markdownMargin(top: .em(0.25)) }
+        .bulletedListMarker { item in
+            Image(systemName: item.listLevel == 1 ? "circle.fill" : item.listLevel == 2 ? "circle" : "square.fill")
+                .font(.system(size: round(bodySize / 3)))
+                .frame(minWidth: column, alignment: .trailing)
+                .accessibilityHidden(true)
+        }
+        .numberedListMarker { item in
+            Text(verbatim: "\(item.itemNumber).").font(.allo(size: bodySize, weight: .semibold)).padding(.trailing, -ReplyLook.numberTuck)
+                .frame(minWidth: column, alignment: .leading)
+        }
+        .listItem { cfg in cfg.label.environment(\.replyListGap, ReplyLook.item).markdownMargin(top: ReplyLook.item) }
         .table { cfg in
             MarkdownTableBlockView(content: cfg.content, label: cfg.label)
         }
         .tableCell { cfg in
             cfg.label
-                .markdownTextStyle {
-                    FontSize(.em(15.0 / 17))
-                    if cfg.row == 0 { FontWeight(.semibold) }
-                }
-                .markdownImageProvider(AlmaImageProvider(fontSize: cellMathSize))
-                .markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: cellMathSize))
+                .markdownTextStyle { if cfg.row == 0 { FontWeight(.semibold) } }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .frame(minWidth: 72, alignment: .leading)
+                .lineSpacing(3)
+                .padding(PlainTableLayout.padding)
+                .frame(minWidth: PlainTableLayout.least, alignment: .leading)
         }
-        .thematicBreak { Divider().padding(.vertical, 6) }
+        .thematicBreak { ReplyLook.rule.frame(height: 1).padding(.vertical, 6) }
         // Indented code, and fences cmark finds inside lists and quotes,
         // which the splitter does not lift out: the same box as a fence.
         .codeBlock { cfg in
@@ -828,14 +907,24 @@ extension MarkdownUI.Theme {
         }
     }
 
+    @MainActor private static func almaHeading(_ cfg: BlockConfiguration, _ level: Int, _ size: CGFloat) -> some View {
+        cfg.label.fixedSize(horizontal: false, vertical: true)
+            .markdownTextStyle { FontWeight(.semibold); FontSize(.em(ReplyLook.scale(level))) }
+            .markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: round(size * ReplyLook.scale(level))))
+            .lineSpacing(3)
+            .sendRippleLeaf()
+            .padding(.bottom, -ReplyLook.headingTuck)
+            .markdownMargin(top: ReplyLook.overHeading, bottom: ReplyLook.gap)
+    }
+
     @MainActor static func almaFootnotes(_ typeSize: DynamicTypeSize) -> MarkdownUI.Theme {
         alma(typeSize)
         .text {
             FontFamily(.custom(Allo.faces[0]))
             FontSize(typeSize.markdownThemePoints(round(typeSize.markdownBody * 14 / 17)))
-            ForegroundColor(Theme.Text.secondary)
+            ForegroundColor(SimplePalette.secondary)
         }
-        .listItem { cfg in cfg.label.markdownMargin(top: .em(0.15)) }
+        .listItem { cfg in cfg.label.environment(\.replyListGap, 4).markdownMargin(top: 4) }
     }
 
     /// Fallback theme for the fullscreen table viewer when a table cannot be
@@ -870,7 +959,7 @@ extension MarkdownUI.Theme {
                 FontFamily(.system())
                 FontFamilyVariant(.monospaced)
                 FontSize(.em(0.9))
-                BackgroundColor(Theme.Surface.inlineCode)
+                BackgroundColor(ReplyLook.codeFill)
                 CodeLinkLook()
             }
             .paragraph { cfg in
@@ -878,7 +967,7 @@ extension MarkdownUI.Theme {
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(2)
             }
-            .link { ForegroundColor(Theme.accent) }
+            .link { ForegroundColor(ReplyLook.link); UnderlineStyle(.single) }
         if isHeader {
             almaTableCellHeaderSized[typeSize] = theme
         } else {
@@ -891,9 +980,9 @@ extension MarkdownUI.Theme {
 // MARK: - Code
 
 struct CodeBlockView: View {
+    static let padding = CodePage.inset
     let source: String
     var streaming = false
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var copied = false
     @State private var copiedAt: Date?
@@ -926,9 +1015,7 @@ struct CodeBlockView: View {
         let p = Self.parse(source)
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(p.lang.isEmpty ? "code" : p.lang)
-                    .font(.allo(.caption, weight: .medium))
-                    .foregroundStyle(.secondary)
+                Text(p.lang.isEmpty ? "code" : p.lang).font(.allo(.footnote))
                 Spacer()
                 Button {
                     UIPasteboard.general.string = p.code
@@ -942,26 +1029,17 @@ struct CodeBlockView: View {
                         withAnimation(Motion.enter) { copied = false }
                     }
                 } label: {
-                    HStack(spacing: 4) {
-                        if copied {
-                            Text("Copied")
-                                .font(.allo(.caption, weight: .medium))
-                                .transition(.opacity.combined(with: .scale(scale: 0.94)))
-                        }
-                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                            .font(.caption.weight(.semibold))
-                            .contentTransition(.symbolEffect(.replace))
-                            .frame(width: 18, height: 24)
-                    }
-                    .foregroundStyle(copied ? Motion.copiedTint(scheme) : Color.secondary)
-                    .padding(.horizontal, 5)
-                    .contentShape(Rectangle())
+                    AstraGlyph(copied ? .circleCheck : .copy, size: 18).frame(width: 44, height: 40).contentShape(Rectangle())
                 }
-                .buttonStyle(PressableStyle(scale: 0.92, dim: 0.75))
+                .buttonStyle(.pressable)
+                .accessibilityLabel(copied ? "Copied" : "Copy")
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            Theme.Surface.codeEdge.frame(height: 0.5)
+            .foregroundStyle(SimplePalette.secondary)
+            .padding(.leading, Self.padding)
+            .padding(.trailing, 3)
+            // Over the room at the top of the code, which is the same all round.
+            .padding(.bottom, -Self.padding)
+            .zIndex(1)
             if LongCode.takes(p.code) {
                 LongCode(code: p.code, language: p.lang, wraps: Self.wraps(p.code, language: p.lang), streaming: streaming, copiedAt: copiedAt)
             } else {
@@ -969,7 +1047,7 @@ struct CodeBlockView: View {
                     if Self.wraps(p.code, language: p.lang) {
                         HighlightedCode(code: p.code, language: p.lang, streaming: streaming)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(12)
+                            .padding(Self.padding)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
                         ScrollsIfWide(least: WideBound.code(p.code, typeSize: typeSize)) {
@@ -977,7 +1055,7 @@ struct CodeBlockView: View {
                             // proposed too little and lost its last line to "…".
                             HighlightedCode(code: p.code, language: p.lang, streaming: streaming)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(12)
+                                .padding(Self.padding)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -985,9 +1063,15 @@ struct CodeBlockView: View {
                 .copySweep(triggeredAt: copiedAt)
             }
         }
-        .background(Theme.Surface.codeBlock)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous).strokeBorder(Theme.Surface.codeEdge, lineWidth: 1))
+        .replyBox()
+    }
+}
+
+extension View {
+    /// The box a reply puts code, a drawing or a file in.
+    func replyBox() -> some View {
+        let edge = RoundedRectangle(cornerRadius: ReplyLook.corner, style: .continuous)
+        return background(ReplyLook.block).clipShape(edge).overlay(edge.strokeBorder(SimplePalette.line, lineWidth: 0.7))
     }
 }
 
@@ -1003,16 +1087,35 @@ struct CodeBlockView: View {
 /// trees for one block, ~10 ms of a wide reply's row on its way on screen.
 struct ScrollsIfWide<Content: View>: View {
     var least: CGFloat = 0
+    /// Scrolls to the screen's edges, over the page's margins.
+    var bleeds = false
     @ViewBuilder let content: Content
 
     var body: some View {
         if least > WideBound.widestWindow {
-            ScrollView(.horizontal, showsIndicators: false) { content }
+            scroll
         } else {
             ViewThatFits(in: .horizontal) {
                 content
-                ScrollView(.horizontal, showsIndicators: false) { content }
+                scroll
             }
+        }
+    }
+
+    @ViewBuilder private var scroll: some View {
+        let side = Theme.Spacing.gutter
+        if bleeds {
+            ScrollView(.horizontal, showsIndicators: false) { content }
+                .contentMargins(.horizontal, side, for: .scrollContent)
+                .mask {
+                    HStack(spacing: 0) {
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: side)
+                    }
+                }
+                .padding(.horizontal, -side)
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) { content }
         }
     }
 }
@@ -1038,8 +1141,7 @@ struct ScrollsIfWide<Content: View>: View {
     }
 
     /// A code block: its longest line in printable ASCII columns of the
-    /// code font (Font.code, callout monospaced), and the 12 pt padding
-    /// either side. Tabs and anything outside ASCII count as nothing.
+    /// code font (Font.code), and the padding either side. Tabs and anything outside ASCII count as nothing.
     static func code(_ code: String, typeSize: DynamicTypeSize) -> CGFloat {
         var longest = 0, columns = 0
         for u in code.utf8 {
@@ -1048,12 +1150,12 @@ struct ScrollsIfWide<Content: View>: View {
         }
         longest = max(longest, columns)
         guard longest > 0 else { return 0 }
-        let size = UIFont.preferredFont(forTextStyle: .callout, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))).pointSize
-        return CGFloat(longest) * monoAdvance(size) * 0.97 + 24
+        let size = UIFont.preferredFont(forTextStyle: .code, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))).pointSize
+        return CGFloat(longest) * monoAdvance(size) * 0.97 + 2 * CodeBlockView.padding
     }
 
-    /// A table (as Markdown): each column at least its 72 pt cell, or its
-    /// widest cell's text and the 12 pt padding either side. A cell with a
+    /// A table (as Markdown): each column at least its narrowest cell, or its
+    /// widest cell's text and the padding either side. A cell with a
     /// link, an image, math or HTML counts as empty; a table with an escape
     /// (`\|` splits no cell) is not measured.
     ///
@@ -1061,7 +1163,7 @@ struct ScrollsIfWide<Content: View>: View {
     nonisolated static func table(_ markdown: String, typeSize: DynamicTypeSize,
                                   narrowest: CGFloat = PlainTableLayout.narrowest) -> CGFloat {
         guard !markdown.contains("\\") else { return 0 }
-        let size = round(typeSize.markdownBody * 15 / 17)
+        let size = typeSize.markdownBody
         let body = Allo.ui(ofSize: size)
         let code = UIFont.monospacedSystemFont(ofSize: size * 0.9, weight: .regular)
         var widths: [CGFloat] = []
@@ -1085,11 +1187,12 @@ struct ScrollsIfWide<Content: View>: View {
                         w += (text as NSString).size(withAttributes: [.font: j % 2 == 1 ? code : body]).width
                     }
                 }
-                let col = min(narrowest, max(72, w.isFinite ? w * 0.95 + 24 : 0))
+                let col = min(narrowest, max(PlainTableLayout.least, w.isFinite ? w * 0.95 + 2 * PlainTableLayout.side : 0))
                 if i < widths.count { widths[i] = max(widths[i], col) } else { widths.append(col) }
             }
         }
-        return widths.reduce(0, +)
+        // Its words are on the margins, and the room beside them past those.
+        return max(0, widths.reduce(0, +) - 2 * PlainTableLayout.side)
     }
 }
 
@@ -1123,6 +1226,7 @@ struct HighlightedCode: View {
     let code: String
     let language: String
     let streaming: Bool
+    var font = Font.code
     @Environment(\.colorScheme) private var scheme
     /// The colours that arrived for `key`, kept in case the shared cache has
     /// let them go by the next render.
@@ -1130,7 +1234,7 @@ struct HighlightedCode: View {
 
     var body: some View {
         if streaming || code.utf8.count > 20_000 {
-            Self.stack(Self.pieces(code).map { AttributedString($0) })
+            stack(Self.pieces(code).map { AttributedString($0) })
         } else {
             let dark = scheme == .dark
             let key = Highlighter.key(code, language: language, dark: dark)
@@ -1141,7 +1245,7 @@ struct HighlightedCode: View {
             // queue; the glyphs are the same monospaced font either way, so
             // nothing moves when they land.
             let ready = done?.key == key ? done?.text : Highlighter.shared.cached(key)
-            Self.stack(Self.pieces(ready ?? AttributedString(code), of: code))
+            stack(Self.pieces(ready ?? AttributedString(code), of: code))
                 .task(id: ready == nil ? key : 0) {
                     guard ready == nil else { return }
                     let text = await Highlighter.shared.highlight(code, language: language, dark: dark)
@@ -1153,9 +1257,9 @@ struct HighlightedCode: View {
     /// A long block in several Texts, each well under a GPU texture's
     /// height (16384 px, ~5400 pt at 3x): as one Text, everything past
     /// that drew blank.
-    private static func stack(_ pieces: [AttributedString]) -> some View {
+    private func stack(_ pieces: [AttributedString]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(pieces.indices, id: \.self) { i in Text(pieces[i]).font(.code) }
+            ForEach(pieces.indices, id: \.self) { i in Text(pieces[i]).font(font) }
         }
     }
 

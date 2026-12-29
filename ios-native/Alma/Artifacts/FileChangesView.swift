@@ -53,7 +53,7 @@ struct FileChangesView: View {
             if let rel = group?.relativePath, ws.workspaceId != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: WorkspaceRoute.file(rel)) {
-                        Label("Open file", systemImage: "doc.text")
+                        Label("Open file", .scrollText)
                     }
                     .accessibilityLabel("Open file")
                 }

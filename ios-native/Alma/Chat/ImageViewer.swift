@@ -49,6 +49,10 @@ struct ImageLightboxView: View {
     var onEdit: (@MainActor (ImageAnnotation.Result) async throws -> Void)? = nil
     /// The annotator adds to a message being written rather than sending.
     var drafts = false
+    /// On the page's own colour, not black, with the open picture's name.
+    var names: [String: String]? = nil
+    /// Where each picture lies on the page behind, by its url (`zoomSource`).
+    var zoom: Namespace.ID? = nil
 
     @State private var annotating = false
     @State private var chromeHidden = false
@@ -64,15 +68,18 @@ struct ImageLightboxView: View {
     @State private var pageWidth: CGFloat = 0
     @State private var box: CGSize = .zero
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var scheme
     @Environment(AppModel.self) private var app: AppModel?
     @Environment(\.herdrComputer) private var computer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(item: Lightbox.Item, dismiss: @escaping () -> Void, drafts: Bool = false,
+    init(item: Lightbox.Item, dismiss: @escaping () -> Void, drafts: Bool = false, names: [String: String]? = nil, zoom: Namespace.ID? = nil,
          onEdit: (@MainActor (ImageAnnotation.Result) async throws -> Void)? = nil) {
         self.item = item
         self.dismiss = dismiss
         self.drafts = drafts
+        self.names = names
+        self.zoom = zoom
         self.onEdit = onEdit
         let urls = item.urls.isEmpty ? [item.url] : item.urls
         _index = State(initialValue: urls.firstIndex(of: item.url) ?? 0)
@@ -102,7 +109,7 @@ struct ImageLightboxView: View {
 
     var body: some View {
         ZStack {
-            Color.black
+            (names == nil ? Color.black : SimplePalette.page)
                 .opacity(1 - Double(pullProgress) * 0.85)
                 .ignoresSafeArea()
                 .onTapGesture { withAnimation(Motion.snappy) { chromeHidden.toggle() } }
@@ -123,6 +130,9 @@ struct ImageLightboxView: View {
             }
         }
         .statusBarHidden(chromeHidden)
+        .zoomedIn(from: urls[index], in: zoom)
+        // The pull below is the page's own.
+        .interactiveDismissDisabled(zoom != nil)
         .onAppear { if item.startAnnotating, onEdit != nil { annotating = true } }
         .task(id: Detail(url: urls[index], use: annotating ? .marks : zoomed ? .zoom : .page)) {
             await sharpen(urls[index], for: annotating ? .marks : zoomed ? .zoom : .page)
@@ -179,7 +189,7 @@ struct ImageLightboxView: View {
             } else if let image {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)
             } else {
-                ProgressView().tint(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView().tint(ink).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
@@ -305,17 +315,27 @@ struct ImageLightboxView: View {
                 }
             }
             .overlay {
-                if urls.count > 1 {
-                    Text("\(index + 1) / \(urls.count)")
-                        .font(.allo(.footnote, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(.white)
-                        .contentTransition(.numericText())
-                        .animation(Motion.snappy, value: index)
-                        .padding(.horizontal, 12)
-                        .frame(height: 32)
-                        .floatingChrome(Capsule())
-                        .environment(\.colorScheme, .dark)
-                        .accessibilityLabel("Image \(index + 1) of \(urls.count)")
+                let name = names?[urls[index]]
+                if urls.count > 1 || name != nil {
+                    VStack(spacing: 1) {
+                        if let name { Text(verbatim: name).font(.allo(.subheadline, weight: .semibold)).lineLimit(1) }
+                        if name == nil {
+                            Text("\(index + 1) / \(urls.count)").font(.allo(.footnote, weight: .semibold).monospacedDigit())
+                        } else if urls.count > 1 {
+                            Text("Image \(index + 1) of \(urls.count)").font(.allo(.caption).monospacedDigit()).opacity(0.65)
+                        }
+                    }
+                    .foregroundStyle(ink)
+                    .contentTransition(.numericText())
+                    .animation(Motion.snappy, value: index)
+                    .padding(.horizontal, name == nil ? 12 : 18)
+                    .frame(minHeight: name == nil ? 32 : 44)
+                    .floatingChrome(Capsule())
+                    .environment(\.colorScheme, names == nil ? .dark : scheme)
+                    // Between the buttons on either side.
+                    .padding(.horizontal, 98)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: name ?? "") + Text(" ") + Text("Image \(index + 1) of \(urls.count)"))
                 }
             }
             .padding(.horizontal, Theme.Spacing.gutter)
@@ -332,12 +352,14 @@ struct ImageLightboxView: View {
     private func chromeGlyph(_ symbol: String) -> some View {
         Image(systemName: symbol)
             .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(ink)
             .frame(width: 40, height: 40)
             .contentShape(Circle())
             .floatingChrome(Circle())
-            .environment(\.colorScheme, .dark)
+            .environment(\.colorScheme, names == nil ? .dark : scheme)
     }
+
+    private var ink: Color { names == nil ? .white : SimplePalette.ink }
 
     private func save(_ image: UIImage) {
         let url = urls[index], api = api, bytes = bytes

@@ -72,7 +72,7 @@ private struct FileSelectableText: UIViewRepresentable {
         view.isEditable = false
         view.isSelectable = true
         view.backgroundColor = .clear
-        let body = UIFont.preferredFont(forTextStyle: .callout)
+        let body = UIFont.preferredFont(forTextStyle: .code)
         view.font = UIFont.monospacedSystemFont(ofSize: body.pointSize, weight: .regular)
         view.adjustsFontForContentSizeCategory = true
         view.textColor = .label

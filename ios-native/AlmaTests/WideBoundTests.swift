@@ -61,7 +61,7 @@ final class WideBoundTests: XCTestCase {
         for code in blocks {
             let bound = WideBound.code(code, typeSize: .large)
             let drawn = UIHostingController(rootView:
-                HighlightedCode(code: code, language: "", streaming: true).padding(12).fixedSize()
+                HighlightedCode(code: code, language: "", streaming: true).padding(CodeBlockView.padding).fixedSize()
             ).sizeThatFits(in: CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)).width
             XCTAssertLessThanOrEqual(bound, drawn, code)
         }
@@ -72,7 +72,8 @@ final class WideBoundTests: XCTestCase {
     }
 
     func testFixtureBlocksAreWiderThanAPhone() {
-        XCTAssertGreaterThan(WideBound.table(tables[0], typeSize: .large), 402)
+        let wide = tables[0].split(separator: "\n").map { String($0) + " more words | and more | the last of it |" }
+        XCTAssertGreaterThan(WideBound.table(wide.enumerated().map { $0 == 1 ? "|" + String(repeating: " --- |", count: 7) : $1 }.joined(separator: "\n"), typeSize: .large), 402)
         XCTAssertLessThan(WideBound.table(tables[1], typeSize: .large), 402)
     }
 }

@@ -42,9 +42,7 @@ struct ComposerApprovals: View {
                                 Text(verbatim: "+\(waiting.count - 1)")
                             }
                             if elsewhere != nil {
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 8, weight: .bold))
-                                    .opacity(0.7)
+                                AstraGlyph(.chevronDown, size: 12, turn: .degrees(-90))
                             }
                         }
                         .font(.allo(.footnote))

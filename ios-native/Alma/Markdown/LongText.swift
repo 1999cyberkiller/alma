@@ -210,11 +210,7 @@ struct LongTextSheet: View {
                         UIPasteboard.general.string = text
                         copied = true
                     } label: {
-                        if copied {
-                            Label("Copied", systemImage: "checkmark")
-                        } else {
-                            Label("Copy", systemImage: "doc.on.doc")
-                        }
+                        Label(copied ? "Copied" : "Copy", copied ? .circleCheck : .copy)
                     }
                 }
             }
@@ -279,8 +275,9 @@ struct LongReplyEnd: View {
 
     var body: some View {
         BuiltLast {
-            EndResourceCards(resources: message.endResources)
-                .padding(.leading, personal ? 4 : 0)
+            if !message.endResources.isEmpty {
+                FileStack(files: message.endResources).padding(.leading, personal ? 4 : 0)
+            }
             SkillExtractionCard(message: message)
                 .padding(.leading, personal ? 4 : 0)
             ReactionChips(message: message, alignment: .leading)

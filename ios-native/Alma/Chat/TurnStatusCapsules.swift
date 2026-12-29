@@ -69,8 +69,7 @@ struct TurnStatusCapsules: View {
                     openSubagents()
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "person.2")
-                            .font(.footnote.weight(.semibold))
+                        AstraGlyph(.users, size: 18)
                         Text("\(runningSubagents)")
                             .font(.allo(.footnote, weight: .semibold))
                             .monospacedDigit()
@@ -116,12 +115,11 @@ struct QueuedStrip: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "clock").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
+            AstraGlyph(.clock, size: 18).foregroundStyle(Theme.accent)
             Text(text).font(.allo(.caption)).foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength: 0)
             Button(action: sendNow) {
-                Image(systemName: "arrow.up")
-                    .font(.caption.weight(.bold))
+                AstraGlyph(.arrowRight, size: 16, turn: .degrees(-90))
                     .foregroundStyle(Theme.accent)
                     .frame(width: 28, height: 28)
                     .contentShape(Circle())
@@ -129,8 +127,7 @@ struct QueuedStrip: View {
             .buttonStyle(.pressable)
             .accessibilityLabel("Send now")
             Button(action: remove) {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.bold))
+                AstraGlyph(.x, size: 16)
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
                     .contentShape(Circle())

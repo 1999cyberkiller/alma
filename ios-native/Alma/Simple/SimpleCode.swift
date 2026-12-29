@@ -130,7 +130,7 @@ struct SimpleCodeView: View {
             .accessibilityIdentifier("simpleCodeMore")
         } foot: {
             SimpleComposerLook(hint: "Start a coding task", write: { start(fleet, sessions) },
-                               dictate: { start(fleet, sessions, voice: .dictate) }, speak: { start(fleet, sessions, voice: .speak) }) {
+                               dictate: { start(fleet, sessions, voice: .dictate) }) {
                 Menu { starters(fleet) } label: { SimpleRoundGlyph { AstraGlyph(.plus, size: 22) } }
                     .menuOrder(.fixed)
                     .accessibilityLabel("Start a coding task")
@@ -205,7 +205,7 @@ struct SimpleCodeView: View {
             Spacer(minLength: 8)
             Group {
                 switch app.status {
-                case .online: Text("Connected")
+                case .online: EmptyView()
                 case .connecting: Text("Connecting…")
                 case .offline: Text("Offline")
                 case .unpaired: Text("Not paired")
@@ -223,6 +223,7 @@ struct SimpleCodeView: View {
         .padding(.horizontal, SimpleMetrics.margin)
         .frame(minHeight: SimpleMetrics.row)
         .contentShape(Rectangle())
+        .accessibilityValue(app.status.isOnline ? Text("Connected") : Text(verbatim: ""))
     }
 
     // MARK: Their chats
@@ -344,7 +345,7 @@ struct SimpleSessionRow: View {
                 Text(verbatim: session.title).modifier(MessageTypeface()).foregroundStyle(SimplePalette.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
                 if !session.detail.isEmpty {
-                    Text(verbatim: session.detail).font(.allo(.footnote)).foregroundStyle(SimplePalette.secondary)
+                    Text(verbatim: session.detail).font(.allo(.subheadline)).foregroundStyle(SimplePalette.secondary)
                 }
             }
             .lineLimit(1)
@@ -352,8 +353,7 @@ struct SimpleSessionRow: View {
             mark.frame(width: 24, height: 24)
         }
         .padding(.horizontal, SimpleMetrics.margin)
-        .padding(.vertical, 10)
-        .frame(minHeight: 64)
+        .padding(.vertical, 13.4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

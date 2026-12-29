@@ -78,6 +78,9 @@ final class ThreadModel {
     /// Each reply's activity segments as the reader folded them, by
     /// TurnFold.key: the user message's fold-all sets a whole turn's.
     var segmentFold: [String: Bool] = [:]
+    /// The page stays where it is as the reader opens or folds something on
+    /// it, at its end too (ChatCollectionView).
+    @ObservationIgnored var keepPlace: () -> Void = {}
     private(set) var isGenerating = false {
         didSet {
             guard isGenerating != oldValue else { return }

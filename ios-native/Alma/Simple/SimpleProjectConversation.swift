@@ -58,8 +58,7 @@ struct SimpleProjectReply: ViewModifier {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .background(SimplePalette.projectReply, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        } else if chat != nil {
-            content.environment(\.replySpacing, .conversation)
+                .environment(\.replyCard, true)
         } else {
             content
         }

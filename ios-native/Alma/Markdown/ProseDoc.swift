@@ -36,10 +36,8 @@ struct ProseDoc {
     struct Leaf {
         var text: NSAttributedString
         var inset: CGFloat
-        /// Room above it: outside a quote it is the first of, and its own
-        /// (a heading's).
+        /// Room above it, outside a quote it is the first of.
         var gap: CGFloat
-        var pad: CGFloat
         var marks: [Mark]
         /// Where it starts in the block, in UTF-16 units of what is shown.
         var start: Int
@@ -59,7 +57,7 @@ struct ProseDoc {
 
     /// `markdown` as MarkdownUI is handed it (MarkdownCache.rewritten), its
     /// body `size` points; nil when it has something this does not draw.
-    static func make(_ markdown: String, size: CGFloat, metrics: ProseMetrics, spacing: ReplySpacing = .standard) -> ProseDoc? {
+    static func make(_ markdown: String, size: CGFloat, metrics: ProseMetrics) -> ProseDoc? {
         // Told without parsing: a picture, or math, that is not an icon.
         if markdown.contains("!["), markdown.replacingOccurrences(of: "![](favicon://", with: "").contains("![") { return nil }
         cmark_gfm_core_extensions_ensure_registered()
@@ -71,7 +69,7 @@ struct ProseDoc {
         cmark_parser_feed(parser, markdown, markdown.utf8.count)
         guard let root = cmark_parser_finish(parser) else { return nil }
         defer { cmark_node_free(root) }
-        var b = Builder(size: size, metrics: metrics, spacing: spacing)
+        var b = Builder(size: size, metrics: metrics)
         guard b.sequence(root, at: Place()) else { return nil }
         // A marker with nothing after it yet waits for its text.
         guard b.waiting.isEmpty || !b.doc.leaves.isEmpty else { return nil }
@@ -85,7 +83,6 @@ struct ProseDoc {
     private struct Place {
         var x: CGFloat = 0
         var level = 0
-        var tight = false
         var dim = false
     }
 
@@ -93,7 +90,6 @@ struct ProseDoc {
     private struct Builder {
         let size: CGFloat
         let metrics: ProseMetrics
-        let spacing: ReplySpacing
         var doc = ProseDoc()
         /// Markers of items whose text has not come up yet.
         var waiting: [Mark] = []
@@ -104,17 +100,12 @@ struct ProseDoc {
         /// Has something PlainProse leaves to MarkdownUI.
         var theirs = false
 
-        /// The blocks inside `parent`, one under the other: MarkdownUI's
-        /// BlockSequence, whose room between two is the larger of what they
-        /// ask for, 0 in a tight list, and SwiftUI's own 16 when neither
-        /// asks.
+        /// The blocks inside `parent`, one under the other.
         mutating func sequence(_ parent: UnsafeMutablePointer<cmark_node>, at place: Place) -> Bool {
             var child = cmark_node_first_child(parent), first = true
             while let node = child {
                 if let next = cmark_node_next(node), cmark_node_get_type(node) == CMARK_NODE_LIST, cmark_node_get_type(next) == CMARK_NODE_LIST { theirs = true }
-                if !first {
-                    gap += [margin(node), place.tight ? 0 : nil].compactMap(\.self).max() ?? 16
-                }
+                if !first, let above = cmark_node_previous(node) { gap += ReplyLook.room(part(above, at: place), part(node, at: place)) }
                 guard block(node, at: place) else { return false }
                 first = false
                 child = cmark_node_next(node)
@@ -122,36 +113,28 @@ struct ProseDoc {
             return true
         }
 
-        /// The room a block asks for above it: a list's items do, and what
-        /// holds a list hands that on.
-        private func margin(_ node: UnsafeMutablePointer<cmark_node>) -> CGFloat? {
-            if cmark_node_get_type(node) == CMARK_NODE_ITEM { return round(0.25 * size) }
-            var child = cmark_node_first_child(node)
-            guard [CMARK_NODE_LIST, CMARK_NODE_BLOCK_QUOTE].contains(cmark_node_get_type(node)) else { return nil }
-            while let c = child {
-                if let m = margin(c) { return m }
-                child = cmark_node_next(c)
+        private func part(_ node: UnsafeMutablePointer<cmark_node>, at place: Place) -> ReplyLook.Part {
+            switch cmark_node_get_type(node) {
+            case CMARK_NODE_HEADING: .heading
+            case CMARK_NODE_LIST: .item
+            default: place.level > 0 ? .item : .text
             }
-            return nil
         }
 
         private mutating func block(_ node: UnsafeMutablePointer<cmark_node>, at place: Place) -> Bool {
             if empty { return false }
             switch cmark_node_get_type(node) {
             case CMARK_NODE_PARAGRAPH:
-                return leaf(node, em: 1, heading: false, pad: 0, at: place)
+                return leaf(node, em: 1, heading: false, at: place)
             case CMARK_NODE_HEADING:
                 // An item that opens with a heading lines its marker up with
                 // it in ways not worth copying.
                 guard waiting.isEmpty else { return false }
-                let level = Int(cmark_node_get_heading_level(node))
-                let (em, pad): (CGFloat, CGFloat) = switch level { case 1: (1.35, 4); case 2: (1.2, 2); case 3: (1.05, 0); default: (1, 0) }
-                return leaf(node, em: em, heading: true, pad: pad, at: place)
+                return leaf(node, em: ReplyLook.scale(Int(cmark_node_get_heading_level(node))), heading: true, at: place)
             case CMARK_NODE_BLOCK_QUOTE:
                 guard waiting.isEmpty else { return false }
-                theirs = true
                 var inner = place
-                inner.x += 12
+                inner.x += PlainProseLayout.quote
                 inner.dim = true
                 let first = doc.leaves.count
                 guard sequence(node, at: inner) else { return false }
@@ -168,7 +151,6 @@ struct ProseDoc {
         private mutating func list(_ node: UnsafeMutablePointer<cmark_node>, at place: Place) -> Bool {
             var inner = place
             inner.level += 1
-            inner.tight = cmark_node_get_list_tight(node) != 0
             let numbered = cmark_node_get_list_type(node) == CMARK_ORDERED_LIST
             let start = Int(cmark_node_get_list_start(node))
             var count = 0
@@ -177,15 +159,15 @@ struct ProseDoc {
             guard count > 0 else { return false }
             // Every number stands in a column as wide as the widest.
             let column = numbered
-                ? (start..<(start + count)).suffix(1).reduce(metrics.column) { max($0, metrics.width(ofNumber: $1)) }
-                : spacing.bulletColumn(size, standard: metrics.column)
+                ? (start..<(start + count)).suffix(1).reduce(metrics.column) { max($0, metrics.width(ofNumber: $1) - ReplyLook.numberTuck) }
+                : metrics.column
             inner.x += column + metrics.space
             var i = 0
             each = cmark_node_first_child(node)
             while let item = each {
                 guard String(cString: cmark_node_get_type_string(item)) == "item" else { return false }
                 if empty { return false }
-                if i > 0 { gap += round(0.25 * size) }
+                if i > 0 { gap += ReplyLook.item }
                 waiting.append(Mark(kind: numbered ? .number(start + i) : .bullet(inner.level), x: place.x, width: column))
                 if let first = cmark_node_first_child(item) {
                     guard [CMARK_NODE_PARAGRAPH, CMARK_NODE_LIST].contains(cmark_node_get_type(first)) else { return false }
@@ -200,7 +182,7 @@ struct ProseDoc {
             return true
         }
 
-        private mutating func leaf(_ node: UnsafeMutablePointer<cmark_node>, em: CGFloat, heading: Bool, pad: CGFloat, at place: Place) -> Bool {
+        private mutating func leaf(_ node: UnsafeMutablePointer<cmark_node>, em: CGFloat, heading: Bool, at place: Place) -> Bool {
             var run = Run(size: size, em: em, heading: heading, dim: place.dim)
             var child = cmark_node_first_child(node), count = 0
             while let c = child {
@@ -210,7 +192,7 @@ struct ProseDoc {
             }
             // Past this MarkdownInlineImages cuts the paragraph up.
             guard count <= MarkdownInlineImages.maxInlineNodes, run.out.length > 0 else { return false }
-            doc.leaves.append(Leaf(text: run.out, inset: place.x, gap: gap, pad: pad, marks: waiting, start: doc.units))
+            doc.leaves.append(Leaf(text: run.out, inset: place.x, gap: gap, marks: waiting, start: doc.units))
             doc.units += run.out.length
             doc.string += run.out.string
             doc.links = doc.links || run.links
@@ -333,8 +315,17 @@ struct ProseDoc {
 
         private func put(_ s: String, _ look: Look, code: Bool = false) {
             guard !s.isEmpty else { return }
+            // Room for code's box, as PlainLook keeps it.
+            if code { keepRoom() }
+            defer { if code { keepRoom() } }
             out.append(NSAttributedString(string: s, attributes: ProseLook.attributes(
                 size: size, em: em, heading: heading, dim: dim, bold: look.bold, italic: look.italic, struck: look.struck, code: code, link: look.link)))
+        }
+
+        private func keepRoom() {
+            guard let last = out.string.last, !last.isNewline, last != "\u{FFFC}" else { return }
+            let n = last.utf16.count
+            out.addAttribute(.kern, value: ReplyLook.codeRoom, range: NSRange(location: out.length - n, length: n))
         }
     }
 }
@@ -366,8 +357,9 @@ enum ProseLook {
 
     private struct Key: Hashable { var size, em: CGFloat; var bits: Int }
     private static var made: [Key: [NSAttributedString.Key: Any]] = [:]
-    private static let codeFill = UIColor(Theme.Surface.inlineCode)
-    private static let accent = UIColor(Theme.accent)
+    private static let codeFill = UIColor(ReplyLook.codeFill)
+    private static let linked = UIColor(ReplyLook.link)
+    private static let quoted = UIColor(SimplePalette.secondary)
     private static let ink = UIColor(Theme.Text.primary)
     private static let codeUnderline = UIColor(Theme.Text.secondary.opacity(0.5))
 
@@ -384,16 +376,14 @@ enum ProseLook {
             // SwiftUI's own way to break lines: the last word of a paragraph
             // does not stand alone, Korean breaks between words.
             p.lineBreakStrategy = .standard
-            p.lineSpacing = heading ? 0 : 3
+            p.lineSpacing = 3
             p.alignment = .left
             a = [.paragraphStyle: p, .font: font(size: round(size * em * (code ? 0.9 : 1)), bold: bold, italic: italic, code: code),
-                 .foregroundColor: link != nil && !address ? accent : address ? ink : dim ? UIColor.secondaryLabel : UIColor.label]
+                 .foregroundColor: link != nil && !address ? linked : address ? ink : dim ? quoted : UIColor.label]
             if struck { a[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
             if code { a[fill] = codeFill }
-            if address {
-                a[.underlineStyle] = NSUnderlineStyle.single.rawValue
-                a[.underlineColor] = codeUnderline
-            }
+            if link != nil { a[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+            if address { a[.underlineColor] = codeUnderline }
             made[key] = a
         }
         if let link { a[Self.link] = link }
@@ -427,22 +417,22 @@ struct ProseMetrics {
         return (w * 3).rounded(.up) / 3
     }
 
-    static func digits(_ size: CGFloat) -> UIFont { .monospacedDigitSystemFont(ofSize: size, weight: .regular) }
+    static func digits(_ size: CGFloat) -> UIFont { Allo.ui(ofSize: size, weight: .semibold) }
 
     private static var made: [String: ProseMetrics] = [:]
 
     static func of(_ size: CGFloat, _ typeSize: DynamicTypeSize) -> ProseMetrics {
         let key = "\(size) \(typeSize)"
         if let hit = made[key] { return hit }
-        let column = round(1.5 * size)
+        let column = ReplyLook.column(size)
         let box = Box()
         let dot = Label { Text(verbatim: "中x").font(.allo(size: size)).background(Probe { box.text = $0 }) } icon: {
             Image(systemName: "circle.fill").font(.system(size: round(size / 3))).background(Probe { box.mark = $0 })
                 .frame(minWidth: column, alignment: .trailing).background(Probe { box.column = $0 })
         }
         let number = Label { Text(verbatim: "中x").font(.allo(size: size)).background(Probe { box.numberText = $0 }) } icon: {
-            Text(verbatim: "1.").monospacedDigit().font(.allo(size: size)).background(Probe { box.number = $0 })
-                .frame(minWidth: column, alignment: .trailing)
+            Text(verbatim: "1.").font(.allo(size: size, weight: .semibold)).background(Probe { box.number = $0 })
+                .frame(minWidth: column, alignment: .leading)
         }
         let r = ImageRenderer(content: VStack(alignment: .leading, spacing: 0) { dot; number }
             .labelStyle(.titleAndIcon).environment(\.dynamicTypeSize, typeSize).fixedSize())

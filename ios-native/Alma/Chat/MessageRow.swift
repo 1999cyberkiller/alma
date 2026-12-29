@@ -248,8 +248,7 @@ struct CompactionSeam: View {
                 showSummary = true
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "rectangle.compress.vertical")
-                        .font(.caption.weight(.medium))
+                    AstraGlyph(.archive, size: 16)
                     Text("Context compacted")
                         .font(.allo(.caption, weight: .semibold))
                     if !detail.isEmpty {
@@ -463,12 +462,7 @@ private struct UserRow: View {
                 if cite == nil, let reply = message.metadata.replyTo {
                     ReplyQuote(reply: reply)
                 }
-                ForEach(files.filter { ($0.mediaType ?? "").hasPrefix("image/") }) { p in
-                    RemoteImage(url: p.url ?? "", maxHeight: 220)
-                }
-                ForEach(files.filter { !($0.mediaType ?? "").hasPrefix("image/") }) { p in
-                    ChatFilePart(part: p)
-                }
+                if !files.isEmpty { FileStack(files: files.map(EndResource.init), mine: true) }
                 if let quote = parsed.quote {
                     QuoteCard(quote: quote)
                 }
@@ -572,11 +566,11 @@ private struct UserRow: View {
                     Button {
                         Haptics.selection()
                         thread.beginEdit(message)
-                    } label: { Label("Edit", systemImage: "pencil") }
+                    } label: { Label("Edit", .pencil) }
                     Button {
                         Haptics.impact(.light)
                         Task { await thread.retry(afterUserMessageId: message.id) }
-                    } label: { Label("Retry", systemImage: "arrow.clockwise") }
+                    } label: { Label("Retry", .refresh) }
                 }
                 // Branch copies the conversation up to here: a turn running
                 // (in Alma's own conversation, often a routine) doesn't stop
@@ -589,11 +583,11 @@ private struct UserRow: View {
                 Button {
                     Haptics.impact(.light)
                     Task { await thread.retryLast() }
-                } label: { Label("Retry", systemImage: "arrow.clockwise") }
+                } label: { Label("Retry", .refresh) }
                 Button {
                     Haptics.selection()
                     thread.editUnsent()
-                } label: { Label("Edit", systemImage: "pencil") }
+                } label: { Label("Edit", .pencil) }
                 Divider()
             }
             MessageMenu(text: parsed.plain) { selecting = true }
@@ -766,16 +760,14 @@ private struct NoteCard: View {
                 withAnimation(Motion.snappy) { open.toggle() }
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: note.symbol).font(.caption.weight(.medium))
+                    AstraGlyph(note.icon, size: 16)
                     Text(note.label).font(.allo(.caption, weight: .semibold))
                     if !open {
                         Text(note.summary).font(.allo(.caption)).foregroundStyle(Theme.Text.tertiary).lineLimit(1)
                     }
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
+                    AstraGlyph(.chevronDown, size: 14, turn: .degrees(open ? 0 : -90))
                         .foregroundStyle(Theme.Text.tertiary)
-                        .rotationEffect(.degrees(open ? 90 : 0))
                 }
                 .foregroundStyle(Theme.Text.secondary)
                 .padding(.horizontal, 12)
@@ -804,16 +796,15 @@ private struct NoteCard: View {
 
 /// The header shared by the request cards: a tinted glyph square and a title.
 private struct RequestCardHeader: View {
-    let symbol: String
+    let icon: AstraIcon
     let title: String
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+            AstraGlyph(icon, size: 16)
+                .foregroundStyle(SimplePalette.secondary)
                 .frame(width: 24, height: 24)
-                .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .background(SimplePalette.tile, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             Text(title)
                 .font(.allo(.subheadline, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
@@ -829,7 +820,7 @@ private struct ImageEditCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            RequestCardHeader(symbol: "paintbrush.pointed", title: edit.isDiagram ? String(localized: "Edit diagram") : String(localized: "Edit image"))
+            RequestCardHeader(icon: .pencil, title: edit.isDiagram ? String(localized: "Edit diagram") : String(localized: "Edit image"))
             VStack(alignment: .leading, spacing: 7) {
                 ForEach(edit.regions) { r in
                     HStack(alignment: .firstTextBaseline, spacing: 9) {
@@ -869,7 +860,7 @@ private struct PickedElementsCard: View {
     var body: some View {
         let multi = elements.count > 1
         VStack(alignment: .leading, spacing: 10) {
-            RequestCardHeader(symbol: "square.dashed", title: multi ? String(localized: "\(elements.count) element edits") : String(localized: "Element edit"))
+            RequestCardHeader(icon: .type, title: multi ? String(localized: "\(elements.count) element edits") : String(localized: "Element edit"))
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(elements) { el in
                     HStack(alignment: .top, spacing: 9) {
@@ -949,7 +940,7 @@ private struct QuoteCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                Image(systemName: "text.quote").font(.caption.weight(.medium))
+                AstraGlyph(.scrollText, size: 16)
                 Text((quote.filePath as NSString).lastPathComponent)
                     .font(.allo(.caption, weight: .semibold))
                     .lineLimit(1)
@@ -974,42 +965,6 @@ private struct QuoteCard: View {
     }
 }
 
-/// A document the user sent along: icon, name, and what kind of thing it is.
-/// Also a file an agent sent (AgentSentFiles.swift), the icon a spinner
-/// while it comes over.
-struct FileChip: View {
-    let name: String
-    let mediaType: String
-    var loading = false
-    /// The line under the name; the file's kind when there's none.
-    var detail: String? = nil
-    var symbol: String? = nil
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol ?? FileKind.of(name: name, isDirectory: false).symbol)
-                .font(.body)
-                .foregroundStyle(Theme.accent)
-                .opacity(loading ? 0 : 1)
-                .overlay { if loading { Spinner(size: .small) } }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.allo(.subheadline, weight: .medium)).lineLimit(1).truncationMode(.middle)
-                Text(detail ?? Self.kindLabel(name: name, mediaType: mediaType)).font(.allo(.caption2)).foregroundStyle(.secondary).lineLimit(1)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: 240, alignment: .leading)
-        .background(Theme.Surface.code, in: RoundedRectangle(cornerRadius: Theme.Radius.chip, style: .continuous))
-    }
-
-    static func kindLabel(name: String, mediaType: String) -> String {
-        let ext = (name as NSString).pathExtension.uppercased()
-        if !ext.isEmpty { return ext }
-        return mediaType.split(separator: "/").last.map(String.init)?.uppercased() ?? String(localized: "File")
-    }
-}
-
 /// ‹ 1/2 › under a message that has sibling versions (retries and edits).
 // Stays in the layout while a turn is running (merely locked): removing it
 // and putting it back would move everything around it just as the reply
@@ -1025,12 +980,12 @@ struct VersionPager: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            arrow("chevron.left", enabled: index > 1, direction: "prev")
+            arrow(90, enabled: index > 1, direction: "prev")
             Text("\(index)/\(count)")
                 .font(.allo(.caption).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
-            arrow("chevron.right", enabled: index < count, direction: "next")
+            arrow(-90, enabled: index < count, direction: "next")
         }
         .animation(Motion.snappy, value: index)
         .opacity(locked ? 0.45 : 1)
@@ -1039,15 +994,14 @@ struct VersionPager: View {
         .accessibilityLabel("Version \(index) of \(count)")
     }
 
-    private func arrow(_ symbol: String, enabled: Bool, direction: String) -> some View {
+    private func arrow(_ turn: Double, enabled: Bool, direction: String) -> some View {
         Button {
             guard let thread, !busy, !locked else { return }
             Haptics.selection()
             busy = true
             Task { await thread.switchVersion(message.id, direction: direction); busy = false }
         } label: {
-            Image(systemName: symbol)
-                .font(.caption2.weight(.bold))
+            AstraGlyph(.chevronDown, size: 16, turn: .degrees(turn))
                 .foregroundStyle(enabled ? Theme.Text.secondary : Theme.Text.tertiary)
                 .frame(width: 28, height: 28)
                 .contentShape(Rectangle())
@@ -1208,7 +1162,7 @@ private struct AssistantRow: View {
                 Button {
                     Haptics.impact(.light)
                     Task { await thread.retry(assistantMessageId: message.id) }
-                } label: { Label("Retry", systemImage: "arrow.clockwise") }
+                } label: { Label("Retry", .refresh) }
             }
             // Not the reply being written: Branch, whatever is running.
             if quotable { BranchMenuItem(thread: thread, message: message) }
@@ -1223,7 +1177,7 @@ private struct AssistantRow: View {
                     Haptics.impact(.light)
                     Task { await thread.dedupeReplies(messageId: message.id) }
                 } label: {
-                    Label("Remove Duplicate Replies", systemImage: "sparkles.rectangle.stack")
+                    Label("Remove Duplicate Replies", .layers)
                 }
             }
             DeleteMenuItem { deleting = true }
@@ -1344,7 +1298,7 @@ private struct AssistantRow: View {
                 continue
             case .text, .completion, .widget:
                 if !writing { out.append(g) }
-            case .image, .file, .question:
+            case .files, .question:
                 out.append(g)
             }
         }
@@ -1506,10 +1460,8 @@ private struct AssistantRow: View {
             }
         case .question(let p):
             QuestionCard(part: p.withThread(message.threadId))
-        case .image(let p):
-            RemoteImage(url: p.url ?? "")
-        case .file(let p):
-            ChatFilePart(part: p)
+        case .files(let ps):
+            FileStack(files: ps.map(EndResource.init))
         }
     }
 
@@ -1527,11 +1479,12 @@ private struct AssistantRow: View {
     }
 
     enum Group: Identifiable {
-        case text(Part), reasoning([Part]), tools([Part]), activity([Part]), image(Part), file(Part), question(Part), completion(Part), widget(Part, String)
+        case text(Part), reasoning([Part]), tools([Part]), activity([Part]), files([Part]), question(Part), completion(Part), widget(Part, String)
         var id: String {
             switch self {
             case .widget(let p, _): return "w\(p.toolCallId ?? String(p.index))"
-            case .text(let p), .image(let p), .file(let p), .completion(let p): return "p\(p.index)"
+            case .text(let p), .completion(let p): return "p\(p.index)"
+            case .files(let ps): return "p\(ps.first?.index ?? 0)"
             case .question(let p): return "q\(p.toolCallId ?? String(p.index))"
             case .reasoning(let ps): return "r\(ps.first?.index ?? 0)"
             case .tools(let ps): return "t\(ps.first?.index ?? 0)"
@@ -1541,8 +1494,8 @@ private struct AssistantRow: View {
         /// The index of its first part.
         var start: Int {
             switch self {
-            case .text(let p), .image(let p), .file(let p), .question(let p), .completion(let p), .widget(let p, _): return p.index
-            case .reasoning(let ps), .tools(let ps), .activity(let ps): return ps.first?.index ?? 0
+            case .text(let p), .question(let p), .completion(let p), .widget(let p, _): return p.index
+            case .reasoning(let ps), .tools(let ps), .activity(let ps), .files(let ps): return ps.first?.index ?? 0
             }
         }
     }
@@ -1621,12 +1574,10 @@ private struct AssistantRow: View {
                 if p.completionResult != nil { out.append(.completion(p)) }
             case .tool:
                 if joins, case .tools(var ps) = out.last { ps.append(p); out[out.count - 1] = .tools(ps) } else { out.append(.tools([p])) }
-            case .file where (p.mediaType ?? "").hasPrefix("image/"):
-                out.append(.image(p))
             case .file:
-                // A video or document it sent (`alma send video|file`):
-                // dropped here before, so it never showed at all.
-                out.append(.file(p))
+                // A picture, or a video or document it sent (`alma send
+                // video|file`): files in a row stand together.
+                if joins, case .files(var ps) = out.last { ps.append(p); out[out.count - 1] = .files(ps) } else { out.append(.files([p])) }
             default:
                 break
             }
@@ -1659,7 +1610,7 @@ struct ReplyMenuItem: View {
         Button {
             Haptics.selection()
             thread.beginReply(message, text: text)
-        } label: { Label("Reply", systemImage: "arrowshape.turn.up.left") }
+        } label: { Label("Reply", .message) }
     }
 }
 
@@ -1668,7 +1619,7 @@ struct ReplyMenuItem: View {
 struct QuoteMenuItem: View {
     let open: () -> Void
     var body: some View {
-        Button(action: open) { Label("Quote…", systemImage: "text.quote") }
+        Button(action: open) { Label("Quote…", .scrollText) }
     }
 }
 
@@ -1677,7 +1628,7 @@ private struct DeleteMenuItem: View {
     let ask: () -> Void
     var body: some View {
         Divider()
-        Button(role: .destructive, action: ask) { Label("Delete", systemImage: "trash") }
+        Button(role: .destructive, action: ask) { Label("Delete", .trash) }
     }
 }
 
@@ -1761,7 +1712,7 @@ struct BranchMenuItem: View {
         if !message.isOptimistic {
             Button {
                 Task { await thread.branch(at: message.id) }
-            } label: { Label(thread.branching ? LocalizedStringKey("Branching…") : LocalizedStringKey("Branch"), systemImage: "arrow.triangle.branch") }
+            } label: { Label(thread.branching ? LocalizedStringKey("Branching…") : LocalizedStringKey("Branch"), .gitBranch) }
             .disabled(thread.branching)
         }
     }
@@ -1775,16 +1726,16 @@ struct MessageMenu: View {
         Button {
             UIPasteboard.general.string = text
             Haptics.impact(.light)
-        } label: { Label("Copy", systemImage: "doc.on.doc") }
+        } label: { Label("Copy", .copy) }
         if let onSelect, !text.isEmpty {
-            Button(action: onSelect) { Label("Select Text", systemImage: "character.cursor.ibeam") }
+            Button(action: onSelect) { Label("Select Text", .type) }
         }
-        ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
+        ShareLink(item: text) { Label("Share", .share) }
         // Chat/LiveTranslate.swift: every agent reply, not just this one.
         Picker(selection: Bindable(LiveTranslator.shared).mode) {
             ForEach(LiveMode.allCases, id: \.self) { Text($0.label).tag($0) }
         } label: {
-            Label("Live translation", systemImage: "character.bubble")
+            Label("Live translation", .globe)
         }
         .pickerStyle(.menu)
     }
@@ -1879,7 +1830,7 @@ struct SelectTextSheet: View {
                             } label: {
                                 // A Label collapses to its icon in a bottom bar.
                                 HStack(spacing: 6) {
-                                    Image(systemName: "text.quote")
+                                    AstraGlyph(.scrollText, size: 20)
                                     Text(selection.text.isEmpty ? "Select a passage to quote" : "Quote Selection")
                                 }
                                 .padding(.horizontal, 8)
@@ -2109,10 +2060,8 @@ struct ReasoningRow: View {
                         .font(.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Theme.Text.secondary)
                         .shimmer(active: streaming)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
+                    AstraGlyph(.chevronDown, size: 14, turn: .degrees(expanded ? 0 : -90))
                         .foregroundStyle(.tertiary)
-                        .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
                 .contentShape(Rectangle())
             }
@@ -2293,25 +2242,25 @@ struct ToolRowLabel: Equatable {
 struct ToolLine: View {
     let part: Part
 
-    private var icon: String {
+    private var icon: AstraIcon {
         switch part.toolName ?? "" {
-        case "Bash", "run_script", "BashOutput", "KillShell": return "terminal"
-        case "Read": return "doc.text"
-        case "Write", "Edit", "MultiEdit", "NotebookEdit": return "pencil"
-        case "Grep", "Glob", "WebSearch": return "magnifyingglass"
-        case "WebFetch": return "globe"
-        case "Task", "Agent", "TaskOutput": return "person.2"
-        case "TodoWrite": return "checklist"
-        case "Skill": return "book.closed"
-        default: return "wrench"
+        case "Bash", "run_script", "BashOutput", "KillShell": .squareTerminal
+        case "Read": .scrollText
+        case "Write", "Edit", "MultiEdit", "NotebookEdit": .pencil
+        case "Grep", "Glob", "WebSearch": .search
+        case "WebFetch": .globe
+        case "Task", "Agent", "TaskOutput": .users
+        case "TodoWrite": .layers
+        case "Skill": .bookOpen
+        default: .sliders
         }
     }
 
-    private var status: (String, Color)? {
+    private var status: (AstraIcon, Color)? {
         switch part.state {
-        case "output-error": return ("xmark.circle.fill", Theme.Text.destructive)
-        case "output-available": return ("checkmark.circle.fill", .secondary)
-        case "approval-requested": return ("hand.raised.fill", Theme.Status.waiting)
+        case "output-error": return (.info, Theme.Text.destructive)
+        case "output-available": return (.circleCheck, .secondary)
+        case "approval-requested": return (.shield, Theme.Status.waiting)
         default: return nil
         }
     }
@@ -2319,10 +2268,8 @@ struct ToolLine: View {
     var body: some View {
         let label = ToolRowLabel.from(part)
         HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.footnote)
+            AstraGlyph(icon, size: 18)
                 .foregroundStyle(.secondary)
-                .frame(width: 18)
             Text(label.verb)
                 .font(.allo(.subheadline, weight: .medium))
                 .lineLimit(1)
@@ -2344,7 +2291,7 @@ struct ToolLine: View {
             }
             Spacer(minLength: 4)
             if let s = status {
-                Image(systemName: s.0).font(.footnote).foregroundStyle(s.1)
+                AstraGlyph(s.0, size: 16).foregroundStyle(s.1)
             } else {
                 Spinner(size: .mini)
             }
@@ -2357,7 +2304,6 @@ struct ToolLine: View {
 
 struct ToolDetailSheet: View {
     let part: Part
-    var embedded = false
     @Environment(\.dismiss) private var dismiss
     @State private var rest = SourceRest()
 
@@ -2475,19 +2421,15 @@ struct ToolDetailSheet: View {
     }
 
     var body: some View {
-        if embedded {
-            details
-        } else {
-            NavigationStack {
-                ScrollView { details.padding(Theme.Spacing.gutter) }
-                    .onScrollMovement { rest.moving = $0 }
-                    .navigationTitle(ToolRowLabel.from(part).verb)
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+        NavigationStack {
+            ScrollView { details.padding(Theme.Spacing.gutter) }
+                .onScrollMovement { rest.moving = $0 }
+                .navigationTitle(ToolRowLabel.from(part).verb)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     private var details: some View {
@@ -2608,11 +2550,7 @@ struct ToolDetailSheet: View {
 
     @ViewBuilder
     private func codeSection(_ order: Int, _ title: String, _ text: String, tint: Color? = nil) -> some View {
-        if embedded, !text.isEmpty {
-            let command = order == 0 && primaryInput?.key == "command"
-            SimpleWorkText(title: command ? String(localized: "Command") : title, text: text,
-                           tint: tint, language: command ? "sh" : nil)
-        } else if !text.isEmpty {
+        if !text.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.allo(.caption, weight: .semibold)).foregroundStyle(.secondary)
                 CodeBox(text: text, tint: tint, rest: rest, order: order)

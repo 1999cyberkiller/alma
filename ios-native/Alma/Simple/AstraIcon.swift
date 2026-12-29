@@ -154,6 +154,18 @@ enum AstraIcon: String, CaseIterable {
     }
 }
 
+// A menu's or a system button's words with the set's icon beside them.
+extension Label where Title == Text, Icon == Image {
+    init(_ title: LocalizedStringKey, _ icon: AstraIcon) { self.init { Text(title) } icon: { icon.image } }
+    init(verbatim title: String, _ icon: AstraIcon) { self.init { Text(verbatim: title) } icon: { icon.image } }
+}
+
+extension Button where Label == SwiftUI.Label<Text, Image> {
+    init(_ title: LocalizedStringKey, _ icon: AstraIcon, action: @escaping @MainActor () -> Void) {
+        self.init(action: action) { SwiftUI.Label(title, icon) }
+    }
+}
+
 /// An icon at a size of its own, in the colour of what it is in.
 struct AstraGlyph: View {
     let icon: AstraIcon
@@ -197,7 +209,7 @@ struct AstraTabGlyph: View {
         ZStack {
             AstraGlyph(icon, size: size)
                 .foregroundStyle(inkOverride ?? SimplePalette.tab)
-                .opacity(1 - fill)
+                .opacity(fill < 1 ? 1 : 0)
             filled
                 .compositingGroup()
                 .opacity(fill)

@@ -188,14 +188,14 @@ struct ChatView: View {
     @ViewBuilder private func chatMenu() -> some View {
         // A bot's chat goes by the bot's name, changed on the bot's page.
         if dmBot == nil {
-            Button { rename.begin(model.threadId, title: model.title) } label: { Label("Rename", systemImage: "pencil") }
+            Button { rename.begin(model.threadId, title: model.title) } label: { Label("Rename", .pencil) }
                 .disabled(!app.status.isOnline || model.thread == nil)
         }
         Button {
             Haptics.impact(.light)
             Task { await model.dedupeReplies() }
         } label: {
-            Label("Remove Duplicate Replies", systemImage: "sparkles.rectangle.stack")
+            Label("Remove Duplicate Replies", .layers)
         }
         .disabled(!app.status.isOnline || model.thread == nil || model.isGenerating || model.dedupeNotice == .running)
         if !personalChat {
@@ -203,24 +203,24 @@ struct ChatView: View {
             if model.tail.count == 0 {
                 Picker(selection: projectChoice) {
                     ForEach(projectChoices) { ws in
-                        Label(ws.displayName, systemImage: "folder").tag(Optional(ws.id))
+                        Label(verbatim: ws.displayName, .folder).tag(Optional(ws.id))
                     }
-                    Label("No project", systemImage: "tray").tag(String?.none)
-                } label: { Label("Project", systemImage: "folder") }
+                    Label("No project", .archive).tag(String?.none)
+                } label: { Label("Project", .folder) }
                 .pickerStyle(.menu)
                 .disabled(!app.status.isOnline)
             }
             if app.settings.shows(.scheduledSend) {
-                Button { scheduleShown = true } label: { Label("Schedule a Send…", systemImage: "clock") }
+                Button { scheduleShown = true } label: { Label("Schedule a Send…", .clock) }
                     .disabled(!app.status.isOnline || model.thread == nil)
             }
             Divider()
             Toggle(isOn: leadMode) {
-                Label(String(localized: "lead.mode", defaultValue: "Lead mode"), systemImage: "point.3.connected.trianglepath.dotted")
+                Label(verbatim: String(localized: "lead.mode", defaultValue: "Lead mode"), .users)
             }
             .disabled(!app.status.isOnline)
             Button { handOffShown = true } label: {
-                Label(String(localized: "lead.handoff.menu", defaultValue: "Hand Off…"), systemImage: "arrowshape.turn.up.right")
+                Label(verbatim: String(localized: "lead.handoff.menu", defaultValue: "Hand Off…"), .send)
             }
             .disabled(!app.status.isOnline || leadContext == nil)
         }
@@ -707,6 +707,8 @@ struct ChatView: View {
             )
             }
             .ignoresSafeArea(.all)
+            // What had to be fetched comes in softly; a chat at hand is just there.
+            .animation(.smooth(duration: 0.15)) { $0.opacity(simple && model.tail.count == 0 && !model.loaded ? 0 : 1) }
             // Measure SwiftUI's combined safe area (topBand, bottomBand, navBar, keyboard, Duo rail)
             // without blocking touches. Must NOT apply `.ignoresSafeArea(.all)`: doing so consumes
             // the safe area insets before `.onGeometryChange` reads them, reporting zero insets and
@@ -993,9 +995,10 @@ struct ChatView: View {
         .environment(lightbox)
         .onAppear { [model] in
             lightbox.gallery = {
-                model.messages.flatMap { $0.parts }
-                    .filter { $0.kind == .file && ($0.mediaType ?? "").hasPrefix("image/") }
-                    .compactMap(\.url)
+                model.messages.flatMap { m in
+                    m.parts.filter { $0.kind == .file && ($0.mediaType ?? "").hasPrefix("image/") }.compactMap(\.url)
+                        + m.endResources.filter(\.isImage).map(\.target)
+                }
             }
         }
         .environment(model)
@@ -1046,7 +1049,7 @@ struct ChatView: View {
                             Haptics.selection()
                             showSubagents = true
                         } label: {
-                            Label("Subagents", systemImage: "person.2")
+                            Label("Subagents", .users)
                         }
                         .accessibilityLabel("Subagents")
                     }
@@ -1494,6 +1497,8 @@ private struct TurnRailSync: ViewModifier {
 /// page that waits on a tunnel still being dialled must not look hung.
 private struct LoadingHint: View {
     let status: ConnectionStatus
+    /// Not for a wait that is over before it is noticed.
+    @State private var late = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -1506,6 +1511,11 @@ private struct LoadingHint: View {
             case .online, .unpaired:
                 EmptyView()
             }
+        }
+        .opacity(late ? 1 : 0)
+        .task {
+            try? await Task.sleep(for: .milliseconds(300))
+            withAnimation(.smooth(duration: 0.15)) { late = true }
         }
     }
 }
@@ -1567,7 +1577,7 @@ struct StoppedSteersRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
-            Image(systemName: "exclamationmark.circle")
+            AstraGlyph(.info, size: 18)
                 .foregroundStyle(Theme.Personal.ochre)
             Group {
                 if count == 1 {
@@ -1592,8 +1602,7 @@ struct StoppedSteersRow: View {
                 Haptics.selection()
                 dismiss()
             } label: {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.semibold))
+                AstraGlyph(.x, size: 16)
                     .foregroundStyle(Theme.Text.secondary)
             }
             .buttonStyle(.plain)
@@ -1619,7 +1628,7 @@ struct ErrorRow: View {
         let split = ErrorDisclosure.split(text)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "exclamationmark.circle").foregroundStyle(Theme.Text.destructive)
+                AstraGlyph(.info, size: 18).foregroundStyle(Theme.Text.destructive)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(split.headline).font(.allo(.subheadline)).foregroundStyle(.secondary)
                     if let detail = split.detail {
@@ -1658,11 +1667,11 @@ struct ErrorRow: View {
                         Button {
                             Haptics.selection()
                             edit()
-                        } label: { Image(systemName: "pencil") }
+                        } label: { AstraGlyph(.pencil, size: 18) }
                         .accessibilityLabel("Edit")
                     }
                     if delete != nil {
-                        Button { confirmingDelete = true } label: { Image(systemName: "trash") }
+                        Button { confirmingDelete = true } label: { AstraGlyph(.trash, size: 18) }
                             .foregroundStyle(Theme.Text.destructive)
                             .accessibilityLabel("Delete")
                     }

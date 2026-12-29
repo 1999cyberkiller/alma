@@ -265,8 +265,7 @@ extension HerdrChatItem {
     }
 }
 
-/// Under a group of steps, the files its calls sent: pictures as
-/// pictures, other files as cards.
+/// Under a group of steps, the files its calls sent.
 struct AgentSentFiles: View {
     let tools: [HerdrToolCall]
     @Environment(\.herdrPaneID) private var paneID
@@ -276,16 +275,8 @@ struct AgentSentFiles: View {
         let files = tools.flatMap(\.sent).filter { seen.insert($0.path).inserted }
         if let paneID, !files.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(files, id: \.path) { sent in
-                    let path = sent.path
-                    if sent.widget {
-                        AgentSentWidget(paneID: paneID, path: path, title: sent.title)
-                    } else if FileKind.isImage(HerdrSent.name(path)) {
-                        RemoteImage(url: HerdrSent.url(pane: paneID, path: path))
-                    } else {
-                        SentFileCard(name: HerdrSent.name(path), route: HerdrSent.url(pane: paneID, path: path))
-                    }
-                }
+                ForEach(files.filter(\.widget), id: \.path) { AgentSentWidget(paneID: paneID, path: $0.path, title: $0.title) }
+                FileStack(files: files.filter { !$0.widget }.map { EndResource(url: HerdrSent.url(pane: paneID, path: $0.path), name: HerdrSent.name($0.path)) })
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -357,32 +348,24 @@ struct AgentSentWidget: View {
     }
 }
 
-/// A sent file's card: a tap brings it over from `route` (a backend path, or
-/// a chat file part's url) and opens it in the file preview, or the share
-/// sheet for what the phone can't show itself.
+/// A sent file as its card, a capsule or a row; a tap opens it.
 struct SentFileCard: View {
     let name: String
+    var title: String? = nil
     let route: String
     var detail: String? = nil
     /// A one-line capsule (the Today page's rows) instead of the card.
     var compact = false
     /// A list row (a form's section) instead of the card: no surface of its own.
     var row = false
-    @Environment(AppModel.self) private var app: AppModel?
-    /// The pane's computer: a second paired one serves its own files.
-    @Environment(\.herdrComputer) private var computer
-    @State private var loading = false
-    @State private var preview: SentFileSource?
-    @State private var shared: ExportedFiles?
-    @State private var failure: String?
 
     var body: some View {
-        Button(action: open) {
+        SentFileButton(name: name, route: route) { loading in
+            let icon = FileKind.sort(name).icon
             if compact {
                 HStack(spacing: 5) {
-                    Image(systemName: FileKind.of(name: name, isDirectory: false).symbol)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Theme.accent)
+                    AstraGlyph(icon, size: 14)
+                        .foregroundStyle(SimplePalette.secondary)
                         .opacity(loading ? 0 : 1)
                         .overlay { if loading { ProgressView().controlSize(.mini) } }
                     Text(name)
@@ -396,9 +379,8 @@ struct SentFileCard: View {
                 .background(Theme.Personal.well, in: Capsule())
             } else if row {
                 HStack(spacing: 12) {
-                    Image(systemName: FileKind.of(name: name, isDirectory: false).symbol)
-                        .font(.title3)
-                        .foregroundStyle(Theme.accent)
+                    AstraGlyph(icon)
+                        .foregroundStyle(SimplePalette.secondary)
                         .frame(width: 28)
                         .opacity(loading ? 0 : 1)
                         .overlay { if loading { ProgressView().controlSize(.small) } }
@@ -415,9 +397,29 @@ struct SentFileCard: View {
                 }
                 .contentShape(Rectangle())
             } else {
-                FileChip(name: name, mediaType: "", loading: loading, detail: detail)
+                FileCard(file: name, title: title, url: route, detail: detail, loading: loading)
             }
         }
+    }
+}
+
+/// Brings a file over from `route` (a backend path, or a chat file part's
+/// url) at a tap and opens it in the file preview, or the share sheet for
+/// what the phone can't show itself. `label` is told while it comes.
+struct SentFileButton<Label: View>: View {
+    let name: String
+    let route: String
+    @ViewBuilder let label: (Bool) -> Label
+    @Environment(AppModel.self) private var app: AppModel?
+    /// The pane's computer: a second paired one serves its own files.
+    @Environment(\.herdrComputer) private var computer
+    @State private var loading = false
+    @State private var preview: SentFileSource?
+    @State private var shared: ExportedFiles?
+    @State private var failure: String?
+
+    var body: some View {
+        Button(action: open) { label(loading) }
         .buttonStyle(.pressable)
         .disabled(loading)
         .accessibilityLabel(Text(name))

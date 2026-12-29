@@ -137,7 +137,7 @@ final class SimpleNav {
     var devScrub: SimpleTab? = nil
     #endif
     @ObservationIgnored let gallery = SimpleGallery()
-    @ObservationIgnored let creations = SimpleCreations()
+    @ObservationIgnored let works = SimpleWorks()
     private var paths: [SimpleTab: [String]] = [:]
     /// The real id of a new chat, once its row is on the computer.
     private var made: [String: String] = [:]
@@ -278,16 +278,10 @@ final class SimpleNav {
             }
             last = SimplePlusRow(title: "Start a coding task", icon: .plus, disabled: !app.status.isOnline) { self.begin(.task, in: .code) }
         case .artifacts:
-            rows = creations.items.prefix(4).map { item in
-                SimplePlusRow(title: "\(item.title)", icon: .file) { self.openChat(item.id, app) }
+            rows = works.items.prefix(4).map { w in
+                SimplePlusRow(title: "\(FileCard.name(w.file.name))", icon: w.sort.icon) { self.openChat(w.chat, app) }
             }
-            var sources = Set(creations.items.prefix(4).map(\.id))
-            for image in gallery.images where rows.count < 4 && !image.threadId.isEmpty && sources.insert(image.threadId).inserted {
-                rows.append(SimplePlusRow(title: "\(ChatThread.displayTitle(image.threadTitle))", icon: .image) {
-                    self.openChat(image.threadId, app)
-                })
-            }
-            last = SimplePlusRow(title: "All pictures", icon: .layoutGrid) { self.show(SimpleRoute.pictures, in: .artifacts) }
+            last = SimplePlusRow(title: "New Chat", icon: .plus) { self.newChat(app) }
         }
         rows.append(last)
         return rows

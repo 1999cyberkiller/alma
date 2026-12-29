@@ -219,9 +219,8 @@ final class SimpleUITests: XCTestCase {
         XCTAssertNil(GalleryImage(["id": "g2"]))
     }
 
-    func testMidpointHoldsBothIconsAndLabelDriftsWithinACell() {
+    func testASlideFillsTwoIconsAndShowsOnePage() {
         let tabs = SimpleTab.allCases
-        let step: CGFloat = 84
         for i in 0..<(tabs.count - 1) {
             let a = tabs[i], b = tabs[i + 1]
             let middle = SimpleTabPosition(CGFloat(i) + 0.5)
@@ -229,29 +228,21 @@ final class SimpleUITests: XCTestCase {
             XCTAssertEqual(middle.fill(b), 0.5, accuracy: 0.0001)
             XCTAssertEqual(middle.label(keeping: a), a)
             XCTAssertEqual(middle.label(keeping: b), b)
-            let origin = SimpleTabPosition(CGFloat(i))
-            let rest = origin.labelCenter(step: step)
-            let quarter = SimpleTabPosition(CGFloat(i) + 0.25)
-            XCTAssertLessThan(quarter.labelCenter(step: step) - rest, step * 0.25)
-            XCTAssertEqual(middle.labelCenter(step: step) - rest, step / 2, accuracy: 0.001)
-            XCTAssertEqual(middle.phase, CGFloat(i) + 0.5, accuracy: 0.001)
-            var previous = rest
-            XCTAssertEqual(rest, step * CGFloat(i + 1), accuracy: 0.001)
+            XCTAssertEqual(tabs.map(middle.opacity).max(), 0, "Half-way no page is seen")
             var last: CGFloat = 0
             for sample in 0...100 {
                 let p = SimpleTabPosition(CGFloat(i) + CGFloat(sample) / 100)
                 XCTAssertGreaterThanOrEqual(p.fill(b), last)
                 XCTAssertEqual(tabs.reduce(0) { $0 + p.fill($1) }, 1, accuracy: 0.0001)
-                XCTAssertLessThanOrEqual(tabs.filter { p.markOpacity($0) > 0 }.count, 1)
-                let center = p.labelCenter(step: step)
-                XCTAssertGreaterThanOrEqual(center, previous)
-                XCTAssertLessThan(center - previous, step * 0.015)
-                previous = center
+                XCTAssertLessThanOrEqual(tabs.filter { p.opacity($0) > 0 }.count, 1)
+                XCTAssertEqual(p.shift(b) - p.shift(a), 0.3, accuracy: 0.0001, "The pages move as one")
                 last = p.fill(b)
             }
         }
+        XCTAssertEqual(SimpleTabPosition(.code).shift(.code), 0)
         XCTAssertEqual(SimpleTabPosition(-1).nearest, .chat)
         XCTAssertEqual(SimpleTabPosition(8).nearest, .artifacts)
+        XCTAssertEqual(SimpleTabPosition(-1).value, -0.06, accuracy: 0.0001, "The bar gives a little past its ends")
         XCTAssertEqual(SimpleTabPosition(2.9).label(keeping: .chat), .artifacts)
         XCTAssertEqual(SimpleTabPosition(0.1).label(keeping: .artifacts), .chat)
     }
@@ -259,8 +250,8 @@ final class SimpleUITests: XCTestCase {
     func testRecentsUseCalendarDaysAcrossDST() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Los_Angeles"))
-        let day = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 9, hour: 16)))
-        let expected = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 8)))
+        let day = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 12, hour: 16)))
+        let expected = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 6)))
         XCTAssertEqual(SimpleDrawer.cutoff(at: day, calendar: calendar), expected)
     }
 
@@ -395,26 +386,24 @@ final class SimpleUITests: XCTestCase {
         XCTAssertTrue(nav.home.hasPrefix("draft-"))
     }
 
-    func testCreationExcludesUploadsPrivateAndUnrelatedMessages() throws {
-        let t = try XCTUnwrap(ChatThread(["id": "t", "title": "Work"]))
-        let delivery: JSONValue = ["type": "file", "path": "/tmp/result.pdf"]
+    func testWorksAreWhatAChatMadeAndNoPictures() throws {
+        let t = try XCTUnwrap(ChatThread(["id": "t", "title": "Plans"]))
+        let made: [JSONValue] = ["result.pdf", "photo.png", "drawing.svg", "main.swift", "data.json", "deck.pptx", "app.ipa"]
+            .map { ["type": "file", "path": .string("/tmp/\($0)")] } + [["type": "website", "target": "https://example.com/plan"]]
         let reply = try XCTUnwrap(ChatMessage([
-            "id": "m", "threadId": "t", "message": ["role": "assistant"],
-            "metadata": ["endResources": .array([delivery])]
+            "id": "m", "threadId": "t", "message": ["role": "assistant"], "metadata": ["endResources": .array(made)]
         ]))
         var upload = reply
         upload.role = .user
-        XCTAssertNil(SimpleCreation(t, messages: [upload]))
+        XCTAssertTrue(SimpleWork.of(t, messages: [upload]).isEmpty, "What the reader sent is no work")
         let other = try XCTUnwrap(ChatThread(["id": "other", "title": "Other"]))
-        XCTAssertNil(SimpleCreation(other, messages: [reply]))
+        XCTAssertTrue(SimpleWork.of(other, messages: [reply]).isEmpty)
         let hidden = try XCTUnwrap(ChatThread(["id": "t", "title": "Private", "isIncognito": true]))
-        XCTAssertNil(SimpleCreation(hidden, messages: [reply]))
-        let result = try XCTUnwrap(SimpleCreation(t, messages: [upload, reply, reply]))
-        XCTAssertEqual(result.resources.map(\.name), ["result.pdf"])
-        XCTAssertTrue(result.matches("pdf"))
-        var workspace = t
-        workspace.artifactWorkspaceId = "real"
-        XCTAssertEqual(SimpleCreation(workspace, messages: [])?.workspace, "real")
+        XCTAssertTrue(SimpleWork.of(hidden, messages: [reply]).isEmpty)
+        let works = SimpleWork.of(t, messages: [upload, reply, reply])
+        XCTAssertEqual(works.map(\.sort), [.document, .slides, .other, .page], "One each, without pictures, source and data")
+        XCTAssertEqual(works.filter { $0.matches("deck") }.map(\.file.name), ["deck.pptx"])
+        XCTAssertEqual(works.filter { $0.matches("plans") }.count, 4)
     }
 
     func testPersonalChatHasOnlyTheStarDestination() throws {

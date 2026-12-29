@@ -134,7 +134,7 @@ struct SimpleSettingsView: View {
 
     var body: some View {
         NavigationStack {
-            SimpleSheetPage(title: "Settings", gap: 16) {
+            SimpleSheetPage(title: "Settings", gap: 24) {
                 // Card 1: Profile
                 SimpleGroup {
                     NavigationLink { profilePage } label: { profileRow }
@@ -270,14 +270,14 @@ struct SimpleSettingsView: View {
     }
 
     private var profileRow: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 16) {
             Image("AstraStar").resizable().scaledToFit()
                 .frame(width: 26, height: 26)
                 .frame(width: 44, height: 44)
                 .background(SimplePalette.pill, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 (displayName.isEmpty ? Text("Your Name") : Text(verbatim: displayName))
-                    .font(.allo(.body, weight: .semibold))
+                    .font(.allo(.body))
                     .foregroundStyle(SimplePalette.ink)
                 HStack(spacing: 6) {
                     Circle().fill(statusDotColor).frame(width: 7, height: 7).accessibilityHidden(true)
@@ -288,10 +288,9 @@ struct SimpleSettingsView: View {
             }
             .lineLimit(1)
             Spacer(minLength: 8)
-            AstraGlyph(.chevronDown, size: 15, turn: .degrees(-90))
-                .foregroundStyle(SimplePalette.secondary.opacity(0.8))
+            AstraGlyph(.chevronDown, size: 17, turn: .degrees(-90)).foregroundStyle(SimplePalette.secondary)
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 20)
         .frame(minHeight: 74)
         .contentShape(Rectangle())
     }

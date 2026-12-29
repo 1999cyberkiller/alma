@@ -220,6 +220,8 @@ final class ImageCache {
 struct RemoteImage: View {
     let url: String
     var maxHeight: CGFloat = 260
+    /// A square of the width it gets, the picture filling it.
+    var tile = false
     /// Optional: a context menu's preview is drawn in its own host, which
     /// doesn't carry the app's environment. Reading it as required crashed
     /// the app on a long press of a message with an image in it; there the
@@ -256,14 +258,16 @@ struct RemoteImage: View {
                 Button {
                     lightbox?.show(shown, url: url)
                 } label: {
-                    if DevFlags.imageNoFit {
+                    if tile {
+                        Image(uiImage: shown).resizable().scaledToFill().modifier(FileTileShape())
+                    } else if DevFlags.imageNoFit {
                         Image(uiImage: shown).resizable().aspectRatio(contentMode: .fit).frame(maxHeight: maxHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
                     } else {
                         FitImageLayout(aspect: shown.size.height > 0 ? shown.size.width / shown.size.height : 1, maxHeight: maxHeight) {
                             Image(uiImage: shown)
                                 .resizable()
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
                         }
                     }
                 }
@@ -271,17 +275,18 @@ struct RemoteImage: View {
                 .accessibilityLabel("Image")
                 .accessibilityHint("Opens full screen")
             } else {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: tile ? 24 : Theme.Radius.code, style: .continuous)
                     .fill(Theme.Surface.code)
-                    .frame(width: 160, height: 120)
+                    .aspectRatio(tile ? 1 : nil, contentMode: .fit)
+                    .frame(width: tile ? nil : 160, height: tile ? nil : 120)
                     .overlay {
                         if failed {
-                            Image(systemName: "photo").foregroundStyle(.tertiary)
+                            AstraGlyph(.image).foregroundStyle(SimplePalette.faint)
                         } else {
                             ProgressView()
                         }
                     }
-                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
                     .onTapGesture {
                         guard failed else { return }
                         failed = false

@@ -63,9 +63,11 @@ struct FullTable: Sendable {
         // An icon is as wide as it is drawn, whatever is beside it.
         let long = (pieces ?? [PlainProse.Piece(words: words)]).reduce(0) { $0 + width($1.words) + ($1.site == nil ? 0 : Favicons.size.width) }
         words.uiKit.font = nil
+        words.uiKit.kern = nil
         pieces = pieces?.map { piece in
             var piece = piece
             piece.words.uiKit.font = nil
+            piece.words.uiKit.kern = nil
             return piece
         }
         // To a third of a point, as SwiftUI has it.
@@ -134,8 +136,9 @@ private struct FullTableRow: View {
         FullTableRowLayout(widths: widths, words: cells.map { $0?.wide ?? 0 }, alignments: table.alignments, least: row == 0 ? 40 : 38) {
             ForEach(0..<cells.count, id: \.self) { c in
                 if let cell = cells[c], !cell.words.characters.isEmpty {
-                    (cell.pieces.map(PlainProse.text) ?? Text(cell.words))
+                    (cell.pieces.map(PlainProse.text) ?? InlineCodeBox.text(cell.words))
                         .lineSpacing(2)
+                        .modifier(CodeBoxes(shown: InlineCodeBox.isIn(cell.words)))
                         .multilineTextAlignment(table.alignments[c].textAlignment)
                         .modifier(SelectableUnlessLinked(linked: cell.linked))
                 } else {

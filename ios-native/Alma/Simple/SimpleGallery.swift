@@ -32,8 +32,7 @@ extension AlmaAPI {
     }
 }
 
-/// The gallery as far as it has been read, shared by the page of what was
-/// made and the page of all its pictures.
+/// The gallery as far as it has been read.
 @MainActor @Observable
 final class SimpleGallery {
     private(set) var images: [GalleryImage] = []
@@ -163,354 +162,20 @@ struct SimplePicture: View {
     }
 }
 
-/// What was made in the chats: a card that opens every picture, then the
-/// latest ones, each as a card of its own.
-/// A real delivery, grouped by source chat. An upload is never a creation.
-struct SimpleCreation: Identifiable, Sendable {
-    let id: String
-    let title: String
-    let workspace: String?
-    let resources: [EndResource]
-    let date: Date
-
-    init?(_ thread: ChatThread, messages: [ChatMessage]) {
-        guard thread.raw["isIncognito"]?.bool != true else { return nil }
-        let replies = messages.reversed().filter { $0.role == .assistant && !$0.isOptimistic && ($0.threadId.isEmpty || $0.threadId == thread.id) }
-        var seen = Set<String>()
-        resources = replies.flatMap(\.endResources).filter { seen.insert($0.id).inserted }
-        let folder = thread.artifactWorkspaceId ?? (thread.enableArtifacts ? thread.workspaceId : nil)
-        workspace = folder?.isEmpty == false ? folder : nil
-        guard workspace != nil || !resources.isEmpty else { return nil }
-        id = thread.id
-        title = thread.displayTitle
-        date = replies.first { !$0.endResources.isEmpty }?.createdAt ?? thread.updatedAt
-    }
-
-    func matches(_ search: String) -> Bool {
-        search.isEmpty || title.localizedStandardContains(search) ||
-            resources.contains { $0.name.localizedStandardContains(search) }
-    }
-}
-
-/// Read the paired computer's conversation cache off the main thread.
-/// Pulling more history is explicit, bounded and does not create chat models.
-@MainActor @Observable
-final class SimpleCreations {
-    private(set) var items: [SimpleCreation] = []
-    private(set) var loading = false
-    private(set) var failure: String?
-    private(set) var more = false
-    private var fetched: [String: SimpleCreation] = [:]
-    private var pending: [String] = []
-    private var generation = 0
-    private var mac: String?
-
-    func refresh(_ app: AppModel) async {
-        generation += 1
-        let ticket = generation
-        if mac != app.pairing?.id { items = []; fetched = [:]; mac = app.pairing?.id }
-        loading = true
-        failure = nil
-        let threads = app.threads.filter { $0.raw["isIncognito"]?.bool != true }
-        let cache = app.threadCache
-        let live = Dictionary(threads.compactMap { t -> (String, [ChatMessage])? in
-            guard let model = app.openThreadModel(t.id), !model.messages.isEmpty else { return nil }
-            return (t.id, model.messages)
-        }, uniquingKeysWith: { first, _ in first })
-        let results = await Task.detached(priority: .utility) {
-            let files = Set(cache.flatMap { try? FileManager.default.contentsOfDirectory(atPath: $0.dir.path) } ?? [])
-            return threads.compactMap { t -> SimpleCreation? in
-                let messages = live[t.id] ?? (files.contains(ThreadCache.threadFile(t.id)) ? cache?.conversation(t.id)?.messages : nil) ?? []
-                return SimpleCreation(t, messages: messages)
-            }
-        }.value
-        guard generation == ticket, mac == app.pairing?.id else { return }
-        let known = Set(threads.map(\.id))
-        fetched = fetched.filter { known.contains($0.key) && live[$0.key] == nil }
-        let combined = Dictionary(results.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-            .merging(fetched) { a, b in a.date >= b.date ? a : b }
-        items = combined.values.sorted { $0.date > $1.date }
-        pending = threads.sorted { $0.updatedAt > $1.updatedAt }.map(\.id)
-        more = !pending.isEmpty
-        loading = false
-    }
-
-    func loadMore(_ app: AppModel) async {
-        guard !loading, let api = app.api, mac == app.pairing?.id else { return }
-        let ticket = generation
-        loading = true
-        failure = nil
-        defer { if generation == ticket { loading = false; more = !pending.isEmpty } }
-        for id in pending.prefix(8) {
-            do {
-                let page = try await api.threadPage(id, tail: ThreadCache.messageLimit)
-                guard ticket == generation, mac == app.pairing?.id, !Task.isCancelled else { return }
-                pending.removeFirst()
-                fetched[id] = nil
-                items.removeAll { $0.id == id }
-                if let item = SimpleCreation(page.thread, messages: page.messages) {
-                    fetched[id] = item
-                    items.append(item)
-                    items.sort { $0.date > $1.date }
-                }
-            } catch {
-                guard ticket == generation, mac == app.pairing?.id, !Task.isCancelled else { return }
-                failure = error.localizedDescription
-                return
-            }
-        }
-    }
-}
-
-struct SimpleArtifactsView: View {
-    @AppEnvironment private var app
-    let nav: SimpleNav
-    @State private var query = ""
-    @State private var folder: SimpleCreation?
-    @State private var lightbox = Lightbox()
-
-    var body: some View {
-        let gallery = nav.gallery
-        let library = nav.creations
-        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let shown = library.items.filter { $0.matches(search) }
-        let images = gallery.images.filter { image in
-            search.isEmpty || image.threadTitle.localizedStandardContains(search)
-        }
-        SimpleTabPage(title: "Creations", prompt: "Search creations", nav: nav, query: $query, refresh: {
-            await gallery.refresh(app)
-            await library.refresh(app)
-        }) {
-            if shown.isEmpty, !library.loading, images.isEmpty, gallery.loaded, !gallery.more, gallery.failure == nil {
-                if search.isEmpty { SimpleEmpty(title: "Nothing here yet") }
-                else { SimpleEmpty(title: "No results") }
-            }
-            ForEach(shown) { item in
-                VStack(alignment: .leading, spacing: 12) {
-                    Button { nav.openChat(item.id, app) } label: {
-                        HStack {
-                            Text(verbatim: item.title).font(.allo(.headline)).lineLimit(2).multilineTextAlignment(.leading)
-                            Spacer()
-                            AstraGlyph(.chevronDown, size: 16, turn: .degrees(-90))
-                        }
-                        .foregroundStyle(SimplePalette.ink)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    if item.workspace != nil {
-                        Button { folder = item } label: { SimpleBarLabel("Files", .folder) }
-                    }
-                    EndResourceCards(resources: item.resources)
-                }
-                .padding(16)
-                .background(SimplePalette.ground, in: RoundedRectangle(cornerRadius: SimpleMetrics.card))
-                .padding(.horizontal, SimpleMetrics.gutter)
-                .padding(.top, 12)
-                .accessibilityIdentifier("creation.\(item.id)")
-            }
-            if let failure = library.failure { SimpleEmpty(title: "Couldn't load", detail: "\(failure)") }
-            if library.loading { ProgressView().frame(maxWidth: .infinity).padding(.top, 24) }
-            else if library.more, app.status.isOnline {
-                Button("Load More") { Task { await library.loadMore(app) } }
-                    .padding(.horizontal, SimpleMetrics.gutter).padding(.top, 24)
-            }
-            if search.isEmpty, !gallery.images.isEmpty {
-                SimplePicturesCard(images: gallery.images) { nav.path = [SimpleRoute.pictures] }
-                    .padding(.top, 22)
-            }
-            ForEach(images) { image in
-                SimplePictureCard(image: image, open: { open(image, in: images) }, chat: { nav.openChat(image.threadId, app) })
-                    .padding(.top, 12)
-            }
-            SimpleGalleryFoot(gallery: gallery)
-        } more: {
-            Menu {
-                Button {
-                    Haptics.selection()
-                    nav.path = [SimpleRoute.pictures]
-                } label: { Label { Text("All pictures") } icon: { AstraIcon.layoutGrid.image } }
-                Button { Task { await gallery.refresh(app); await library.refresh(app) } } label: { Label { Text("Refresh") } icon: { AstraIcon.refresh.image } }
-            } label: {
-                SimpleBarLabel("More", .ellipsis)
-            }
-        } foot: {
-            SimpleComposerLook(hint: "Make a picture, a document or a design", write: { ask(.write) }, dictate: { ask(.dictate) }, speak: { ask(.speak) }) {
-                SimplePlusButton(nav: nav) {
-                    [
-                        SimplePlusRow(title: "Camera", icon: .camera) { ask(.camera) },
-                        SimplePlusRow(title: "Photos", icon: .image) { ask(.photos) },
-                        SimplePlusRow(title: "Files", icon: .file) { ask(.files) },
-                        SimplePlusRow(title: "Plugins", icon: .plug, startsGroup: true) { ask(.skills) },
-                        SimplePlusRow(title: "More", icon: .ellipsis) { ask(.more) },
-                    ]
-                }
-            }
-        }
-        .environment(lightbox)
-        .modifier(SimpleLightbox(lightbox: lightbox))
-        .task(id: app.connectionGeneration) { await gallery.prepare(app) }
-        .task(id: app.connectionGeneration) { await library.refresh(app) }
-        .onChange(of: app.threadsLoaded) { _, ready in
-            if ready { Task { await library.refresh(app) } }
-        }
-        .sheet(item: $folder) { item in
-            CreationFolder(item: item, app: app)
-        }
-    }
-
-    private func ask(_ what: ComposerAsk) {
-        Haptics.impact(.light)
-        nav.newChat(app, ask: what)
-    }
-    private func open(_ image: GalleryImage, in results: [GalleryImage]) {
-        let generation = app.connectionGeneration
-        Task {
-            guard let picture = await ImageCache.shared.image(for: image.url, api: app.api), generation == app.connectionGeneration else { return }
-            lightbox.gallery = { results.map(\.url) }
-            lightbox.show(picture, url: image.url)
-        }
-    }
-}
-
-private struct CreationFolder: View {
-    @State private var model: WorkspaceModel
-    @State private var tab: WorkspaceSheet.Tab = .files
-
-    init(item: SimpleCreation, app: AppModel) {
-        let ws = WorkspaceModel(threadId: item.id, app: app)
-        ws.bind(workspaceId: item.workspace)
-        _model = State(initialValue: ws)
-    }
-
-    var body: some View { WorkspaceSheet(ws: model, tab: $tab) }
-}
-
 /// The viewer over a page of gallery pictures, swiping through them all.
 private struct SimpleLightbox: ViewModifier {
     @Bindable var lightbox: Lightbox
+    let images: [GalleryImage]
+    let space: Namespace.ID
     @AppEnvironment private var app
 
     func body(content: Content) -> some View {
         content
             .onChange(of: app.pairing?.id) { lightbox.item = nil }
             .fullScreenCover(item: $lightbox.item) { item in
-                ImageLightboxView(item: item, dismiss: { lightbox.item = nil }).presentationBackground(.clear)
+                let names = Dictionary(images.map { ($0.url, ChatThread.displayTitle($0.threadTitle)) }) { first, _ in first }
+                ImageLightboxView(item: item, dismiss: { lightbox.item = nil }, names: names, zoom: space).presentationBackground(.clear)
             }
-    }
-}
-
-/// Every picture, behind a card with the last four fanned out on it.
-private struct SimplePicturesCard: View {
-    let images: [GalleryImage]
-    let open: () -> Void
-
-    var body: some View {
-        Button {
-            Haptics.selection()
-            open()
-        } label: {
-            HStack(spacing: 0) {
-                AstraGlyph(.layoutGrid, size: 23)
-                Text("All pictures").font(.allo(.callout, weight: .medium)).padding(.leading, 9)
-                Spacer(minLength: 8)
-                HStack(spacing: -24) {
-                    ForEach(Array(images.prefix(4).enumerated()), id: \.element.id) { i, image in
-                        SimplePicture(url: image.url)
-                            .frame(width: 56, height: 38)
-                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                            .shadow(color: .black.opacity(0.2), radius: 2.5, y: 1)
-                            .rotationEffect(.degrees([-9, -3, 4, 10][i]))
-                            .offset(y: [1, -1, 0, 2][i])
-                    }
-                }
-                .accessibilityHidden(true)
-                AstraGlyph(.chevronDown, size: 16, turn: .degrees(-90))
-                    .foregroundStyle(SimplePalette.secondary)
-                    .padding(.leading, 12)
-            }
-            .foregroundStyle(SimplePalette.ink)
-            .padding(.leading, 16)
-            .padding(.trailing, 13)
-            .frame(height: 63.5)
-            .background(SimplePalette.ground, in: RoundedRectangle(cornerRadius: SimpleMetrics.card, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: SimpleMetrics.card, style: .continuous))
-        }
-        .buttonStyle(.pressable)
-        .padding(.horizontal, SimpleMetrics.gutter)
-        .accessibilityIdentifier("simpleAllPictures")
-    }
-}
-
-/// One picture, lying on a grey ground like a sheet of paper, with the chat
-/// it is from and when.
-private struct SimplePictureCard: View {
-    let image: GalleryImage
-    let open: () -> Void
-    let chat: () -> Void
-
-    var body: some View {
-        let edge = RoundedRectangle(cornerRadius: SimpleMetrics.card, style: .continuous)
-        Button {
-            Haptics.selection()
-            open()
-        } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                SimplePalette.pill
-                    .frame(height: 209)
-                    .overlay(alignment: .top) {
-                        SimplePicture(url: image.url)
-                            .frame(height: 220)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .shadow(color: .black.opacity(0.14), radius: 10, y: 3)
-                            .padding(.horizontal, 24)
-                            .padding(.top, 40)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .padding(8)
-                Text(verbatim: ChatThread.displayTitle(image.threadTitle))
-                    .font(.allo(.callout, weight: .medium))
-                    .foregroundStyle(SimplePalette.ink)
-                    .lineLimit(1)
-                    .padding(.top, 8)
-                    .padding(.leading, 24)
-                    .padding(.trailing, image.threadId.isEmpty ? 24 : 72)
-                Text(image.createdAt.map { SimpleTime.words($0) } ?? " ")
-                    .font(.allo(.subheadline))
-                    .foregroundStyle(SimplePalette.secondary)
-                    .padding(.top, 3)
-                    .padding(.leading, 24)
-                    .padding(.trailing, image.threadId.isEmpty ? 24 : 72)
-                    .padding(.bottom, 16.5)
-            }
-            .background(SimplePalette.card, in: edge)
-            .overlay { edge.strokeBorder(SimplePalette.cardEdge, lineWidth: 0.7) }
-            .contentShape(edge)
-        }
-        .buttonStyle(.pressable)
-        .contentShape(.contextMenuPreview, edge)
-        .contextMenu {
-            if !image.threadId.isEmpty {
-                Button(action: chat) { Label { Text("Open Chat") } icon: { AstraIcon.message.image } }
-            }
-        }
-        .padding(.horizontal, SimpleMetrics.gutter)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("simplePictureCard")
-        .overlay(alignment: .bottomTrailing) {
-            if !image.threadId.isEmpty {
-                Button(action: chat) {
-                    AstraGlyph(.message, size: 20)
-                        .foregroundStyle(SimplePalette.secondary)
-                        .frame(width: 44, height: 44)
-                        .background(SimplePalette.pill, in: Circle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Open Chat")
-                .accessibilityIdentifier("simplePictureChat")
-                .padding(.trailing, SimpleMetrics.gutter + 16)
-                .padding(.bottom, 15)
-            }
-        }
     }
 }
 
@@ -519,6 +184,7 @@ struct SimplePicturesPage: View {
     @AppEnvironment private var app
     let nav: SimpleNav
     @State private var lightbox = Lightbox()
+    @Namespace private var space
 
     var body: some View {
         let gallery = nav.gallery
@@ -538,6 +204,7 @@ struct SimplePicturesPage: View {
                             SimplePicture(url: image.url)
                                 .aspectRatio(1, contentMode: .fit)
                                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .zoomSource(image.url, in: space)
                         }
                         .buttonStyle(.pressable)
                         .contextMenu {
@@ -555,10 +222,9 @@ struct SimplePicturesPage: View {
         }
         .simpleScrollEdges()
         .background(SimplePalette.page.ignoresSafeArea())
-        .barWithoutTitle(Text("All pictures"))
-        .barYieldsToReading()
+        .modifier(SimpleTitleBar(title: Text("All pictures")))
         .refreshable { await gallery.refresh(app) }
         .task(id: app.connectionGeneration) { await gallery.prepare(app) }
-        .modifier(SimpleLightbox(lightbox: lightbox))
+        .modifier(SimpleLightbox(lightbox: lightbox, images: gallery.images, space: space))
     }
 }

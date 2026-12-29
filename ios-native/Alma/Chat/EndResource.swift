@@ -2,10 +2,10 @@
 // agent sends with `alma send file` into a chat (POST
 // /api/threads/:id/send-document), and a turn's deliverables. The desktop
 // shows them as cards at the bottom of the message
-// (src/components/ChatMessageEndResources.tsx); the phone showed nothing,
-// so a reply that was only files came through as an empty row.
+// (src/components/ChatMessageEndResources.tsx), the phone as it shows every
+// file (FileCard.swift).
 
-import SwiftUI
+import Foundation
 
 struct EndResource: Identifiable, Equatable, Sendable {
     enum Kind: Equatable, Sendable { case file, website }
@@ -14,6 +14,10 @@ struct EndResource: Identifiable, Equatable, Sendable {
     let target: String
     let title: String?
     let detail: String?
+    /// A file's own name, which says what it is.
+    let file: String
+    /// A picture whose name doesn't say so.
+    private var picture = false
 
     var id: String { target }
 
@@ -36,12 +40,28 @@ struct EndResource: Identifiable, Equatable, Sendable {
         }
         title = text("title")
         detail = text("description")
+        file = kind == .file ? HerdrSent.name(target) : target
+    }
+
+    /// A file in a message or one an agent sent, at `url`.
+    init(url: String, name: String, picture: Bool = false) {
+        kind = .file
+        target = url
+        title = nil
+        detail = nil
+        file = name
+        self.picture = picture
+    }
+
+    init(_ part: Part) {
+        self.init(url: part.url ?? "", name: ChatFilePart.name(part), picture: (part.mediaType ?? "").hasPrefix("image/"))
     }
 
     /// What the card is called: the given title, or the file's name.
-    var name: String { title ?? (kind == .file ? HerdrSent.name(target) : target) }
+    var name: String { title ?? file }
 
-    var isImage: Bool { kind == .file && FileKind.isImage(HerdrSent.name(target)) }
+    var isImage: Bool { kind == .file && (picture || FileKind.isImage(file)) }
+    var isVideo: Bool { kind == .file && ChatFilePart.isVideoName(file) }
 
     /// The Mac route that serves the file (`/api/files-abs-binary`, as the
     /// desktop's own previews read files on disk).
@@ -53,31 +73,5 @@ struct EndResource: Identifiable, Equatable, Sendable {
               scheme == "http" || scheme == "https", let host = u.host?.lowercased(),
               host != "localhost", host != "127.0.0.1", host != "0.0.0.0" else { return nil }
         return u
-    }
-}
-
-/// Under a reply, what it hands over: pictures as pictures, other files as
-/// cards that open them, pages as links.
-struct EndResourceCards: View {
-    let resources: [EndResource]
-
-    var body: some View {
-        if !resources.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(resources) { r in
-                    if r.isImage {
-                        RemoteImage(url: r.target)
-                    } else if let route = r.route {
-                        SentFileCard(name: r.name, route: route, detail: r.detail)
-                    } else if let url = r.webURL {
-                        Link(destination: url) {
-                            FileChip(name: r.name, mediaType: "", detail: r.detail ?? url.host(), symbol: "globe")
-                        }
-                        .buttonStyle(.pressable)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
     }
 }

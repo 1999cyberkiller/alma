@@ -276,10 +276,22 @@ final class TurnRailGrip: NSObject, UIGestureRecognizerDelegate {
     /// The press, at a place in the rail's box.
     var onPress: ((UIGestureRecognizer.State, CGPoint) -> Void)?
 
+    /// Which way a finger last moved the conversation.
+    let reader = Reader()
+    @MainActor @Observable
+    final class Reader { fileprivate(set) var goesBack = false }
+
+    @objc private func panned(_ pan: UIPanGestureRecognizer) {
+        let speed = pan.velocity(in: pan.view).y
+        if abs(speed) > 60, reader.goesBack != (speed > 0) { reader.goesBack = speed > 0 }
+    }
+
     /// The scroll view the rail is over (its list hands it over).
     func attach(_ s: UIScrollView) {
-        if scroll !== s, placed.pausedPan {
+        if scroll !== s {
             placed.restorePan()
+            scroll?.panGestureRecognizer.removeTarget(self, action: nil)
+            s.panGestureRecognizer.addTarget(self, action: #selector(panned))
         }
         scroll = s
     }
@@ -1048,7 +1060,7 @@ extension View {
         return scrollIndicators(shown ? .hidden : .automatic, axes: .vertical)
             .overlay(alignment: .top) {
                 if previousOnly && !hidden {
-                    SimplePreviousMessage(reading: reading, marks: marks, jump: jump)
+                    SimplePreviousMessage(reading: reading, reader: grip.reader, marks: marks, jump: jump)
                 }
             }
             .overlay {

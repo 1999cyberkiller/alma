@@ -300,12 +300,6 @@ private struct AgentStepsGroup: View {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(items) { AgentChatItemView(item: $0) }
             }
-        } else if simple, !held, !liveThought, folding.steps(choice: choice, live: false) == .line,
-                  let run = SimpleRun(items: items) {
-            VStack(alignment: .leading, spacing: 8) {
-                SimpleRunRow(run: run)
-                AgentSentFiles(tools: tools)
-            }
         } else {
             let running = tools.first { !$0.done }
             let images = tools.flatMap(\.resultImages)
@@ -328,20 +322,10 @@ private struct AgentStepsGroup: View {
             }()
             VStack(alignment: .leading, spacing: 8) {
                 if simple, !live, !liveThought, shows == .line {
-                    SimpleWorkLog(title: headerText, failed: tools.contains(where: \.isError)) {
-                        ForEach(items) { item in
-                            if let tool = item.tool, tool.name != "Task", tool.name != "Agent" {
-                                let title = tool.summary.flatMap { $0.isEmpty ? nil : $0 } ?? AgentStepsSummary.prettyName(tool.name)
-                                SimpleWorkStep(title: title, icon: AgentToolCard.icon(for: tool.name),
-                                               failed: tool.isError, single: items.count == 1) {
-                                    ToolDetail(tool: tool, inSheet: true)
-                                }
-                            } else {
-                                // A subagent presents from this sheet, not the page behind it.
-                                AgentChatItemView(item: item).environment(\.openHerdrSubagent, nil)
-                            }
-                        }
-                    }
+                    SimpleStepsLine(title: headerText, failed: tools.contains(where: \.isError)) { items.map(simpleStep) }
+                        .modifier(LoopbackOpensOnComputer())
+                    // A picture the agent only read is in its step.
+                    let images = tools.filter { AgentStepsSummary.kind($0.name) != .read }.flatMap(\.resultImages)
                     if !images.isEmpty { ToolResultImages(urls: images.map { HerdrMedia.url(for: $0.url) }) }
                 } else {
                     Button {
@@ -387,6 +371,17 @@ private struct AgentStepsGroup: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func simpleStep(_ item: HerdrChatItem) -> SimpleStep {
+        guard let tool = item.tool else { return SimpleStep(thought: item.text ?? "", title: String(localized: "Thought")) }
+        var step = SimpleStep(tool)
+        if AgentStepsSummary.kind(tool.name) == .agent {
+            step.detail = { AnyView(AgentJobDetail(job: tool)) }
+        } else if AgentPlan.tools.contains(tool.name) {
+            step.detail = { AnyView(ToolDetail(tool: tool)) }
+        }
+        return step
     }
 
     /// The run's steps: all of them, or the latest few, where only the
@@ -618,8 +613,10 @@ private struct UserBubble: View {
             Spacer(minLength: 48)
             VStack(alignment: .trailing, spacing: 6) {
                 let unwrapped = AgentQueuedStack.display(item.text ?? "")
-                ForEach(item.images, id: \.url) { RemoteImage(url: HerdrMedia.url(for: $0.url), maxHeight: 220) }
-                ForEach(HerdrMedia.imagePaths(in: unwrapped), id: \.self) { RemoteImage(url: HerdrMedia.url(for: $0), maxHeight: 220) }
+                let pictures = item.images.map(\.url) + HerdrMedia.imagePaths(in: unwrapped)
+                if !pictures.isEmpty {
+                    FileStack(files: pictures.map { EndResource(url: HerdrMedia.url(for: $0), name: HerdrSent.name($0), picture: true) }, mine: true)
+                }
                 // What Alma added under a card's task folds under the bubble.
                 let (said, boardContext) = BoardContext.split(unwrapped)
                 if !said.isEmpty {
@@ -1537,18 +1534,13 @@ struct AgentToolCard: View {
 
 private struct ToolDetail: View {
     let tool: HerdrToolCall
-    var inSheet = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             switch tool.name {
             case "Bash":
                 if let cmd = tool.string("command") {
-                    if inSheet {
-                        SimpleWorkText(title: String(localized: "Command"), text: cmd, language: "sh")
-                    } else {
-                        CodeBlockView(source: "```sh\n\(cmd)\n```")
-                    }
+                    CodeBlockView(source: "```sh\n\(cmd)\n```")
                 }
             case "Edit":
                 EditDiff(old: tool.string("old_string") ?? "", new: tool.string("new_string") ?? "")
@@ -1585,15 +1577,9 @@ private struct ToolDetail: View {
             if let path = tool.string("file_path") {
                 Text(path).font(.allo(.caption)).foregroundStyle(Theme.Text.secondary).textSelection(.enabled)
             }
-            let isTodoTool = tool.name == "TodoWrite" || tool.name == "todo_write" || tool.name == "todowrite" || tool.name == "update_plan" || tool.name == "update_steps"
-            if let result = tool.result, !result.isEmpty, (!isTodoTool || tool.isError) {
-                if inSheet {
-                    SimpleWorkText(title: String(localized: "Output"), text: result, tint: tool.isError ? Theme.Text.destructive : nil)
-                        .modifier(LoopbackOpensOnComputer())
-                } else {
-                    ToolOutput(text: result, color: tool.isError ? Theme.Text.destructive : Theme.Text.secondary)
-                        .modifier(LoopbackOpensOnComputer())
-                }
+            if let result = tool.result, !result.isEmpty, !AgentPlan.tools.contains(tool.name) || tool.isError {
+                ToolOutput(text: result, color: tool.isError ? Theme.Text.destructive : Theme.Text.secondary)
+                    .modifier(LoopbackOpensOnComputer())
             }
         }
     }
@@ -1866,6 +1852,9 @@ struct AgentTurnFooter: View {
 /// Codex (`update_plan`), Agy (`update_steps`), OpenCode (`todowrite`), Grok (`todo_write`),
 /// and omp (`todo` -> `TodoWrite`).
 struct AgentPlan: Equatable, Sendable {
+    /// The calls that write one.
+    static let tools: Set = ["TodoWrite", "todo_write", "todowrite", "update_plan", "update_steps"]
+
     struct Step: Equatable, Sendable {
         var text: String
         var status: String

@@ -2099,15 +2099,14 @@ struct EditingStrip: View {
     let cancel: () -> Void
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "pencil").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
+            AstraGlyph(.pencil, size: 18).foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Editing").font(.allo(.caption, weight: .semibold)).foregroundStyle(Theme.accent)
                 Text(text).font(.allo(.caption)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 0)
             Button(action: cancel) {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.bold))
+                AstraGlyph(.x, size: 16)
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
                     .contentShape(Circle())
@@ -2149,7 +2148,7 @@ struct ReplyStrip: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "arrowshape.turn.up.left").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
+            PreviousMessageBend()
             VStack(alignment: .leading, spacing: 1) {
                 title.font(.allo(.caption, weight: .semibold)).foregroundStyle(Theme.accent)
                 if let cite {
@@ -2160,8 +2159,7 @@ struct ReplyStrip: View {
             }
             Spacer(minLength: 0)
             Button(action: cancel) {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.bold))
+                AstraGlyph(.x, size: 16)
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
                     .contentShape(Circle())
@@ -2200,9 +2198,8 @@ private struct AttachmentThumb: View {
                     .accessibilityIdentifier("composerAttachmentImage")
             case .file(let bytes):
                 HStack(spacing: 8) {
-                    Image(systemName: FileKind.of(name: attachment.filename, isDirectory: false).symbol)
-                        .font(.title3)
-                        .foregroundStyle(Theme.accent)
+                    AstraGlyph(FileKind.sort(attachment.filename).icon, size: 20)
+                        .foregroundStyle(SimplePalette.secondary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(attachment.filename).font(.allo(.caption, weight: .medium)).lineLimit(1)
                         Text(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))

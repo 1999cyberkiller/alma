@@ -171,7 +171,7 @@ struct SimpleProjectsView: View {
                 nav.newChat(app, in: r.id, ask: .write)
             } label: { Label { Text("New Chat") } icon: { AstraIcon.pencil.image } }
             Button { nav.show(SimpleRoute.project(r.id), in: .projects) } label: {
-                Label("Project chats", systemImage: "checklist")
+                Label("Project chats", .layers)
             }
             pinButton(r.id, pinned: pinned)
         }
@@ -266,7 +266,6 @@ struct SimpleProjectPage: View {
             }
         }
         .barWithoutTitle(Text(verbatim: name), project: id)
-        .barYieldsToReading()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

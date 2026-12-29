@@ -121,12 +121,14 @@ final class SimpleTranscriptTests: XCTestCase {
     func testToolsNeverHideApprovalsOrDiscardErrors() throws {
         let bash = Part(["type": "tool-Bash", "state": "output-available", "input": ["command": "pwd"], "output": ["stdout": "path", "stderr": "warning", "exitCode": 2]])
         let pending = Part(["type": "tool-Bash", "state": "approval-requested", "input": ["command": "pwd"]])
-        XCTAssertNil(SimpleRun(parts: [bash, pending]))
-        let run = try XCTUnwrap(SimpleRun(parts: [bash]))
-        XCTAssertTrue(run.failed)
-        XCTAssertEqual(run.single?.text, "path\nwarning\n退出码 2")
-        let read = Part(["type": "tool-Read", "state": "output-available", "input": ["args": ["file_path": "/tmp/example.png"]]])
-        XCTAssertEqual(SimpleRun(parts: [read, read])?.label, "已读取 2 个文件")
-        XCTAssertEqual(SimpleRun(parts: [read])?.single?.fileName, "example.png")
+        XCTAssertFalse(ActivityPhase.build([bash, pending]).allSatisfy(\.settled), "A step that waits on the reader keeps its card")
+        let step = SimpleStep(bash)
+        XCTAssertTrue(step.failed)
+        XCTAssertEqual(step.title, "pwd")
+        XCTAssertEqual(SimpleStep.output(bash).string?.hasPrefix("path\nwarning\n"), true)
+        let read = Part(["type": "tool-Read", "state": "output-available", "input": ["args": ["file_path": "/tmp/example.png"]],
+                         "output": ["images": ["data:image/png;base64,AA=="], "size": 3]])
+        XCTAssertEqual(SimpleStep(read).note, "tmp/example.png")
+        XCTAssertEqual(SimpleStep.output(read), ["size": 3], "A picture is drawn, not printed")
     }
 }

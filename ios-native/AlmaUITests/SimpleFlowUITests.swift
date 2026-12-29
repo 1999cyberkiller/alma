@@ -19,6 +19,7 @@ final class SimpleFlowUITests: XCTestCase {
         app.launchEnvironment = ["ALMA_DEV_SCREEN": "threads", "ALMA_DEV_SIMPLE": "1", "ALMA_DEV_NO_SAFE_MODE": "1", "ALMA_DEV_APPEARANCE": look]
         if sample { app.launchEnvironment["ALMA_DEV_DICTATION_SAMPLE"] = "1" }
         if let place { app.launchEnvironment["ALMA_DEV_SIMPLE_AT"] = place }
+        app.launchEnvironment["ALMA_DEV_SIMPLE_FILES"] = ProcessInfo.processInfo.environment["SIMPLE_FILES"]
         if largeText { app.launchArguments += ["-textSize", "xlarge"] }
         app.launch()
         return app
@@ -528,7 +529,7 @@ final class SimpleFlowUITests: XCTestCase {
         let app = launch("dark", at: "drawer", englishSystem: true)
         defer { app.terminate() }
         let more = app.buttons["simpleDrawer.showMore"].firstMatch
-        let old = app.buttons["移动端渐变虚化调试"].firstMatch
+        let old = app.buttons["旅行行李清单核对"].firstMatch
         guard more.waitForExistence(timeout: 12) else { shot("missing-more"); return XCTFail("Missing history control") }
         XCTAssertFalse(old.exists)
         shot("recent-collapsed")
@@ -569,31 +570,31 @@ final class SimpleFlowUITests: XCTestCase {
     func testCommandDetails() {
         let app = launch("dark", at: "commands", englishSystem: true)
         defer { app.terminate() }
-        let commands = app.buttons["simpleCommands"].firstMatch
-        guard commands.waitForExistence(timeout: 12) else { shot("commands-missing"); return XCTFail("Missing summary") }
+        let runs = app.buttons.matching(identifier: "simpleSteps")
+        guard runs.firstMatch.waitForExistence(timeout: 12) else { shot("commands-missing"); return XCTFail("Missing summary") }
+        XCTAssertEqual(runs.count, 2)
         shot("commands")
-        commands.tap()
-        let step = app.buttons["simpleRunStep.0"].firstMatch
-        guard step.waitForExistence(timeout: 4) else { shot("steps-missing"); return XCTFail("Missing steps") }
-        shot("steps")
-        step.tap()
-        let copy = app.buttons["simpleCopy.指令"].firstMatch
-        XCTAssertTrue(copy.waitForExistence(timeout: 4))
-        XCTAssertTrue(app.buttons["simpleCopy.输出"].firstMatch.exists)
-        copy.tap()
-        shot("expanded")
-        app.buttons["simpleRunBack"].firstMatch.tap()
-        let files = app.buttons["simpleFiles"].firstMatch
-        XCTAssertTrue(files.waitForExistence(timeout: 5))
-        files.tap()
-        XCTAssertTrue(step.waitForExistence(timeout: 4))
-        shot("files")
-        step.tap()
-        XCTAssertTrue(app.buttons["simpleCopy.文件"].firstMatch.waitForExistence(timeout: 4))
-        shot("file")
-        app.buttons["simpleRunBack"].firstMatch.tap()
-        XCTAssertTrue(step.waitForExistence(timeout: 4))
-        app.buttons["simpleRunBack"].firstMatch.tap()
+        let step = app.buttons["simpleStep.0"].firstMatch, close = app.buttons["simpleStepsClose"].firstMatch
+        for (i, name) in ["steps", "files"].enumerated() {
+            let run = runs.element(boundBy: i)
+            run.tap()
+            guard step.waitForExistence(timeout: 4) else { shot("\(name)-missing"); return XCTFail("Missing \(name)") }
+            shot(name)
+            step.tap()
+            let copy = app.buttons.matching(identifier: "simpleStepCopy")
+            XCTAssertTrue(copy.firstMatch.waitForExistence(timeout: 4))
+            XCTAssertEqual(copy.count, 2, "What went in, and what came back")
+            copy.firstMatch.tap()
+            shot("\(name)-open")
+            app.buttons["simpleSheetStep.1"].firstMatch.tap()
+            XCTAssertTrue(settles { copy.count > 2 })
+            shot("\(name)-two-open")
+            close.tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(step.exists, "The list stays open behind the sheet")
+            run.tap()
+            XCTAssertTrue(step.waitForNonExistence(timeout: 4))
+        }
         let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         mid.press(forDuration: 0.05, thenDragTo: mid.withOffset(CGVector(dx: 0, dy: 120)), withVelocity: .slow, thenHoldForDuration: 0.4)
         let prev = app.buttons["simplePreviousMessage"].firstMatch
@@ -603,6 +604,8 @@ final class SimpleFlowUITests: XCTestCase {
             prev.tap()
             shot("previous")
         }
+        mid.press(forDuration: 0.05, thenDragTo: mid.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .slow, thenHoldForDuration: 0.4)
+        XCTAssertTrue(prev.waitForNonExistence(timeout: 3), "Only on the way back")
         XCTAssertTrue(app.buttons["chatJumpToBottom"].firstMatch.waitForExistence(timeout: 5))
         app.buttons["chatJumpToBottom"].firstMatch.tap()
         XCTAssertTrue(settles { !app.buttons["chatJumpToBottom"].firstMatch.exists })
@@ -663,7 +666,8 @@ final class SimpleFlowUITests: XCTestCase {
             let button = i == 0 ? mic : app.buttons[i == 1 ? "simpleNewProject" : "simpleComposerLook"].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 5))
             shot("dock-\(i)")
-            XCTAssertEqual(button.frame.midY, center, accuracy: 1.5)
+            // The projects' button is not as tall as the field (56.5): it stands on the same line.
+            if i == 1 { XCTAssertEqual(button.frame.maxY, center + 28.25, accuracy: 1.5) } else { XCTAssertEqual(button.frame.midY, center, accuracy: 1.5) }
         }
     }
 
@@ -834,12 +838,13 @@ final class SimpleFlowUITests: XCTestCase {
     func testCreationEdgesLight() { creationEdges("light") }
 
     private func creationEdges(_ look: String) {
-        let app = launch(look, at: "creations-scroll", englishSystem: true)
+        let app = launch(look, at: "artifacts", englishSystem: true)
         defer { app.terminate() }
         guard app.buttons["simpleTab.artifacts"].firstMatch.waitForExistence(timeout: 20) else { return XCTFail("No Creations") }
-        let title = app.staticTexts["作品"].firstMatch
+        // Not the bar's, which shows once this one has gone by.
+        let title = app.scrollViews.staticTexts["作品"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons["图标线宽检查"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["simpleWork"].firstMatch.waitForExistence(timeout: 10))
         shot("creations-start-\(look)")
         let p = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.74))
         p.press(forDuration: 0.08, thenDragTo: p.withOffset(CGVector(dx: 0, dy: -435)),
@@ -961,24 +966,27 @@ final class SimpleFlowUITests: XCTestCase {
         }
     }
 
-    func testWorkLogOpensWithoutExpandingTheConversation() {
+    func testStepsUnfoldInPlaceAndOpenTheirSheet() {
         let app = launch("light", at: "worklog")
-        let summary = app.buttons["simpleWorkLog"].firstMatch
+        let summary = app.buttons["simpleSteps"].firstMatch
         guard summary.waitForExistence(timeout: 15), settles({ summary.isHittable }) else {
-            XCTFail("No settled work log in the fixture")
+            XCTFail("No settled steps in the fixture")
             return
         }
-        let y = summary.frame.midY
         summary.tap()
-        let step = app.buttons["simpleWorkStep"].firstMatch
+        let step = app.buttons["simpleStep.1"].firstMatch
         XCTAssertTrue(step.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["simpleWorkCopy"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["simpleStepCopy"].firstMatch.exists)
+        XCTAssertTrue(settles { step.isHittable && step.frame.minY > summary.frame.maxY - 8 })
+        shot("steps-unfolded")
         step.tap()
-        XCTAssertTrue(app.buttons["simpleWorkCopy"].firstMatch.waitForExistence(timeout: 5))
-        shot("worklog")
-        app.navigationBars.buttons["关闭"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["simpleStepCopy"].firstMatch.waitForExistence(timeout: 5))
+        shot("steps-sheet")
+        app.buttons["simpleStepsClose"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["simpleSheetStep.1"].firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(settles { step.isHittable })
+        summary.tap()
         XCTAssertTrue(step.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(settles { summary.isHittable && abs(summary.frame.midY - y) < 4 })
     }
 
     private func openProjectDiscussions(_ app: XCUIApplication) {
@@ -1046,12 +1054,35 @@ final class SimpleFlowUITests: XCTestCase {
     }
 
     func testCreationsOpenTheirSourceChat() {
-        let app = launch("dark", at: "picture-link")
-        let chat = app.buttons["simplePictureChat"].firstMatch
-        XCTAssertTrue(chat.waitForExistence(timeout: 15))
+        let app = launch("dark", at: "artifacts")
+        let work = app.buttons["simpleWork"].firstMatch
+        XCTAssertTrue(work.waitForExistence(timeout: 15))
+        work.press(forDuration: 1)
+        let chat = app.buttons["打开对话"].firstMatch
+        XCTAssertTrue(chat.waitForExistence(timeout: 5))
+        shot("creations-menu")
         chat.tap()
         XCTAssertTrue(settles { app.buttons["simpleTab.chat"].firstMatch.isSelected })
         XCTAssertTrue(app.textViews["composerField"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    func testArticleLight() { article("light") }
+    func testArticleDark() { article("dark") }
+
+    /// A reply with one of everything, and every kind of file under the next.
+    private func article(_ look: String) {
+        let app = launch(look, at: "article")
+        defer { app.terminate() }
+        let ipa = app.buttons["Astra-1.69-202612282248.ipa"].firstMatch
+        XCTAssertTrue(ipa.waitForExistence(timeout: 25))
+        sleep(3)
+        shot("article-files-end-\(look)")
+        let p = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.22))
+        for i in 1...7 {
+            p.press(forDuration: 0.05, thenDragTo: p.withOffset(CGVector(dx: 0, dy: 520)), withVelocity: .slow, thenHoldForDuration: 0.3)
+            sleep(1)
+            shot("article-\(look)-\(i)")
+        }
     }
 
     private func walk(_ look: String) {
@@ -1188,9 +1219,22 @@ final class SimpleFlowUITests: XCTestCase {
         }
     }
 
-    /// Every tab's own page names itself on the page, never in the bar too.
+    /// Every tab's own page names itself on the page, never in the bar too:
+    /// the bar's name has its place there, unseen until the page's has gone by.
     private func noTitle(_ app: XCUIApplication) {
-        XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable && $0.frame.width > 2 }.map { $0.label }, [])
+        XCTAssertEqual(app.navigationBars.staticTexts.allElementsBoundByIndex.filter { $0.exists && !$0.label.isEmpty && $0.isHittable && $0.frame.width > 2 && isDrawn($0) }.map { $0.label }, [])
+    }
+
+    /// Whether anything stands out from the ground where the element is.
+    private func isDrawn(_ element: XCUIElement) -> Bool {
+        guard let image = element.screenshot().image.cgImage else { return true }
+        var grey = [UInt8](repeating: 0, count: image.width * image.height)
+        let drawn = grey.withUnsafeMutableBytes { bytes in
+            CGContext(data: bytes.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width,
+                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)?
+                .draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height)) != nil
+        }
+        return !drawn || Int(grey.max() ?? 0) - Int(grey.min() ?? 0) > 24
     }
 
     /// The page comes to be so within a few seconds.

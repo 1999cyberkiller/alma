@@ -139,8 +139,7 @@ private struct QuestionBlock: View {
                 }
                 if question.allowCustomAnswer {
                     HStack(spacing: 10) {
-                        Image(systemName: "pencil.line")
-                            .font(.footnote)
+                        AstraGlyph(.pencil, size: 16)
                             .foregroundStyle(customFocused || !answer.custom.isEmpty ? Theme.accent : .secondary)
                             .frame(width: 18)
                         Group {
