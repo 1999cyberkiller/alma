@@ -100,6 +100,8 @@ struct PersonalColumnButton {
 }
 
 struct PersonalHomeView: View {
+    @Environment(\.simpleChat) private var simpleChat
+    @Environment(\.dismiss) private var close
     @AppEnvironment private var app
     @Environment(\.colorScheme) private var colorScheme
     /// nil beside the list (an iPad, a Duo): the list is already on show.
@@ -166,11 +168,16 @@ struct PersonalHomeView: View {
                 hideKeyboard()
             }
         }
-        .personalHeader { header }
+        .personalHeader {
+            if simpleChat != nil { compactHeader } else { header }
+        }
         .toolbar(rail ? .visible : .hidden, for: .navigationBar)
         .toolbar {
             if rail {
-                // One group, one pane of glass down the rail.
+                // One group, one pane of glass down the rail. It has room
+                // for four or five of the six; the system folds the rest
+                // into its "…", which leaves out a button without a title:
+                // each of these is a Label (postmortem/643).
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     railButton(.chat, "Chat", symbol: "bubble.left.and.bubble.right")
                     railButton(.today, LocalizedStringKey(PersonalTab.todayTitle), symbol: "sun.max")
@@ -179,15 +186,18 @@ struct PersonalHomeView: View {
                         Haptics.selection()
                         showBots = true
                     } label: {
-                        Image(systemName: "person.2")
+                        Label("Bots & Rooms", systemImage: "person.2")
                     }
                     .accessibilityLabel("Bots & Rooms")
                     runsButton
-                    Button(action: onMemory) { Image(systemName: "person") }
+                    Button(action: onMemory) { Label("About you", systemImage: "person") }
                         .accessibilityLabel("About you")
                 }
             }
         }
+        // Cut: a view type this long is put together by name at the first
+        // look, and the cost grows with its length (postmortem/523).
+        .cut()
         .addMacSheet($addingMac)
         .sheet(isPresented: $showBots) {
             BotsDirectorySheet()
@@ -204,6 +214,7 @@ struct PersonalHomeView: View {
             await runs.load(app.api)
         }
         .background(RailProbe(rail: $rail))
+        .cut()
         // A shortcut or widget wants the personal conversation (to type, listen
         // or send): off Routines / Today and the runs sheet, onto the chat.
         .onAppear { takePersonalIntent(app.composerIntent) }
@@ -350,10 +361,10 @@ struct PersonalHomeView: View {
     private var starting: some View {
         VStack(spacing: 10) {
             if let failed {
-                Text("Couldn't start the conversation").font(.headline).foregroundStyle(Theme.Personal.ink)
-                Text(failed).font(.subheadline).foregroundStyle(Theme.Personal.muted).multilineTextAlignment(.center)
+                Text("Couldn't start the conversation").font(.allo(.headline)).foregroundStyle(Theme.Personal.ink)
+                Text(failed).font(.allo(.subheadline)).foregroundStyle(Theme.Personal.muted).multilineTextAlignment(.center)
                 Button("Try Again") { Task { await resolve() } }
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.allo(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.Personal.onPrimary)
                     .padding(.horizontal, 20)
                     .frame(height: 44)
@@ -470,7 +481,7 @@ struct PersonalHomeView: View {
             Haptics.selection()
             withAnimation(Motion.snappy) { tab = t }
         } label: {
-            Image(systemName: tab == t ? symbol + ".fill" : symbol)
+            Label(label, systemImage: tab == t ? symbol + ".fill" : symbol)
         }
         .accessibilityLabel(label)
         .accessibilityAddTraits(tab == t ? .isSelected : [])
@@ -484,6 +495,69 @@ struct PersonalHomeView: View {
     /// switch pinned to the bottom of her disc rather than hanging a gap
     /// under it, so the header is her face plus the switch and nothing
     /// else (106pt, from 124).
+    // One row over the transcript. The star opens the conversation's
+    // history, the trailing menu keeps the assistant's other destinations.
+    private var compactHeader: some View {
+        ZStack {
+            HStack {
+                Button {
+                    if tab == .chat { close() } else { tab = .chat }
+                } label: {
+                    AstraGlyph(.chevronDown, size: 21, turn: .degrees(90))
+                        .frame(width: 44, height: 44).personalGlass(Circle())
+                }
+                .accessibilityLabel("Back")
+                .accessibilityIdentifier("personal.back")
+                Spacer()
+                Menu {
+                    Button { tab = .chat } label: { SimpleBarLabel("Chat", .message) }
+                    Button { tab = .today } label: { SimpleBarLabel(LocalizedStringKey(PersonalTab.todayTitle), .clock) }
+                    Button { tab = .routines } label: { SimpleBarLabel("Routines", .refresh) }
+                    Divider()
+                    Button { showRuns = true } label: { SimpleBarLabel("Running tasks", .play) }
+                    if tab == .chat, let threadId {
+                        Button { PersonalThread.model(app, threadId).workspace.sheetRequested = true }
+                        label: { SimpleBarLabel("Workspace", .folder) }
+                    }
+                    Button { showBots = true } label: { SimpleBarLabel("Bots & Rooms", .users) }
+                    Button(action: onMemory) { SimpleBarLabel("About you", .user) }
+                    if app.settings.companion {
+                        Button(action: pat) { SimpleBarLabel("轻拍助手", .heart) }
+                    }
+                    if app.pairings.count > 1 {
+                        Divider()
+                        MacSwitcherItems { addingMac = true }
+                    }
+                } label: {
+                    AstraGlyph(.sliders, size: 22)
+                        .frame(width: 44, height: 44).personalGlass(Circle())
+                        .overlay(alignment: .topTrailing) {
+                            if !app.bots.pendingProposals.isEmpty || runs.tasks(live: app.agents).contains(where: \.isActive) {
+                                Circle().fill(SimplePalette.dot).frame(width: 7, height: 7).padding(4)
+                            }
+                        }
+                }
+                .accessibilityLabel("More")
+                .accessibilityIdentifier("personal.tabSwitch")
+            }
+            Menu { PersonalChatMenu(threadId: threadId, past: past) } label: {
+                HStack(spacing: 7) {
+                    Image("AstraStar").resizable().frame(width: 23, height: 23)
+                    if tab == .chat {
+                        Text(verbatim: "Astra").font(.custom("TimesNewRomanPSMT", size: 19, relativeTo: .body))
+                    } else {
+                        Text(tab == .routines ? LocalizedStringKey("Routines") : LocalizedStringKey(PersonalTab.todayTitle))
+                            .font(.allo(.callout, weight: .medium))
+                    }
+                }
+                .lineLimit(1).padding(.horizontal, 14).frame(height: 44).personalGlass(Capsule())
+            }
+            .accessibilityIdentifier("personal.history")
+        }
+        .foregroundStyle(SimplePalette.ink)
+        .padding(.horizontal, 18).padding(.vertical, 2)
+    }
+
     private var header: some View {
         ZStack(alignment: Alignment(horizontal: .center, vertical: .personalFace)) {
             HStack(spacing: 8) {
@@ -697,7 +771,8 @@ private struct PersonalRunsButton: View {
                 Haptics.selection()
                 show = true
             } label: {
-                PersonalRunsGlyph.image(tasks, scheme: colorScheme)
+                // Titled, for the rail's "…".
+                Label { Text("Running tasks") } icon: { PersonalRunsGlyph.image(tasks, scheme: colorScheme) }
             }
             .accessibilityLabel("Running tasks")
             .accessibilityValue(active.isEmpty ? Text("None") : Text("\(active.count) in progress"))

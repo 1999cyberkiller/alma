@@ -61,7 +61,7 @@ struct WorkspaceTabStrip: View {
                     .foregroundStyle(t.agent ? Theme.accent : (active ? Theme.Text.primary : Theme.Text.secondary))
             }
             Text(t.title)
-                .font(.footnote.weight(active ? .medium : .regular))
+                .font(.allo(.footnote, weight: active ? .medium : .regular))
                 .foregroundStyle(active ? Theme.Text.primary : Theme.Text.secondary)
                 .lineLimit(1)
                 .frame(maxWidth: 140)

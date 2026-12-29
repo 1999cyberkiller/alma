@@ -144,7 +144,7 @@ struct SideSwitch: View {
     static func labelFont(_ typeSize: DynamicTypeSize) -> UIFont {
         let base = UIFont.preferredFont(forTextStyle: .subheadline,
                                         compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize)))
-        return .systemFont(ofSize: base.pointSize, weight: .semibold)
+        return Allo.ui(ofSize: base.pointSize, weight: .semibold)
     }
 
     private var sides: [SidebarSide] {
@@ -228,7 +228,7 @@ struct SideSwitch: View {
                 case .icons: icon(s)
                 }
             }
-            .font(.subheadline.weight(highlighted ? .semibold : .regular))
+            .font(.allo(.subheadline, weight: highlighted ? .semibold : .regular))
             .foregroundStyle(highlighted ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             .animation(.easeOut(duration: 0.15), value: highlighted)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

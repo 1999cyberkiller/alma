@@ -26,7 +26,7 @@ struct ShareTargetSheet: View {
             .filter { !$0.isBackgroundRun && $0.id != personalId && $0.gtdStatus != "archived" }
             .sorted { $0.updatedAt > $1.updatedAt }
         if q.isEmpty { return Array(all.prefix(40)) }
-        return all.filter { $0.displayTitle.localizedCaseInsensitiveContains(q) }
+        return all.filter(ChatSearch(q).finds)
     }
 
     var body: some View {
@@ -77,13 +77,13 @@ struct ShareTargetSheet: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !payload.text.isEmpty {
-                Text(payload.text).lineLimit(3).font(.subheadline)
+                Text(payload.text).lineLimit(3).font(.allo(.subheadline))
             }
             ForEach(Array(payload.files.prefix(4).enumerated()), id: \.offset) { _, f in
-                Label(f.name, systemImage: "doc").lineLimit(1).font(.subheadline).foregroundStyle(.secondary)
+                Label(f.name, systemImage: "doc").lineLimit(1).font(.allo(.subheadline)).foregroundStyle(.secondary)
             }
             if payload.files.count > 4 {
-                Text(verbatim: "+\(payload.files.count - 4)").font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: "+\(payload.files.count - 4)").font(.allo(.footnote)).foregroundStyle(.secondary)
             }
         }
     }

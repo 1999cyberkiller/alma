@@ -120,6 +120,39 @@ final class AgentRailMarksTests: XCTestCase {
         XCTAssertEqual(tracker.current(marks: marks, viewport: 600, atEnd: false, firstLoadedId: "u80"), 79)
     }
 
+    func testPreviousPromptClearsTheBubbleOnLanding() {
+        let tracker = TurnRailTracker()
+        let marks = ["a", "b", "c"].map(mark)
+        func move(_ top: CGFloat, atEnd: Bool = false) -> Int? {
+            _ = tracker.report("b", top: top, marks: marks, viewport: 600, atEnd: atEnd)
+            return tracker.previous
+        }
+        XCTAssertNil(move(-200, atEnd: true))
+        XCTAssertEqual(move(-200), 1)
+        XCTAssertNil(move(0))
+        XCTAssertNil(move(32))
+        XCTAssertEqual(move(100), 0)
+        _ = tracker.report("a", top: 80, marks: marks, viewport: 600, atEnd: false)
+        XCTAssertNil(tracker.previous)
+    }
+
+    func testPreviousPromptSurvivesLoadingOlderTurnsAndClearsOnSwitch() {
+        let tracker = TurnRailTracker()
+        let initial = [mark("b")]
+        _ = tracker.report("b", top: -100, marks: initial, viewport: 600, atEnd: false)
+        XCTAssertEqual(tracker.previous, 0)
+        _ = tracker.report("b", top: .nan, marks: initial, viewport: 600, atEnd: false)
+        let full = [mark("a"), mark("b")]
+        _ = tracker.current(marks: full, viewport: 600, atEnd: false)
+        XCTAssertEqual(tracker.previous, 1)
+        tracker.reset()
+        XCTAssertNil(tracker.previous)
+        _ = tracker.current(marks: full, viewport: 600, atEnd: false, firstLoadedId: "b")
+        XCTAssertEqual(tracker.previous, 0)
+        _ = tracker.current(marks: [], viewport: 600, atEnd: false)
+        XCTAssertNil(tracker.previous)
+    }
+
     /// Beside an iPhone Duo's vertical bar, the trailing hit gutter extends up
     /// to `trailingGutterReach` in empty gaps and clamps 2pt short of a bar button.
     func testTrailingAllowanceStopsBeforeVisibleBarButtons() {

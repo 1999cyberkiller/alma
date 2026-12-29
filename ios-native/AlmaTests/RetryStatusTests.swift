@@ -5,6 +5,15 @@ import XCTest
 final class RetryStatusTests: XCTestCase {
     private var app: AppModel?
 
+    // Astra packages only Simplified Chinese. Read the upstream English
+    // table from the source fixture so both formatter contracts are tested.
+    private func englishFixture() throws -> Bundle {
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Alma/Resources/en.lproj")
+        return try XCTUnwrap(Bundle(url: folder))
+    }
+
     private func event(_ type: String, _ data: String) throws -> ThreadEvent {
         try XCTUnwrap(ThreadEvent(XCTUnwrap(.parse(#"{"type":"\#(type)","data":\#(data)}"#))))
     }
@@ -20,7 +29,7 @@ final class RetryStatusTests: XCTestCase {
         XCTAssertEqual(status.statusCode, 500)
         XCTAssertEqual(status.remainingSeconds(now: now), 3)
 
-        let enBundle = Bundle(path: Bundle.main.path(forResource: "en", ofType: "lproj") ?? "") ?? .main
+        let enBundle = try englishFixture()
         XCTAssertEqual(
             status.formattedLabel(now: now, bundle: enBundle),
             "Upstream error (500) · retrying in 3s (2/3)…"
@@ -47,9 +56,33 @@ final class RetryStatusTests: XCTestCase {
         }
     }
 
+    func testSwitchingToAnotherModel() throws {
+        let en = try englishFixture()
+        let zh = try XCTUnwrap(Bundle(path: XCTUnwrap(Bundle.main.path(forResource: "zh-Hans", ofType: "lproj"))))
+        func status(_ json: String) throws -> RetryStatus {
+            guard case .set(let s)? = RetryStatus.parse(try XCTUnwrap(JSONValue.parse(json))) else {
+                throw CocoaError(.coderInvalidValue)
+            }
+            return s
+        }
+        let limit = try status(#"{"attempt":1,"maxAttempts":1,"statusCode":429,"message":"You exceeded your quota","model":"p1:gpt-5.2:high"}"#)
+        XCTAssertEqual(limit.formattedLabel(bundle: en), "You exceeded your quota · switching to gpt-5.2:high…")
+        XCTAssertEqual(limit.formattedLabel(bundle: zh), "You exceeded your quota，换用 gpt-5.2:high…")
+        let bare = try status(#"{"attempt":1,"maxAttempts":1,"statusCode":503,"message":"Service Unavailable","model":"p1:m"}"#)
+        XCTAssertEqual(bare.formattedLabel(bundle: en), "HTTP 503 · switching to m…")
+        let none = try status(#"{"attempt":1,"maxAttempts":1,"model":"p1:m"}"#)
+        XCTAssertEqual(none.formattedLabel(bundle: en), "Upstream error · switching to m…")
+        let plain = try status(#"{"attempt":1,"maxAttempts":3,"model":""}"#)
+        XCTAssertNil(plain.model)
+        XCTAssertTrue(none.staysWhenStarting("p1:m"))
+        XCTAssertFalse(none.staysWhenStarting("p1:other"))
+        XCTAssertFalse(none.staysWhenStarting(nil))
+        XCTAssertFalse(plain.staysWhenStarting(nil))
+    }
+
     func testDecodeHTTP499WithDetailAndNetworkError() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let enBundle = Bundle(path: Bundle.main.path(forResource: "en", ofType: "lproj") ?? "") ?? .main
+        let enBundle = try englishFixture()
 
         let d499 = try XCTUnwrap(JSONValue.parse(#"{"threadId":"t1","attempt":2,"maxAttempts":3,"statusCode":499,"message":"upstream gateway closed","retryInMs":2000}"#))
         guard case .set(let s499)? = RetryStatus.parse(d499, now: now) else {

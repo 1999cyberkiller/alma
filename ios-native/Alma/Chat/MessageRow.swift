@@ -8,7 +8,7 @@ struct MessageRow: View, Equatable {
     let message: ChatMessage
     let isLast: Bool
     let generating: Bool
-    /// The personal look's centered time above this message.
+    /// The centered time above a personal or project conversation.
     var stamped = false
     /// The pats on her face that came just before this message (PersonalPats).
     var pats: [Date] = []
@@ -38,7 +38,7 @@ struct MessageRow: View, Equatable {
             let early = pats.filter { message.createdAt.timeIntervalSince($0) > 30 * 60 }
             VStack(spacing: Theme.Spacing.messageGap) {
                 ForEach(early, id: \.self) { _ in PersonalPatLine() }
-                if stamped { PersonalStamp(date: message.createdAt) }
+                if stamped { ConversationStamp(date: message.createdAt) }
                 ForEach(pats.dropFirst(early.count), id: \.self) { _ in PersonalPatLine() }
                 row
             }
@@ -60,6 +60,9 @@ struct MessageRow: View, Equatable {
             if recoveryRepeat { EmptyView() } else { RecoveryRow() }
         } else if message.metadata.isCompactionIndicator {
             if compactionInlined { EmptyView() } else { CompactionRow(message: message) }
+        } else if let note = RelayNote.of(message) {
+            // A lead's report or an operation's words: Alma's, not the user's (RelayNote.swift).
+            RelayMessageRow(message: message, note: note, turnFold: turnFold)
         } else {
             switch message.role {
             case .user: UserRow(message: message, generating: generating, turnFold: turnFold, steerState: steerState)
@@ -200,7 +203,6 @@ extension ChatMessage {
 /// the summary on tap. Mirrors the desktop's CompactionDivider.
 private struct CompactionRow: View {
     let message: ChatMessage
-    @State private var showSummary = false
 
     private var meta: MessageMetadata { message.metadata }
 
@@ -214,10 +216,34 @@ private struct CompactionRow: View {
     }
 
     var body: some View {
+        CompactionSeam(summary: meta.compactionSummary, detail: detail)
+            .padding(.horizontal, Theme.Spacing.gutter)
+    }
+
+    /// 3,882,723 → "3.9M tokens"; 1,657 → "1.7K tokens".
+    static func tokens(_ n: Int) -> String {
+        let s: String
+        switch n {
+        case 1_000_000...: s = String(format: "%.1fM", Double(n) / 1_000_000).replacingOccurrences(of: ".0M", with: "M")
+        case 1_000...: s = String(format: "%.1fK", Double(n) / 1_000).replacingOccurrences(of: ".0K", with: "K")
+        default: s = "\(n)"
+        }
+        return s + " tokens"
+    }
+}
+
+/// The seam itself, in Alma's own chats and in a coding agent's.
+struct CompactionSeam: View {
+    /// What the conversation goes on from; nil when it wasn't handed over.
+    let summary: String?
+    var detail = ""
+    @State private var showSummary = false
+
+    var body: some View {
         HStack(spacing: 10) {
             seam
             Button {
-                guard meta.compactionSummary != nil else { return }
+                guard summary != nil else { return }
                 Haptics.selection()
                 showSummary = true
             } label: {
@@ -225,10 +251,10 @@ private struct CompactionRow: View {
                     Image(systemName: "rectangle.compress.vertical")
                         .font(.caption.weight(.medium))
                     Text("Context compacted")
-                        .font(.caption.weight(.semibold))
+                        .font(.allo(.caption, weight: .semibold))
                     if !detail.isEmpty {
                         Text(detail)
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.tertiary)
                             .truncationMode(.tail)
                     }
@@ -241,7 +267,7 @@ private struct CompactionRow: View {
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(meta.compactionSummary == nil)
+            .disabled(summary == nil)
             // Its full width when the row has it, cut short when not: held
             // at its full width (fixedSize), a capsule wider than the phone
             // (Chinese, large text) widened the whole thread, and every
@@ -249,9 +275,8 @@ private struct CompactionRow: View {
             .layoutPriority(1)
             seam
         }
-        .padding(.horizontal, Theme.Spacing.gutter)
-        .sheet(isPresented: $showSummary) {
-            CompactionSummarySheet(summary: meta.compactionSummary ?? "", detail: detail)
+        .apartSheet(isPresented: $showSummary, size: .half, inRow: true) {
+            CompactionSummarySheet(summary: summary ?? "", detail: detail)
         }
     }
 
@@ -260,17 +285,6 @@ private struct CompactionRow: View {
             .fill(Theme.Surface.separator)
             .frame(height: 1)
             .frame(maxWidth: .infinity)
-    }
-
-    /// 3,882,723 → "3.9M tokens"; 1,657 → "1.7K tokens".
-    static func tokens(_ n: Int) -> String {
-        let s: String
-        switch n {
-        case 1_000_000...: s = String(format: "%.1fM", Double(n) / 1_000_000).replacingOccurrences(of: ".0M", with: "M")
-        case 1_000...: s = String(format: "%.1fK", Double(n) / 1_000).replacingOccurrences(of: ".0K", with: "K")
-        default: s = "\(n)"
-        }
-        return s + " tokens"
     }
 }
 
@@ -296,8 +310,8 @@ private struct CompactionSummarySheet: View {
                 if !detail.isEmpty {
                     ToolbarItem(placement: .principal) {
                         VStack(spacing: 1) {
-                            Text("Compacted context").font(.headline)
-                            Text(detail).font(.caption).foregroundStyle(Theme.Text.secondary)
+                            Text("Compacted context").font(.allo(.headline))
+                            Text(detail).font(.allo(.caption)).foregroundStyle(Theme.Text.secondary)
                         }
                     }
                 }
@@ -358,25 +372,55 @@ private struct SteerDeliveryBadge: View {
                     .fill(Theme.Text.tertiary)
                     .frame(width: 5, height: 5)
                 Text("Received · waiting for model")
-                    .font(.caption2)
+                    .font(.allo(.caption2))
                     .foregroundStyle(Theme.Text.secondary)
             case .delivered:
                 Image(systemName: "checkmark")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(Theme.Text.tertiary)
                 Text("Sent to model")
-                    .font(.caption2)
+                    .font(.allo(.caption2))
                     .foregroundStyle(Theme.Text.tertiary)
             case .dropped:
                 Image(systemName: "exclamationmark.circle")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Theme.Personal.ochre)
                 Text("Stopped · not sent to model")
-                    .font(.caption2)
+                    .font(.allo(.caption2))
                     .foregroundStyle(Theme.Personal.ochre)
             }
         }
         .padding(.trailing, 4)
+    }
+}
+
+/// A lead's report or an operation's words in an Alma chat: the chip, and
+/// the turn's fold-all button under it as under any message that began one.
+private struct RelayMessageRow: View {
+    let message: ChatMessage
+    let note: RelayNote
+    let turnFold: [TurnFold.Segment]
+    @Environment(AppModel.self) private var app: AppModel?
+    @Environment(ThreadModel.self) private var thread: ThreadModel?
+
+    var body: some View {
+        VStack(spacing: 6) {
+            RelayNoteRow(note: note)
+                .environment(\.rowFoldKey, message.id)
+            if let thread, TurnFold.shows(turnFold) {
+                let turnFold = TurnFold.under((app?.folding ?? ActivityFolding()).forTranscript, turnFold)
+                TurnFoldButton(control: TurnFold.Control(anyOpen: TurnFold.anyOpen(turnFold, choices: thread.segmentFold, defaultOpen: DevFlags.expandAll)) {
+                    var t = Transaction()
+                    t.disablesAnimations = true
+                    withTransaction(t) {
+                        thread.segmentFold = TurnFold.toggled(turnFold, choices: thread.segmentFold, defaultOpen: DevFlags.expandAll)
+                    }
+                })
+                .padding(.vertical, -6)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, Theme.Spacing.gutter)
     }
 }
 
@@ -385,12 +429,20 @@ private struct UserRow: View {
     let generating: Bool
     let turnFold: [TurnFold.Segment]
     let steerState: SteeringDeliveryState?
+    @Environment(\.simpleChat) private var simpleChat
+
+    @Environment(AppModel.self) private var app: AppModel?
     @Environment(ThreadModel.self) private var thread: ThreadModel?
     @Environment(\.personalChat) private var personal
     @State private var selecting = false
     @State private var deleting = false
 
     private var quotable: Bool { thread != nil && !message.isOptimistic }
+    private var question: (lineSpacing: CGFloat, padding: CGFloat, fill: Color) {
+        guard let simpleChat else { return (0, 10, Theme.Personal.turn) }
+        if simpleChat.inProject { return (2, 12, SimplePalette.projectQuestion) }
+        return (3.5, 14, SimplePalette.question)
+    }
 
     private var files: [Part] { message.parts.filter { $0.kind == .file } }
 
@@ -406,7 +458,7 @@ private struct UserRow: View {
             replyText: parsed.plain
         )
         HStack(alignment: .bottom) {
-            Spacer(minLength: 48)
+            Spacer(minLength: simpleChat == nil ? 48 : simpleChat?.inProject == true ? 29 : 42)
             VStack(alignment: .trailing, spacing: 6) {
                 if cite == nil, let reply = message.metadata.replyTo {
                     ReplyQuote(reply: reply)
@@ -435,7 +487,7 @@ private struct UserRow: View {
                         VoiceCapsule(voice: voice)
                         if !parsed.plain.isEmpty {
                             MentionText(segments: parsed.segments)
-                                .font(.subheadline)
+                                .font(.allo(.subheadline))
                                 .foregroundStyle(Theme.Personal.muted)
                                 .textSelection(.enabled)
                         }
@@ -457,18 +509,21 @@ private struct UserRow: View {
                             // Here and not round the bubble: only the words
                             // are made again, never the glass a send flies into.
                             MentionText(segments: parsed.segments)
+                                .lineSpacing(question.lineSpacing)
                                 .modifier(SelectableOnceStill(waits: parsed.plain.utf8.count < SelectionWait.pages))
+                                .modifier(SimpleProjectQuestion(enabled: simpleChat?.inProject == true && cite == nil))
                         }
                     }
-                        .font(.message)
+                        .modifier(MessageTypeface())
                         .foregroundStyle(Theme.Personal.ink)
                         .citeInset(cite, hasText: !parsed.plain.isEmpty)
-                        .padding(.horizontal, 15)
-                        .padding(.vertical, 10)
-                        .personalGlass(RoundedRectangle(cornerRadius: 20, style: .continuous), .light, shadow: false)
+                        .padding(.horizontal, simpleChat == nil ? 15 : 16)
+                        .padding(.vertical, question.padding)
+                        .background(question.fill,
+                                    in: RoundedRectangle(cornerRadius: simpleChat == nil ? 20 : 24, style: .continuous))
+                .sendRippleLeaf(selectable: true)
                         // Hidden while the composer's words fly into it.
                         .sendFlightTarget(message.sendKey)
-                        .sendRippleLeaf(selectable: true)
                 }
                 if let steerState {
                     SteerDeliveryBadge(state: steerState)
@@ -477,7 +532,8 @@ private struct UserRow: View {
                 if (message.metadata.versionCount ?? 1) > 1 {
                     VersionPager(message: message, locked: generating)
                 }
-                if let thread, TurnFold.shows(turnFold) {
+                if let thread, TurnFold.shows(turnFold), simpleChat == nil {
+                    let turnFold = TurnFold.under((app?.folding ?? ActivityFolding()).forTranscript, turnFold)
                     TurnFoldButton(control: TurnFold.Control(anyOpen: TurnFold.anyOpen(turnFold, choices: thread.segmentFold, defaultOpen: DevFlags.expandAll)) {
                         // All at once and without a transition: a dozen rails sliding together reads as a jolt.
                         var t = Transaction()
@@ -500,10 +556,11 @@ private struct UserRow: View {
             thread?.beginReply(message, text: parsed.plain)
         }
         .padding(.horizontal, Theme.Spacing.gutter)
+        .padding(.bottom, simpleChat?.inProject == false ? SimpleMetrics.replyGap - SimpleMetrics.turnGap : 0)
         .contextMenu { Deferred {
             // Alma's conversation shows no time beside each message, as in a
             // messenger: a long press says when it was sent (Discord: ian).
-            if personal, !message.isOptimistic { Text(ReplyTime.label(message.createdAt)) }
+            if personal || simpleChat != nil, !message.isOptimistic { Text(ReplyTime.label(message.createdAt)) }
             if let thread, !message.isOptimistic {
                 ReactionPalette(message: message, thread: thread)
                 ReplyMenuItem(thread: thread, message: message, text: parsed.plain)
@@ -548,7 +605,7 @@ private struct UserRow: View {
         } } preview: {
             MessagePreview(text: parsed.plain, user: true)
         }
-        .sheet(isPresented: $selecting) {
+        .apartSheet(isPresented: $selecting, size: .tall, inRow: true) {
             SelectTextSheet(text: parsed.plain, onQuote: quotable ? { (s: QuotedSelection) -> Void in thread?.beginQuote(message, text: s.text, shown: SelectableText.styled(parsed.plain).string, at: s.range) } : nil)
         }
         .modifier(DeleteMessageConfirm(message: message, thread: thread, isPresented: $deleting))
@@ -710,9 +767,9 @@ private struct NoteCard: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: note.symbol).font(.caption.weight(.medium))
-                    Text(note.label).font(.caption.weight(.semibold))
+                    Text(note.label).font(.allo(.caption, weight: .semibold))
                     if !open {
-                        Text(note.summary).font(.caption).foregroundStyle(Theme.Text.tertiary).lineLimit(1)
+                        Text(note.summary).font(.allo(.caption)).foregroundStyle(Theme.Text.tertiary).lineLimit(1)
                     }
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right")
@@ -730,7 +787,7 @@ private struct NoteCard: View {
                 Divider().overlay(Theme.Surface.separator)
                 ScrollView {
                     Text(note.content)
-                        .font(.system(.caption, design: .monospaced))
+                        .font(.allo(.caption))
                         .foregroundStyle(Theme.Text.secondary)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -758,7 +815,7 @@ private struct RequestCardHeader: View {
                 .frame(width: 24, height: 24)
                 .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             Text(title)
-                .font(.subheadline.weight(.medium))
+                .font(.allo(.subheadline, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
             Spacer(minLength: 0)
         }
@@ -778,13 +835,13 @@ private struct ImageEditCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 9) {
                         let c = Color(hex: r.colorHex) ?? Theme.accent
                         Text("\(r.index)")
-                            .font(.caption2.weight(.bold))
+                            .font(.allo(.caption2, weight: .bold))
                             .foregroundStyle(c.isLight ? Color.black.opacity(0.85) : .white)
                             .frame(width: 20, height: 20)
                             .background(c, in: Circle())
                             .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
                         Text(r.label.isEmpty ? String(localized: "Edit this area") : r.label)
-                            .font(.subheadline)
+                            .font(.allo(.subheadline))
                             .foregroundStyle(Theme.Text.primary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -793,7 +850,7 @@ private struct ImageEditCard: View {
             if let note = edit.note {
                 Divider().overlay(Theme.Surface.separator)
                 Text(note)
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -818,7 +875,7 @@ private struct PickedElementsCard: View {
                     HStack(alignment: .top, spacing: 9) {
                         if multi {
                             Text("\(el.id + 1)")
-                                .font(.caption2.weight(.semibold))
+                                .font(.allo(.caption2, weight: .semibold))
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 20, height: 20)
                                 .background(Theme.accent.opacity(0.12), in: Circle())
@@ -831,22 +888,22 @@ private struct PickedElementsCard: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 6) {
                                 Text(el.label)
-                                    .font(.system(.caption, design: .monospaced).weight(.medium))
+                                    .font(.allo(.caption, weight: .medium))
                                     .foregroundStyle(Theme.Text.primary)
                                     .padding(.horizontal, 5)
                                     .padding(.vertical, 2)
                                     .background(Theme.Palette.border.opacity(0.5), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                                     .lineLimit(1)
                                 if let src = el.source {
-                                    Text(src).font(.system(.caption2, design: .monospaced)).foregroundStyle(Theme.Text.tertiary).lineLimit(1)
+                                    Text(src).font(.allo(.caption2)).foregroundStyle(Theme.Text.tertiary).lineLimit(1)
                                 }
                                 if let b = el.box {
-                                    Text(b).font(.system(.caption2, design: .monospaced)).foregroundStyle(Theme.Text.tertiary)
+                                    Text(b).font(.allo(.caption2)).foregroundStyle(Theme.Text.tertiary)
                                 }
                             }
                             if let n = el.change, !n.isEmpty {
                                 Text(n)
-                                    .font(.subheadline)
+                                    .font(.allo(.subheadline))
                                     .foregroundStyle(Theme.Text.primary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -894,11 +951,11 @@ private struct QuoteCard: View {
             HStack(spacing: 6) {
                 Image(systemName: "text.quote").font(.caption.weight(.medium))
                 Text((quote.filePath as NSString).lastPathComponent)
-                    .font(.caption.weight(.semibold))
+                    .font(.allo(.caption, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 4)
-                Text(lines).font(.caption2.monospacedDigit()).foregroundStyle(Theme.Text.tertiary)
+                Text(lines).font(.allo(.caption2).monospacedDigit()).foregroundStyle(Theme.Text.tertiary)
             }
             .foregroundStyle(Theme.Text.secondary)
             .padding(.horizontal, 12)
@@ -936,8 +993,8 @@ struct FileChip: View {
                 .opacity(loading ? 0 : 1)
                 .overlay { if loading { Spinner(size: .small) } }
             VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.subheadline.weight(.medium)).lineLimit(1).truncationMode(.middle)
-                Text(detail ?? Self.kindLabel(name: name, mediaType: mediaType)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text(name).font(.allo(.subheadline, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                Text(detail ?? Self.kindLabel(name: name, mediaType: mediaType)).font(.allo(.caption2)).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .padding(.horizontal, 12)
@@ -970,7 +1027,7 @@ struct VersionPager: View {
         HStack(spacing: 2) {
             arrow("chevron.left", enabled: index > 1, direction: "prev")
             Text("\(index)/\(count)")
-                .font(.caption.monospacedDigit())
+                .font(.allo(.caption).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
             arrow("chevron.right", enabled: index < count, direction: "next")
@@ -1019,6 +1076,7 @@ private struct AssistantRow: View {
 
     /// Not the reply still being written: its id and text are not final.
     private var quotable: Bool { thread != nil && !streaming && !message.isOptimistic }
+    @Environment(\.simpleChat) private var simpleChat
 
     /// Only the work so far (tool calls, thinking): no words, picture or
     /// widget. Its long press has no emoji, reply or copy (there is
@@ -1123,7 +1181,7 @@ private struct AssistantRow: View {
         } preview: {
             MessagePreview(text: workOnly ? workSummary : message.plainText, user: false)
         }
-        .sheet(isPresented: $selecting) {
+        .apartSheet(isPresented: $selecting, size: .tall, inRow: true) {
             let text = selectText ?? message.plainText
             SelectTextSheet(text: text, onQuote: quotable ? { (s: QuotedSelection) -> Void in thread?.beginQuote(message, text: s.text, shown: SelectableText.styled(text).string, at: s.range) } : nil)
         }
@@ -1136,7 +1194,7 @@ private struct AssistantRow: View {
     @ViewBuilder
     private func menu(text: String?) -> some View {
         let workOnly = workOnly
-        if personal, quotable { Text(ReplyTime.label(message.createdAt)) }
+        if personal || simpleChat != nil, quotable { Text(ReplyTime.label(message.createdAt)) }
         if let thread, !streaming, !workOnly {
             ReactionPalette(message: message, thread: thread)
         }
@@ -1274,17 +1332,16 @@ private struct AssistantRow: View {
     }
 
     /// What she has sent so far. Her words once finished; what she shows or
-    /// asks (images, widgets, a question); a step only when it waits on the
-    /// user's OK. The last group of a streaming turn is still being written.
+    /// asks (images, widgets, a question). Never a step: one that waits on the
+    /// user's OK asks over the composer. The last group of a streaming turn
+    /// is still being written.
     static func sent(_ groups: [Group], streaming: Bool) -> [Group] {
         var out: [Group] = []
         for (i, g) in groups.enumerated() {
             let writing = streaming && i == groups.count - 1
             switch g {
-            case .reasoning:
+            case .reasoning, .tools, .activity:
                 continue
-            case .tools(let ps), .activity(let ps):
-                if ps.contains(where: { $0.state == "approval-requested" }) { out.append(g) }
             case .text, .completion, .widget:
                 if !writing { out.append(g) }
             case .image, .file, .question:
@@ -1408,6 +1465,7 @@ private struct AssistantRow: View {
             stocking(text) { words in
                 RevealMarkdown(text: MessageText.stripToolPlaceholderLines(words), streaming: streaming && p.state == "streaming", fromStart: false)
                     .environment(\.liveTranslatable, true) // LiveTranslate.swift
+                    .modifier(SimpleProjectReply())
             }
         case .reasoning(let parts):
             let stamped = parts.compactMap(\.reasoningDuration)
@@ -1419,10 +1477,12 @@ private struct AssistantRow: View {
             ReasoningRow(parts: parts,
                          streaming: streaming && isLast,
                          duration: stamped.isEmpty ? message.metadata.reasoningDuration : stamped.reduce(0, +))
+        // What a chat waits on is over its composer (ComposerApprovals). A
+        // subagent's page has none: there the card sits under the step.
         case .tools(let parts):
             VStack(alignment: .leading, spacing: 8) {
                 ToolGroupRow(parts: parts.map { $0.withThread(message.threadId) })
-                ApprovalCards(parts: parts)
+                if thread == nil { ApprovalCards(parts: parts) }
             }
         case .activity(let parts):
             VStack(alignment: .leading, spacing: 8) {
@@ -1431,15 +1491,18 @@ private struct AssistantRow: View {
                                 holdOpen: streaming,
                                 messageDuration: message.metadata.reasoningDuration,
                                 userOpen: foldBinding(group.id),
-                                foldedWhileLive: botAuthor != nil)
-                ApprovalCards(parts: parts)
+                                foldedWhileLive: botAuthor != nil,
+                                thoughtFold: { foldBinding("\(group.id)#\($0)") })
+                if thread == nil { ApprovalCards(parts: parts) }
             }
+            .padding(.bottom, simpleChat?.inProject == false && !isLast ? 10 : 0)
         case .widget(let p, let html):
             WidgetView(part: p, html: html)
         case .completion(let p):
             stocking(p.completionResult ?? "") { words in
                 MarkdownText(text: words, streaming: streaming && p.state == "input-streaming")
                     .environment(\.liveTranslatable, true)
+                    .modifier(SimpleProjectReply())
             }
         case .question(let p):
             QuestionCard(part: p.withThread(message.threadId))
@@ -1644,7 +1707,19 @@ private struct DeleteMessageConfirm: ViewModifier {
     }
 }
 
-/// The message a reply answers, above the reply's bubble (two lines at
+struct PreviousMessageBend: View {
+    var body: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 1, y: 15))
+            path.addQuadCurve(to: CGPoint(x: 16, y: 2), control: CGPoint(x: 1, y: 2))
+        }
+        .stroke(SimplePalette.secondary.opacity(0.7), style: StrokeStyle(lineWidth: 1.35, lineCap: .round))
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The message a reply answers, above the reply's bubble (one line at
 /// most). Tapping it scrolls to the original and flashes it; once the
 /// original is gone from the list (compacted, another branch) it is just a
 /// quote.
@@ -1658,26 +1733,17 @@ private struct ReplyQuote: View {
             Haptics.selection()
             thread?.jump(to: reply.messageId)
         } label: {
-            HStack(spacing: 8) {
-                Capsule().fill(Theme.accent).frame(width: 3)
-                VStack(alignment: .leading, spacing: 1) {
-                    // Your own words need no name over them: the bar marks
-                    // the quote (Discord: Wakkana).
-                    if reply.role != .user {
-                        Text("Astra").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
-                    }
-                    Text(reply.excerpt.isEmpty ? String(localized: "Attachment") : reply.excerpt)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                PreviousMessageBend()
+                Text(reply.excerpt.isEmpty ? String(localized: "Attachment") : reply.excerpt)
+                    .font(.allo(.subheadline))
+                    .lineLimit(1)
+                    .multilineTextAlignment(.leading)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 6)
-            .padding(.leading, 8)
-            .padding(.trailing, 12)
-            .background(Theme.Surface.code, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .foregroundStyle(SimplePalette.secondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
             .opacity(listed ? 1 : 0.75)
         }
         .buttonStyle(.plain)
@@ -1764,7 +1830,7 @@ struct MessagePreview: View {
                 attributes: [.font: UIFont.almaBody],
                 context: nil).width
             Text(text)
-                .font(.message)
+                .modifier(MessageTypeface())
                 .foregroundStyle(Theme.Bubble.userText)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
@@ -1888,7 +1954,7 @@ struct SelectableText: UIViewRepresentable {
         /// "Quote" first in the menu over a selection, next to Copy.
         func textView(_ view: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard let onQuote = parent.onQuote, range.length > 0 else { return nil }
-            let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak view] _ in
+            let quote = UIAction(title: String(localized: "Quote"), image: UIImage(systemName: "text.quote")) { [weak view] _ in
                 guard let view else { return }
                 let s = Self.selected(in: view)
                 guard !s.text.isEmpty else { return }
@@ -1921,7 +1987,7 @@ struct SelectableText: UIViewRepresentable {
                 line = NSAttributedString(string: raw, attributes: base.merging([.font: mono]) { $1 })
             } else if let m = trimmed.firstMatch(of: /^(#{1,6})\s+(.*)$/) {
                 let size = body.pointSize + CGFloat(max(0, 4 - m.1.count)) * 2
-                line = inline(String(m.2), font: .systemFont(ofSize: size, weight: .semibold), mono: mono, base: base)
+                line = inline(String(m.2), font: Allo.ui(ofSize: size, weight: .semibold), mono: mono, base: base)
             } else {
                 line = inline(raw, font: body, mono: mono, base: base)
             }
@@ -2040,7 +2106,7 @@ struct ReasoningRow: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(label)
-                        .font(.subheadline.weight(.medium))
+                        .font(.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Theme.Text.secondary)
                         .shimmer(active: streaming)
                     Image(systemName: "chevron.right")
@@ -2056,7 +2122,7 @@ struct ReasoningRow: View {
                 // Flows in at an even pace, as in the activity rail.
                 Reveal(text: Self.joined(parts.map(\.text)), streaming: streaming, fromStart: false) { shown, _, tail in
                     Text(shown)
-                        .font(.subheadline)
+                        .font(.allo(.subheadline))
                         .foregroundStyle(.secondary)
                         .modifier(StreamTail(tail: tail))
                 }
@@ -2128,7 +2194,7 @@ struct ToolGroupRow: View {
 struct ToolRowLabel: Equatable {
     var verb: String
     var object: String
-    /// The object is code-ish (a command, path, pattern, url): set in mono.
+    /// Commands and paths keep regular weight and truncate in the middle.
     var mono: Bool = false
     var plus: Int?
     var minus: Int?
@@ -2258,12 +2324,12 @@ struct ToolLine: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 18)
             Text(label.verb)
-                .font(.subheadline.weight(.medium))
+                .font(.allo(.subheadline, weight: .medium))
                 .lineLimit(1)
                 .layoutPriority(1)
             if !label.object.isEmpty {
                 Text(label.object)
-                    .font(label.mono ? .subheadline.monospaced() : .subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(label.mono ? .middle : .tail)
@@ -2273,7 +2339,7 @@ struct ToolLine: View {
                     if let p = label.plus { Text("+\(p)").foregroundStyle(Theme.accent) }
                     if let m = label.minus { Text("-\(m)").foregroundStyle(Theme.Text.destructive) }
                 }
-                .font(.caption.monospacedDigit())
+                .font(.allo(.caption).monospacedDigit())
                 .layoutPriority(1)
             }
             Spacer(minLength: 4)
@@ -2291,7 +2357,9 @@ struct ToolLine: View {
 
 struct ToolDetailSheet: View {
     let part: Part
+    var embedded = false
     @Environment(\.dismiss) private var dismiss
+    @State private var rest = SourceRest()
 
     /// Shell-style outputs ({stdout, stderr, exitCode}) read as a terminal
     /// transcript; anything else falls back to JSON.
@@ -2366,15 +2434,10 @@ struct ToolDetailSheet: View {
         let start: Int
     }
 
-    /// A Write past this many lines stays the plain Content box: thousands
-    /// of added rows built at once would stall the sheet.
-    private static let writeDiffMaxLines = 3000
-
     static func editChanges(tool: String?, input: JSONValue, output: JSONValue) -> [EditChange]? {
         switch tool {
         case "Write":
-            guard let c = input["content"]?.string,
-                  c.utf8.reduce(0, { $0 + ($1 == 10 ? 1 : 0) }) < writeDiffMaxLines else { return nil }
+            guard let c = input["content"]?.string else { return nil }
             return [EditChange(id: 0, old: "", new: c, start: 1)]
         case "Edit":
             guard let o = input["old_string"]?.string, let n = input["new_string"]?.string else { return nil }
@@ -2412,65 +2475,71 @@ struct ToolDetailSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    // The row's reading ("Show working tree status…") leads the
-                    // sheet unless it is literally the primary input shown below.
-                    let label = ToolRowLabel.from(part)
-                    if !label.object.isEmpty, label.object != primaryInput?.value.trimmingCharacters(in: .whitespacesAndNewlines) {
-                        Text(label.object)
-                            .font(label.mono ? .body.monospaced() : .body.weight(.medium))
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    statusLine
-                    if let e = part.errorText {
-                        Text(e).font(.callout).foregroundStyle(Theme.Text.destructive)
-                    }
-                    if let changes {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(part.toolName == "Write" ? String(localized: "Content") : String(localized: "Changes"))
-                                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            let path = input["file_path"]?.string ?? input["path"]?.string ?? ""
-                            ForEach(changes) { ch in
-                                DiffView(rows: LineDiff.rows(LineDiff.diff(ch.old, ch.new)), path: path, old: ch.old, new: ch.new, firstLine: ch.start)
-                            }
-                        }
-                    } else if let p = primaryInput {
-                        codeSection(p.key.replacingOccurrences(of: "_", with: " ").capitalized, p.value)
-                    } else if !input.isNull, input.object == nil {
-                        codeSection(String(localized: "Input"), input.string ?? input.prettyText)
-                    }
-                    let extras = secondaryInputs
-                    if !extras.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            ForEach(extras, id: \.0) { k, v in
-                                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                    Text(k).font(.caption.weight(.semibold)).foregroundStyle(.secondary).frame(width: 96, alignment: .leading)
-                                    Text(v).font(.callout).textSelection(.enabled)
-                                }
-                            }
-                        }
-                    }
-                    if let sh = shell {
-                        if !sh.stdout.isEmpty { codeSection(String(localized: "Output"), sh.stdout) }
-                        if !sh.stderr.isEmpty { codeSection(String(localized: "Errors"), sh.stderr, tint: Theme.Text.destructive) }
-                        if sh.stdout.isEmpty, sh.stderr.isEmpty, part.state == "output-available" {
-                            Text("No output").font(.callout).foregroundStyle(.tertiary)
-                        }
-                    } else {
-                        codeSection(String(localized: "Output"), outputText)
+        if embedded {
+            details
+        } else {
+            NavigationStack {
+                ScrollView { details.padding(Theme.Spacing.gutter) }
+                    .onScrollMovement { rest.moving = $0 }
+                    .navigationTitle(ToolRowLabel.from(part).verb)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            // The row's reading ("Show working tree status…") leads the
+            // sheet unless it is literally the primary input shown below.
+            let label = ToolRowLabel.from(part)
+            if !label.object.isEmpty, label.object != primaryInput?.value.trimmingCharacters(in: .whitespacesAndNewlines) {
+                Text(label.object)
+                    .font(.allo(.body, weight: label.mono ? .regular : .medium))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            statusLine
+            if let e = part.errorText {
+                Text(e).font(.allo(.callout)).foregroundStyle(Theme.Text.destructive)
+            }
+            if let changes {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(part.toolName == "Write" ? String(localized: "Content") : String(localized: "Changes"))
+                        .font(.allo(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    let path = input["file_path"]?.string ?? input["path"]?.string ?? ""
+                    ForEach(changes) { ch in
+                        DiffView(change: .sides(old: ch.old, new: ch.new, first: ch.start), path: path)
                     }
                 }
-                .padding(Theme.Spacing.gutter)
+            } else if let p = primaryInput {
+                codeSection(0, p.key.replacingOccurrences(of: "_", with: " ").capitalized, p.value)
+            } else if !input.isNull, input.object == nil {
+                codeSection(0, String(localized: "Input"), input.string ?? input.prettyText)
             }
-            .navigationTitle(ToolRowLabel.from(part).verb)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            let extras = secondaryInputs
+            if !extras.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(extras, id: \.0) { k, v in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(k).font(.allo(.caption, weight: .semibold)).foregroundStyle(.secondary).frame(width: 96, alignment: .leading)
+                            Text(v).font(.allo(.callout)).textSelection(.enabled)
+                        }
+                    }
+                }
+            }
+            if let sh = shell {
+                if !sh.stdout.isEmpty { codeSection(1, String(localized: "Output"), sh.stdout) }
+                if !sh.stderr.isEmpty { codeSection(2, String(localized: "Errors"), sh.stderr, tint: Theme.Text.destructive) }
+                if sh.stdout.isEmpty, sh.stderr.isEmpty, part.state == "output-available" {
+                    Text("No output").font(.allo(.callout)).foregroundStyle(.tertiary)
+                }
+            } else {
+                codeSection(1, String(localized: "Output"), outputText)
+            }
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
     }
 
     @ViewBuilder
@@ -2510,11 +2579,11 @@ struct ToolDetailSheet: View {
                 Text(ms < 1000 ? "\(Int(ms)) ms" : String(format: "%.1f s", ms / 1000))
             }
         }
-        .font(.subheadline)
+        .font(.allo(.subheadline))
         .foregroundStyle(.secondary)
     }
 
-    private struct CodeRow: Identifiable {
+    struct CodeRow: Identifiable {
         let id: Int
         let text: String
     }
@@ -2522,7 +2591,7 @@ struct ToolDetailSheet: View {
     /// One row per line, long lines continued on further rows. A single `Text`
     /// holding a long output grew past what Core Animation will draw and the
     /// box came up empty (same failure as `SourceView`).
-    private static func codeRows(_ text: String) -> [CodeRow] {
+    static func codeRows(_ text: String) -> [CodeRow] {
         let wrap = 160
         let body = text.count > 40_000 ? String(text.prefix(40_000)) + "\n…" : text
         var rows: [CodeRow] = []
@@ -2538,23 +2607,15 @@ struct ToolDetailSheet: View {
     }
 
     @ViewBuilder
-    private func codeSection(_ title: String, _ text: String, tint: Color? = nil) -> some View {
-        if !text.isEmpty {
+    private func codeSection(_ order: Int, _ title: String, _ text: String, tint: Color? = nil) -> some View {
+        if embedded, !text.isEmpty {
+            let command = order == 0 && primaryInput?.key == "command"
+            SimpleWorkText(title: command ? String(localized: "Command") : title, text: text,
+                           tint: tint, language: command ? "sh" : nil)
+        } else if !text.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(Self.codeRows(text)) { row in
-                            Text(CodeURL.linked(row.text, color: tint ?? Theme.Text.primary)).fixedSize(horizontal: true, vertical: false)
-                        }
-                    }
-                    .font(.code)
-                    .foregroundStyle(tint ?? .primary)
-                    .textSelection(.enabled)
-                    .padding(12)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.Surface.code, in: RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
+                Text(title).font(.allo(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                CodeBox(text: text, tint: tint, rest: rest, order: order)
             }
         }
     }
@@ -2605,10 +2666,12 @@ extension TurnFold {
             case .assistant:
                 guard user != nil else { continue }
                 // A room bot's thinking stays folded while it streams too (ActivitySegment.foldedWhileLive).
-                let live = generating && i == messages.count - 1 && !m.isPostedWhole && BotAuthorMeta(m.metadata.raw["botAuthor"]) == nil
+                let bot = BotAuthorMeta(m.metadata.raw["botAuthor"]) != nil
+                let live = generating && i == messages.count - 1 && !m.isPostedWhole && !bot
                 for g in AssistantRow.foldedActivity(AssistantRow.groupedParts(m.parts)) {
                     guard case .activity(let ps) = g else { continue }
-                    segs.append(Segment(id: key(m.id, g.id), waitsOnApproval: ps.contains { $0.state == "approval-requested" }, units: ps.count, openByDefault: live))
+                    segs.append(Segment(id: key(m.id, g.id), waitsOnApproval: ps.contains { $0.state == "approval-requested" }, units: ps.count, openByDefault: live,
+                                        thinkingOnly: ps.allSatisfy { $0.kind == .reasoning }, bot: bot))
                 }
             case .system:
                 continue

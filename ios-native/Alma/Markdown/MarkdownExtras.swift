@@ -494,7 +494,7 @@ struct AlertBlockView: View {
         let s = style
         VStack(alignment: .leading, spacing: 6) {
             Label(s.title, systemImage: s.icon)
-                .font(.subheadline.weight(.semibold))
+                .font(.allo(.subheadline, weight: .semibold))
                 .foregroundStyle(s.color)
             if !text.isEmpty { MarkdownText(text: text, streaming: streaming) }
         }
@@ -522,7 +522,7 @@ struct DetailsBlockView: View {
                         .rotationEffect(.degrees(open ? 90 : 0))
                         .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: open)
                     Text(summary.isEmpty ? String(localized: "Details") : summary)
-                        .font(.system(size: 17, weight: .medium))
+                        .font(.allo(size: 17, weight: .medium))
                         .foregroundStyle(Theme.Text.primary)
                         .multilineTextAlignment(.leading)
                 }

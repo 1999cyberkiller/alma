@@ -129,6 +129,15 @@ enum NativeHighlighter {
     /// Returns a highlighted `AttributedString` for supported languages, or `nil`
     /// so the caller can fall back to `Highlightr`.
     static func highlight(_ code: String, language: String, dark: Bool) -> AttributedString? {
+        guard let ns = painted(code, language: language, dark: dark) else { return nil }
+        var result = AttributedString(ns)
+        result.font = .code
+        return result
+    }
+
+    /// The colours alone, before they are turned into an `AttributedString`:
+    /// that is most of the work for a long text.
+    static func painted(_ code: String, language: String, dark: Bool) -> NSAttributedString? {
         guard let fam = family(for: language) else { return nil }
         let pal = dark ? Palette.dark : Palette.light
         let ns = NSMutableAttributedString(
@@ -137,11 +146,7 @@ enum NativeHighlighter {
         )
         let utf16 = Array(code.utf16)
         let n = utf16.count
-        if n == 0 {
-            var res = AttributedString(ns)
-            res.font = .code
-            return res
-        }
+        if n == 0 { return ns }
 
         ns.beginEditing()
         switch fam {
@@ -165,10 +170,7 @@ enum NativeHighlighter {
             paintCode(ns, utf16, n, pal, keywords: sqlKeywords, hashComment: false, sql: true)
         }
         ns.endEditing()
-
-        var result = AttributedString(ns)
-        result.font = .code
-        return result
+        return ns
     }
 
     @inline(__always) private static func color(_ ns: NSMutableAttributedString, _ start: Int, _ end: Int, _ c: UIColor) {

@@ -112,7 +112,7 @@ struct ChatVideoCard: View {
                 }
                 .overlay(alignment: .bottomLeading) {
                     Text(failure ?? name)
-                        .font(.caption2)
+                        .font(.allo(.caption2))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)

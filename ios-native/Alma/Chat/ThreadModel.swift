@@ -139,6 +139,8 @@ final class ThreadModel {
     /// A send with no computer plays a made-up turn instead of failing:
     /// a pause, then a reply streamed a few words at a time.
     var devTurn = false
+    /// What `devTurn` streams after a send, instead of its few words.
+    @ObservationIgnored var devReply: String?
     #endif
     /// A user message being rewritten in the composer; sending replaces it
     /// as a new version and regenerates everything after it.
@@ -351,7 +353,7 @@ final class ThreadModel {
         t.raw = .object(o)
         thread = t
     }
-    func applyFast(_ on: Bool) { thread?.fastMode = on }
+    func applySpeed(_ speed: ComposerSpeed) { thread?.speed = speed }
 
     /// How full the model's context window is (the composer's ring): asked
     /// for when the chat opens, the model changes or a reply ends, and kept
@@ -1697,7 +1699,7 @@ final class ThreadModel {
             isGenerating = on
             if on {
                 stoppedUnprocessedSteerCount = 0
-                retryStatus = nil
+                if retryStatus?.staysWhenStarting(e.data["model"]?.string) != true { retryStatus = nil }
                 noteStreamActivity()
             }
             if !on && reason != "reset" {
@@ -1956,6 +1958,13 @@ private extension TimeInterval {
 extension ThreadModel {
     /// A fixed conversation, mid-turn, with no Mac behind it (DevDesignSurface).
     private func devPlayTurn() {
+        if let devReply {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                await DevBenchScript.stream(devReply, burst: false, into: self)
+            }
+            return
+        }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
             let id = "dev-reply-\(sendTick)"

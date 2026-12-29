@@ -256,7 +256,7 @@ struct SubagentDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(call.description)
-                        .font(.title3.weight(.semibold))
+                        .font(.allo(.title3, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                     statusLine(call, running: running)
@@ -267,19 +267,19 @@ struct SubagentDetailView: View {
                 if let prompt = call.prompt, !prompt.isEmpty {
                     DisclosureGroup(isExpanded: $showPrompt) {
                         Text(prompt)
-                            .font(.callout)
+                            .font(.allo(.callout))
                             .foregroundStyle(Theme.Text.primary)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 6)
                     } label: {
-                        Text("Prompt").font(.subheadline.weight(.medium)).foregroundStyle(Theme.Text.primary)
+                        Text("Prompt").font(.allo(.subheadline, weight: .medium)).foregroundStyle(Theme.Text.primary)
                     }
                     .tint(Theme.Text.secondary)
                 }
                 transcript(call, running: running)
                 if let e = model?.task?.error ?? call.error, !running, !call.interrupted {
-                    Text(e).font(.callout).foregroundStyle(Theme.Text.destructive).textSelection(.enabled)
+                    Text(e).font(.allo(.callout)).foregroundStyle(Theme.Text.destructive).textSelection(.enabled)
                 }
             }
             .padding(Theme.Spacing.gutter)
@@ -287,6 +287,7 @@ struct SubagentDetailView: View {
         .chatScrollAnchor(following: following)
         .onScrollNearEnd { nearEnd = $0 }
         .onScrollDrag { dragging in following = dragging ? false : nearEnd }
+        .clearOnGlass()
         .navigationTitle(call.agentType ?? String(localized: "Subagent"))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: runToken) {
@@ -333,7 +334,7 @@ struct SubagentDetailView: View {
                 Text(m).lineLimit(1)
             }
         }
-        .font(.subheadline)
+        .font(.allo(.subheadline))
         .foregroundStyle(Theme.Text.secondary)
         .contentTransition(.interpolate)
         .animation(Motion.snappy, value: running)
@@ -346,7 +347,7 @@ struct SubagentDetailView: View {
                     ? "This agent stopped before it finished. Resume it from where it stopped; its answer goes back to the chat."
                     : "The computer quit while this agent was working. Resume it from where it stopped; its answer goes back to the chat."
             )
-                .font(.callout)
+                .font(.allo(.callout))
                 .foregroundStyle(Theme.Text.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
@@ -361,7 +362,7 @@ struct SubagentDetailView: View {
                     if model?.resuming == true { Spinner(size: .mini) } else { Image(systemName: "arrow.clockwise") }
                     Text(model?.resuming == true ? "Resuming…" : "Resume")
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.allo(.subheadline, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 9)
@@ -371,7 +372,7 @@ struct SubagentDetailView: View {
             .buttonStyle(.pressable)
             .disabled(model?.resuming == true || !app.status.isOnline)
             if let e = model?.resumeError {
-                Text(e).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                Text(e).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
             }
         }
     }
@@ -391,19 +392,19 @@ struct SubagentDetailView: View {
         } else if model?.loaded != true || running {
             HStack(spacing: 8) {
                 Spinner(size: .small)
-                Text(model?.loaded == true ? "Starting…" : "Loading…").font(.callout).foregroundStyle(Theme.Text.secondary)
+                Text(model?.loaded == true ? "Starting…" : "Loading…").font(.allo(.callout)).foregroundStyle(Theme.Text.secondary)
             }
             .padding(.vertical, 8)
         } else if let r = model?.task?.result ?? call.result {
             resultSection(r)
         } else if call.error == nil {
-            Text("No transcript").font(.callout).foregroundStyle(.tertiary)
+            Text("No transcript").font(.allo(.callout)).foregroundStyle(.tertiary)
         }
     }
 
     private func resultSection(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Result").font(.caption.weight(.semibold)).foregroundStyle(Theme.Text.secondary)
+            Text("Result").font(.allo(.caption, weight: .semibold)).foregroundStyle(Theme.Text.secondary)
             MarkdownText(text: text)
         }
     }
@@ -472,6 +473,7 @@ struct SubagentListSheet: View {
                 }
             }
             .task(id: toPoll) { await pollTasks() }
+            .clearOnGlass()
             .navigationTitle("Subagents")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: String.self) { id in
@@ -508,13 +510,13 @@ private struct SubagentRow: View {
                 case .stopped: Image(systemName: "stop.circle")
                 }
             }
-            .font(.body)
+            .font(.allo(.body))
             .foregroundStyle(Theme.Text.secondary)
             .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
-                Text(call.description).font(.body).lineLimit(2)
+                Text(call.description).font(.allo(.body)).lineLimit(2)
                 if let sub = [call.agentType, call.interrupted ? String(localized: "Interrupted") : nil].compactMap({ $0 }).first {
-                    Text(sub).font(.caption).foregroundStyle(Theme.Text.secondary).lineLimit(1)
+                    Text(sub).font(.allo(.caption)).foregroundStyle(Theme.Text.secondary).lineLimit(1)
                 }
             }
         }

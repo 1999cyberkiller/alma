@@ -28,7 +28,7 @@ struct MoreFoldersSection: View {
             ForEach(folders, id: \.self) { f in
                 Label {
                     Text(MoreFolders.short(f))
-                        .font(.body.monospaced())
+                        .font(.allo(.body))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                         .truncationMode(.head)
@@ -43,7 +43,7 @@ struct MoreFoldersSection: View {
             }
             HStack(spacing: 12) {
                 TextField("Add Folder", text: $typed, prompt: Text(verbatim: "~/projects/lib"))
-                    .font(.body.monospaced())
+                    .font(.allo(.body))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.URL)

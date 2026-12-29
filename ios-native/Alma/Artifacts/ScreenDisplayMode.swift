@@ -187,7 +187,7 @@ struct ScreenScaleModeButton: View {
                         .contentTransition(.symbolEffect(.replace))
                 } else {
                     Text("1:1")
-                        .font(.system(size: 11, weight: .bold).monospacedDigit())
+                        .font(.allo(size: 11, weight: .bold).monospacedDigit())
                         .lineLimit(1)
                 }
             }
@@ -279,7 +279,7 @@ struct ScreenLocalInputBar: View {
             .accessibilityIdentifier("screen.localInput.close")
 
             TextField(String(localized: "Type text to send…"), text: draft, axis: .vertical)
-                .font(.subheadline)
+                .font(.allo(.subheadline))
                 .foregroundStyle(Theme.Text.primary)
                 .tint(Theme.accent)
                 .lineLimit(1...4)

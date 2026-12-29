@@ -36,7 +36,17 @@ final class PhoneTabSwitchTests: XCTestCase {
         window.layoutIfNeeded()
         // Let go of, not only hidden: a list left alive counts its builds too.
         defer { window.isHidden = true; window.rootViewController = nil }
-        settle(1.5)
+        if #available(iOS 18.0, *), personal {
+            // Check as soon as the home hides the tab bar. A fixed delay can
+            // run the app's own preload before the test can exercise it.
+            let deadline = Date().addingTimeInterval(5)
+            while HerdrAhead.tabBar(under: window.rootViewController)?.isTabBarHidden != true,
+                  Date() < deadline {
+                settle(0.01)
+            }
+        } else {
+            settle(1.5)
+        }
         try body(XCTUnwrap(app.devPhoneTabs, "the phone's tabs"), agents, window)
     }
 

@@ -53,10 +53,10 @@ struct BotRoutinesSection: View {
         })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Text you first")
-                    .font(.body)
+                    .font(.allo(.body))
                     .foregroundStyle(Theme.Text.primary)
                 Text("A few times a day \(botName) looks around and texts you when something is worth saying.")
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
             }
         }
@@ -68,11 +68,11 @@ struct BotRoutinesSection: View {
             Button { model.editing = r } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r.name)
-                        .font(.body)
+                        .font(.allo(.body))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                     Text(BotRoutineLine.line(r, channels: channels))
-                        .font(.footnote.monospacedDigit())
+                        .font(.allo(.footnote).monospacedDigit())
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                 }
@@ -190,7 +190,7 @@ struct BotRoutineEditorSheet: View {
         NavigationStack {
             Form {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 Section {
                     TextField("Name", text: $draft.name)
@@ -314,7 +314,7 @@ struct BotRoutineEditorSheet: View {
             .pickerStyle(.segmented)
         case .cron:
             TextField("0 9 * * 1-5", text: $draft.cron)
-                .font(.body.monospaced())
+                .font(.allo(.body))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         case .once:
@@ -357,12 +357,12 @@ struct BotMemorySection: View {
                     ForEach(model.hits) { hit in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(hit.text)
-                                .font(.subheadline)
+                                .font(.allo(.subheadline))
                                 .foregroundStyle(Theme.Text.primary)
                                 .lineLimit(3)
                             if let place = hit.place {
                                 Text(place)
-                                    .font(.caption.monospaced())
+                                    .font(.allo(.caption))
                                     .foregroundStyle(Theme.Text.secondary)
                             }
                         }
@@ -440,11 +440,11 @@ struct BotMemoryEditorView: View {
     var body: some View {
         Form {
             if let error {
-                Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
             }
             Section {
                 TextEditor(text: $text)
-                    .font(.system(.callout, design: .monospaced))
+                    .font(.allo(.callout))
                     .frame(minHeight: 320)
             }
         }
@@ -510,11 +510,11 @@ struct BotNoteView: View {
             Group {
                 if let content {
                     Text(content.isEmpty ? String(localized: "Empty") : content)
-                        .font(.system(.callout, design: .monospaced))
+                        .font(.allo(.callout))
                         .foregroundStyle(content.isEmpty ? Theme.Text.secondary : Theme.Text.primary)
                         .textSelection(.enabled)
                 } else if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 } else {
                     ProgressView()
                 }

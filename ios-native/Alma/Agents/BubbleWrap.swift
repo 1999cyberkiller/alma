@@ -92,7 +92,7 @@ struct BubbleWrapSheet: View {
                         case .cat: Text(verbatim: catScore)
                         }
                     }
-                    .font(.footnote.monospacedDigit())
+                    .font(.allo(.footnote).monospacedDigit())
                     .foregroundStyle(Theme.Text.secondary)
                     .contentTransition(.numericText())
                     .accessibilityIdentifier("agentGameScore")
@@ -100,7 +100,7 @@ struct BubbleWrapSheet: View {
                 Spacer()
                 Button("Close", systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
-                    .font(.body.weight(.semibold))
+                    .font(.allo(.body, weight: .semibold))
                     .foregroundStyle(Theme.Text.secondary)
                     .frame(width: 30, height: 30)
                     .background(Theme.Text.primary.opacity(0.07), in: Circle())
@@ -155,7 +155,7 @@ struct BubbleWrapSheet: View {
                             Text("\(total) popped in all")
                         }
                     }
-                    .font(.footnote.monospacedDigit())
+                    .font(.allo(.footnote).monospacedDigit())
                     .foregroundStyle(Theme.Text.tertiary)
                     .lineLimit(2)
                     .accessibilityIdentifier("bubbleWrapFooter")
@@ -238,7 +238,7 @@ struct BubbleWrapSheet: View {
             action()
         } label: {
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.allo(.footnote, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
@@ -262,7 +262,7 @@ struct BubbleWrapSheet: View {
         } label: {
             HStack(spacing: 4) {
                 Text(game.title)
-                    .font(.headline)
+                    .font(.allo(.headline))
                     .foregroundStyle(Theme.Text.primary)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.semibold))
@@ -282,13 +282,13 @@ struct BubbleWrapSheet: View {
             if working && !waits {
                 AlmaBusy(side: 20)
                 Text(verbatim: "\(agentName) · \(activity ?? String(localized: "Working…"))")
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 0)
                 Text(timerInterval: start...Date.distantFuture, countsDown: false)
-                    .font(.footnote.monospacedDigit())
+                    .font(.allo(.footnote).monospacedDigit())
                     .foregroundStyle(Theme.Text.tertiary)
                     .fixedSize()
                     .padding(.trailing, 6)
@@ -297,7 +297,7 @@ struct BubbleWrapSheet: View {
                     .font(.body)
                     .foregroundStyle(waits ? AgentStatus.blocked.color : AgentStatus.done.color)
                 Text(waits ? String(localized: "\(agentName) needs you") : String(localized: "\(agentName) is done"))
-                    .font(.footnote.weight(.medium))
+                    .font(.allo(.footnote, weight: .medium))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -305,7 +305,7 @@ struct BubbleWrapSheet: View {
                     dismiss()
                 } label: {
                     Text("Back to Chat")
-                        .font(.footnote.weight(.semibold))
+                        .font(.allo(.footnote, weight: .semibold))
                         .foregroundStyle(Theme.Palette.primaryForeground)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
@@ -370,7 +370,7 @@ struct BubbleWrapTip: View {
                         .font(.caption)
                         .foregroundStyle(Theme.Text.secondary)
                     Text(game.tip)
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                 }
@@ -1499,10 +1499,10 @@ private struct BubbleKeepsakesView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             VStack(spacing: 1) {
                                 Text("Sheet \(i + 1)")
-                                    .font(.footnote.weight(.semibold))
+                                    .font(.allo(.footnote, weight: .semibold))
                                     .foregroundStyle(Theme.Text.primary)
                                 Text(kept[i].at.formatted(date: .abbreviated, time: .omitted))
-                                    .font(.caption.monospacedDigit())
+                                    .font(.allo(.caption).monospacedDigit())
                                     .foregroundStyle(Theme.Text.tertiary)
                             }
                         }

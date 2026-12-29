@@ -58,14 +58,14 @@ struct AgentSwarmStrip: View {
                 }
                 if live.count > 6 {
                     Text("+\(live.count - 6)")
-                        .font(.caption2.monospacedDigit())
+                        .font(.allo(.caption2).monospacedDigit())
                         .foregroundStyle(Theme.Text.secondary)
                         .padding(.leading, 2)
                 }
             }
             .fixedSize()
             Text(snap.title)
-                .font(.footnote.weight(.semibold))
+                .font(.allo(.footnote, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)
                 .layoutPriority(1)
@@ -73,7 +73,7 @@ struct AgentSwarmStrip: View {
             ViewThatFits(in: .horizontal) {
                 ForEach(Array(summaries.enumerated()), id: \.offset) { _, line in
                     Text(line)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                         .fixedSize()
@@ -85,7 +85,7 @@ struct AgentSwarmStrip: View {
                 HStack(spacing: 3) {
                     SwarmDot(state: "blocked", size: 5.5)
                     Text(String(localized: "swarm.needsYou", defaultValue: "Needs you"))
-                        .font(.footnote.weight(.medium))
+                        .font(.allo(.footnote, weight: .medium))
                         .foregroundStyle(Theme.accent)
                         .lineLimit(1)
                 }
@@ -96,7 +96,7 @@ struct AgentSwarmStrip: View {
                 HStack(spacing: 4) {
                     SwarmRing(fraction: Double(snap.doneCount) / Double(workers.count))
                     Text("\(snap.doneCount)/\(workers.count)")
-                        .font(.footnote.weight(.medium).monospacedDigit())
+                        .font(.allo(.footnote, weight: .medium).monospacedDigit())
                         .foregroundStyle(Theme.Text.secondary)
                         .contentTransition(.numericText())
                 }

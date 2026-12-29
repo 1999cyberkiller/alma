@@ -9,6 +9,8 @@ import SwiftUI
 enum Feature: String, CaseIterable, Identifiable {
     case bots, boards, legion
     case goals, scheduledSend, promptOptimize
+    /// Ship and its menu over an agent chat's composer; the desktop has none.
+    case ship
     case git, terminal, browser, outputs, simulator
 
     var id: String { rawValue }
@@ -16,7 +18,7 @@ enum Feature: String, CaseIterable, Identifiable {
     static var groups: [(title: LocalizedStringKey, items: [Feature])] {
         [
             ("Lists", [.bots, .boards, .legion]),
-            ("Chat", [.goals, .scheduledSend, .promptOptimize]),
+            ("Chat", [.goals, .scheduledSend, .promptOptimize, .ship]),
             ("Tools", [.git, .terminal, .browser, .outputs, .simulator]),
         ]
     }
@@ -29,6 +31,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .goals: String(localized: "Goals & Loops")
         case .scheduledSend: String(localized: "Schedule a Send")
         case .promptOptimize: String(localized: "Optimize prompt")
+        case .ship: String(localized: "Ship")
         case .git: String(localized: "Changes & Git")
         case .terminal: String(localized: "Terminal")
         case .browser: String(localized: "Browser")
@@ -64,22 +67,42 @@ extension AlmaAPI {
 struct FeaturesSettings: View {
     @AppEnvironment private var app
 
+    private func icon(_ f: Feature) -> AstraIcon {
+        switch f {
+        case .bots: .users
+        case .boards: .layoutGrid
+        case .legion: .layers
+        case .goals: .circleCheck
+        case .scheduledSend: .clock
+        case .promptOptimize: .lightbulb
+        case .ship: .rocket
+        case .git: .gitBranch
+        case .terminal: .squareTerminal
+        case .browser: .globe
+        case .outputs: .folder
+        case .simulator: .smartphone
+        }
+    }
+
     var body: some View {
-        Form {
+        SimpleSheetPage(title: "Features to Show", gap: 16) {
             ForEach(Array(Feature.groups.enumerated()), id: \.offset) { _, group in
-                Section(group.title) {
-                    ForEach(group.items) { f in
-                        Toggle(f.label, isOn: Binding(
-                            get: { app.settings.shows(f) },
-                            set: { Haptics.selection(); app.setFeature(f, shown: $0) }
-                        ))
-                        .toggleStyle(.almaSwitch)
-                        .accessibilityIdentifier("features.\(f.rawValue)")
+                VStack(alignment: .leading, spacing: 8) {
+                    SimpleNote(words: group.title)
+                    SimpleGroup {
+                        ForEach(group.items) { f in
+                            SimpleGroupRow(icon: icon(f), title: "\(f.label)") {
+                                Toggle(f.label, isOn: Binding(
+                                    get: { app.settings.shows(f) },
+                                    set: { Haptics.selection(); app.setFeature(f, shown: $0) }
+                                ))
+                                .labelsHidden().tint(SimplePalette.toggle)
+                                .accessibilityIdentifier("features.\(f.rawValue)")
+                            }
+                        }
                     }
                 }
             }
         }
-        .navigationTitle("Features to Show")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

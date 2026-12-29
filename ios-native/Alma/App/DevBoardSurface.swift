@@ -69,6 +69,8 @@ struct DevBoardSurface: View {
             let env = ProcessInfo.processInfo.environment
             UserDefaults.standard.removeObject(forKey: MacScope.active("boards.open"))
             UserDefaults.standard.removeObject(forKey: "boards.column")
+            // Every space, whichever the last run picked.
+            UserDefaults.standard.removeObject(forKey: MacScope.active("agents.workspace"))
             let backend = FakeBoardBackend(
                 empty: env["ALMA_DEV_BOARD_EMPTY"] == "1",
                 old: env["ALMA_DEV_BOARD_OLD"] == "1",
@@ -468,7 +470,7 @@ enum DevBoardFiles {
         return UIGraphicsPDFRenderer(bounds: page).pdfData { ctx in
             ctx.beginPage()
             let title: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: 24)]
-            let body: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 13)]
+            let body: [NSAttributedString.Key: Any] = [.font: Allo.ui(ofSize: 13)]
             NSString(string: "Dark and tinted icons").draw(at: CGPoint(x: 56, y: 64), withAttributes: title)
             NSString(string: "Open AppIcon.icon in Icon Composer, add a Dark appearance, and give the glyph layer a lighter fill. Keep the background layer transparent so the system draws the dark backdrop; check the tinted mode on a Home Screen with a wallpaper.")
                 .draw(in: CGRect(x: 56, y: 110, width: 500, height: 200), withAttributes: body)

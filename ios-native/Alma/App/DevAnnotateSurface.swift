@@ -26,7 +26,7 @@ struct DevAnnotateSurface: View {
                 c.setFill()
                 UIBezierPath(roundedRect: CGRect(x: 120 + CGFloat(i % 2) * 520, y: 160 + CGFloat(i / 2) * 640, width: 440, height: 520), cornerRadius: 40).fill()
             }
-            let fine = NSAttributedString(string: "fine print 12 px: the spot to mark", attributes: [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: UIColor.black])
+            let fine = NSAttributedString(string: "fine print 12 px: the spot to mark", attributes: [.font: Allo.ui(ofSize: 12), .foregroundColor: UIColor.black])
             fine.draw(at: CGPoint(x: 540, y: 790))
         }
     }()

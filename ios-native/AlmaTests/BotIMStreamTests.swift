@@ -293,6 +293,9 @@ final class BotIMStreamTests: XCTestCase {
         // Alma's own conversation stays an Alma chat.
         XCTAssertNil(model.imKind(for: "th_main"))
         XCTAssertNil(model.imKind(for: "th_plain"))
+        // The bot whose face and name title the chat; a room and Alma's have none.
+        XCTAssertEqual(model.dmBot(for: "th_dm")?.name, "Writer")
+        for id in ["th_room", "th_main", "th_plain"] { XCTAssertNil(model.dmBot(for: id), id) }
     }
     /// The bot DM reply @MindfulReturn's screenshot showed as typed: bold
     /// runs against CJK punctuation, a pipe table, lists under bold labels

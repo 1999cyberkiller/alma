@@ -40,7 +40,7 @@ struct TurnStatusCapsules: View {
                 HStack(spacing: 7) {
                     ThinkingOrb(size: 14)
                     Text("Working")
-                        .font(.footnote.weight(.semibold))
+                        .font(.allo(.footnote, weight: .semibold))
                     if let startedAt {
                         TimelineView(.periodic(from: startedAt, by: 1)) { ctx in
                             HStack(spacing: 7) {
@@ -50,7 +50,7 @@ struct TurnStatusCapsules: View {
                                         .transition(.opacity)
                                 }
                             }
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                         }
@@ -72,7 +72,7 @@ struct TurnStatusCapsules: View {
                         Image(systemName: "person.2")
                             .font(.footnote.weight(.semibold))
                         Text("\(runningSubagents)")
-                            .font(.footnote.weight(.semibold))
+                            .font(.allo(.footnote, weight: .semibold))
                             .monospacedDigit()
                     }
                     .padding(.horizontal, 13)
@@ -117,7 +117,7 @@ struct QueuedStrip: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "clock").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
-            Text(text).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(text).font(.allo(.caption)).foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength: 0)
             Button(action: sendNow) {
                 Image(systemName: "arrow.up")
@@ -152,7 +152,7 @@ struct BranchingCapsule: View {
     var body: some View {
         HStack(spacing: 7) {
             ProgressView().controlSize(.mini)
-            Text("Branching…").font(.footnote.weight(.semibold))
+            Text("Branching…").font(.allo(.footnote, weight: .semibold))
         }
         .padding(.leading, 11)
         .padding(.trailing, 13)

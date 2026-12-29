@@ -165,10 +165,10 @@ struct LongTextNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("This message is long; showing the first \(LongText.size(shown)) of \(LongText.size(full)).")
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(.secondary)
             Button { open = true } label: { Text("Open full text").underline() }
-                .font(.footnote.weight(.medium))
+                .font(.allo(.footnote, weight: .medium))
                 .foregroundStyle(Theme.accent)
                 .buttonStyle(.plain)
         }
@@ -249,6 +249,7 @@ struct LongReplyRow: View, Equatable {
                         .modifier(PersonalBubble())
                 } else {
                     MarkdownText(text: text)
+                        .modifier(SimpleProjectReply())
                 }
             }
             .environment(\.liveTranslatable, true)
@@ -273,6 +274,8 @@ struct LongReplyRow: View, Equatable {
 struct LongReplyEnd: View {
     let message: ChatMessage
     let personal: Bool
+    @Environment(\.simpleChat) private var simpleChat
+    @Environment(ThreadModel.self) private var thread: ThreadModel?
 
     var body: some View {
         BuiltLast {
@@ -282,8 +285,15 @@ struct LongReplyEnd: View {
                 .padding(.leading, personal ? 4 : 0)
             ReactionChips(message: message, alignment: .leading)
             if !personal, !message.isOptimistic, !(PersonalNotice(message.metadata.raw["personal"])?.isRoutineReply ?? false) {
-                ReplyTime(date: message.createdAt)
-                    .padding(.top, -4)
+                if let simpleChat {
+                    let text = MessageText.replyWords(message.plainText)
+                    if let thread, !text.isEmpty, !simpleChat.inProject || thread.tail.lastId == message.id {
+                        SimpleReplyActions(id: message.id, text: text, thread: thread)
+                    }
+                } else {
+                    ReplyTime(date: message.createdAt)
+                        .padding(.top, -4)
+                }
             }
         }
     }

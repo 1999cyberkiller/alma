@@ -294,7 +294,7 @@ struct ScreenLaptopDeck: View {
                     Image(systemName: mode == .keys ? "rectangle.and.hand.point.up.left" : "keyboard")
                         .font(.system(size: 13, weight: .medium))
                     Text(mode == .keys ? "Trackpad" : "Keyboard")
-                        .font(.subheadline.weight(.medium))
+                        .font(.allo(.subheadline, weight: .medium))
                         .lineLimit(1)
                 }
                 .foregroundStyle(Theme.Deck.legend)
@@ -466,7 +466,7 @@ struct ScreenDockApps: View {
                 .fill(Theme.Deck.key)
                 .overlay {
                     Text(String(c.app.prefix(1)))
-                        .font(.system(size: icon * 0.5, weight: .semibold))
+                        .font(.allo(size: icon * 0.5, weight: .semibold))
                         .foregroundStyle(Theme.Deck.legend)
                 }
         }
@@ -477,7 +477,7 @@ struct ScreenDockApps: View {
         if let i = picked, list.indices.contains(i) {
             let top = height / 2 + icon / 2 - icon * s[i] - (s[i] - 1) * Self.lift
             Text(list[i].app)
-                .font(.caption.weight(.medium))
+                .font(.allo(.caption, weight: .medium))
                 .foregroundStyle(Theme.Deck.legend)
                 .lineLimit(1)
                 .fixedSize()
@@ -499,7 +499,7 @@ struct ScreenDockApps: View {
                 .frame(width: 260, height: 0)
                 .overlay(alignment: .bottomLeading) {
                     Text(notice)
-                        .font(.caption.weight(.medium))
+                        .font(.allo(.caption, weight: .medium))
                         .foregroundStyle(Theme.Deck.legend)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)

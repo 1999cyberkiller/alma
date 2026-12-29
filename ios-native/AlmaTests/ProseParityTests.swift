@@ -223,6 +223,59 @@ final class ProseParityTests: XCTestCase {
         XCTAssert(off.isEmpty, "\(off.count) apart:\n" + off.joined(separator: "\n"))
     }
 
+    /// A list streams through TextKit, settles in PlainProse and can fall
+    /// back to MarkdownUI. A different marker column wraps the line again.
+    func testConversationListKeepsItsLinesWhenWritten() throws {
+        let block = "- **海边散步**，沿着步道向前走，留一点天空。\n- Wait for the last boat to pass before taking the picture.\n  - 回程顺路吃点东西。"
+        let root = try XCTUnwrap(window.rootViewController?.view)
+        window.overrideUserInterfaceStyle = .light
+        for size in [DynamicTypeSize.small, .large, .xxLarge] {
+            let metrics = ProseMetrics.of(size.markdownBody, size)
+            let doc = try XCTUnwrap(ProseDoc.make(MarkdownCache.rewritten(block), size: size.markdownBody, metrics: metrics, spacing: .conversation))
+            XCTAssertEqual(try XCTUnwrap(doc.leaves.first).inset, size.markdownBody.rounded() + metrics.space, accuracy: 0.01)
+            let written = try XCTUnwrap(PlainProse.read(block, typeSize: size))
+            for width: CGFloat in [361, 300.5] {
+                let layout = ProseLayout(doc, width: width, metrics: metrics, scale: 3)
+                let box = CGSize(width: width, height: ceil(layout.height))
+                let live = ProseUIView(frame: CGRect(origin: .zero, size: box))
+                live.backgroundColor = .white
+                root.addSubview(live)
+                live.show(layout, ProseInk(front: Double(doc.units)))
+                window.layoutIfNeeded()
+                let pixels = bitmap(live, box)
+                live.removeFromSuperview()
+
+                func compare<V: View>(_ view: V, _ renderer: String) {
+                    let label = "\(renderer), \(size), \(width)"
+                    let host = UIHostingController(rootView: view
+                        .frame(width: width, alignment: .leading)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .environment(\.replySpacing, .conversation)
+                        .environment(\.dynamicTypeSize, size))
+                    host.safeAreaRegions = []
+                    host.view.backgroundColor = .white
+                    host.view.frame = CGRect(origin: .zero, size: box)
+                    root.addSubview(host.view)
+                    defer { host.view.removeFromSuperview() }
+                    window.layoutIfNeeded()
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                    let fit = host.sizeThatFits(in: CGSize(width: width, height: 0))
+                    XCTAssertEqual(fit.height, layout.height, accuracy: 0.34, label)
+                    let image = bitmap(host.view, box)
+                    var ink = 0, moved = 0
+                    for i in image.indices {
+                        if image[i] < 195 { ink += 1 }
+                        if abs(Int(image[i]) - Int(pixels[i])) > 60 { moved += 1 }
+                    }
+                    XCTAssertGreaterThan(ink, 100, label)
+                    XCTAssertLessThanOrEqual(Double(moved) / Double(max(1, ink)), 0.01, label)
+                }
+                compare(PlainProseView(prose: written), "PlainProse")
+                compare(Markdown(MarkdownCache.content(block)).markdownTheme(.alma(size, spacing: .conversation)), "MarkdownUI")
+            }
+        }
+    }
+
     /// An icon that comes is drawn where it had its room.
     func testAnIconThatComesMovesNothing() throws {
         defer { Favicons.shared.put(nil, for: "one.invalid") }

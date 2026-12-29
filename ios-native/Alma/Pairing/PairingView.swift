@@ -23,9 +23,10 @@ struct PairingView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(.bottom, 28)
             Text(onDone == nil ? "Astra" : "Add a Device")
-                .font(.system(size: 34, weight: .bold))
+                .font(onDone == nil ? .custom("TimesNewRomanPSMT", size: 34, relativeTo: .largeTitle)
+                                    : .allo(size: 34, weight: .bold))
             Text(onDone == nil ? "Your computer's agent, in your pocket." : "Switch between your devices from the title of your chats.")
-                .font(.body)
+                .font(.allo(.body))
                 .foregroundStyle(.secondary)
                 .padding(.top, 6)
             Spacer()
@@ -34,20 +35,20 @@ struct PairingView: View {
                     scanning = true
                 } label: {
                     Label("Scan QR code", systemImage: "qrcode.viewfinder")
-                        .font(.body.weight(.semibold))
+                        .font(.allo(.body, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
                 }
                 .buttonStyle(.borderedProminent).foregroundStyle(Theme.Palette.primaryForeground)
                 .buttonBorderShape(.roundedRectangle(radius: 14))
                 Button("Paste a pairing link") { pasting = true }
-                    .font(.subheadline.weight(.medium))
+                    .font(.allo(.subheadline, weight: .medium))
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 6)
             }
             .padding(.horizontal, 24)
             Text("On your computer, open Alma → Settings → Remote Access.")
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 18)

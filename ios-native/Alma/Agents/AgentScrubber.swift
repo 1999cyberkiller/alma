@@ -140,7 +140,7 @@ struct AgentScrubber: View {
                 let onColumn = cell?.column == c
                 if head > 0 {
                     Text(c == 0 ? col.title : Self.short(col.title))
-                        .font(.caption2.weight(onColumn ? .semibold : .regular))
+                        .font(.allo(.caption2, weight: onColumn ? .semibold : .regular))
                         .foregroundStyle(onColumn ? Theme.Text.primary : Theme.Text.secondary)
                         .lineLimit(1)
                         .frame(width: c == 0 ? Self.allWidth - 20 : Self.columnWidth, height: head, alignment: c == 0 ? .leading : .center)
@@ -152,13 +152,13 @@ struct AgentScrubber: View {
                     if c == 0 {
                         HStack(spacing: 8) {
                             Text(row.title)
-                                .font(.footnote.weight(cell?.row == r && onColumn ? .semibold : .regular))
+                                .font(.allo(.footnote, weight: cell?.row == r && onColumn ? .semibold : .regular))
                                 .foregroundStyle(n == 0 ? Theme.Text.secondary : Theme.Text.primary)
                                 .lineLimit(1)
                             Spacer(minLength: 0)
                             if n > 0 {
                                 Text("\(n)")
-                                    .font(.caption.monospacedDigit())
+                                    .font(.allo(.caption).monospacedDigit())
                                     .foregroundStyle(Theme.Text.secondary)
                             }
                         }
@@ -207,7 +207,7 @@ struct AgentScrubber: View {
             let n = grid.counts[cell.row][cell.column]
             let y = rowY(cell.row, layout) + layout.rowHeight / 2
             Text("\(col.title) · \(n) chats")
-                .font(.subheadline.weight(.medium))
+                .font(.allo(.subheadline, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)
                 .padding(.horizontal, 12)

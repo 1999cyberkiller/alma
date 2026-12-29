@@ -76,7 +76,7 @@ struct MermaidBlockView: View {
     private var header: some View {
         HStack(spacing: 2) {
             Text("mermaid")
-                .font(.caption.weight(.medium))
+                .font(.allo(.caption, weight: .medium))
                 .foregroundStyle(.secondary)
             Spacer()
             headerButton(showCode ? "point.3.connected.trianglepath.dotted" : "chevron.left.forwardslash.chevron.right") {

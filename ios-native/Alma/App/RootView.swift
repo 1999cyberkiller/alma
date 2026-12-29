@@ -49,6 +49,8 @@ struct RootView: View {
                 DevAnnotateSurface()
             } else if ProcessInfo.processInfo.environment["ALMA_DEV_SCREEN"] == "viewer" {
                 DevViewerSurface()
+            } else if ProcessInfo.processInfo.environment["ALMA_DEV_SCREEN"] == "toolsheet" {
+                DevToolSheetSurface()
             } else if app.pairing != nil, let link = ProcessInfo.processInfo.environment["ALMA_DEV_OPEN_LINK"].flatMap(URL.init(string:)) {
                 DevOpenLinkSurface(link: link)
             } else if app.pairing != nil, ProcessInfo.processInfo.environment["ALMA_DEV_SCREEN"] == "computer" {
@@ -73,11 +75,11 @@ struct RootView: View {
             }
             #endif
         }
-        .foregroundStyle(Theme.Text.primary)
+        .pageInk(Theme.Text.primary)
         .background(Theme.Surface.background.ignoresSafeArea())
         // Above ThreadsView's per-computer identity, so a computer picked
         // in Settings switches under it and Settings stays where it was.
-        .sheet(isPresented: $app.settingsOpen) { SettingsSheet() }
+        .apartSheet(isPresented: $app.settingsOpen, stage: .settings) { SettingsSheet() }
         .overlay(alignment: .top) {
             ZStack(alignment: .top) {
                 ReconnectingNote()
@@ -241,7 +243,7 @@ private struct DevOpenLinkSurface: View {
         ZStack {
             Theme.Surface.background.ignoresSafeArea()
             if let live { ComputerSheet(live: live, link: link) {} }
-            Text(result).font(.caption2).frame(maxHeight: .infinity, alignment: .bottom)
+            Text(result).font(.allo(.caption2)).frame(maxHeight: .infinity, alignment: .bottom)
         }
         .onAppear {
             guard live == nil else { return }
@@ -360,7 +362,7 @@ private struct DevTerminalSurface: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Terminal").font(.headline)
+                Text("Terminal").font(.allo(.headline))
                 Spacer()
                 TerminalInputModeButton()
             }
@@ -537,20 +539,20 @@ private struct ReconnectingNote: View {
                     if app.desktopRestarting != nil {
                         // A restart this phone asked for: expected, not lost.
                         Text("Computer restarting to update")
-                            .font(.footnote.weight(.semibold))
+                            .font(.allo(.footnote, weight: .semibold))
                     } else if elapsedSeconds >= 10 {
                         // Graceful degradation: past 10s, surface honest
                         // elapsed duration + clear tap-to-retry affordance.
                         Text("Reconnecting · \(elapsedSeconds)s")
-                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .font(.allo(.footnote, weight: .semibold).monospacedDigit())
                         + Text(" · Tap to retry")
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(.secondary)
                     } else {
                         Text(app.status == .connecting ? "Connecting…" : "Connection lost")
-                            .font(.footnote.weight(.semibold))
+                            .font(.allo(.footnote, weight: .semibold))
                         + Text(app.status == .connecting ? "" : " · Reconnecting")
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -644,7 +646,7 @@ private struct HerdrClosedNote: View {
         ZStack {
             if shown != nil {
                 Label("herdr chat closed", systemImage: "rectangle.slash")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                     .padding(.horizontal, 16)
@@ -697,9 +699,9 @@ private struct LocalRouteNote: View {
                         .symbolEffect(.variableColor.iterative, options: .nonRepeating)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("On your local Wi-Fi")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.allo(.subheadline, weight: .semibold))
                         Text("Straight to your computer. Faster and smoother.")
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(.secondary)
                     }
                     Rectangle()
@@ -711,7 +713,7 @@ private struct LocalRouteNote: View {
                         withAnimation(Motion.snappy) { shown = nil }
                     } label: {
                         Text("Don't show again")
-                            .font(.caption.weight(.medium))
+                            .font(.allo(.caption, weight: .medium))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }

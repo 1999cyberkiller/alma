@@ -18,7 +18,15 @@ enum SimpleUI {
     /// Where the words typed into a new chat wait until they are sent: its
     /// row on the computer is only made then, so it has no id of its own.
     static let newChatDraft = "simple-new"
-    /// What the greeting calls the reader (Settings); empty: nothing.
+
+    /// A new project's first message must never include the unsent words
+    /// or attachments of a different project.
+    static func draftKey(in project: String?) -> String {
+        guard let project else { return newChatDraft }
+        return newChatDraft + ":" + project
+    }
+
+    /// Preserve the locally saved display name when changing interfaces.
     static let nameKey = "ui.simple.name"
 }
 
@@ -114,6 +122,8 @@ final class SimpleNav {
     @ObservationIgnored var slide: ((_ open: Bool, _ fresh: Bool) -> Void)?
     /// Taken by the home composer, which clears it.
     var ask: ComposerAsk?
+    /// Whether the conversation is presenting its model picker.
+    var showingModels = false
     /// The + menu, or a held tab's, while it is open.
     var plus: SimplePlusMenu? {
         didSet { if plus == nil { pointed = nil } }
@@ -122,10 +132,15 @@ final class SimpleNav {
     private(set) var pointed: UUID?
     /// Asked for from another tab, taken by the page it is on.
     var start: SimpleStart?
+    #if DEBUG
+    /// Forces a scrub preview state for automated screenshot comparison.
+    var devScrub: SimpleTab? = nil
+    #endif
     @ObservationIgnored let gallery = SimpleGallery()
+    @ObservationIgnored let creations = SimpleCreations()
     private var paths: [SimpleTab: [String]] = [:]
     /// The real id of a new chat, once its row is on the computer.
-    @ObservationIgnored private var made: [String: String] = [:]
+    private var made: [String: String] = [:]
     /// The project a new chat was asked for in, till it has a model to hold it.
     @ObservationIgnored private var projects: [String: String] = [:]
 
@@ -146,7 +161,16 @@ final class SimpleNav {
     }
 
     /// The list belongs to a tab's own page: one over it goes first.
+    /// A route such as an agent session is popped when its drawer opens.
+    /// Keep its identity for the row highlight until the next opening.
+    private(set) var drawerPage: String?
+
+    func isCurrentChat(_ id: String) -> Bool {
+        tab == .chat && (drawer ? drawerPage == nil : path.isEmpty) && holds(id)
+    }
+
     func openList() {
+        if !drawer { drawerPage = path.last }
         path = []
         drawer = true
     }
@@ -178,6 +202,11 @@ final class SimpleNav {
         withTransaction(t, change)
     }
 
+    func openChat(_ id: String, _ app: AppModel) {
+        if app.isPersonalDestination(id) { show(PersonalRoute.home, in: .chat) }
+        else { open(id) }
+    }
+
     /// Makes `id` home and shows it.
     func open(_ id: String) {
         place {
@@ -195,11 +224,30 @@ final class SimpleNav {
         }
     }
 
+    /// Continue the latest ordinary discussion. Never reveal a private
+    /// conversation just because its project was tapped.
+    func openProject(_ id: String, _ app: AppModel) {
+        let chat = SimpleProjectPage.chats(app, in: id).first {
+            !$0.isBackgroundRun && !$0.isHidden && $0.raw["isIncognito"]?.bool != true
+        }
+        show(chat?.id ?? SimpleRoute.project(id), in: .projects)
+    }
+
     /// A new chat. One nothing was sent in yet is still new.
     func newChat(_ app: AppModel, in project: String? = nil, ask: ComposerAsk? = nil) {
         let model = app.openThreadModel(home)
-        let blank = home.hasPrefix("draft-") && made[home] == nil && (model?.tail.count ?? 0) == 0
-        if blank, let model, model.workspaceId != project { model.applyProject(project) }
+        var blank = home.hasPrefix("draft-") && made[home] == nil && (model?.tail.count ?? 0) == 0
+        if blank, let model, model.workspaceId != project {
+            // A mounted composer already holds the previous draft. A fresh
+            // model restores the destination's own draft on appearance.
+            let old = SimpleUI.draftKey(in: model.workspaceId)
+            let next = SimpleUI.draftKey(in: project)
+            if ComposerView.hasDraft(old, mac: model.mac) || ComposerView.hasDraft(next, mac: model.mac) {
+                blank = false
+            } else {
+                model.applyProject(project)
+            }
+        }
         place {
             if !blank { home = Self.fresh() }
             projects[home] = project
@@ -218,10 +266,10 @@ final class SimpleNav {
         switch tab {
         case .chat:
             rows = app.recentChats.prefix(4).map { t in SimplePlusRow(title: "\(t.displayTitle)", icon: .message) { self.open(t.id) } }
-            last = SimplePlusRow(title: "New Chat", icon: .pencil) { self.newChat(app) }
+            last = SimplePlusRow(title: "New Chat", icon: .plus) { self.newChat(app) }
         case .projects:
             rows = SimpleProjectsView.rows(app, pins: [], sort: .recent, search: "").rest.prefix(4).map { r in
-                SimplePlusRow(title: "\(r.project.displayName)", icon: SimpleProjectMark.icon(r.id)) { self.show(SimpleRoute.project(r.id), in: .projects) }
+                SimplePlusRow(title: "\(r.project.displayName)", icon: SimpleProjectMark.icon(r.id)) { self.openProject(r.id, app) }
             }
             last = SimplePlusRow(title: "New Project", icon: .plus, disabled: !app.status.isOnline) { self.begin(.project, in: .projects) }
         case .code:
@@ -230,13 +278,18 @@ final class SimpleNav {
             }
             last = SimplePlusRow(title: "Start a coding task", icon: .plus, disabled: !app.status.isOnline) { self.begin(.task, in: .code) }
         case .artifacts:
-            rows = gallery.images.prefix(4).map { i in
-                SimplePlusRow(title: "\(ChatThread.displayTitle(i.threadTitle))", icon: .image) { self.open(i.threadId) }
+            rows = creations.items.prefix(4).map { item in
+                SimplePlusRow(title: "\(item.title)", icon: .file) { self.openChat(item.id, app) }
+            }
+            var sources = Set(creations.items.prefix(4).map(\.id))
+            for image in gallery.images where rows.count < 4 && !image.threadId.isEmpty && sources.insert(image.threadId).inserted {
+                rows.append(SimplePlusRow(title: "\(ChatThread.displayTitle(image.threadTitle))", icon: .image) {
+                    self.openChat(image.threadId, app)
+                })
             }
             last = SimplePlusRow(title: "All pictures", icon: .layoutGrid) { self.show(SimpleRoute.pictures, in: .artifacts) }
         }
         rows.append(last)
-        rows[rows.count - 1].startsGroup = rows.count > 1
         return rows
     }
 
@@ -247,8 +300,8 @@ final class SimpleNav {
     }
 
     /// The finger that opened the menu is `up` points above the tabs.
-    func point(at up: CGFloat) {
-        let row = plus?.row(at: up)?.id
+    func point(at up: CGFloat, x: CGFloat = 0) {
+        let row = plus?.row(at: up, x: x)?.id
         guard row != pointed else { return }
         pointed = row
         if row != nil { Haptics.selection() }
@@ -288,9 +341,25 @@ struct SimpleChat: Equatable {
     let isHome: Bool
     let nav: SimpleNav
 
-    static func == (a: SimpleChat, b: SimpleChat) -> Bool { a.isHome == b.isHome && a.nav === b.nav }
+    /// The same conversation may also be opened from the general chat list.
+    var inProject = false
+
+    static func == (a: SimpleChat, b: SimpleChat) -> Bool {
+        a.isHome == b.isHome && a.inProject == b.inProject && a.nav === b.nav
+    }
 }
 
 extension EnvironmentValues {
+    /// Also passed into the independent hosting configurations of both lists.
+    @Entry var simpleTranscript = false
     @Entry var simpleChat: SimpleChat? = nil
+}
+
+extension AppModel {
+    var personalChatID: String? { PersonalThread.stored(for: pairing?.id) }
+
+    func isPersonalDestination(_ id: String) -> Bool {
+        id == PersonalRoute.home || id == personalChatID ||
+            (id.hasPrefix("draft-") && id == PersonalThread.draftId(for: pairing?.id))
+    }
 }

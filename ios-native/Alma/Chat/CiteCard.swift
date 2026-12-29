@@ -198,7 +198,7 @@ struct CiteText: View {
                 Text(attributed)
             }
         }
-        .font(.footnote)
+        .font(.allo(.footnote))
         .lineLimit(lineLimit)
         .multilineTextAlignment(.leading)
     }

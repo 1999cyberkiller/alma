@@ -8,7 +8,8 @@ import SwiftUI
 final class DevFileSource: FileSource {
     /// ALMA_DEV_FILES_FIXTURE=<dir>: a workspace as a server sent it —
     /// `tree.json` (the `files` array, Windows paths and all) and
-    /// `content/<path>.json` for each file's preview.
+    /// `content/<path>.json` for each file's preview; `bytes/<path>` for a
+    /// picture or a document.
     static let fixture = ProcessInfo.processInfo.environment["ALMA_DEV_FILES_FIXTURE"].map { URL(fileURLWithPath: $0) }
 
     let files: [FileNode] = {
@@ -36,12 +37,18 @@ final class DevFileSource: FileSource {
     }
     func loadFiles() async {}
     func fileContent(_ path: String) async throws -> FileContent {
-        guard let dir = Self.fixture,
-              let data = try? Data(contentsOf: dir.appendingPathComponent("content/\(path).json")),
-              let json = JSONValue.parse(String(decoding: data, as: UTF8.self)) else { throw APIError(status: 404, message: "dev") }
-        return FileContent(json)
+        guard let dir = Self.fixture, let content = await Self.read(dir, path) else { throw APIError(status: 404, message: "dev") }
+        return content
     }
-    func fileBytes(_ path: String) async throws -> Data { Data("dev \(path)\n".utf8) }
+    // Off the main thread, as AlmaAPI reads a real one.
+    private nonisolated static func read(_ dir: URL, _ path: String) async -> FileContent? {
+        (try? Data(contentsOf: dir.appendingPathComponent("content/\(path).json")))
+            .flatMap { JSONValue.parse(String(decoding: $0, as: UTF8.self)) }.map(FileContent.init)
+    }
+    func fileBytes(_ path: String) async throws -> Data {
+        if let dir = Self.fixture, let data = try? Data(contentsOf: dir.appendingPathComponent("bytes/\(path)")) { return data }
+        return Data("dev \(path)\n".utf8)
+    }
     func version(of path: String) -> Int? { nil }
 }
 
@@ -58,6 +65,13 @@ struct DevFilesSurface: View {
                 FilePreviewView(ws: source, path: file)
             } else {
                 FolderView(ws: source, folder: nil).navigationTitle("alma")
+                    .navigationDestination(for: WorkspaceRoute.self) { route in
+                        switch route {
+                        case .folder(let path): FolderView(ws: source, folder: path)
+                        case .file(let path): FilePreviewView(ws: source, path: path)
+                        default: EmptyView()
+                        }
+                    }
             }
         }
         .tint(Theme.accent)

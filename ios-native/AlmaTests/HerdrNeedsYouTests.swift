@@ -123,6 +123,23 @@ final class HerdrNeedsYouTests: XCTestCase {
         XCTAssertEqual(HerdrSnoozeFormat.countdown(until: now.addingTimeInterval(27 * 3600), now: now), "1d 3h")
     }
 
+    /// Codex's transcript says "gpt-6.3-astra" for a gateway's
+    /// "gate-one/codex/gpt-6.3-astra"; a level goes out with the listed name.
+    func testCodexEffortKeepsTheGatewayPrefix() {
+        let one = AgentLaunchModel(id: "gate-one/codex/gpt-6.3-astra", label: "Astra", group: nil, efforts: ["low", "ultra"])
+        let two = AgentLaunchModel(id: "gate-two/gpt-6.3-astra", label: "Astra", group: nil, efforts: ["low"])
+        func sent(_ launch: AgentLaunch?, _ model: String?) -> String? {
+            AgentPickerState.effortCommand(agent: "codex", level: "ultra", currentModel: AgentPickerState.listedName(model, in: launch))
+        }
+        let listed = "/model gate-one/codex/gpt-6.3-astra --reasoning=ultra"
+        XCTAssertEqual(sent(AgentLaunch(models: [one], efforts: ["low"]), "gpt-6.3-astra"), listed)
+        XCTAssertEqual(sent(AgentLaunch(models: [one], efforts: ["low"]), "gate-one/codex/gpt-6.3-astra"), listed)
+        // Two gateways have it and nothing says which: as the transcript has it.
+        XCTAssertEqual(sent(AgentLaunch(models: [two, one], efforts: ["low"]), "gpt-6.3-astra"), "/model gpt-6.3-astra --reasoning=ultra")
+        XCTAssertEqual(sent(nil, "gpt-6.3-astra"), "/model gpt-6.3-astra --reasoning=ultra")
+        XCTAssertEqual(sent(nil, nil), "/model --reasoning=ultra")
+    }
+
     func testUnifiedRunningModelSwitchAndPiProxyEfforts() {
         let launch = AgentLaunch(
             models: [

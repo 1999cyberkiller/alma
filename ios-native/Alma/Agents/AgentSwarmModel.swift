@@ -17,6 +17,8 @@ struct SwarmSnapshot: Equatable, Sendable {
         var done: Done?
         var counts: [String: Int]
         var stalls: Int
+        /// The seqs of the posts still waiting for the person's answer; nil from a server older than the list.
+        var asks: [Int]?
     }
 
     struct Done: Equatable, Sendable {
@@ -93,7 +95,8 @@ struct SwarmSnapshot: Equatable, Sendable {
         me = j["me"]?.string ?? ""
         info = Info(id: id, title: s["title"]?.string ?? "", createdAt: Swarm.date(s["createdAt"]?.string),
                     done: s["done"]?.object.map { Done(seq: $0["seq"]?.int ?? 0, summary: $0["summary"]?.string ?? "") },
-                    counts: (s["counts"]?.object ?? [:]).compactMapValues(\.int), stalls: s["stalls"]?.int ?? 0)
+                    counts: (s["counts"]?.object ?? [:]).compactMapValues(\.int), stalls: s["stalls"]?.int ?? 0,
+                    asks: s["asks"]?.array?.compactMap(\.int))
         members = (j["members"]?.array ?? []).compactMap { m in
             guard let name = m["name"]?.string else { return nil }
             return Member(name: name, role: m["role"]?.string ?? "worker", pane: m["pane"]?.string ?? "", agent: m["agent"]?.string ?? "",
@@ -144,8 +147,10 @@ struct SwarmSnapshot: Equatable, Sendable {
         state == "working" ? (info.counts["working"] ?? 0) + (info.counts["starting"] ?? 0) : info.counts[state] ?? 0
     }
 
-    /// Posts naming the person since they last posted.
+    /// Posts waiting for the person's answer. A server older than `asks` can't say which were
+    /// answered: there every post naming the person since they last posted counts.
     var mentions: Int {
+        if let asks = info.asks { return asks.count }
         var n = 0
         for p in posts.reversed() {
             if p.agent == Swarm.you { break }

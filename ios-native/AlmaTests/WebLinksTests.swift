@@ -70,7 +70,7 @@ final class WebLinksTests: XCTestCase {
         _ = await Favicons.shared.glyph(for: "github.com")
         for scheme in [ColorScheme.dark, .light] {
             let view = LinkedText(text: "https://github.com/Guuuu233/claude-tui-boost 我觉得这个功能要彻底做在Magpie内部，见 https://example.com/docs 。")
-                .font(.message)
+                .modifier(MessageTypeface())
                 .foregroundStyle(Theme.Bubble.userText)
                 .tint(Theme.Bubble.userText)
                 .padding(.horizontal, 14)

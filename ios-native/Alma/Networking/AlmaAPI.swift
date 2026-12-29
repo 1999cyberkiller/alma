@@ -39,8 +39,8 @@ struct AppSettings: Sendable, Equatable {
     /// "Still notify when a child needs me" (settings.ui.notifyLeadChildNeedsYou, on unless set false).
     var notifyLeadChildNeedsYou: Bool
     var favoriteModels: [String]
-    /// Settings → Chat "Auto-collapse reasoning": live thinking stays folded until opened.
-    var autoCollapseReasoning: Bool
+    /// Settings → Chat "Tool calls" and "Fold thinking" (Chat/ActivityFolding.swift).
+    var folding: ActivityFolding
     /// The Mac sidebar's workspaces: named groups of its projects.
     var spaces: [SidebarSpace]
     /// Settings → Chat → Companion persona (chat.companionEnabled, on unless
@@ -85,7 +85,7 @@ struct AppSettings: Sendable, Equatable {
         muteLeadChildNotifications = json?["ui"]?["muteLeadChildNotifications"]?.bool ?? true
         notifyLeadChildNeedsYou = json?["ui"]?["notifyLeadChildNeedsYou"]?.bool ?? true
         favoriteModels = json?["favoriteModels"]?.array?.compactMap(\.string) ?? []
-        autoCollapseReasoning = json?["chat"]?["autoCollapseReasoning"]?.bool ?? false
+        folding = ActivityFolding(json)
         spaces = SidebarSpace.decode(json?["ui"]?["sidebarSpaces"])
         companion = json?["chat"]?["companionEnabled"]?.bool ?? true
         herdrEnabled = json?["general"]?["herdrEnabled"]?.bool ?? true
@@ -125,7 +125,36 @@ struct SidebarSpace: Sendable, Equatable, Identifiable {
 struct APIError: Error, LocalizedError, Sendable {
     let status: Int
     let message: String
-    var errorDescription: String? { message }
+    // Keep the backend message intact for error handling and diagnostics.
+    // Localize only known responses so user content and server detail survive.
+    var errorDescription: String? { Self.messageForDisplay(message) }
+
+    static func messageForDisplay(_ message: String) -> String {
+        switch message.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "not found", "http 404": String(localized: "Not found")
+        case "unauthorized", "http 401": String(localized: "Unauthorized")
+        case "forbidden", "http 403": String(localized: "Forbidden")
+        case "bad request", "http 400": String(localized: "Bad request")
+        case "too many requests", "http 429": String(localized: "Too many requests")
+        case "request timeout", "timed out", "http 408", "http 504": String(localized: "Timed out")
+        case "not connected": String(localized: "Not connected")
+        case "internal server error", "http 500": String(localized: "Internal server error")
+        case "service unavailable", "bad gateway", "http 502", "http 503": String(localized: "Service unavailable")
+        case "bad url", "bad data url": String(localized: "Invalid address")
+        case "no session id", "missing dm threadid": String(localized: "Missing conversation ID")
+        case "no workspace": String(localized: "No workspace")
+        case "no boards": String(localized: "No boards")
+        case "no board": String(localized: "Could not create the board.")
+        case "the computer has no simulators": String(localized: "The computer has no simulators")
+        case "update astra on your computer to send videos.": String(localized: "Update Astra on your computer to send videos.")
+        case "bad bot payload", "bad file payload", "bad folder listing", "bad folder payload",
+             "bad goal payload", "bad group membership", "bad project payload", "bad room payload",
+             "bad stats payload", "bad status payload", "bad task payload", "bad thread payload",
+             "bad upload reply", "bad workspace payload", "unexpected answer":
+            String(localized: "The computer returned invalid data.")
+        default: message
+        }
+    }
 }
 
 final class AlmaAPI: Sendable {
@@ -158,7 +187,8 @@ final class AlmaAPI: Sendable {
     /// path, such as a file on the Mac an agent may write again, is fetched
     /// every time.
     static func isImmutable(_ path: String) -> Bool {
-        (path.hasPrefix("/api/gallery/cache/") || path.hasPrefix("/api/herdr/image/")) && !path.contains("?")
+        (path.hasPrefix("/api/gallery/cache/") || path.hasPrefix("/api/herdr/image/")
+            || path.hasPrefix("/api/bots/pictures/")) && !path.contains("?")
     }
 
     func check(_ r: HTTPResponse) throws -> HTTPResponse {
@@ -250,6 +280,11 @@ final class AlmaAPI: Sendable {
     func setSwitch(_ part: String, _ key: String, _ on: Bool) async throws -> AppSettings {
         let r = try check(await backend.put("/api/settings", json: .object([part: .object([key: .bool(on)])])))
         return AppSettings(r.json)
+    }
+
+
+    func setFolding(_ change: ActivityFolding.Change) async throws -> AppSettings {
+        AppSettings(try check(await backend.put("/api/settings", json: change.body)).json)
     }
 
     func setBackgroundModel(_ m: BackgroundModel, _ id: String?) async throws -> AppSettings {

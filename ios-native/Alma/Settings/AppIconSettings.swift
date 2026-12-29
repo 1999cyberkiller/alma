@@ -172,10 +172,10 @@ struct AppIconPicker: View {
                             AppIconThumbnail(choice: choice, size: 56)
                             VStack(alignment: .leading, spacing: SettingsGrid.subtitleGapY) {
                                 Text(choice.title)
-                                    .font(.body)
+                                    .font(.allo(.body))
                                     .foregroundStyle(Theme.Text.primary)
                                 Text(choice.subtitle)
-                                    .font(.caption)
+                                    .font(.allo(.caption))
                                     .foregroundStyle(Theme.Text.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

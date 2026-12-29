@@ -111,6 +111,10 @@ final class DuoHomeController: UIViewController, UISplitViewControllerDelegate, 
         split.primaryBackgroundStyle = .none
         let sidebar = UIColor(Theme.Surface.grouped)
         listHost.view.backgroundColor = sidebar
+        // The list's two pages stand side by side in it (SidePager), and the
+        // one off to the side goes no further than the column: over an
+        // upright Duo's page the column is only part of the window.
+        listHost.view.clipsToBounds = true
         primary.view.backgroundColor = sidebar
         detailHost.view.backgroundColor = page
         secondary.view.backgroundColor = page

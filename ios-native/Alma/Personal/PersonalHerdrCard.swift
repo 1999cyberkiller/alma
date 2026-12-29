@@ -127,7 +127,7 @@ struct HerdrCardFace: View {
                 .background(Theme.Personal.primary, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(headline)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.allo(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.Personal.ink)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
@@ -137,7 +137,7 @@ struct HerdrCardFace: View {
                             Circle().fill(status.color).frame(width: 6, height: 6)
                         }
                         Text(verbatim: detail(status))
-                            .font(.system(size: 12.5))
+                            .font(.allo(size: 12.5))
                             .foregroundStyle(Theme.Personal.muted)
                             .lineLimit(1)
                     }

@@ -52,20 +52,21 @@ struct ConnectionLogView: View {
             } else {
                 ScrollViewReader { proxy in
                     List {
+                        // Found by its ForEach id: an .id() on a row has the
+                        // List build every row (AgentLine).
                         ForEach(entries) { e in
                             Row(entry: e)
                                 .listRowInsets(EdgeInsets(top: SettingsGrid.plainRowPadY, leading: SettingsGrid.pageMarginX, bottom: SettingsGrid.plainRowPadY, trailing: SettingsGrid.pageMarginX))
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
-                                .id(e.id)
                         }
                     }
-                    .listStyle(.plain)
+                    .astraMenuList()
                     .onAppear { if let last = entries.last { proxy.scrollTo(last.id, anchor: .bottom) } }
                 }
             }
         }
-        .background(Theme.Surface.background)
+        .background(SimplePalette.sheet)
         .navigationTitle("Connection log")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -87,7 +88,7 @@ struct ConnectionLogView: View {
                         Label("Share as File", systemImage: "square.and.arrow.up")
                     }
                 } label: {
-                    Image(systemName: copied ? "checkmark" : "square.and.arrow.up")
+                    Label("Export log", systemImage: copied ? "checkmark" : "square.and.arrow.up")
                 }
                 .accessibilityLabel("Export log")
                 .disabled(entries.isEmpty)
@@ -129,10 +130,10 @@ struct ConnectionLogView: View {
                         .padding(.horizontal, SettingsGrid.tagPadX).padding(.vertical, SettingsGrid.tagPadY)
                         .background(Theme.Surface.code, in: RoundedRectangle(cornerRadius: SettingsGrid.tagRadius))
                 }
-                .font(.caption2.monospaced())
+                .font(.allo(.caption2))
                 .foregroundStyle(Theme.Text.tertiary)
                 Text(entry.message)
-                    .font(.caption.monospaced())
+                    .font(.allo(.caption))
                     .foregroundStyle(entry.level == .error ? Theme.Text.destructive : Theme.Text.primary)
                     .textSelection(.enabled)
             }

@@ -54,7 +54,7 @@ struct ComputerFolderPage: View {
                 Section {
                     if listing.entries.isEmpty {
                         Text(showHidden ? "No folders inside." : "No folders inside. Hidden folders aren't shown.")
-                            .font(.subheadline)
+                            .font(.allo(.subheadline))
                             .foregroundStyle(Theme.Text.secondary)
                             .listRowBackground(Theme.Surface.cell)
                     }
@@ -66,7 +66,7 @@ struct ComputerFolderPage: View {
                     }
                 } header: {
                     Text(display(listing.path, home: listing.home))
-                        .font(.footnote.monospaced())
+                        .font(.allo(.footnote))
                         .textCase(nil)
                         .lineLimit(2)
                         .truncationMode(.head)
@@ -99,7 +99,7 @@ struct ComputerFolderPage: View {
                     newName = ""
                     naming = true
                 } label: {
-                    Image(systemName: "folder.badge.plus")
+                    Label("New Folder", systemImage: "folder.badge.plus")
                 }
                 .accessibilityLabel("New Folder")
                 .disabled(listing == nil || listing?.drives == true || making)
@@ -112,7 +112,7 @@ struct ComputerFolderPage: View {
                     Button { onHome() } label: { Label("Home", systemImage: "house") }
                     Toggle(isOn: $showHidden) { Label("Show Hidden Folders", systemImage: "eye") }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    Label("Options", systemImage: "ellipsis")
                 }
                 .accessibilityLabel("Options")
             }
@@ -129,7 +129,7 @@ struct ComputerFolderPage: View {
                             Text(pickTitle(listing.path))
                         }
                     }
-                    .font(.body.weight(.semibold))
+                    .font(.allo(.body, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
                 }
@@ -207,7 +207,7 @@ private struct FolderRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let tag {
                 Text(tag)
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
             }
         }

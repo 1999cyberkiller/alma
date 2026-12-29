@@ -1,7 +1,25 @@
 "Send ${text} to Alma" = "Send ${text} to Astra";
 
+/* Simple interface */
+"%@ / %@ tokens" = "%@ / %@ tokens";
+"What are you working on? (optional)" = "What are you working on? (optional)";
+"Describe your goal" = "Describe your goal";
+"Your goal will open as a draft in the first chat." = "Your goal will open as a draft in the first chat.";
+"Project chats" = "Project chats";
+"Needs attention" = "Needs attention";
+"Clear filter" = "Clear filter";
+"Filter sessions" = "Filter sessions";
+"Search projects" = "Search projects";
+"Search creations" = "Search creations";
+"Search chats" = "Search chats";
+"Clear search" = "Clear search";
+"Project name" = "Project name";
+"Merged" = "Merged";
+"Reconnect" = "Reconnect";
+
 /* The button atop an agent chat that loads the page before the first row (AgentPaneView.swift). */
 "Load earlier messages" = "Load earlier messages";
+"Previous message" = "Previous message";
 
 /* Fit to phone screen (remote desktop) */
 "Fit to phone screen" = "Fit to phone screen";
@@ -98,6 +116,9 @@
 "Hide task list" = "Hide task list";
 "Tasks, %lld of %lld done" = "Tasks, %lld of %lld done";
 
+"settings.toolCalls.expanded" = "Expanded";
+"settings.toolCalls.folded" = "Folded";
+
 /* The name Astra, written by scripts/astra-words.mjs: no edits by hand. */
 "A few times a day Alma looks around and texts you when something is worth saying." = "A few times a day Astra looks around and texts you when something is worth saying.";
 "Allow Alma to use the microphone and speech recognition in Settings to talk instead of typing." = "Allow Astra to use the microphone and speech recognition in Settings to talk instead of typing.";
@@ -121,6 +142,7 @@
 "Enter an address above to open it in Alma's browser on your computer, or wait for Alma to browse." = "Enter an address above to open it in Astra's browser on your computer, or wait for Astra to browse.";
 "Message Alma" = "Message Astra";
 "Messages the Alma bot won’t answer itself: DMs from others, and group replies or @-mentions for you." = "Messages the Astra bot won’t answer itself: DMs from others, and group replies or @-mentions for you.";
+"Your computer uses a self-hosted relay without push keys, so it can't notify this phone. Notifications reach the Alma app only through the Alma relay." = "Your computer uses a self-hosted relay without push keys, so it can't notify this phone. Notifications reach the Astra app only through the Astra relay.";
 "On your computer, open Alma → Settings → Remote Access." = "On your computer, open Astra → Settings → Remote Access.";
 "Read Alma's replies aloud" = "Read Astra's replies aloud";
 "Replying to Alma" = "Replying to Astra";
@@ -150,6 +172,7 @@
 "Allow Alma to add photos in Settings to save images." = "Allow Astra to add photos in Settings to save images.";
 "Tell Alma what matters to you and it keeps it here." = "Tell Astra what matters to you and it keeps it here.";
 "That isn't an Alma pairing link." = "That isn't an Astra pairing link.";
+"Alma on this computer doesn't answer for bots right now. Restart Alma there; if that doesn't help, install its latest version again." = "Astra on this computer doesn't answer for bots right now. Restart Astra there; if that doesn't help, install its latest version again.";
 "Your computer isn't connected to the relay right now. Make sure it's awake with Alma running, then try again." = "Your computer isn't connected to the relay right now. Make sure it's awake with Astra running, then try again.";
 "Update Alma on your computer to open files agents send." = "Update Astra on your computer to open files agents send.";
 "Boards need a newer Alma" = "Boards need a newer Astra";
@@ -160,6 +183,7 @@
 "This version of Alma on the computer asks there before it restarts. Updates after this one can be finished from the phone." = "This version of Astra on the computer asks there before it restarts. Updates after this one can be finished from the phone.";
 "Alma %@ is ready" = "Astra %@ is ready";
 "Update Alma on your computer to make folders from here." = "Update Astra on your computer to make folders from here.";
+"Only names were searched. Update Alma on that computer to search what was said." = "Only names were searched. Update Astra on that computer to search what was said.";
 "Update Alma on the computer to keep deleted chats for 30 days." = "Update Astra on the computer to keep deleted chats for 30 days.";
 "Another %@ tab in this folder, %@, could have started the same session (%@), so Alma won't guess which pane it belongs to." = "Another %@ tab in this folder, %@, could have started the same session (%@), so Astra won't guess which pane it belongs to.";
 "Send a message in this pane, or close the other tab, and Alma will pick up the session that answers." = "Send a message in this pane, or close the other tab, and Astra will pick up the session that answers.";
@@ -176,6 +200,7 @@
 "Update Alma on that computer to branch a chat." = "Update Astra on that computer to branch a chat.";
 "Update Alma on your computer to change permissions from here." = "Update Astra on your computer to change permissions from here.";
 "Join this bot to Alma Team channels or external Telegram, Discord, Feishu, or WeChat groups." = "Join this bot to Astra Team channels or external Telegram, Discord, Feishu, or WeChat groups.";
+"Update Alma on your computer to give a bot a picture." = "Update Astra on your computer to give a bot a picture.";
 "Alma and herdr" = "Astra and herdr";
 "Alma only" = "Astra only";
 "Update Alma on your computer to start a new chat with a bot." = "Update Astra on your computer to start a new chat with a bot.";
@@ -186,3 +211,5 @@
 "Private chat: Alma won't use her memory or add to it" = "Private chat: Astra won't use her memory or add to it";
 "Update Alma on the computer, then set up herdr in its settings." = "Update Astra on the computer, then set up herdr in its settings.";
 "Automatic lets Alma run commands and change files on your computer without asking first. It applies to every chat, on the computer too." = "Automatic lets Astra run commands and change files on your computer without asking first. It applies to every chat, on the computer too.";
+"Alma" = "Astra";
+"Alma couldn't write the files" = "Astra couldn't write the files";

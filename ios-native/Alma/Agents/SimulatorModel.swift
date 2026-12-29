@@ -39,7 +39,8 @@ enum SimulatorAPI {
     static func list(_ backend: any Backend) async throws -> [SimulatorDevice] {
         let r = try await backend.get("/api/simulators")
         guard r.isOK, let devices = r.json?["devices"]?.array else {
-            throw NSError(domain: "Simulator", code: r.status, userInfo: [NSLocalizedDescriptionKey: r.json?["error"]?.string ?? "The computer has no simulators"])
+            let detail = r.json?["error"]?.string ?? "The computer has no simulators"
+            throw NSError(domain: "Simulator", code: r.status, userInfo: [NSLocalizedDescriptionKey: APIError.messageForDisplay(detail)])
         }
         return devices.compactMap(SimulatorDevice.init)
     }

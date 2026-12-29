@@ -100,7 +100,7 @@ struct FoldHeader: View {
                     .font(.caption2.weight(.semibold))
                     .rotationEffect(.degrees(folded ? -90 : 0))
             }
-            .font(.footnote.weight(.semibold))
+            .font(.allo(.footnote, weight: .semibold))
             .foregroundStyle(Theme.Text.secondary)
             .contentShape(Rectangle())
             .animation(Motion.snappy, value: folded)

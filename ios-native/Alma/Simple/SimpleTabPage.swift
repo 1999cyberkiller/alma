@@ -6,6 +6,7 @@ import SwiftUI
 /// on the keyboard.
 struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
     let title: LocalizedStringKey
+    let prompt: LocalizedStringKey
     let nav: SimpleNav
     @Binding var query: String
     let refresh: () async -> Void
@@ -14,6 +15,7 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
     @ViewBuilder var more: More
     @ViewBuilder var foot: Foot
     @State private var searching = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         ScrollView {
@@ -25,14 +27,13 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
-        .softScrollEdges()
-        .simpleTopFade()
+        .simpleScrollEdges()
         .background(SimplePalette.page.ignoresSafeArea())
         .refreshable { await refresh() }
         .simpleFootBand {
             Group {
                 if searching {
-                    SimpleSearchBar(query: $query) {
+                    SimpleSearchBar(prompt: prompt, query: $query, focused: $focused) {
                         withAnimation(Motion.snappy) { searching = false }
                     }
                 } else {
@@ -48,7 +49,11 @@ struct SimpleTabPage<Content: View, More: View, Foot: View>: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     Haptics.selection()
-                    withAnimation(Motion.snappy) { searching = true }
+                    if searching {
+                        focused = true
+                    } else {
+                        withAnimation(Motion.snappy) { searching = true }
+                    }
                 } label: {
                     SimpleBarLabel("Search", .search)
                 }
@@ -66,7 +71,7 @@ struct SimplePageTitle: View {
 
     var body: some View {
         title
-            .font(.title2.weight(.semibold))
+            .font(.allo(.title2, weight: .semibold))
             .foregroundStyle(SimplePalette.title)
             .lineLimit(1)
             .padding(.horizontal, SimpleMetrics.margin)
@@ -83,7 +88,7 @@ struct SimpleSectionLabel: View {
 
     var body: some View {
         title
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .foregroundStyle(SimplePalette.secondary)
             .padding(.horizontal, SimpleMetrics.margin)
             .padding(.top, 33)
@@ -99,8 +104,8 @@ struct SimpleEmpty: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.body).foregroundStyle(SimplePalette.ink)
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(SimplePalette.secondary) }
+            Text(title).font(.allo(.body)).foregroundStyle(SimplePalette.ink)
+            if let detail { Text(detail).font(.allo(.subheadline)).foregroundStyle(SimplePalette.secondary) }
         }
         .padding(.horizontal, SimpleMetrics.margin)
         .padding(.top, 30)
@@ -125,7 +130,7 @@ struct SimpleLinkNote: View {
 
     private func line(_ words: Text) -> some View {
         words
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .foregroundStyle(SimplePalette.secondary)
             .padding(.horizontal, SimpleMetrics.margin)
             .padding(.top, 8)
@@ -133,24 +138,25 @@ struct SimpleLinkNote: View {
 }
 
 /// The search on a page: it takes the keyboard as it comes, and rests on it.
-private struct SimpleSearchBar: View {
+struct SimpleSearchBar: View {
+    let prompt: LocalizedStringKey
     @Binding var query: String
+    var focused: FocusState<Bool>.Binding
     let close: () -> Void
-    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            SimpleSearchField(query: $query, focused: $focused, height: 52)
-                .accessibilityIdentifier("simpleSearchField")
+            SimpleSearchField(query: $query, focused: focused, height: 52, prompt: prompt)
             SimpleGlassButton(title: "Close", icon: .x, size: 52) {
                 query = ""
-                focused = false
+                focused.wrappedValue = false
                 close()
             }
+            .accessibilityIdentifier("simpleSearchClose")
         }
         .padding(.horizontal, SimpleMetrics.gutter)
         .padding(.bottom, 8)
-        .onAppear { focused = true }
+        .onAppear { focused.wrappedValue = true }
     }
 }
 
@@ -158,16 +164,34 @@ struct SimpleSearchField: View {
     @Binding var query: String
     var focused: FocusState<Bool>.Binding
     let height: CGFloat
+    var prompt: LocalizedStringKey = "Search"
+    var identifier = "simpleSearchField"
     @Namespace private var glassSpace
 
     var body: some View {
         HStack(spacing: 10) {
             if focused.wrappedValue || !query.isEmpty { AstraGlyph(.search, size: 22).foregroundStyle(SimplePalette.ink) }
-            TextField("Search", text: $query, prompt: Text("Search").foregroundStyle(SimplePalette.faint))
-                .font(.body)
+            TextField(prompt, text: $query, prompt: Text(prompt).foregroundStyle(SimplePalette.faint))
+                .font(.allo(.body))
                 .submitLabel(.search)
                 .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
                 .focused(focused)
+                .accessibilityIdentifier(identifier)
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                    focused.wrappedValue = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(SimplePalette.secondary)
+                        .frame(width: 36, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+                .accessibilityIdentifier("simpleSearchClear")
+            }
         }
         .padding(.horizontal, 17)
         .frame(height: height)
@@ -182,6 +206,7 @@ struct SimpleGlassButton: View {
     let title: LocalizedStringKey
     let icon: AstraIcon
     let size: CGFloat
+    var spinAngle: Double = 0
     let action: () -> Void
     @Namespace private var glassSpace
 
@@ -190,7 +215,7 @@ struct SimpleGlassButton: View {
             Haptics.selection()
             action()
         } label: {
-            AstraGlyph(icon)
+            AstraGlyph(icon, turn: .degrees(spinAngle))
                 .foregroundStyle(SimplePalette.ink)
                 .frame(width: size, height: size)
                 .contentShape(Circle())
@@ -218,39 +243,83 @@ extension View {
         frame(maxWidth: .infinity).background(alignment: .top) { SimpleFootFade(page: page) }
     }
 
-    /// Rows leave under the clock the same way. The bar shrinks away as a
-    /// page is read (iOS 27), and with it the system's own effect.
-    func simpleTopFade() -> some View {
-        overlay(alignment: .top) {
-            Color.clear.frame(height: 0).background(alignment: .bottom) {
-                LinearGradient(stops: [.init(color: SimplePalette.page, location: 0.6), .init(color: SimplePalette.page.opacity(0), location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-                    .ignoresSafeArea(edges: .top)
+    /// Avoid a second, flat layer over the progressive material.
+    @ViewBuilder func simpleBareEdges() -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectHidden(true, for: .vertical)
+        } else {
+            self
+        }
+    }
+
+    func simpleScrollEdges(page: Color = SimplePalette.page, bottom: Bool = false) -> some View {
+        simpleBareEdges()
+            .overlay(alignment: .top) { SimpleTopGlass(page: page) }
+            .overlay(alignment: .bottom) {
+                if bottom { Color.clear.frame(height: 0).simpleFootFade(page) }
+            }
+            .toolbarBackground(.hidden, for: .navigationBar)
+    }
+}
+
+/// One radius and curve on every page. The veil reaches the page colour
+/// under the tabs; the upper edge still lets the content show through.
+private struct SimpleEdgeRamp: View {
+    let page: Color
+    let top: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    private static let ramp: CGFloat = 122
+    // The bottom of the header is the anchor. Cover the status bar and
+    // Dynamic Island even when the toolbar plus its inset exceeds the ramp.
+    // Only the full-strength part grows; text below the buttons stays sharp.
+    private var height: CGFloat { Self.ramp + (top ? 64 : 0) }
+
+    private var stops: [Gradient.Stop] {
+        let strength = reduceTransparency || !top ? 1.0 : 0.54
+        let span = Self.ramp / height
+        var result = (0...12).map { i in
+            let t = CGFloat(i) / 12
+            return Gradient.Stop(color: page.opacity(strength * Double(ProgressiveBlur.ease(t))), location: span * t)
+        }
+        if top { result.append(.init(color: page.opacity(strength), location: 1)) }
+        return result
+    }
+
+    var body: some View {
+        ZStack {
+            if !reduceTransparency {
+                ProgressiveBlur(radius: 6.5, ramp: Self.ramp, inverted: top)
+            }
+            LinearGradient(stops: stops, startPoint: top ? .bottom : .top, endPoint: top ? .top : .bottom)
+        }
+        .frame(height: height)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+struct SimpleTopGlass: View {
+    var page: Color = SimplePalette.page
+
+    var body: some View {
+        Color.clear.frame(height: 0)
+            .background(alignment: .bottom) {
+                SimpleEdgeRamp(page: page, top: true).offset(y: 11)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-        }
     }
 }
 
 struct SimpleFootFade: View {
     let page: Color
-    private static let lead: CGFloat = 30
 
     var body: some View {
         VStack(spacing: 0) {
-            LinearGradient(stops: [
-                .init(color: page.opacity(0), location: 0),
-                .init(color: page.opacity(0.2), location: 0.34),
-                .init(color: page.opacity(0.7), location: 0.6),
-                .init(color: page.opacity(0.97), location: 0.85),
-                .init(color: page, location: 1),
-            ], startPoint: .top, endPoint: .bottom)
-                .frame(height: 104)
-            // To the screen's foot, however tall what is over it.
+            SimpleEdgeRamp(page: page, top: false)
             page.frame(height: 1000)
         }
-        .offset(y: -Self.lead)
+        .offset(y: -27)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

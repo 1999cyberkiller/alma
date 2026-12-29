@@ -19,7 +19,7 @@ final class ReplyTextSizeTests: XCTestCase {
 
     private static let words = "Plain reply, no markdown"
 
-    /// The bubble's (Font.body, as UserRow's .font(.message)), the reply's
+    /// The bubble's (the same Allo modifier as UserRow), the reply's
     /// (MarkdownText), and `fixed` pt's widths, under `.dynamicTypeSize(size)`
     /// as TextSizeOverride sets it at the root.
     private func widths(at size: DynamicTypeSize, fixed: CGFloat = 17) throws -> Box {
@@ -28,11 +28,11 @@ final class ReplyTextSizeTests: XCTestCase {
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
         window.rootViewController = UIHostingController(rootView: VStack(alignment: .leading, spacing: 20) {
-            Text(Self.words).font(.message).fixedSize()
+            Text(Self.words).modifier(MessageTypeface()).fixedSize()
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { box.bubble = $0 }
             MarkdownText(text: Self.words).fixedSize()
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { box.reply = $0 }
-            Text(Self.words).font(.system(size: fixed)).fixedSize()
+            Text(Self.words).font(.allo(size: fixed)).fixedSize()
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { box.fixed = $0 }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

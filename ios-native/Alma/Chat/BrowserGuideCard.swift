@@ -45,7 +45,7 @@ struct BrowserGuideCard: View {
                 }
                 if guide.opened, state != .ready, guide.canHelp { screenButton.padding(.top, 14).padding(.leading, state == .install ? 32 : 0) }
                 if let f = guide.failure ?? folderError {
-                    Text(f).font(.footnote).foregroundStyle(Theme.Text.destructive).padding(.top, 10)
+                    Text(f).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive).padding(.top, 10)
                 }
             }
             .padding(.horizontal, 16)
@@ -77,10 +77,10 @@ struct BrowserGuideCard: View {
             if state == .ready {
                 GuideDot(number: nil).transition(.opacity)
             }
-            title.font(.callout.weight(.semibold)).foregroundStyle(Theme.Text.primary).fixedSize(horizontal: false, vertical: true)
+            title.font(.allo(.callout, weight: .semibold)).foregroundStyle(Theme.Text.primary).fixedSize(horizontal: false, vertical: true)
         }
         if let text {
-            text.font(.footnote).foregroundStyle(Theme.Text.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 3)
+            text.font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 3)
         }
     }
 
@@ -104,7 +104,7 @@ struct BrowserGuideCard: View {
 
     private var elsewhere: some View {
         Text("Open this chat in Alma on your computer: the steps and the folder are there.")
-            .font(.subheadline).foregroundStyle(Theme.Text.primary).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            .font(.allo(.subheadline)).foregroundStyle(Theme.Text.primary).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
     }
 
     // MARK: steps
@@ -134,7 +134,7 @@ struct BrowserGuideCard: View {
     private func step(_ n: Int, done: Bool = false, _ label: Text, @ViewBuilder right: () -> some View) -> some View {
         HStack(spacing: 10) {
             GuideDot(number: done ? nil : n)
-            label.font(.subheadline).foregroundStyle(Theme.Text.primary).fixedSize(horizontal: false, vertical: true)
+            label.font(.allo(.subheadline)).foregroundStyle(Theme.Text.primary).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             right()
         }
@@ -150,7 +150,7 @@ struct BrowserGuideCard: View {
                         Haptics.selection()
                         guide.pick(b.id)
                     } label: {
-                        Text(b.name).font(.footnote.weight(on ? .semibold : .regular))
+                        Text(b.name).font(.allo(.footnote, weight: on ? .semibold : .regular))
                             .foregroundStyle(on ? Theme.Text.primary : Theme.Text.secondary)
                             .padding(.horizontal, 11).frame(height: 30)
                             .background(Theme.Text.primary.opacity(on ? 0.08 : 0), in: Capsule())
@@ -221,7 +221,7 @@ struct BrowserGuideCard: View {
         } else if state != .ready, state != .outdated || guide.opened || !guide.canHelp {
             HStack(spacing: 7) {
                 ProgressView().controlSize(.mini)
-                Text("Waiting for the extension…").font(.footnote).foregroundStyle(Theme.Text.secondary).fixedSize()
+                Text("Waiting for the extension…").font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary).fixedSize()
             }
         }
     }
@@ -257,7 +257,7 @@ struct BrowserGuideCard: View {
             Haptics.selection()
             act()
         } label: {
-            Text(title).font(.subheadline).foregroundStyle(Theme.Text.secondary).fixedSize().frame(height: 36).contentShape(Rectangle())
+            Text(title).font(.allo(.subheadline)).foregroundStyle(Theme.Text.secondary).fixedSize().frame(height: 36).contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
         .accessibilityIdentifier(id)
@@ -279,7 +279,7 @@ private struct GuideButtonLabel: View {
             if let icon { Image(systemName: icon).font(.footnote) }
             title.lineLimit(1)
         }
-        .font(.footnote.weight(.semibold))
+        .font(.allo(.footnote, weight: .semibold))
         .foregroundStyle(filled ? Theme.Surface.background : Theme.Text.primary)
         .opacity(busy ? 0.5 : 1)
         .padding(.horizontal, 13)
@@ -299,7 +299,7 @@ private struct GuideDot: View {
         ZStack {
             if let number {
                 Circle().strokeBorder(Theme.Palette.border, lineWidth: 1)
-                Text(verbatim: "\(number)").font(.system(size: 12, weight: .medium).monospacedDigit()).foregroundStyle(Theme.Text.secondary)
+                Text(verbatim: "\(number)").font(.allo(size: 12, weight: .medium).monospacedDigit()).foregroundStyle(Theme.Text.secondary)
             } else {
                 Circle().fill(Theme.Text.primary)
                 Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.Palette.card)
@@ -340,12 +340,12 @@ private struct BrowserGuidePicture: View {
                 .padding(.trailing, 5).padding(.bottom, 9)
                 HStack(spacing: 6) {
                     Circle().fill(ink.opacity(0.28)).frame(width: 8, height: 8)
-                    Text("Your tab").font(.system(size: 10.5)).foregroundStyle(ink).lineLimit(1).fixedSize()
+                    Text("Your tab").font(.allo(size: 10.5)).foregroundStyle(ink).lineLimit(1).fixedSize()
                 }
                 .padding(.leading, 9).padding(.trailing, 11).frame(height: 23)
                 .background(Theme.Palette.card, in: UnevenRoundedRectangle(topLeadingRadius: 7, topTrailingRadius: 7, style: .continuous))
                 HStack(spacing: 5) {
-                    Text(verbatim: "Alma").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(Theme.Palette.card)
+                    Text(verbatim: "Alma").font(.allo(size: 9.5, weight: .semibold)).foregroundStyle(Theme.Palette.card)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(ink, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                         .fixedSize()

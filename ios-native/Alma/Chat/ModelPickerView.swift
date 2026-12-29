@@ -11,6 +11,7 @@ import SwiftUI
 
 struct ModelPickerView: View {
     @AppEnvironment private var app
+    @Environment(\.simpleChat) private var simpleChat
     @Environment(\.dismiss) private var dismiss
     /// The open chat, when there is one: picking then switches that chat,
     /// not just the default for new chats.
@@ -18,16 +19,19 @@ struct ModelPickerView: View {
     var threadModel: String? = nil
     /// The open chat's own thinking level; picking one switches that chat.
     var threadEffort: String? = nil
-    /// The open chat's own Fast choice (nil: never chosen).
-    var threadFast: Bool? = nil
+    /// The open chat's own speed (nil: never chosen).
+    var threadSpeed: ComposerSpeed? = nil
+    var simple = false
+    var openEffort = false
     @State private var query = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var effortOverride: String?
-    @State private var fastOverride: Bool?
+    @State private var speedOverride: ComposerSpeed?
     /// The model picked while the sheet is open (it then shows its level).
     @State private var picked: String?
     @State private var path: [EffortRoute] = []
 
-    struct EffortRoute: Hashable {}
+    enum EffortRoute: Hashable { case effort, all }
 
     private var grouped: [(key: String, title: String, models: [ModelInfo])] {
         var groups = Self.groups(app.models, favorites: app.settings.favoriteModels, query: query)
@@ -53,16 +57,18 @@ struct ModelPickerView: View {
     private var selected: ModelInfo? { app.models.first { $0.id == currentId } }
     private var effort: String { effortOverride ?? threadEffort ?? app.reasoningEffort ?? "medium" }
 
-    /// Fast as the next turn sends it: the chat's choice, else the last one
+    /// The speed as the next turn runs: the chat's choice, else the last one
     /// made, else the model's own default tier.
-    private var fastOn: Bool { fastOverride ?? threadFast ?? app.fastMode ?? (selected?.fastByDefault ?? false) }
+    private var speed: ComposerSpeed {
+        speedOverride ?? threadSpeed ?? app.composerSpeed ?? (selected?.fastByDefault == true ? .fast : .standard)
+    }
 
-    private func setFast(_ on: Bool) {
-        guard on != fastOn else { return }
+    private func setSpeed(_ to: ComposerSpeed) {
+        guard to != speed else { return }
         Haptics.selection()
-        fastOverride = on
-        app.fastMode = on
-        if let threadId { Task { await app.setThreadFast(threadId, to: on) } }
+        speedOverride = to
+        app.composerSpeed = to
+        if let threadId { Task { await app.setThreadSpeed(threadId, to: to) } }
     }
 
     private func setEffort(_ level: String) {
@@ -73,45 +79,80 @@ struct ModelPickerView: View {
         if let threadId { Task { await app.setThreadEffort(threadId, to: level) } }
     }
 
-    var body: some View {
+    private var allModels: some View {
         let shared = Self.sharedNames(app.models)
-        NavigationStack(path: $path) {
-            List {
-                ForEach(grouped, id: \.key) { group in
-                    Section {
-                        ForEach(group.models) { m in
-                            row(m, inGroup: group.key, shared: shared)
-                        }
-                        // Fast sits under the model in use, the way the
-                        // Mac's composer offers it (Discord: Blues).
-                        if group.key == "current", selected?.fast == true {
-                            fastRow
-                        }
-                    } header: {
-                        Text(group.title)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(Theme.Text.secondary)
-                            .textCase(nil)
+        return List {
+            ForEach(grouped, id: \.key) { group in
+                Section {
+                    ForEach(group.models) { m in
+                        row(m, inGroup: group.key, shared: shared)
                     }
+                    // Fast sits under the model in use, the way the
+                    // Mac's composer offers it (Discord: Blues).
+                    if group.key == "current", selected?.fast == true {
+                        fastRow
+                    }
+                } header: {
+                    Text(group.title)
+                        .font(.allo(.footnote, weight: .medium))
+                        .foregroundStyle(Theme.Text.secondary)
+                        .textCase(nil)
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background(Theme.Surface.background)
-            .contentMargins(.top, 4, for: .scrollContent)
-            .searchable(text: $query, prompt: "Search models")
-            .navigationTitle("Model")
-            .navigationBarTitleDisplayMode(.inline)
+            if app.pairing != nil, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Section {
+                    NavigationLink { ProvidersSettings() } label: {
+                        LabeledContent("Providers", value: String(localized: "\(app.models.count) models"))
+                    }
+                    .accessibilityIdentifier("composer.providers")
+                    BackgroundModelRow(kind: .tool)
+                    BackgroundModelRow(kind: .translation)
+                } header: {
+                    Text("Model management").font(.allo(.footnote, weight: .medium)).textCase(nil)
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .modifier(SimpleSheetScrolling())
+        .scrollContentBackground(.hidden)
+        .background(simple ? SimplePalette.sheet : Theme.Surface.background)
+        .contentMargins(.top, 4, for: .scrollContent)
+        .searchable(text: $query, prompt: "Search models")
+        .navigationTitle("Model")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Group {
+                if simple {
+                    SimpleModelChoices(
+                        models: SimpleModelList.firstPage(app.models, favorites: app.settings.favoriteModels, selected: currentId),
+                        selected: selected, effort: effort,
+                        speed: selected?.fast == true ? Binding(get: { speed }, set: setSpeed) : nil,
+                        select: select,
+                        setEffort: { path = [.effort] },
+                        more: { path = [.all] }
+                    )
+                } else {
+                    allModels
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                    Button { dismiss() } label: { AstraGlyph(.x, size: 21) }
                         .accessibilityLabel("Close")
                 }
             }
-            .navigationDestination(for: EffortRoute.self) { _ in
-                if let s = selected {
-                    EffortPage(model: s.name, levels: Self.levels(s), selection: effort, onSelect: setEffort,
-                               fast: s.fast ? Binding(get: { fastOn }, set: setFast) : nil, done: { dismiss() })
+            .navigationDestination(for: EffortRoute.self) { page in
+                switch page {
+                case .all: allModels
+                case .effort:
+                    if let s = selected {
+                        EffortPage(model: s.name, levels: Self.levels(s),
+                                   selection: simple ? SimpleModelList.level(effort, for: s) : effort, onSelect: setEffort,
+                                   speed: s.fast ? Binding(get: { speed }, set: setSpeed) : nil, ultrafast: s.ultrafast, done: { dismiss() })
+                    }
                 }
             }
         }
@@ -119,7 +160,12 @@ struct ModelPickerView: View {
             await app.refreshModels()
             await app.refreshSettings()
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(simple && typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .onAppear {
+            if simple { simpleChat?.nav.showingModels = true }
+            if simple, openEffort, selected?.reasoning == true { path = [.effort] }
+        }
+        .onDisappear { if simple { simpleChat?.nav.showingModels = false } }
         // A swipe up on the list at half height grows the sheet rather
         // than scrolling the list under a sheet that springs back
         // (Discord: Been, "往上滑…弹一下").
@@ -127,9 +173,22 @@ struct ModelPickerView: View {
         .presentationDragIndicator(.visible)
         #if DEBUG
         .onAppear {
-            if ProcessInfo.processInfo.environment["ALMA_DEV_MODELS_EFFORT"] != nil { path = [EffortRoute()] }
+            if ProcessInfo.processInfo.environment["ALMA_DEV_MODELS_EFFORT"] != nil { path = [.effort] }
         }
         #endif
+    }
+
+    private func select(_ m: ModelInfo) {
+        if m.id != currentId {
+            app.selectedModel = m.id
+            if let threadId { Task { await app.setThreadModel(threadId, to: m.id) } }
+            Haptics.selection()
+            picked = m.id
+            if m.reasoning { setEffort(SimpleModelList.level(effort, for: m)) }
+        } else if !m.reasoning && !simple {
+            return
+        }
+        if simple || !m.reasoning { dismiss() } else { path = [.effort] }
     }
 
     /// The model in use: highlighted, with its level beside it. A favorite is
@@ -140,32 +199,15 @@ struct ModelPickerView: View {
         let isCurrent = m.id == currentId && (key == grouped.first(where: { $0.models.contains(m) })?.key)
         let text = Self.rowText(m, shared: shared)
         HStack(spacing: 10) {
-            Button {
-                guard m.id != currentId else {
-                    if m.reasoning { path = [EffortRoute()] }
-                    return
-                }
-                app.selectedModel = m.id
-                if let threadId { Task { await app.setThreadModel(threadId, to: m.id) } }
-                Haptics.selection()
-                guard m.reasoning else { return dismiss() }
-                // A model that thinks: its level next, so a switch and a
-                // level are one trip, not a second visit to the sheet.
-                picked = m.id
-                let levels = Self.levels(m)
-                if !levels.contains(effort) {
-                    setEffort(levels.contains("medium") ? "medium" : levels[levels.count / 2])
-                }
-                path = [EffortRoute()]
-            } label: {
+            Button { select(m) } label: {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(text.title)
-                        .font(.body.weight(isCurrent ? .semibold : .regular))
+                        .font(.allo(.body, weight: isCurrent ? .semibold : .regular))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(2)
                     if let detail = text.detail {
                         Text(detail)
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -178,11 +220,11 @@ struct ModelPickerView: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(m.id == currentId ? .isSelected : [])
             if isCurrent, m.reasoning {
-                Button { path = [EffortRoute()] } label: {
+                Button { path = [.effort] } label: {
                     HStack(spacing: 8) {
                         EffortMeter(levels: Self.levels(m), selection: effort)
                         Text(Self.label(effort))
-                            .font(.subheadline)
+                            .font(.allo(.subheadline))
                             .foregroundStyle(Theme.Text.secondary)
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
@@ -205,21 +247,15 @@ struct ModelPickerView: View {
         }
         .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
         .listRowSeparator(.hidden)
-        .listRowBackground(Color.clear)
+        .listRowBackground(SimplePalette.card)
     }
 
     private var fastRow: some View {
-        Toggle(isOn: Binding(get: { fastOn }, set: setFast)) {
-            Text("Fast")
-                .font(.body)
-                .foregroundStyle(Theme.Text.primary)
-        }
-        .toggleStyle(.almaSwitch)
-        .padding(.horizontal, 14)
-        .frame(minHeight: 44)
+        SpeedRow(speed: Binding(get: { speed }, set: setSpeed), ultrafast: selected?.ultrafast == true)
+            .padding(.horizontal, 14)
         .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
         .listRowSeparator(.hidden)
-        .listRowBackground(Color.clear)
+        .listRowBackground(SimplePalette.card)
         .accessibilityIdentifier("modelFast")
     }
 
@@ -248,6 +284,19 @@ struct ModelPickerView: View {
         var seen = Set<String>(), shared = Set<String>()
         for m in models where !seen.insert(sharedKey(m)).inserted { shared.insert(sharedKey(m)) }
         return shared
+    }
+
+    /// What the composer's button calls a model: its name, and under it only
+    /// what tells it from another of that name.
+    struct ButtonName: Equatable { let title: String; let detail: String? }
+
+    static func buttonNames(_ models: [ModelInfo]) -> [String: ButtonName] {
+        let shared = sharedNames(models)
+        let rows = models.map { rowText($0, shared: shared) }
+        let count = Dictionary(rows.map { ($0.title, 1) }, uniquingKeysWith: +)
+        return Dictionary(zip(models, rows).map { m, row in
+            (m.id, ButtonName(title: row.title, detail: count[row.title, default: 0] > 1 ? row.detail : nil))
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     private static func sharedKey(_ m: ModelInfo) -> String { m.providerId + "\u{1}" + m.name }
@@ -301,59 +350,55 @@ private struct EffortPage: View {
     /// Fast, for a model that has it: picking a model that thinks lands
     /// here, so its Fast switch is here too, as in the Mac's thinking
     /// popover (Discord: tangcuyu).
-    let fast: Binding<Bool>?
+    let speed: Binding<ComposerSpeed>?
+    let ultrafast: Bool
     let done: () -> Void
     @State private var current: String
 
-    init(model: String, levels: [String], selection: String, onSelect: @escaping (String) -> Void, fast: Binding<Bool>? = nil, done: @escaping () -> Void) {
+    init(model: String, levels: [String], selection: String, onSelect: @escaping (String) -> Void, speed: Binding<ComposerSpeed>? = nil, ultrafast: Bool = false, done: @escaping () -> Void) {
         self.model = model
         self.levels = levels
         self.onSelect = onSelect
-        self.fast = fast
+        self.speed = speed
+        self.ultrafast = ultrafast
         self.done = done
         _current = State(initialValue: levels.contains(selection) ? selection : (levels.first ?? selection))
     }
 
     var body: some View {
-        VStack(spacing: 20) {
-            VStack(spacing: 2) {
-                Text("Recommended")
-                    .font(.caption)
-                    .foregroundStyle(Theme.Text.secondary)
-                    .opacity(current == "medium" ? 1 : 0)
-                Text(ModelPickerView.label(current))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Theme.Text.primary)
-                    .contentTransition(.numericText())
-            }
-            EffortSlider(levels: levels, selection: Binding(get: { current }, set: { l in
-                withAnimation(Motion.snappy) { current = l }
-                onSelect(l)
-            }))
-            Text("Higher levels think longer before answering: better on hard problems, slower, and they use more of your usage.")
-                .font(.footnote)
-                .foregroundStyle(Theme.Text.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 12)
-            if let fast {
-                Toggle(isOn: fast) {
-                    Text("Fast")
-                        .font(.body)
-                        .foregroundStyle(Theme.Text.primary)
+        SimpleSheetPage(title: "\(model)", gap: 16) {
+            SimpleGroup {
+                VStack(spacing: 20) {
+                    VStack(spacing: 2) {
+                        Text("Recommended")
+                            .font(.allo(.caption))
+                            .foregroundStyle(Theme.Text.secondary)
+                            .opacity(current == "medium" ? 1 : 0)
+                        Text(ModelPickerView.label(current))
+                            .font(.allo(.title3, weight: .semibold))
+                            .foregroundStyle(Theme.Text.primary)
+                            .contentTransition(.numericText())
+                    }
+                    EffortSlider(levels: levels, selection: Binding(get: { current }, set: { l in
+                        withAnimation(Motion.snappy) { current = l }
+                        onSelect(l)
+                    }))
+                    Text("Higher levels think longer before answering: better on hard problems, slower, and they use more of your usage.")
+                        .font(.allo(.footnote))
+                        .foregroundStyle(Theme.Text.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 12)
                 }
-                .toggleStyle(.almaSwitch)
-                .frame(minHeight: 44)
-                .padding(.top, 8)
-                .accessibilityIdentifier("effortFast")
+                .padding(.vertical, 24).padding(.horizontal, 12)
             }
-            Spacer()
+            if let speed {
+                SimpleGroup {
+                    SpeedRow(speed: speed, ultrafast: ultrafast)
+                        .padding(.horizontal, 18)
+                        .accessibilityIdentifier("effortFast")
+                }
+            }
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.Surface.background)
-        .navigationTitle(model)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(action: done) { Image(systemName: "checkmark") }

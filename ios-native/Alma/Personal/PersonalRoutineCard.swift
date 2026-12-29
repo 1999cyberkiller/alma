@@ -71,7 +71,7 @@ struct PersonalRoutineCard: View {
                         .frame(width: 20, height: 20)
                         .background(look.tint, in: Circle())
                     Text(gone ? "Routine · Removed" : shown.enabled ? "Routine · Just made" : "Routine · Paused")
-                        .font(.system(size: 13))
+                        .font(.allo(size: 13))
                         .foregroundStyle(Theme.Personal.muted)
                     Spacer(minLength: 0)
                     if routine != nil {
@@ -81,7 +81,7 @@ struct PersonalRoutineCard: View {
                     }
                 }
                 Text("\(shown.name). \(RoutineSchedule.describe(shown)).")
-                    .font(.system(size: 16.5, weight: .semibold))
+                    .font(.allo(size: 16.5, weight: .semibold))
                     .foregroundStyle(Theme.Personal.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -123,10 +123,10 @@ struct PersonalRoutineCard: View {
     private func tile(_ key: LocalizedStringKey, _ value: String, big: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(key)
-                .font(.system(size: 12))
+                .font(.allo(size: 12))
                 .foregroundStyle(Theme.Personal.muted)
             Text(value)
-                .font(big ? .system(size: 17, weight: .semibold).monospacedDigit() : .system(size: 14, weight: .medium))
+                .font(big ? .allo(size: 17, weight: .semibold).monospacedDigit() : .allo(size: 14, weight: .medium))
                 .foregroundStyle(Theme.Personal.ink)
                 .lineLimit(big ? 1 : 2)
                 .minimumScaleFactor(big ? 0.8 : 1)
@@ -195,13 +195,13 @@ struct PersonalRoutineReply: View {
                     .frame(width: 20, height: 20)
                     .background(look.tint, in: Circle())
                 Text(notice.title?.isEmpty == false ? notice.title! : String(localized: "Routine"))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.allo(size: 13, weight: .medium))
                     .foregroundStyle(Theme.Personal.muted)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if let at {
                     Text(at.formatted(date: .omitted, time: .shortened))
-                        .font(.system(size: 12).monospacedDigit())
+                        .font(.allo(size: 12).monospacedDigit())
                         .foregroundStyle(Theme.Personal.muted)
                 }
             }

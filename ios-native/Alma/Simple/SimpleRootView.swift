@@ -38,7 +38,7 @@ struct SimpleRootView: View {
                 openIntent()
                 openRequested()
             #if DEBUG
-                if DevSimpleFixture.enabled { DevSimpleFixture.open(nav) }
+                if DevSimpleFixture.enabled { DevSimpleFixture.open(nav, app) }
             #endif
             }
             .onChange(of: app.requestedThreadId) { _, _ in openRequested() }
@@ -53,6 +53,15 @@ struct SimpleRootView: View {
         let push = app.requestedPush
         app.requestedPush = false
         app.settingsOpen = false
+        if id == PersonalRoute.threads {
+            nav.pick(.chat)
+            nav.openList()
+            return
+        }
+        if app.isPersonalDestination(id) {
+            nav.show(PersonalRoute.home, in: .chat)
+            return
+        }
         // Already open: back to it, with the pages under it kept.
         if nav.holds(id) { return nav.open(id) }
         if let i = nav.path.firstIndex(of: id) {
@@ -90,6 +99,9 @@ struct SimpleRootView: View {
     /// The chat on screen, for a link that adds words to it.
     private var here: String? {
         guard let top = nav.path.last else { return nav.tab == .chat ? nav.home : nil }
+        if top == PersonalRoute.home {
+            return app.personalChatID ?? PersonalThread.draftId(for: app.pairing?.id)
+        }
         return app.openThreadModel(top) == nil ? nil : top
     }
 
@@ -119,7 +131,7 @@ struct SimpleRootView: View {
         app.shareDraft = ShareDraft(threadId: target, payload: p)
         app.pendingShare = nil
         app.settingsOpen = false
-        nav.open(target)
+        nav.openChat(target, app)
     }
 
     private func newDraft() -> String {
@@ -170,7 +182,7 @@ private struct SimpleStack: View {
                 }
             }
             .toolbar(.hidden, for: .tabBar)
-            .navigationDestination(for: String.self) { SimplePage(id: $0, nav: nav).toolbar(.hidden, for: .tabBar) }
+            .navigationDestination(for: String.self) { SimplePage(id: $0, nav: nav, inProject: tab == .projects).toolbar(.hidden, for: .tabBar) }
         }
     }
 }
@@ -194,6 +206,7 @@ private struct SimplePage: View {
     @AppEnvironment private var app
     let id: String
     let nav: SimpleNav
+    let inProject: Bool
 
     var body: some View {
         switch id {
@@ -204,6 +217,7 @@ private struct SimplePage: View {
         case PersonalRoute.home:
             // The page has no bar to go back with: its search leads to the list.
             PersonalHomeView(onSearch: { nav.openList() }, onMemory: { nav.path.append(PersonalRoute.memory) })
+                .environment(\.simpleChat, SimpleChat(isHome: false, nav: nav))
         case PersonalRoute.memory:
             MemoryView()
         case PersonalRoute.sessions:
@@ -214,9 +228,10 @@ private struct SimplePage: View {
             ArchivedThreadsView()
         case _ where AgentRoute.isAgentPage(id):
             AgentRoute.page(for: id)
+                .environment(\.simpleChat, SimpleChat(isHome: false, nav: nav))
         default:
             ChatView(model: nav.model(id, app))
-                .environment(\.simpleChat, SimpleChat(isHome: false, nav: nav))
+                .environment(\.simpleChat, SimpleChat(isHome: false, nav: nav, inProject: inProject))
         }
     }
 }

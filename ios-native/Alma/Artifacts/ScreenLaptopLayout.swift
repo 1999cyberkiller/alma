@@ -790,7 +790,7 @@ struct ScreenLaptopTrackpad: View {
             .overlay {
                 if let hint {
                     Text(hint)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Deck.hint)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
@@ -813,7 +813,7 @@ struct ScreenLaptopTrackpad: View {
                 if let onReset {
                     Button(action: onReset) {
                         Text(verbatim: "1×")
-                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .font(.allo(.footnote, weight: .semibold).monospacedDigit())
                             .foregroundStyle(Theme.Deck.legend)
                             .padding(.horizontal, 12)
                             .frame(height: 28)

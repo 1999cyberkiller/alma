@@ -16,12 +16,21 @@ struct ProgressiveBlur: UIViewRepresentable {
     var radius: CGFloat = 14
     /// From the top: the blur grows over `ramp` points, full below that.
     var ramp: CGFloat = 112
+    var inverted = false
+
+    /// Match the veil and the blur with a zero-slope, zero-curvature join.
+    static func ease(_ t: CGFloat) -> CGFloat {
+        let u = min(1, max(0, t))
+        return u * u * u * (u * (u * 6 - 15) + 10)
+    }
 
     func makeUIView(context: Context) -> ProgressiveBlurView {
-        ProgressiveBlurView(radius: radius, ramp: ramp)
+        ProgressiveBlurView(radius: radius, ramp: ramp, inverted: inverted)
     }
 
     func updateUIView(_ view: ProgressiveBlurView, context: Context) {
+        guard view.radius != radius || view.ramp != ramp || view.inverted != inverted else { return }
+        view.inverted = inverted
         view.radius = radius
         view.ramp = ramp
         view.setNeedsLayout()
@@ -41,22 +50,31 @@ final class ProgressiveBlurView: UIVisualEffectView {
 
     var radius: CGFloat
     var ramp: CGFloat
+    var inverted: Bool
+    private var appliedInversion = false
     private var maskedFor: CGSize = .zero
     private var appliedRadius: CGFloat = -1
     private var appliedRamp: CGFloat = -1
 
-    init(radius: CGFloat, ramp: CGFloat) {
+    init(radius: CGFloat, ramp: CGFloat, inverted: Bool = false) {
+        self.inverted = inverted
         self.radius = radius
         self.ramp = ramp
         super.init(effect: UIBlurEffect(style: .regular))
         isUserInteractionEnabled = false
         backgroundColor = .clear
+        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitDisplayScale.self]) { (view: ProgressiveBlurView, _) in
+            view.maskedFor = .zero
+            view.setNeedsLayout()
+        }
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        maskedFor = .zero
+        setNeedsLayout()
         // Without the screen's scale the unblurred top edge pixelates.
         if let window, let backdrop = subviews.first {
             backdrop.layer.setValue(window.screen.scale, forKey: "scale")
@@ -68,17 +86,23 @@ final class ProgressiveBlurView: UIVisualEffectView {
         // The effect view re-adds its tint on trait changes; keep it gone.
         for view in subviews.dropFirst() { view.alpha = 0 }
         guard bounds.width > 0, bounds.height > 0 else { return }
-        guard bounds.size != maskedFor || radius != appliedRadius || ramp != appliedRamp else { return }
+        guard bounds.size != maskedFor || radius != appliedRadius || ramp != appliedRamp || inverted != appliedInversion else { return }
+        appliedInversion = inverted
         maskedFor = bounds.size
         appliedRadius = radius
         appliedRamp = ramp
+        guard let image = Self.mask(height: bounds.height, ramp: ramp, inverted: inverted) else { return }
         guard let filter = Self.variableBlur(), let backdrop = subviews.first else {
-            // No variable blur on this OS: no blur rather than a grey slab.
-            effect = nil
+            // Keep a graduated material on systems without variable blur.
+            let fade = CALayer()
+            fade.frame = bounds
+            fade.contents = image
+            layer.mask = fade
             return
         }
+        layer.mask = nil
         filter.setValue(radius, forKey: "inputRadius")
-        filter.setValue(Self.mask(height: bounds.height, ramp: ramp), forKey: "inputMaskImage")
+        filter.setValue(image, forKey: "inputMaskImage")
         filter.setValue(true, forKey: "inputNormalizeEdges")
         backdrop.layer.filters = [filter]
     }
@@ -94,9 +118,9 @@ final class ProgressiveBlurView: UIVisualEffectView {
 
     /// Alpha is blur strength: clear at the top, eased in over `ramp`
     /// points, opaque below.
-    private static func mask(height: CGFloat, ramp: CGFloat) -> CGImage? {
+    private static func mask(height: CGFloat, ramp: CGFloat, inverted: Bool) -> CGImage? {
         let rows = max(2, Int(height.rounded(.up)))
-        let key = "\(rows)|\(Int(ramp.rounded()))" as NSString
+        let key = "\(rows)|\(Int(ramp.rounded()))|\(inverted)" as NSString
         if let hit = maskCache.object(forKey: key) { return hit.image }
         let size = CGSize(width: 1, height: rows)
         let format = UIGraphicsImageRendererFormat()
@@ -104,8 +128,8 @@ final class ProgressiveBlurView: UIVisualEffectView {
         format.opaque = false
         let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
             for y in 0..<rows {
-                let t = min(1, CGFloat(y) / max(1, ramp))
-                let eased = t * t * (3 - 2 * t)  // smoothstep: no visible start or end of the ramp
+                let distance = CGFloat(inverted ? rows - 1 - y : y)
+                let eased = ProgressiveBlur.ease(distance / max(1, ramp - 1))
                 UIColor(white: 0, alpha: eased).setFill()
                 ctx.fill(CGRect(x: 0, y: CGFloat(y), width: 1, height: 1))
             }

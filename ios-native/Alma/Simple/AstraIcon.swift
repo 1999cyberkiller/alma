@@ -57,9 +57,41 @@ enum AstraIcon: String, CaseIterable {
     case umbrella
     case bell
     case sliders
+    case share
+    case play
+    case circleCheck = "circle-check"
+    case clock
+    case send
+    case info
+    case user
+    case wifi
+    case briefcase
+    case volume
+    case smartphone
+    case logOut = "log-out"
+    case type
+    case layers
+    case heart
+    case scrollText = "scroll-text"
 
     var symbol: String {
         switch self {
+        case .share: "square.and.arrow.up"
+        case .play: "play"
+        case .circleCheck: "checkmark.circle"
+        case .clock: "clock"
+        case .send: "paperplane"
+        case .info: "info.circle"
+        case .user: "person"
+        case .wifi: "wifi"
+        case .briefcase: "briefcase"
+        case .volume: "speaker.wave.2"
+        case .smartphone: "iphone"
+        case .logOut: "rectangle.portrait.and.arrow.right"
+        case .type: "textformat"
+        case .layers: "square.3.layers.3d"
+        case .heart: "heart"
+        case .scrollText: "doc.text"
         case .menu: "line.3.horizontal"
         case .search: "magnifyingglass"
         case .filter: "line.3.horizontal.decrease"
@@ -149,35 +181,105 @@ struct AstraGlyph: View {
     }
 }
 
-/// A tab's icon: a line, or, selected, filled, with what is cut out of it in
-/// the colour of the pill it stands on.
+/// Scale the opacity of the complete filled artwork, including its cutouts.
+/// The original outline and fill have different paths, so both stay mounted.
 struct AstraTabGlyph: View {
     let icon: AstraIcon
-    let selected: Bool
+    let fill: CGFloat
     var size: CGFloat = 24
+    var bounceTrigger: Int = 0
+    var inkOverride: Color? = nil
+    var cutOverride: Color? = nil
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
-            if !selected {
-                AstraGlyph(icon, size: size).foregroundStyle(SimplePalette.tab)
-            } else if AstraIcon.present {
-                ZStack {
-                    layer("").foregroundStyle(SimplePalette.ink)
-                    if icon != .message { layer("-cut").foregroundStyle(SimplePalette.pill) }
-                    if icon == .copy { layer("-front").foregroundStyle(SimplePalette.ink) }
-                }
-            } else {
-                Image(systemName: icon.symbol).symbolVariant(.fill)
-                    .font(.system(size: size * 0.8))
-                    .foregroundStyle(SimplePalette.ink)
-            }
+        ZStack {
+            AstraGlyph(icon, size: size)
+                .foregroundStyle(inkOverride ?? SimplePalette.tab)
+                .opacity(1 - fill)
+            filled
+                .compositingGroup()
+                .opacity(fill)
         }
         .frame(width: size, height: size)
+        // The short accent runs only when a choice is committed. Crossing
+        // a boundary never starts a delayed task that can outlive the drag.
+        .phaseAnimator([false, true], trigger: bounceTrigger) { content, raised in
+            let on = raised && !reduceMotion && inkOverride == nil
+            content
+                .scaleEffect(on ? (icon == .message ? 1.10 : 1.07) : 1)
+                .rotationEffect(.degrees(on && icon == .message ? -8 : 0), anchor: .bottomLeading)
+                .offset(y: on && icon == .archive ? -2.4 : 0)
+        } animation: { raised in
+            .spring(duration: raised ? 0.14 : 0.24, bounce: 0.22)
+        }
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var filled: some View {
+        let fg = inkOverride ?? SimplePalette.ink
+        let cut = cutOverride ?? SimplePalette.pill
+        if AstraIcon.present {
+            ZStack {
+                layer("").foregroundStyle(fg)
+                if icon != .message {
+                    layer("-cut").foregroundStyle(cut)
+                        .phaseAnimator([false, true], trigger: bounceTrigger) { content, raised in
+                            let on = raised && !reduceMotion && inkOverride == nil
+                            content.offset(x: on && icon == .squareTerminal ? 1.8 : 0)
+                        } animation: { _ in .spring(duration: 0.18, bounce: 0.2) }
+                }
+                if icon == .copy {
+                    layer("-front").foregroundStyle(fg)
+                        .phaseAnimator([false, true], trigger: bounceTrigger) { content, raised in
+                            let on = raised && !reduceMotion && inkOverride == nil
+                            content.offset(x: on ? 1.3 : 0, y: on ? 1.1 : 0)
+                        } animation: { _ in .spring(duration: 0.18, bounce: 0.2) }
+                }
+            }
+        } else {
+            Image(systemName: icon.symbol).symbolVariant(.fill)
+                .font(.system(size: size * 0.8))
+                .foregroundStyle(fg)
+        }
     }
 
     private func layer(_ part: String) -> some View {
         Image("astra-tab-\(icon.rawValue)\(part)").renderingMode(.template).resizable().scaledToFit()
+    }
+}
+
+/// Reveal the three strokes of astra-menu.svg separately. Keep the artwork's
+/// shorter third stroke and stagger its motion as in icon-motion.js.
+struct AnimatedMenuGlyph: View {
+    var trigger: Int = 0
+    var size: CGFloat = 22
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if reduceMotion {
+            AstraGlyph(.menu, size: size)
+        } else {
+            ZStack {
+                ForEach(0..<3, id: \.self) { index in
+                    AstraGlyph(.menu, size: size)
+                        .mask {
+                            Rectangle()
+                                .frame(height: size / 3)
+                                .offset(y: CGFloat(index - 1) * size / 3)
+                        }
+                        .keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { stroke, scale in
+                            stroke.scaleEffect(x: scale, y: 1, anchor: UnitPoint(x: 3.75 / 24, y: 0.5))
+                        } keyframes: { _ in
+                            LinearKeyframe(1, duration: Double(index) * 0.045)
+                            CubicKeyframe(0.66, duration: 0.12)
+                            SpringKeyframe(1, duration: 0.26, spring: .bouncy)
+                        }
+                }
+            }
+            .accessibilityHidden(true)
+        }
     }
 }
 

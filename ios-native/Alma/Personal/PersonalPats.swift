@@ -93,7 +93,7 @@ struct PersonalPatLines: View {
 struct PersonalPatLine: View {
     var body: some View {
         Text("You patted Alma")
-            .font(.caption)
+            .font(.allo(.caption))
             .foregroundStyle(Theme.Personal.mutedOnPage)
             .frame(maxWidth: .infinity)
             .accessibilityAddTraits(.isStaticText)

@@ -47,13 +47,13 @@ struct PendingQuestionCard: View {
             }
             HStack {
                 Button("Skip") { submit(nil) }
-                    .font(.subheadline.weight(.medium))
+                    .font(.allo(.subheadline, weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button { submit(answers) } label: {
                     HStack(spacing: 6) {
                         if sending { Spinner(size: .mini, tint: .white) }
-                        Text("Submit").font(.subheadline.weight(.semibold))
+                        Text("Submit").font(.allo(.subheadline, weight: .semibold))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
@@ -128,10 +128,10 @@ private struct QuestionBlock: View {
             HStack {
                 if !question.header.isEmpty { HeaderChip(text: question.header) }
                 Spacer()
-                if let counter { Text(counter).font(.caption2.monospacedDigit()).foregroundStyle(.tertiary) }
+                if let counter { Text(counter).font(.allo(.caption2).monospacedDigit()).foregroundStyle(.tertiary) }
             }
             Text(question.question)
-                .font(.body.weight(.medium))
+                .font(.allo(.body, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 4) {
                 ForEach(question.options) { o in
@@ -150,7 +150,7 @@ private struct QuestionBlock: View {
                                 TextField("Something else…", text: $answer.custom, axis: .vertical).lineLimit(1...4)
                             }
                         }
-                        .font(.subheadline)
+                        .font(.allo(.subheadline))
                         .focused(focus, equals: question.id)
                         .answersOnReturn(secret: question.isSecret, onReturn)
                         .onChange(of: answer.custom) { _, v in if !v.isEmpty, !question.multiSelect { answer.selected = [] } }
@@ -228,10 +228,10 @@ private struct OptionRow: View {
                 .padding(.top, 1)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option.label)
-                        .font(.subheadline.weight(checked ? .semibold : .regular))
+                        .font(.allo(.subheadline, weight: checked ? .semibold : .regular))
                         .foregroundStyle(.primary)
                     if let d = option.description, !d.isEmpty {
-                        Text(d).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(d).font(.allo(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
@@ -250,7 +250,7 @@ private struct HeaderChip: View {
     let text: String
     var body: some View {
         Text(text.uppercased())
-            .font(.caption2.weight(.semibold))
+            .font(.allo(.caption2, weight: .semibold))
             .tracking(0.6)
             .foregroundStyle(Theme.accent)
             .padding(.horizontal, 7)
@@ -295,14 +295,14 @@ struct AnsweredQuestionCard: View {
                         Spacer()
                         if r.id == 0 { statusTag }
                     }
-                    Text(r.question).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(r.question).font(.allo(.subheadline)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     if let a = r.answer {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Theme.accent).padding(.top, 2)
-                            Text(a).font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                            Text(a).font(.allo(.body, weight: .medium)).fixedSize(horizontal: false, vertical: true)
                         }
                     } else if !waiting {
-                        Text("No answer").font(.subheadline).foregroundStyle(.tertiary)
+                        Text("No answer").font(.allo(.subheadline)).foregroundStyle(.tertiary)
                     }
                 }
                 .padding(.horizontal, 14)
@@ -318,10 +318,10 @@ struct AnsweredQuestionCard: View {
         if waiting {
             HStack(spacing: 5) {
                 Spinner(size: .mini)
-                Text("Waiting…").font(.caption2).foregroundStyle(.secondary)
+                Text("Waiting…").font(.allo(.caption2)).foregroundStyle(.secondary)
             }
         } else if skipped {
-            Text("Skipped").font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+            Text("Skipped").font(.allo(.caption2, weight: .medium)).foregroundStyle(.secondary)
                 .padding(.horizontal, 7).padding(.vertical, 3)
                 .background(Color.secondary.opacity(0.12), in: Capsule())
         }

@@ -4,7 +4,7 @@ import SwiftUI
 /// always had, a two-column grid of cards, or a deck of one card at a time.
 /// The same choice exists on desktop and Android ("agents.workspaceStyle").
 enum WorkspaceStyle: String, CaseIterable, Identifiable {
-    case chips, cards, deck
+    case chips, cards, deck, tree
 
     var id: String { rawValue }
 
@@ -13,6 +13,7 @@ enum WorkspaceStyle: String, CaseIterable, Identifiable {
         case .chips: String(localized: "Chips")
         case .cards: String(localized: "Cards")
         case .deck: String(localized: "Deck")
+        case .tree: String(localized: "Tree")
         }
     }
 
@@ -21,6 +22,7 @@ enum WorkspaceStyle: String, CaseIterable, Identifiable {
         case .chips: "capsule"
         case .cards: "square.grid.2x2"
         case .deck: "rectangle.stack"
+        case .tree: "list.bullet.indent"
         }
     }
 }
@@ -212,7 +214,7 @@ struct WorkspaceCards<Menu: View>: View {
                 toggle()
             } label: {
                 Text(expanded ? String(localized: "Show Less") : String(localized: "\(faces.count - Self.limit) More"))
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                     .padding(.trailing, links.isEmpty ? 0 : 10)
@@ -310,7 +312,7 @@ struct WorkspaceCards<Menu: View>: View {
                         if f.ws == nil {
                             Image(systemName: "square.stack").font(.system(size: 11, weight: .medium))
                         } else {
-                            Text(f.mono).font(.system(size: 12, weight: .semibold))
+                            Text(f.mono).font(.allo(size: 12, weight: .semibold))
                         }
                     }
                     .foregroundStyle(on ? Theme.Text.primary : Theme.Palette.control)
@@ -318,7 +320,7 @@ struct WorkspaceCards<Menu: View>: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(f.label)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.allo(size: 13, weight: .medium))
                         .foregroundStyle(on ? Theme.Text.primary : Theme.Text.primary.opacity(0.8))
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -337,7 +339,7 @@ struct WorkspaceCards<Menu: View>: View {
                         Text("\(f.working)").monospacedDigit()
                     }
                 }
-                .font(.system(size: 11))
+                .font(.allo(size: 11))
                 .foregroundStyle(Theme.Text.tertiary)
                 .lineLimit(1)
             }
@@ -459,10 +461,10 @@ struct ListLinkStrip: View {
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Theme.Text.secondary)
                     Text(link.title)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.allo(size: 13, weight: .medium))
                         .foregroundStyle(link.on ? Theme.Text.primary : Theme.Text.primary.opacity(0.8))
                     Text("\(link.count)")
-                        .font(.system(size: 12))
+                        .font(.allo(size: 12))
                         .monospacedDigit()
                         .foregroundStyle(Theme.Text.tertiary)
                 }
@@ -627,7 +629,7 @@ struct WorkspaceDeck<Menu: View>: View {
             HStack(alignment: .firstTextBaseline) {
                 HStack(spacing: 6) {
                     Text(f.ws == nil ? String(localized: "All Workspaces") : f.label)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.allo(size: 17, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -637,7 +639,7 @@ struct WorkspaceDeck<Menu: View>: View {
                 }
                 Spacer(minLength: 8)
                 Text(String(format: "%02d / %02d", i, max(faces.count - 1, 0)))
-                    .font(.system(size: 11))
+                    .font(.allo(size: 11))
                     .foregroundStyle(Theme.Palette.control)
                     .monospacedDigit()
             }
@@ -663,7 +665,7 @@ struct WorkspaceDeck<Menu: View>: View {
                     Image(systemName: "bell.slash").font(.system(size: 10)).foregroundStyle(Theme.Text.tertiary)
                 }
             }
-            .font(.system(size: 11.5))
+            .font(.allo(size: 11.5))
             .foregroundStyle(Theme.Text.secondary)
             .lineLimit(1)
         }

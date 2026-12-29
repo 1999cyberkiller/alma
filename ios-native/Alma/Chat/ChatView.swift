@@ -19,6 +19,11 @@ enum BodyStats {
     static var agentsListLive = 0
     static var agentsListIdle = 0
     static var agentsListChanged = 0
+    /// Rows the chat list and herdr's list have made (postmortem/541).
+    static var threadRows = 0
+    static var agentRows = 0
+    /// Runs the Today page has made (postmortem/703).
+    static var todayRows = 0
 }
 
 struct ChatView: View {
@@ -127,6 +132,9 @@ struct ChatView: View {
     /// A bot room or a bot's own chat draws as a messenger (BotIMStream):
     /// plain bubbles, no work log. Every other chat keeps the agent look.
     private var botIM: BotIMKind? { personalChat ? nil : app.bots.imKind(for: model.threadId) }
+    /// The bot whose own chat this is: its face and name are the title.
+    private var dmBot: BotProfile? { personalChat ? nil : app.bots.dmBot(for: model.threadId) }
+    private var chatTitle: String { dmBot?.name ?? ChatThread.displayTitle(model.title) }
     /// Beside the back button on a phone: a dot and how many other chats
     /// finished a reply since they were last read (New Replies), so work
     /// done elsewhere shows from inside a chat (Discord: Been). Tapping it
@@ -165,23 +173,23 @@ struct ChatView: View {
         // The title alone in its glass capsule, running right to left when
         // it doesn't fit; the model and its effort live in the composer's
         // tools row, as on the desktop (Discord: Alex). Held, the chat's menu.
-        TitleCapsule(title: ChatThread.displayTitle(model.title),
+        TitleCapsule(title: chatTitle,
                      maxWidth: headerInPage ? inPageTitleRoom
                         : Self.titleRoom(paneWidth: paneWidth, trailing: trailingButtons)
                         - (titleOnLeading && otherUnseenReplies > 0 ? Self.repliesWidth * 2 : 0),
-                     marquee: true) {
+                     marquee: true, bot: dmBot) {
             EmptyView()
         }
         // Hold for the chat itself.
-        .contextMenu { chatMenu(model: true) }
+        .contextMenu { chatMenu() }
     }
 
     /// The chat's own actions: held on the title, and in the composer's More.
-    @ViewBuilder private func chatMenu(model showsModel: Bool) -> some View {
-        Button { rename.begin(model.threadId, title: model.title) } label: { Label("Rename", systemImage: "pencil") }
-            .disabled(!app.status.isOnline || model.thread == nil)
-        if showsModel {
-            Button { showModelPicker = true } label: { Label("Change Model", systemImage: "cpu") }
+    @ViewBuilder private func chatMenu() -> some View {
+        // A bot's chat goes by the bot's name, changed on the bot's page.
+        if dmBot == nil {
+            Button { rename.begin(model.threadId, title: model.title) } label: { Label("Rename", systemImage: "pencil") }
+                .disabled(!app.status.isOnline || model.thread == nil)
         }
         Button {
             Haptics.impact(.light)
@@ -218,21 +226,22 @@ struct ChatView: View {
         }
     }
 
-    /// chatMenu(model: false) as the composer's More rows: a UIKit menu
+    /// chatMenu() as the composer's More rows: a UIKit menu
     /// there, which hangs clear of its button (X: @iamforu_). Keep the two
     /// in step.
     private func composerMoreItems() -> [AttachMenuItem] {
         let online = app.status.isOnline
-        var items = [
-            AttachMenuItem(title: String(localized: "Rename"), image: "pencil", disabled: !online || model.thread == nil) {
+        var items: [AttachMenuItem] = []
+        if dmBot == nil {
+            items.append(AttachMenuItem(title: String(localized: "Rename"), image: "pencil", disabled: !online || model.thread == nil) {
                 rename.begin(model.threadId, title: model.title)
-            },
-            AttachMenuItem(title: String(localized: "Remove Duplicate Replies"), image: "sparkles.rectangle.stack",
-                           disabled: !online || model.thread == nil || model.isGenerating || model.dedupeNotice == .running) {
-                Haptics.impact(.light)
-                Task { await model.dedupeReplies() }
-            },
-        ]
+            })
+        }
+        items.append(AttachMenuItem(title: String(localized: "Remove Duplicate Replies"), image: "sparkles.rectangle.stack",
+                                    disabled: !online || model.thread == nil || model.isGenerating || model.dedupeNotice == .running) {
+            Haptics.impact(.light)
+            Task { await model.dedupeReplies() }
+        })
         if model.tail.count == 0 {
             let current = projectChoice.wrappedValue
             let choices = projectChoices.map { ws in
@@ -255,7 +264,7 @@ struct ChatView: View {
     }
 
     private var projectChoices: [Workspace] {
-        ThreadGrouping.ordered(app.projectWorkspaces, order: app.projectOrder, id: \.id, name: \.displayName)
+        app.orderedProjects
     }
     private var projectChoice: Binding<String?> {
         Binding(get: {
@@ -501,6 +510,7 @@ struct ChatView: View {
     @ViewBuilder
     private func toEndButton(inBand: Bool) -> some View {
         if inBand != Self.composerInBar {
+            let centered = simple && !model.composerMicShown && !model.branching
             HStack(spacing: 8) {
                 if model.composerMicShown, let mic = model.composerMic {
                     ComposerMicButton(actions: mic, held: model.composerMicHeld)
@@ -510,9 +520,10 @@ struct ChatView: View {
                 }
                 if !follow {
                     let showCount = !model.isGenerating && unseenBelow > 0
-                    let labelText = model.isGenerating ? "Follow live reply" : showCount ? "Jump to \(unseenBelow) new" : "Scroll to bottom"
+                    let labelText: LocalizedStringKey = model.isGenerating ? "Follow live reply" : showCount ? "Jump to \(unseenBelow) new" : "Scroll to bottom"
                     Button {
                         Haptics.selection()
+                        railRevealTask?.cancel()
                         unseenBelow = 0
                         withAnimation(Motion.snappy) { follow = true }
                         listController.scrollToBottom(animated: !reduceMotion)
@@ -522,14 +533,15 @@ struct ChatView: View {
                     .buttonStyle(.pressable)
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                     .accessibilityLabel(labelText)
+                    .accessibilityIdentifier("chatJumpToBottom")
                 }
             }
             .animation(Motion.snappy, value: showsHideKeyboard)
             .animation(Motion.snappy, value: model.composerMicShown)
-            .padding(.trailing, 16)
-            // Its bottom 8pt above the band's top.
-            .padding(.bottom, inBand ? 0 : 8)
-            .offset(y: inBand ? -(36 + 8) : 0)
+            .padding(.trailing, centered ? 0 : 16)
+            .frame(maxWidth: centered ? .infinity : nil)
+            .padding(.bottom, inBand ? 0 : (simple ? 14 : 8))
+            .offset(y: inBand ? -(simple ? 48 : 44) : 0)
         }
     }
 
@@ -551,16 +563,19 @@ struct ChatView: View {
             if model.isGenerating {
                 BreathingDot(color: Theme.Text.primary.opacity(0.65), size: 6, breathing: !reduceMotion)
             }
-            Image(systemName: "arrow.down")
-                .font(.footnote.weight(.semibold))
+            if simple {
+                AstraGlyph(.arrowRight, size: 22, turn: .degrees(90))
+            } else {
+                Image(systemName: "arrow.down").font(.footnote.weight(.semibold))
+            }
             if showCount {
                 Text("\(unseenBelow)")
-                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .font(.allo(.caption, weight: .semibold).monospacedDigit())
             }
         }
         .foregroundStyle(Theme.Text.primary)
         .padding(.horizontal, widened ? 12 : 0)
-        .frame(minWidth: 36, minHeight: 36)
+        .frame(minWidth: simple ? 40 : 36, minHeight: simple ? 40 : 36)
         .floatingChrome(Capsule(), interactive: false)
         .contentShape(Capsule())
     }
@@ -578,7 +593,7 @@ struct ChatView: View {
             let botSpeaking = app.bots.speakingBot(for: model.threadId) != nil || app.bots.room(for: model.threadId) != nil
             TurnStatusCapsules(model: model, hidesWorking: botSpeaking) { showSubagents = true }
                 .padding(.leading, 16)
-                .padding(.bottom, inBand ? 0 : 8)
+                .padding(.bottom, inBand ? 0 : (simple ? 14 : 8))
                 .offset(y: inBand ? -(36 + 8) : 0)
         }
     }
@@ -595,12 +610,22 @@ struct ChatView: View {
             ))
     }
 
+    private func jumpToPrompt(_ id: String) {
+        railRevealTask?.cancel()
+        railRevealTask = nil
+        if model.isListed(id) {
+            model.jump(to: id, top: true)
+        } else {
+            railRevealTask = Task { await model.reveal(id, pages: 100, top: true) }
+        }
+    }
+
     @ViewBuilder
     private var chatScrollLayer: some View {
         // A long thread is held a page at a time: the rail marks every
         // message sent on its path (ThreadModel.fetchTurns), not only those.
         let railData = railMarksCache.compute(
-            personalChat: personalChat || simple,
+            personalChat: personalChat && !simple,
             threadId: model.threadId,
             revision: model.userMarksRevision,
             messageCount: model.tail.count,
@@ -617,6 +642,7 @@ struct ChatView: View {
             model: model,
             lightbox: lightbox,
             personalChat: personalChat,
+            simpleChat: simpleChat,
             openOnComputer: openOnComputer,
             herdrComputer: herdrComputer,
             citeJumper: citeJumper,
@@ -665,6 +691,7 @@ struct ChatView: View {
                     if atBottom != now { withAnimation(Motion.snappy) { atBottom = now } }
                 },
                 onDraggingChanged: { now in
+                    if simple, now { railRevealTask?.cancel() }
                     if dragging != now { dragging = now }
                 },
                 onViewportChanged: { v in
@@ -712,8 +739,22 @@ struct ChatView: View {
                         }
                     } else if simple {
                         // With no button for it, a tap puts the keyboard away.
-                        SimpleGreeting(model: model)
-                            .frame(maxHeight: .infinity)
+                        Color.clear
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .overlay(alignment: .bottom) {
+                                VStack(spacing: 6) {
+                                    SimpleLinkNote()
+                                    if model.startsPrivate {
+                                        Text("Private chat: Alma won't use her memory or add to it")
+                                    } else if let project = app.projectWorkspaces.first(where: { $0.id == model.workspaceId }) {
+                                        Text("In \(project.displayName)")
+                                    }
+                                }
+                                .font(.allo(.footnote))
+                                .foregroundStyle(SimplePalette.secondary)
+                                .padding(.horizontal, 16).padding(.bottom, 30)
+                            }
+                            .accessibilityIdentifier("simpleEmptyChat")
                             .contentShape(Rectangle())
                             .onTapGesture { hideKeyboard() }
                     } else {
@@ -722,18 +763,13 @@ struct ChatView: View {
                 }
             }
         }
-        .turnRail(marks, reading: railReading, grip: railGrip, hold: { railHeld = $0 }) { id in
-            railRevealTask?.cancel()
-            railRevealTask = nil
-            if model.isListed(id) {
-                model.jump(to: id, top: true)
-            } else {
-                // Not held yet: earlier pages are read until it is.
-                railRevealTask = Task { await model.reveal(id, pages: 100, top: true) }
-            }
+        .overlay(alignment: .top) {
+            if simple { SimpleTopGlass() }
         }
-        .task(id: personalChat || simple || model.earlierCount == 0 ? "" : (model.tail.lastUserId ?? "-")) {
-            if !personalChat, !simple { await model.fetchTurns() }
+        .turnRail(marks, reading: railReading, hidden: simple && (atBottom || follow || model.composerFocused),
+                  previousOnly: simple, grip: railGrip, hold: { railHeld = $0 }, jump: jumpToPrompt)
+        .task(id: personalChat || model.earlierCount == 0 ? "" : (model.tail.lastUserId ?? "-")) {
+            if !personalChat { await model.fetchTurns() }
         }
         .modifier(TurnRailSync(marksKey: marksKey, atBottom: atBottom) {
             railReading.sync(marks, atEnd: atBottom, firstLoadedId: firstLoadedUserId)
@@ -805,7 +841,7 @@ struct ChatView: View {
     }
 
     private var chatContent: some View {
-        chatScrollLayer
+        chatScrollLayer.cut()
         .overlay {
             if showsScreenPIP {
                 ScreenPIP(live: model.workspace.screen) {
@@ -839,7 +875,7 @@ struct ChatView: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }
                 toEndButton(inBand: false)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(maxWidth: .infinity, alignment: simple ? .center : .trailing)
             }
             .readableColumn()
             .animation(Motion.snappy, value: model.branching)
@@ -847,9 +883,10 @@ struct ChatView: View {
         .onChange(of: agentInBrowser) { _, now in
             if now, !browserPIPArmed { withAnimation(Motion.snappy) { browserPIPArmed = true } }
         }
+        .cut()
         .leadLinks(lead, context: leadContext, allowsLeadMode: true, sheetShown: $leadShown)
         .leadHandOff(context: leadContext, isPresented: $handOffShown)
-        .sheet(isPresented: $scheduleShown) {
+        .apartSheet(isPresented: $scheduleShown, size: .half) {
             ScheduledSendSheet(current: model.thread?.scheduledSend, schedule: { text, at in
                 await app.setScheduledSend(model.threadId, text: text, at: at)
             }, cancel: {
@@ -857,6 +894,7 @@ struct ChatView: View {
             })
         }
         .legion(legion, context: personalChat ? nil : LegionContext.alma(model.threadId), sheetShown: $legionShown)
+        .cut()
         .bottomBand(page: Theme.Personal.page) {
             VStack(spacing: 8) {
                 // The squad this chat is in, over the composer; it says
@@ -892,11 +930,9 @@ struct ChatView: View {
                     )
                     .transition(.opacity)
                 }
-                // A background run of Alma's waiting on Allow / Deny (Discord: fan).
-                if personalChat {
-                    PersonalRunApprovals(mainId: model.threadId)
-                        .padding(.horizontal, Theme.Spacing.gutter)
-                }
+                // What this chat waits on, to Allow or Deny (Discord: fan).
+                ComposerApprovals(threadId: model.threadId, personal: personalChat)
+                    .padding(.horizontal, Theme.Spacing.gutter)
                 // Sunk (a negative gap), the composer rests on a shallower safe
                 // area (below) with nothing under it.
                 ComposerView(model: model, bottomGap: max(0, composerBottomGap), placeholder: isLead ? Lead.placeholder : nil,
@@ -906,21 +942,27 @@ struct ChatView: View {
             .animation(Lead.enter, value: lead.showsStrip)
             .animation(Lead.enter, value: legion.shows)
             .animation(Lead.enter, value: model.thread?.scheduledSend)
-            .animation(Lead.enter, value: personalChat ? app.personalRunApprovals(mainId: model.threadId).map(\.requestId) : [])
+            .animation(Lead.enter, value: app.composerApprovals(threadId: model.threadId, personal: personalChat).map(\.requestId))
             .readableColumn()
             .background(alignment: .top) { if simple { SimpleFootFade(page: SimplePalette.page) } }
             // On the band, not the scroll view: there the band's fade
             // is drawn over it and dims its lower half.
-            .overlay(alignment: .topTrailing) { toEndButton(inBand: true) }
+            .overlay(alignment: simple ? .top : .topTrailing) { toEndButton(inBand: true) }
             .overlay(alignment: .topLeading) { statusRow(inBand: true) }
         }
+        .cut()
         .overlay { if !simple { ChristmasSnow(model: model) } }
         // A send's words fly from the composer to their bubble, over both.
         .overlay {
-            SendFlightLayer(flight: model.flight, bubble: SendFlightBubble(inset: CGSize(width: 15, height: 10), radius: 20, fill: Theme.Personal.turn)) { words in
-                MentionWords(segments: [.text(words)])
-                    .font(.message)
-                    .foregroundStyle(Theme.Personal.ink)
+            SendFlightLayer(flight: model.flight, bubble: botIM.map(BotIMRow.flight) ?? SendFlightBubble(inset: CGSize(width: 15, height: 10), radius: 20, fill: Theme.Personal.glassLight)) { words in
+                if botIM != nil {
+                    // A bot chat's bubbles are its own (BotIMStream).
+                    BotIMRow.flying(words)
+                } else {
+                    MentionWords(segments: [.text(words)])
+                        .modifier(MessageTypeface())
+                        .foregroundStyle(Theme.Personal.ink)
+                }
             }
             .ignoresSafeArea()
         }
@@ -947,7 +989,7 @@ struct ChatView: View {
     }
 
     private var chatBody: some View {
-        chatContent
+        chatContent.cut()
         .environment(lightbox)
         .onAppear { [model] in
             lightbox.gallery = {
@@ -967,8 +1009,9 @@ struct ChatView: View {
                 .presentationBackground(.clear)
         }
         // Alma's own conversation shows her, not a title.
-        .navigationTitle(personalChat ? "" : ChatThread.displayTitle(model.title))
+        .navigationTitle(personalChat ? "" : chatTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .cut()
         .toolbar {
             if !headerInPage, !simple {
                 // ChatGPT-style: the title is the model switch. Alma's own
@@ -1003,7 +1046,7 @@ struct ChatView: View {
                             Haptics.selection()
                             showSubagents = true
                         } label: {
-                            Image(systemName: "person.2")
+                            Label("Subagents", systemImage: "person.2")
                         }
                         .accessibilityLabel("Subagents")
                     }
@@ -1014,22 +1057,27 @@ struct ChatView: View {
                             Haptics.selection()
                             showWorkspace = true
                         } label: {
-                            Image(systemName: "folder")
-                                .overlay(alignment: .topTrailing) {
-                                    // A quiet dot once this chat has written files.
-                                    if model.workspace.hasChanges {
-                                        Circle().fill(Theme.accent).frame(width: 6, height: 6).offset(x: 3, y: -2)
+                            Label {
+                                Text("Workspace")
+                            } icon: {
+                                Image(systemName: "folder")
+                                    .overlay(alignment: .topTrailing) {
+                                        // A quiet dot once this chat has written files.
+                                        if model.workspace.hasChanges {
+                                            Circle().fill(Theme.accent).frame(width: 6, height: 6).offset(x: 3, y: -2)
+                                        }
                                     }
-                                }
+                            }
                         }
                         .accessibilityLabel("Workspace")
                     }
                 }
             }
         }
-        .modifier(SimpleChatBar(simple: simpleChat, model: model, othersWaiting: simple && otherUnseenReplies > 0, title: ChatThread.displayTitle(model.title),
+        .cut()
+        .modifier(SimpleChatBar(simple: personalChat ? nil : simpleChat, model: model, othersWaiting: simple && otherUnseenReplies > 0, title: ChatThread.displayTitle(model.title),
                                 actions: .init(rename: { rename.begin(model.threadId, title: model.title) },
-                                               pickModel: { showModelPicker = true },
+                                               screen: { showScreenFull = true },
                                                files: { showWorkspace = true },
                                                subagents: { showSubagents = true })))
         .toolbar(headerInPage ? .hidden : .automatic, for: .navigationBar)
@@ -1045,9 +1093,10 @@ struct ChatView: View {
                 }
             }
         }
-        .sheet(isPresented: $showModelPicker) { ModelPickerView(threadId: model.thread?.id, threadModel: model.thread?.model, threadEffort: model.thread?.reasoningEffort, threadFast: model.thread?.fastMode) }
+        .cut()
+        .sheet(isPresented: $showModelPicker) { ModelPickerView(threadId: model.thread?.id, threadModel: model.thread?.model, threadEffort: model.thread?.reasoningEffort, threadSpeed: model.thread?.speed, simple: simple) }
         .renameThreadSheet($rename)
-        .sheet(isPresented: $showSubagents) { SubagentListSheet(threadId: model.threadId).environment(model) }
+        .apartSheet(isPresented: $showSubagents, size: .half) { SubagentListSheet(threadId: model.threadId).environment(model) }
         .pageSheet(isPresented: $showWorkspace, onDismiss: { workspaceTab = DevFlags.workspaceTab }) {
             WorkspaceSheet(ws: model.workspace, tab: $workspaceTab, onImageEdit: applyWorkspaceImageEdit)
         }
@@ -1055,6 +1104,7 @@ struct ChatView: View {
             model.workspace.bind(workspaceId: workspaceId)
             await model.workspace.loadChanges()
         }
+        .cut()
         .onChange(of: model.workspace.openRequest) { _, req in
             if req != nil, !showWorkspace { showWorkspace = true }
         }
@@ -1099,6 +1149,7 @@ struct ChatView: View {
             }
         }
         // A reply the Mac posts whole after the turn (or with none running).
+        .cut()
         .onChange(of: model.tail.lastId) { _, _ in
             if !model.isGenerating { readSpokenReply() }
         }
@@ -1374,7 +1425,7 @@ private struct HeaderCircle<Glyph: View>: View {
             action()
         } label: {
             glyph
-                .font(.system(size: 17, weight: .medium))
+                .font(.allo(size: 17, weight: .medium))
                 .foregroundStyle(Theme.Personal.ink)
                 .frame(width: 44, height: 44)
                 .personalGlass(Circle())
@@ -1416,7 +1467,7 @@ private struct NewRepliesButton: View {
             HStack(spacing: 4) {
                 Circle().fill(Theme.accent).frame(width: 7, height: 7)
                 Text(n > 99 ? "99+" : "\(n)")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.accent)
             }
@@ -1449,9 +1500,9 @@ private struct LoadingHint: View {
             ProgressView()
             switch status {
             case .connecting:
-                Text("Connecting to your computer…").font(.footnote).foregroundStyle(.secondary)
+                Text("Connecting to your computer…").font(.allo(.footnote)).foregroundStyle(.secondary)
             case .offline(let msg):
-                Text(msg).font(.footnote).foregroundStyle(.secondary)
+                Text(msg).font(.allo(.footnote)).foregroundStyle(.secondary)
             case .online, .unpaired:
                 EmptyView()
             }
@@ -1463,7 +1514,7 @@ private struct EmptyThreadHint: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: "bubble.left.and.bubble.right").font(.title2).foregroundStyle(.tertiary)
-            Text("Ask your computer anything.").font(.subheadline).foregroundStyle(.secondary)
+            Text("Ask your computer anything.").font(.allo(.subheadline)).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -1484,7 +1535,7 @@ struct ThinkingIndicator: View {
                 HStack(spacing: 8) {
                     ThinkingOrb(size: 16)
                     Text(label)
-                        .font(.subheadline.weight(.medium))
+                        .font(.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Theme.Personal.ochre)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -1497,7 +1548,7 @@ struct ThinkingIndicator: View {
             HStack(spacing: 8) {
                 ThinkingOrb(size: 16)
                 Text(compacting ? "Compacting the conversation…" : "Thinking…")
-                    .font(.subheadline.weight(.medium))
+                    .font(.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                     .shimmer(active: true)
@@ -1525,7 +1576,7 @@ struct StoppedSteersRow: View {
                     Text("\(count) steering messages had not reached the model")
                 }
             }
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .foregroundStyle(.secondary)
             Spacer(minLength: 8)
             Button {
@@ -1533,7 +1584,7 @@ struct StoppedSteersRow: View {
                 send()
             } label: {
                 Text("Send to model")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.accent)
             }
             .buttonStyle(.plain)
@@ -1570,7 +1621,7 @@ struct ErrorRow: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "exclamationmark.circle").foregroundStyle(Theme.Text.destructive)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(split.headline).font(.subheadline).foregroundStyle(.secondary)
+                    Text(split.headline).font(.allo(.subheadline)).foregroundStyle(.secondary)
                     if let detail = split.detail {
                         HStack(spacing: 12) {
                             Button {
@@ -1578,7 +1629,7 @@ struct ErrorRow: View {
                                 withAnimation(Motion.snappy) { detailsOpen.toggle() }
                             } label: {
                                 Text(detailsOpen ? "Hide details" : "Details")
-                                    .font(.caption.weight(.medium))
+                                    .font(.allo(.caption, weight: .medium))
                                     .foregroundStyle(Theme.Text.secondary)
                             }
                             .buttonStyle(.plain)
@@ -1593,7 +1644,7 @@ struct ErrorRow: View {
                                     }
                                 } label: {
                                     Text(copied ? "Copied" : "Copy")
-                                        .font(.caption.weight(.medium))
+                                        .font(.allo(.caption, weight: .medium))
                                         .foregroundStyle(Theme.Text.secondary)
                                 }
                                 .buttonStyle(.plain)
@@ -1617,12 +1668,12 @@ struct ErrorRow: View {
                     }
                     Button("Retry", action: retry)
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.allo(.subheadline, weight: .semibold))
                 .buttonStyle(.borderless)
             }
             if detailsOpen, let detail = split.detail {
                 Text(detail)
-                    .font(.system(.caption, design: .monospaced))
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)

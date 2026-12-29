@@ -38,10 +38,10 @@ struct PersonalNoticeBar: View {
                 }
             }
             if let status = settled {
-                Text(status).font(.footnote).foregroundStyle(Theme.Text.secondary)
+                Text(status).font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary)
             }
             if let failed {
-                Text(failed).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                Text(failed).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
             }
         }
     }
@@ -56,7 +56,7 @@ struct PersonalNoticeBar: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .semibold))
                         .rotationEffect(.degrees(showsAction ? 90 : 0))
-                    Text("Details").font(.footnote)
+                    Text("Details").font(.allo(.footnote))
                 }
                 .foregroundStyle(Theme.Text.secondary)
                 .contentShape(Rectangle())
@@ -65,7 +65,7 @@ struct PersonalNoticeBar: View {
             .accessibilityValue(showsAction ? Text("Expanded") : Text("Collapsed"))
             if showsAction {
                 Text(action)
-                    .font(.system(.caption, design: .monospaced))
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Personal.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
@@ -91,7 +91,7 @@ struct PersonalNoticeBar: View {
     private func pill(_ title: LocalizedStringKey, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.allo(.subheadline, weight: .semibold))
                 .foregroundStyle(primary ? Theme.Personal.onPrimary : Theme.Text.primary)
                 .padding(.horizontal, 14)
                 .frame(height: 34)

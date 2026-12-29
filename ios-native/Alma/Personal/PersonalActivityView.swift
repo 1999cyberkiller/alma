@@ -85,10 +85,10 @@ struct PersonalActivitySection: View {
             PersonalTile(symbol: "arrow.down.circle.fill", tint: Theme.Personal.teal)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Update Alma on your Mac")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.allo(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.Personal.ink)
                 Text("Background runs, requests waiting for your OK and their rules show here with Alma v0.4.408 or later on your Mac.")
-                    .font(.system(size: 13))
+                    .font(.allo(size: 13))
                     .foregroundStyle(Theme.Personal.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -106,13 +106,13 @@ struct PersonalActivitySection: View {
             HStack(spacing: 10) {
                 PersonalTile(symbol: "hand.raised.fill", tint: Theme.Personal.amber)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Waiting for your OK").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
-                    Text(PersonalRules.label(a.category)).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
+                    Text("Waiting for your OK").font(.allo(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
+                    Text(PersonalRules.label(a.category)).font(.allo(size: 16, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
                 }
                 Spacer(minLength: 0)
             }
             Text(a.action)
-                .font(.system(size: 14, design: .monospaced))
+                .font(.allo(size: 14))
                 .foregroundStyle(Theme.Personal.ink)
                 .lineLimit(4)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -122,7 +122,7 @@ struct PersonalActivitySection: View {
             HStack(spacing: 8) {
                 Button { Task { await model.decide(a, approve: true, api: app.api) } } label: {
                     Text("Approve")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.allo(size: 16, weight: .semibold))
                         .foregroundStyle(Theme.Personal.onPrimary)
                         .frame(maxWidth: .infinity).frame(height: 44)
                         .background(Theme.Personal.primary, in: Capsule())
@@ -130,7 +130,7 @@ struct PersonalActivitySection: View {
                 .buttonStyle(.pressable)
                 Button { Task { await model.decide(a, approve: false, api: app.api) } } label: {
                     Text("Decline")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.allo(size: 16, weight: .semibold))
                         .foregroundStyle(Theme.Personal.ink)
                         .frame(maxWidth: .infinity).frame(height: 44)
                         .personalChip(Capsule())
@@ -152,17 +152,17 @@ struct PersonalActivitySection: View {
                 PersonalTile(symbol: o.overBudget ? "pause.fill" : "gauge.with.dots.needle.33percent", tint: o.overBudget ? Theme.Personal.coral : Theme.Personal.teal)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(spendLine(o))
-                        .font(.system(size: 16, weight: .semibold).monospacedDigit())
+                        .font(.allo(size: 16, weight: .semibold).monospacedDigit())
                         .foregroundStyle(Theme.Personal.ink)
                         .lineLimit(1)
                     Text(o.overBudget ? String(localized: "Background runs are paused until tomorrow.") : statusLine(o))
-                        .font(.system(size: 13))
+                        .font(.allo(size: 13))
                         .foregroundStyle(Theme.Personal.muted)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Text("Rules")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.allo(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.Personal.ink)
                     .padding(.horizontal, 12)
                     .frame(height: 32)
@@ -190,7 +190,7 @@ struct PersonalActivitySection: View {
 
     private var runsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Background runs").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
+            Text("Background runs").font(.allo(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
             VStack(spacing: 0) {
                 let shown = Array(model.runs.prefix(6))
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, run in
@@ -202,16 +202,16 @@ struct PersonalActivitySection: View {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Text(run.title)
-                                    .font(.system(size: 15, weight: .medium))
+                                    .font(.allo(size: 15, weight: .medium))
                                     .foregroundStyle(Theme.Personal.ink)
                                     .lineLimit(1)
                                 Spacer(minLength: 0)
                                 Text(run.statusLabel)
-                                    .font(.system(size: 13))
+                                    .font(.allo(size: 13))
                                     .foregroundStyle(run.status == .failed ? Theme.Text.destructive : run.status == .waiting ? Theme.Personal.amber : Theme.Personal.muted)
                             }
                             Text(detail(run))
-                                .font(.system(size: 13))
+                                .font(.allo(size: 13))
                                 .foregroundStyle(Theme.Personal.muted)
                                 .lineLimit(2)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -258,9 +258,9 @@ struct PersonalRulesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Rules").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
+                    Text("Rules").font(.allo(size: 22, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
                     Text("What routines, dispatched work and routed messages may do in the background. “Ask first” holds the step and asks you here and in the chat.")
-                        .font(.system(size: 14))
+                        .font(.allo(size: 14))
                         .foregroundStyle(Theme.Personal.muted)
                 }
                 .padding(.top, 22)
@@ -269,8 +269,8 @@ struct PersonalRulesView: View {
                     ForEach(Array(PersonalRules.categories.enumerated()), id: \.element) { i, c in
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(PersonalRules.label(c)).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
-                                Text(PersonalRules.hint(c)).font(.system(size: 13)).foregroundStyle(Theme.Personal.muted)
+                                Text(PersonalRules.label(c)).font(.allo(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
+                                Text(PersonalRules.hint(c)).font(.allo(size: 13)).foregroundStyle(Theme.Personal.muted)
                             }
                             Spacer(minLength: 0)
                             Picker(PersonalRules.label(c), selection: Binding(
@@ -297,8 +297,8 @@ struct PersonalRulesView: View {
                 card {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Daily budget").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
-                            Text("Model costs of background runs. Empty for no limit.").font(.system(size: 13)).foregroundStyle(Theme.Personal.muted)
+                            Text("Daily budget").font(.allo(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
+                            Text("Model costs of background runs. Empty for no limit.").font(.allo(size: 13)).foregroundStyle(Theme.Personal.muted)
                         }
                         Spacer(minLength: 0)
                         HStack(spacing: 2) {
@@ -310,7 +310,7 @@ struct PersonalRulesView: View {
                                 .frame(width: 72)
                                 .onSubmit(commitBudget)
                         }
-                        .font(.system(size: 16).monospacedDigit())
+                        .font(.allo(size: 16).monospacedDigit())
                         .padding(.horizontal, 10)
                         .frame(height: 36)
                         .background(Theme.Personal.well, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -346,7 +346,7 @@ struct PersonalRulesView: View {
                     if rules.routeNotifications, let status = model.overview?.notificationStatus,
                        status == "needs_access" || status == "dbus_unavailable" || status == "error" {
                         Text(notificationNotice(status: status, isLinux: isLinux))
-                            .font(.system(size: 13))
+                            .font(.allo(size: 13))
                             .foregroundStyle(Theme.Status.waiting)
                             .padding(.bottom, 10)
                     }
@@ -416,8 +416,8 @@ struct PersonalRulesView: View {
             Task { await model.update(patch(v), api: app.api) }
         })) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
-                Text(hint).font(.system(size: 13)).foregroundStyle(Theme.Personal.muted)
+                Text(title).font(.allo(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
+                Text(hint).font(.allo(size: 13)).foregroundStyle(Theme.Personal.muted)
             }
         }
         .toggleStyle(.almaSwitch)

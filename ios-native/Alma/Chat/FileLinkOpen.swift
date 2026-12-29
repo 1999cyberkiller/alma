@@ -104,7 +104,7 @@ private struct FileLinkSheet: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let failure {
                     Text(failure)
-                        .font(.callout)
+                        .font(.allo(.callout))
                         .foregroundStyle(Theme.Text.secondary)
                         .multilineTextAlignment(.center)
                         .padding(32)

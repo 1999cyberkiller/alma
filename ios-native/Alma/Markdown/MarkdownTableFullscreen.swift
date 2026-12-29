@@ -605,7 +605,7 @@ struct MarkdownTableBlockView: View {
     private var titled: some View {
         HStack(spacing: 6) {
             Text("Table")
-                .font(.caption.weight(.medium))
+                .font(.allo(.caption, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Spacer(minLength: 4)
@@ -670,6 +670,7 @@ private struct TableFullscreenView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var copied = false
     @State private var copyTask: Task<Void, Never>?
+    @State private var read = FullTable.Read()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -686,12 +687,12 @@ private struct TableFullscreenView: View {
         HStack(spacing: 10) {
             HStack(spacing: 6) {
                 Text("Table")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                 if let parsed = item.parsed, parsed.columnCount > 0 {
                     Text("\(parsed.columnCount) × \(parsed.totalRowCount)")
-                        .font(.caption.monospacedDigit())
+                        .font(.allo(.caption).monospacedDigit())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -733,7 +734,7 @@ private struct TableFullscreenView: View {
             HStack(spacing: 4) {
                 if copied {
                     Text("Copied")
-                        .font(.caption.weight(.medium))
+                        .font(.allo(.caption, weight: .medium))
                         .transition(.opacity.combined(with: .scale(scale: 0.94)))
                 }
                 Image(systemName: copied ? "checkmark" : "doc.on.doc")
@@ -755,11 +756,15 @@ private struct TableFullscreenView: View {
         if let parsed = item.parsed, parsed.columnCount > 0 {
             GeometryReader { geo in
                 ScrollView([.horizontal, .vertical], showsIndicators: true) {
-                    FullscreenStickyTableView(
-                        table: parsed,
-                        typeSize: typeSize,
-                        minViewportWidth: geo.size.width
-                    )
+                    if let grid = grid(parsed) {
+                        FullTableGrid(table: grid, room: geo.size.width)
+                    } else {
+                        FullscreenStickyTableView(
+                            table: parsed,
+                            typeSize: typeSize,
+                            minViewportWidth: geo.size.width
+                        )
+                    }
                 }
                 .coordinateSpace(name: "tableFullScroll")
             }
@@ -773,6 +778,12 @@ private struct TableFullscreenView: View {
                     .padding(16)
             }
         }
+    }
+
+    /// The table read ahead; nil when a cell holds more than words.
+    private func grid(_ parsed: MarkdownTableModel) -> FullTable? {
+        let table = read.value(for: typeSize) { FullTable(parsed, typeSize: typeSize) }
+        return table.plain ? table : nil
     }
 
     private func copyToClipboard(_ text: String) {
@@ -790,7 +801,7 @@ private struct TableFullscreenView: View {
 
 // MARK: - Sticky Header Fullscreen Table Grid
 
-private struct FullscreenStickyTableView: View {
+struct FullscreenStickyTableView: View {
     let table: MarkdownTableModel
     let typeSize: DynamicTypeSize
     let minViewportWidth: CGFloat

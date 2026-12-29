@@ -59,7 +59,7 @@ struct ProseDoc {
 
     /// `markdown` as MarkdownUI is handed it (MarkdownCache.rewritten), its
     /// body `size` points; nil when it has something this does not draw.
-    static func make(_ markdown: String, size: CGFloat, metrics: ProseMetrics) -> ProseDoc? {
+    static func make(_ markdown: String, size: CGFloat, metrics: ProseMetrics, spacing: ReplySpacing = .standard) -> ProseDoc? {
         // Told without parsing: a picture, or math, that is not an icon.
         if markdown.contains("!["), markdown.replacingOccurrences(of: "![](favicon://", with: "").contains("![") { return nil }
         cmark_gfm_core_extensions_ensure_registered()
@@ -71,7 +71,7 @@ struct ProseDoc {
         cmark_parser_feed(parser, markdown, markdown.utf8.count)
         guard let root = cmark_parser_finish(parser) else { return nil }
         defer { cmark_node_free(root) }
-        var b = Builder(size: size, metrics: metrics)
+        var b = Builder(size: size, metrics: metrics, spacing: spacing)
         guard b.sequence(root, at: Place()) else { return nil }
         // A marker with nothing after it yet waits for its text.
         guard b.waiting.isEmpty || !b.doc.leaves.isEmpty else { return nil }
@@ -93,6 +93,7 @@ struct ProseDoc {
     private struct Builder {
         let size: CGFloat
         let metrics: ProseMetrics
+        let spacing: ReplySpacing
         var doc = ProseDoc()
         /// Markers of items whose text has not come up yet.
         var waiting: [Mark] = []
@@ -177,7 +178,7 @@ struct ProseDoc {
             // Every number stands in a column as wide as the widest.
             let column = numbered
                 ? (start..<(start + count)).suffix(1).reduce(metrics.column) { max($0, metrics.width(ofNumber: $1)) }
-                : metrics.column
+                : spacing.bulletColumn(size, standard: metrics.column)
             inner.x += column + metrics.space
             var i = 0
             each = cmark_node_first_child(node)
@@ -399,9 +400,9 @@ enum ProseLook {
         return a
     }
 
-    private static func font(size: CGFloat, bold: Bool, italic: Bool, code: Bool) -> UIFont {
+    nonisolated static func font(size: CGFloat, bold: Bool, italic: Bool, code: Bool) -> UIFont {
         let weight: UIFont.Weight = bold ? .semibold : .regular
-        let base = code ? UIFont.monospacedSystemFont(ofSize: size, weight: weight) : UIFont.systemFont(ofSize: size, weight: weight)
+        let base = code ? UIFont.monospacedSystemFont(ofSize: size, weight: weight) : Allo.ui(ofSize: size, weight: weight)
         guard italic, let d = base.fontDescriptor.withSymbolicTraits(base.fontDescriptor.symbolicTraits.union(.traitItalic)) else { return base }
         return UIFont(descriptor: d, size: size)
     }
@@ -435,12 +436,12 @@ struct ProseMetrics {
         if let hit = made[key] { return hit }
         let column = round(1.5 * size)
         let box = Box()
-        let dot = Label { Text(verbatim: "中x").font(.system(size: size)).background(Probe { box.text = $0 }) } icon: {
+        let dot = Label { Text(verbatim: "中x").font(.allo(size: size)).background(Probe { box.text = $0 }) } icon: {
             Image(systemName: "circle.fill").font(.system(size: round(size / 3))).background(Probe { box.mark = $0 })
                 .frame(minWidth: column, alignment: .trailing).background(Probe { box.column = $0 })
         }
-        let number = Label { Text(verbatim: "中x").font(.system(size: size)).background(Probe { box.numberText = $0 }) } icon: {
-            Text(verbatim: "1.").monospacedDigit().font(.system(size: size)).background(Probe { box.number = $0 })
+        let number = Label { Text(verbatim: "中x").font(.allo(size: size)).background(Probe { box.numberText = $0 }) } icon: {
+            Text(verbatim: "1.").monospacedDigit().font(.allo(size: size)).background(Probe { box.number = $0 })
                 .frame(minWidth: column, alignment: .trailing)
         }
         let r = ImageRenderer(content: VStack(alignment: .leading, spacing: 0) { dot; number }

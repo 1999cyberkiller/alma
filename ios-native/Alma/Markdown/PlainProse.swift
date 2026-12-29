@@ -39,6 +39,8 @@ final class PlainProse {
     }
 
     let rows: [Row]
+    /// How many views they are drawn as: a text each, and the markers.
+    let views: Int
     /// The size of its text, as MarkdownUI rounds it.
     let size: CGFloat
     /// The size of a list's dots, as MarkdownUI rounds it.
@@ -50,6 +52,7 @@ final class PlainProse {
 
     private init(rows: [Row], size: CGFloat, pages: Bool) {
         self.rows = rows
+        views = rows.count + rows.count { $0.marker != nil }
         self.size = size
         self.pages = pages
         sites = Array(Set(rows.flatMap { $0.pieces.compactMap(\.site) }))
@@ -66,15 +69,16 @@ final class PlainProse {
 
     private final class Read { let prose: PlainProse?; init(_ p: PlainProse?) { prose = p } }
 
-    @MainActor private static let cache: NSCache<NSString, Read> = {
+    nonisolated(unsafe) private static let cache: NSCache<NSString, Read> = {
         let c = NSCache<NSString, Read>()
         c.countLimit = 1000
         return c
     }()
 
     /// Nil for a block MarkdownUI is to draw. `block`: a prose block of a
-    /// reply that is no longer being written.
-    @MainActor static func read(_ block: String, typeSize: DynamicTypeSize) -> PlainProse? {
+    /// reply that is no longer being written. On any thread: a page of many
+    /// blocks reads them before it shows them (MarkdownPage).
+    static func read(_ block: String, typeSize: DynamicTypeSize) -> PlainProse? {
         let key = "\(typeSize)\n\(block)" as NSString
         if let hit = cache.object(forKey: key) { return hit.prose }
         // As MarkdownUI writes it back: its links, pictures and formulas
@@ -134,7 +138,7 @@ final class PlainProse {
 
     /// The text cut at its icons. Nil for more of them than a Text can nest
     /// (see LinkedText.maxGlyphs), or for icons alone.
-    private static func cut(_ text: AttributedString) -> [Piece]? {
+    static func cut(_ text: AttributedString) -> [Piece]? {
         var out = [Piece(words: AttributedString())]
         for (image, range) in text.runs[\.imageURL] {
             guard let image else { out[out.count - 1].words += AttributedString(text[range]); continue }
@@ -147,7 +151,23 @@ final class PlainProse {
         return out
     }
 
-    @MainActor static func make(_ markdown: String, size: CGFloat) -> PlainProse? {
+    /// The pieces as one text, with the icons there are.
+    static func text(_ pieces: [Piece]) -> Text {
+        if pieces.count == 1, pieces[0].site == nil { return Text(pieces[0].words) }
+        var line = Text(verbatim: ""), run = AttributedString()
+        for piece in pieces {
+            if let site = piece.site {
+                // One still to come has its room already.
+                line = Text("\(line)\(Text(run))\(Image(uiImage: Favicons.shared.cached(site) ?? Favicons.blank))")
+                run = piece.words
+            } else {
+                run += piece.words
+            }
+        }
+        return Text("\(line)\(Text(run))")
+    }
+
+    static func make(_ markdown: String, size: CGFloat) -> PlainProse? {
         guard !hasEmptyItem(markdown),
               let whole = try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .full)) else { return nil }
         let marksInLinks = hasMarkInLink(markdown)
@@ -195,7 +215,7 @@ final class PlainProse {
             let top: CGFloat = rows.isEmpty ? 0 : marker != nil ? (round(size) * 0.25).rounded() : 16
             // All of it in code, it has the smaller letters only.
             let isCode = marker != nil && text.runs.allSatisfy { $0.backgroundColor != nil }
-            let capitals = UIFont.systemFont(ofSize: round(size * (isCode ? 0.9 : 1))).capHeight
+            let capitals = Allo.ui(ofSize: round(size * (isCode ? 0.9 : 1))).capHeight
             rows.append(Row(pieces: pieces, heading: heading, marker: marker, lists: lists, top: top, capitals: capitals))
         }
         let pages = markdown.utf8.count >= SelectionWait.pages && rows.contains { row in
@@ -220,6 +240,7 @@ struct PlainProseView: View {
     @Environment(\.citeMark) private var cite
     @Environment(\.agentFindMark) private var find
     @Environment(\.displayScale) private var scale
+    @Environment(\.replySpacing) private var spacing
     /// How many icons came after it was first drawn.
     @State private var came = 0
 
@@ -227,12 +248,7 @@ struct PlainProseView: View {
         if prose.sites.isEmpty {
             page
         } else {
-            page.task {
-                for site in prose.sites where Favicons.shared.cached(site) == nil {
-                    _ = await Favicons.shared.glyph(for: site)
-                    came += 1
-                }
-            }
+            page.task { await Favicons.shared.fetch(prose.sites) { came += 1 } }
         }
     }
 
@@ -241,7 +257,7 @@ struct PlainProseView: View {
             if prose.rows.count == 1, prose.rows[0].marker == nil {
                 line(prose.rows[0])
             } else {
-                PlainProseLayout(prose: prose, scale: scale) {
+                PlainProseLayout(prose: prose, scale: scale, spacing: spacing) {
                     ForEach(prose.rows.indices, id: \.self) { i in
                         if let marker = prose.rows[i].marker { bullet(marker) }
                         line(prose.rows[i])
@@ -269,24 +285,13 @@ struct PlainProseView: View {
     }
 
     private func words(_ row: PlainProse.Row) -> Text {
-        if row.pieces.count == 1, row.pieces[0].site == nil { return Text(row.pieces[0].words) }
-        _ = came
-        var line = Text(verbatim: ""), run = AttributedString()
-        for piece in row.pieces {
-            if let site = piece.site {
-                // One still to come has its room already.
-                line = Text("\(line)\(Text(run))\(Image(uiImage: Favicons.shared.cached(site) ?? Favicons.blank))")
-                run = piece.words
-            } else {
-                run += piece.words
-            }
-        }
-        return Text("\(line)\(Text(run))")
+        if row.pieces.count > 1 || row.pieces[0].site != nil { _ = came }
+        return PlainProse.text(row.pieces)
     }
 
     @ViewBuilder private func bullet(_ marker: PlainProse.Marker) -> some View {
         switch marker {
-        case .number(let n): Text("\(n).").monospacedDigit().font(.system(size: prose.size))
+        case .number(let n): Text("\(n).").monospacedDigit().font(.allo(size: prose.size))
         case .disc: dot("circle.fill")
         case .circle: dot("circle")
         case .square: dot("square.fill")
@@ -305,6 +310,7 @@ struct PlainProseLayout: Layout {
     let prose: PlainProse
     /// Pixels to a point.
     let scale: CGFloat
+    var spacing: ReplySpacing = .standard
     /// Between a marker and its text, as in a Label.
     static let gap: CGFloat = 8
 
@@ -317,22 +323,29 @@ struct PlainProseLayout: Layout {
         var middles: [Int: CGFloat] = [:]
     }
 
+    /// Empty unless every row's views are there. iOS 17 at times asks with
+    /// fewer of them, as a page is opened or scrolled, and reading the first
+    /// one missing closed the app (postmortem/619).
     func makeCache(subviews: Subviews) -> Cache {
+        guard subviews.count == prose.views else { return Cache() }
         let least = (prose.size * 1.5).rounded()
         var cache = Cache(), widths: [Int: CGFloat] = [:], at = 0
         for (r, row) in prose.rows.enumerated() {
             if row.marker != nil, let list = row.lists.last {
                 let marker = subviews[at].dimensions(in: .unspecified), size = CGSize(width: marker.width, height: marker.height)
                 cache.markers[r] = size
+                let column: CGFloat
                 if case .number = row.marker {
-                    cache.middles[r] = marker[VerticalAlignment.firstTextBaseline] - UIFont.systemFont(ofSize: prose.size).capHeight / 2
+                    column = least
+                    cache.middles[r] = marker[VerticalAlignment.firstTextBaseline] - Allo.ui(ofSize: prose.size).capHeight / 2
                 } else {
+                    column = spacing.bulletColumn(prose.size, standard: least)
                     // A symbol says how tall the capitals beside it are in
                     // whole pixels.
-                    let capitals = (UIFont.systemFont(ofSize: prose.dotSize).capHeight * scale).rounded() / scale
+                    let capitals = (Allo.ui(ofSize: prose.dotSize).capHeight * scale).rounded() / scale
                     cache.middles[r] = marker[VerticalAlignment.firstTextBaseline] - capitals / 2
                 }
-                widths[list] = max(widths[list] ?? least, size.width)
+                widths[list] = max(widths[list] ?? column, size.width)
                 at += 1
             }
             at += 1
@@ -343,7 +356,15 @@ struct PlainProseLayout: Layout {
 
     func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = makeCache(subviews: subviews) }
 
+    /// Whether the rows can be laid out, `cache` read for these views.
+    private func isWhole(_ subviews: Subviews, _ cache: inout Cache) -> Bool {
+        guard subviews.count == prose.views else { return false }
+        if cache.starts.count != prose.rows.count { cache = makeCache(subviews: subviews) }
+        return true
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        guard isWhole(subviews, &cache) else { return .zero }
         var size = CGSize.zero, at = 0
         for (r, row) in prose.rows.enumerated() {
             if row.marker != nil { at += 1 }
@@ -359,6 +380,7 @@ struct PlainProseLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        guard isWhole(subviews, &cache) else { return }
         var y = bounds.minY, at = 0
         for (r, row) in prose.rows.enumerated() {
             y += row.top
@@ -401,10 +423,13 @@ struct PlainProseLayout: Layout {
 
 /// The look of text read by Foundation: Theme.alma's `code` and `link`, and
 /// MarkdownUI's own bold, italic and struck through.
-@MainActor struct PlainLook {
+struct PlainLook {
     /// Not rounded: MarkdownUI rounds once, at the end.
     let size: CGFloat
     var strong = false
+    /// Whether the words are also to be measured away from SwiftUI
+    /// (FullTable): their UIKit fonts are set beside its own.
+    var measured = false
 
     /// False for more than text. `marksInLinks`: whether a link in it may have
     /// code or bold in its words; `breaks`: whether it may break its lines; `icons`:
@@ -435,7 +460,7 @@ struct PlainProseLayout: Layout {
                     return false
                 }
             }
-            text[run.range].font = font(intent)
+            setFont(&text, run.range, intent)
             if intent.contains(.strikethrough) { text[run.range].strikethroughStyle = .single }
             if let url = run.link {
                 text[run.range].foregroundColor = Theme.accent
@@ -451,10 +476,18 @@ struct PlainProseLayout: Layout {
         return true
     }
 
+    func setFont(_ text: inout AttributedString, _ range: Range<AttributedString.Index>, _ intent: InlinePresentationIntent) {
+        text[range].font = font(intent)
+        if measured {
+            let code = intent.contains(.code)
+            text[range].uiKit.font = ProseLook.font(size: round(size * (code ? 0.9 : 1)), bold: strong || intent.contains(.stronglyEmphasized),
+                                                   italic: intent.contains(.emphasized), code: code)
+        }
+    }
+
     func font(_ intent: InlinePresentationIntent) -> Font {
         let code = intent.contains(.code)
-        var font = Font.system(size: round(size * (code ? 0.9 : 1)))
-        if code { font = font.monospaced() }
+        var font = code ? Font.system(size: round(size * 0.9), design: .monospaced) : .allo(size: round(size))
         if strong || intent.contains(.stronglyEmphasized) { font = font.weight(.semibold) }
         if intent.contains(.emphasized) { font = font.italic() }
         return font

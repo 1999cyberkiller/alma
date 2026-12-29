@@ -16,7 +16,7 @@ struct ToolFace<Content: View>: View {
 
     var body: some View {
         HStack(spacing: 5) { content }
-            .font(.footnote.weight(.medium))
+            .font(.allo(.footnote, weight: .medium))
             .foregroundStyle(Theme.Personal.ink.opacity(0.75))
             .lineLimit(1)
             .padding(.horizontal, 8)
@@ -51,6 +51,8 @@ struct ComposerEffortButton: View {
     let selection: String?
     var unset = String(localized: "Default")
     @Binding var open: Bool
+    /// The Default row's pick, first in the menu; nil: no such row.
+    var onDefault: (() -> Void)?
     let onSelect: (String) -> Void
     @State private var pressed = false
 
@@ -73,15 +75,26 @@ struct ComposerEffortButton: View {
         .overlay {
             AttachMenuButton(label: String(localized: "Reasoning effort, \(level)"),
                              identifier: "composerEffort",
-                             items: { [levels, selection, onSelect] in
-                                 levels.reversed().map { level in
-                                     AttachMenuItem(title: ModelPickerView.label(level), image: nil, checked: level == selection) {
-                                         Haptics.selection()
-                                         onSelect(level)
-                                     }
-                                 }
+                             items: { [levels, selection, onDefault, onSelect] in
+                                 Self.rows(levels: levels, selection: selection, onDefault: onDefault, onSelect: onSelect)
                              },
                              open: $open, pressed: $pressed)
+        }
+    }
+
+    static func rows(levels: [String], selection: String?, onDefault: (() -> Void)?, onSelect: @escaping (String) -> Void) -> [AttachMenuItem] {
+        var rows: [AttachMenuItem] = []
+        if let onDefault {
+            rows.append(AttachMenuItem(title: String(localized: "Default"), image: nil, checked: selection == nil) {
+                Haptics.selection()
+                onDefault()
+            })
+        }
+        return rows + levels.reversed().map { level in
+            AttachMenuItem(title: ModelPickerView.label(level), image: nil, checked: level == selection) {
+                Haptics.selection()
+                onSelect(level)
+            }
         }
     }
 }
@@ -129,7 +142,7 @@ struct ComposerModelFace: View {
                     .truncationMode(.middle)
                 if let detail {
                     Text(detail)
-                        .font(.caption2)
+                        .font(.allo(.caption2))
                         .foregroundStyle(Theme.Personal.ink.opacity(0.45))
                         .truncationMode(.middle)
                 }
@@ -170,7 +183,7 @@ struct ComposerContextRing: View {
                 .frame(width: 14, height: 14)
                 if usage.shown >= 70 {
                     Text("\(usage.shown)%")
-                        .font(.caption.weight(.medium))
+                        .font(.allo(.caption, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(tint)
                 }
@@ -192,7 +205,7 @@ struct ComposerContextRing: View {
                     .fontWeight(.medium)
                 }
             }
-            .font(.footnote)
+            .font(.allo(.footnote))
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .presentationCompactAdaptation(.popover)

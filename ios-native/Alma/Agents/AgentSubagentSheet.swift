@@ -101,6 +101,8 @@ struct AgentSubagentSheet: View {
     @Environment(\.herdrComputer) private var computer
     @Environment(\.dismiss) private var dismiss
     @State private var model: AgentSubagentModel
+    /// Its own: the chat's would come up behind this sheet.
+    @State private var lightbox = Lightbox()
 
     init(paneID: String, tool: HerdrToolCall) {
         self.paneID = paneID
@@ -113,6 +115,7 @@ struct AgentSubagentSheet: View {
     var body: some View {
         NavigationStack {
             content
+                .clearOnGlass()
                 .navigationTitle(model.agentType ?? tool.string("subagent_type") ?? String(localized: "Subagent"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -122,6 +125,10 @@ struct AgentSubagentSheet: View {
                 }
         }
         .presentationDetents([.medium, .large])
+        .environment(lightbox)
+        .fullScreenCover(item: $lightbox.item) { item in
+            ImageLightboxView(item: item, dismiss: { lightbox.item = nil })
+        }
         .task {
             guard let backend = app.backend(on: computer) else { return }
             await model.run(backend)
@@ -139,7 +146,7 @@ struct AgentSubagentSheet: View {
                     Text(model.phase == .outdated
                          ? "Update Alma on your computer to follow the subagent's own steps. Its result is below."
                          : "No transcript was found for this subagent.")
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                     if let result = tool.result, !result.isEmpty { MarkdownText(text: result) }
                 }
@@ -170,6 +177,7 @@ struct AgentSubagentSheet: View {
                         ProgressView().frame(maxWidth: .infinity).padding(.vertical, 8)
                     }
                 }
+                .environment(\.activityFolding, app.folding.readOnly)
                 .padding(.horizontal, Theme.Spacing.gutter)
                 .padding(.vertical, 12)
             }
@@ -192,7 +200,7 @@ struct AgentSubagentSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let description = tool.string("description") {
-                Text(description).font(.title3.weight(.semibold))
+                Text(description).font(.allo(.title3, weight: .semibold))
             }
             HStack(spacing: 6) {
                 if running {
@@ -205,7 +213,7 @@ struct AgentSubagentSheet: View {
                 let calls = model.items.filter { $0.kind == .tool }.count
                 if calls > 0 { Text("· \(calls) tool call\(calls == 1 ? "" : "s")") }
             }
-            .font(.footnote)
+            .font(.allo(.footnote))
             .foregroundStyle(Theme.Text.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -274,7 +282,7 @@ struct SubagentPill: View {
                     .frame(width: 24, height: 24)
                     .anchorPreference(key: SubagentFaceSlot.self, value: .bounds) { $0 }
                 Text("\(count)")
-                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .font(.allo(.footnote, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Theme.Text.primary)
                     .contentTransition(.numericText(value: Double(count)))
             }
@@ -367,19 +375,19 @@ private struct SubagentRow: View {
                 .frame(width: 38, height: 38)
             VStack(alignment: .leading, spacing: 1) {
                 Text(tool.string("description") ?? tool.summary ?? String(localized: "Subagent"))
-                    .font(.subheadline.weight(.medium))
+                    .font(.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(tool.string("subagent_type") ?? "general-purpose")
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                 // Still: a sweep on every row was noise; the clock says it runs.
             }
             if let started, started < .now + 60 {
                 Text(timerInterval: started...Date.distantFuture, countsDown: false)
-                    .font(.caption.monospacedDigit())
+                    .font(.allo(.caption).monospacedDigit())
                     .foregroundStyle(Theme.Text.tertiary)
                     .fixedSize()
             }

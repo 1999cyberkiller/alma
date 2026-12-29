@@ -10,6 +10,9 @@ options:
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "26.0"
+  # Ship a Simplified Chinese interface even on a phone set to English.
+  # Keep upstream's English tables on disk for the rename/merge scripts.
+  developmentLanguage: zh-Hans
   createIntermediateGroups: true
   generateEmptyDirectories: true
 # The signing team: Config/Signing.local.xcconfig, never committed.
@@ -60,6 +63,7 @@ targets:
       - path: Alma
         excludes:
           - Resources/AppIcon.icon
+          - Resources/en.lproj
       # The Liquid Glass app icon (Icon Composer): iOS 26+ draws it, layered,
       # in every home-screen style (Clear makes the tile see-through glass);
       # older iOS falls back to Assets.xcassets/AppIcon.appiconset.
@@ -144,14 +148,6 @@ targets:
         # buttons, wheel), not as a finger: the Mac screen uses it as the
         # Mac's mouse.
         UIApplicationSupportsIndirectInputEvents: true
-        # Terminal faces (Nerd Font Mono builds, regular + bold).
-        UIAppFonts:
-          - JetBrainsMonoNerdFontMono-Regular.ttf
-          - JetBrainsMonoNerdFontMono-Bold.ttf
-          - HackNerdFontMono-Regular.ttf
-          - HackNerdFontMono-Bold.ttf
-          - CaskaydiaCoveNerdFontMono-Regular.ttf
-          - CaskaydiaCoveNerdFontMono-Bold.ttf
         ITSAppUsesNonExemptEncryption: false
         # herdr's agents on the lock screen and in the Dynamic Island (AlmaWidgets).
         NSSupportsLiveActivities: true
@@ -194,11 +190,21 @@ targets:
     platform: iOS
     sources:
       - path: AlmaWidgets
+        excludes:
+          - en.lproj
+      - path: Alma/Design/Allo.swift
+      - path: Alma/Resources/Allo
+        buildPhase: resources
       - path: Shared
     info:
       path: AlmaWidgets/Info.plist
       properties:
         CFBundleDisplayName: Astra
+        UIAppFonts:
+          - Allo-Regular.ttf
+          - Allo-Medium.ttf
+          - Allo-SemiBold.ttf
+          - Allo-Bold.ttf
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

@@ -37,10 +37,10 @@ struct GlassMenuButton: View {
                     .font(.body)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 1) {
-                    title.font(.body)
+                    title.font(.allo(.body))
                     if let subtitle {
                         subtitle
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.secondary)
                     }
                 }

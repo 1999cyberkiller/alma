@@ -27,6 +27,12 @@ enum Haptics {
         gen.prepare()
     }
 
+    @MainActor static func tabTick(_ strength: CGFloat = 0.26) {
+        let gen = generator(.light)
+        gen.impactOccurred(intensity: strength)
+        gen.prepare()
+    }
+
     /// Awake for a tick that a finger already down is about to need.
     @MainActor static func prepare(_ style: UIImpactFeedbackGenerator.FeedbackStyle) { generator(style).prepare() }
 

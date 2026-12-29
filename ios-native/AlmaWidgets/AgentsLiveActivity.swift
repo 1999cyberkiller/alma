@@ -30,16 +30,16 @@ struct AgentsLiveActivity: Widget {
                     Counts(state: s).padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(s.headline).font(.headline).lineLimit(1)
+                    Text(s.headline).font(.allo(.headline)).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(s.detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    Text(s.detail).font(.allo(.subheadline)).foregroundStyle(.secondary).lineLimit(2)
                 }
             } compactLeading: {
                 StatusMark(state: s, size: 22)
             } compactTrailing: {
                 Text("\(s.blocked > 0 ? s.blocked : s.working)")
-                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .font(.allo(.caption, weight: .semibold).monospacedDigit())
                     .foregroundStyle(s.tint)
             } minimal: {
                 StatusMark(state: s, size: 22)
@@ -67,7 +67,7 @@ private struct LockScreenView: View {
                     .interpolation(.high)
                     .frame(width: AgentRow.column, height: AgentRow.column)
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                Text("Astra").font(.footnote.weight(.medium)).foregroundStyle(.secondary)
+                Text("Astra").font(.allo(.footnote, weight: .medium)).foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 Counts(state: state, compact: true)
             }
@@ -95,13 +95,13 @@ private struct AgentRow: View {
                 .foregroundStyle(agent.tint)
                 .frame(width: Self.column)
             if oneLine {
-                Text(agent.headline).font(.subheadline.weight(.medium)).lineLimit(1)
+                Text(agent.headline).font(.allo(.subheadline, weight: .medium)).lineLimit(1)
                     .layoutPriority(1)
-                Text(agent.who).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(agent.who).font(.allo(.caption)).foregroundStyle(.secondary).lineLimit(1)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(agent.headline).font(.subheadline.weight(.medium)).lineLimit(1)
-                    Text(agent.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(agent.headline).font(.allo(.subheadline, weight: .medium)).lineLimit(1)
+                    Text(agent.detail).font(.allo(.caption)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -158,7 +158,7 @@ private struct Counts: View {
                 VStack(alignment: .trailing, spacing: 2) { lines }
             }
         }
-        .font(.caption.weight(.medium).monospacedDigit())
+        .font(.allo(.caption, weight: .medium).monospacedDigit())
     }
 
     @ViewBuilder

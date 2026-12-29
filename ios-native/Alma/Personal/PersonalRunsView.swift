@@ -195,8 +195,8 @@ struct PersonalRunsSheet: View {
     private func empty(_ symbol: String, _ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
         VStack(spacing: 8) {
             Image(systemName: symbol).font(.system(size: 28, weight: .regular)).foregroundStyle(Theme.Personal.muted)
-            Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
-            Text(text).font(.system(size: 13)).foregroundStyle(Theme.Personal.muted).multilineTextAlignment(.center)
+            Text(title).font(.allo(size: 16, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
+            Text(text).font(.allo(size: 13)).foregroundStyle(Theme.Personal.muted).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 28)
@@ -205,7 +205,7 @@ struct PersonalRunsSheet: View {
 
     private func section(_ title: LocalizedStringKey, _ tasks: [PersonalTask]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.mutedOnPage)
+            Text(title).font(.allo(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.mutedOnPage)
                 .padding(.leading, 4)
             VStack(spacing: 0) {
                 ForEach(Array(tasks.enumerated()), id: \.element.id) { i, task in
@@ -263,16 +263,16 @@ struct PersonalRunsSheet: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(title)
-                            .font(.system(size: 15, weight: .medium))
+                            .font(.allo(size: 15, weight: .medium))
                             .foregroundStyle(Theme.Personal.ink)
                             .lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(statusLabel)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.allo(size: 13, weight: .medium))
                             .foregroundStyle(StatusDot.tint(status))
                     }
                     Text(detail)
-                        .font(.system(size: 13))
+                        .font(.allo(size: 13))
                         .foregroundStyle(Theme.Personal.muted)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)

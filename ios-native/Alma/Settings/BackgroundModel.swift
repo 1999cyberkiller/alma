@@ -1,4 +1,4 @@
-// Settings → Tool Model, and Live translation → Model: the computer's two
+// Composer → More models: the computer's two
 // models that work behind the chats. They could only be set on the computer,
 // so with the phone alone a slow or unpaid tool model stayed as it was
 // (Discord: ajian).
@@ -16,7 +16,7 @@ enum BackgroundModel: String, Sendable {
     var group: String { self == .tool ? "toolModel" : "liveTranslation" }
 
     var title: String {
-        self == .tool ? String(localized: "Tool Model") : String(localized: "Model")
+        self == .tool ? String(localized: "Tool Model") : String(localized: "Translation Model")
     }
 
     /// The page's own title, away from the section that gives "Model" its
@@ -122,12 +122,12 @@ struct BackgroundModelPicker: View {
             HStack(spacing: SettingsGrid.rowGapX) {
                 VStack(alignment: .leading, spacing: SettingsGrid.sampleGapY) {
                     Text(title)
-                        .font(.body)
+                        .font(.allo(.body))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(2)
                     if let detail {
                         Text(detail)
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)

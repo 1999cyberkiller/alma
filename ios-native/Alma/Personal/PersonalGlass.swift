@@ -158,7 +158,7 @@ struct TwoTone: View {
     var body: some View {
         (Text(lead).foregroundColor(Theme.Personal.ink)
             + Text(rest.isEmpty ? "" : separator + rest).foregroundColor(restColor).fontWeight(restWeight))
-            .font(.system(size: size, weight: .semibold))
+            .font(.allo(size: size, weight: .semibold))
             .tracking(size >= 20 ? -0.4 : -0.1)
             .lineSpacing(size * 0.08)
             .fixedSize(horizontal: false, vertical: true)

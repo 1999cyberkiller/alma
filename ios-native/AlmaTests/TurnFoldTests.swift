@@ -101,3 +101,32 @@ final class TurnFoldTests: XCTestCase {
         XCTAssertFalse(TurnFold.anyOpen(live, choices: [:], defaultOpen: false))
     }
 }
+
+@MainActor
+final class SimpleTranscriptTests: XCTestCase {
+    func testPreviousMessageDoesNotSkipLongReplies() {
+        let marks = ["a", "b", "c"].map { TurnRailMark(id: $0, text: $0) }
+        let reading = TurnRailReading()
+        reading.resize(640, marks: marks, atEnd: false, firstLoadedId: "a")
+        reading.report("b", top: -120, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertEqual(reading.previous, 1)
+        reading.report("b", top: 0, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertNil(reading.previous, "Keep the prompt clear while it lands")
+        reading.report("b", top: 80, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertEqual(reading.previous, 0)
+        reading.report("a", top: 0, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertNil(reading.previous)
+    }
+
+    func testToolsNeverHideApprovalsOrDiscardErrors() throws {
+        let bash = Part(["type": "tool-Bash", "state": "output-available", "input": ["command": "pwd"], "output": ["stdout": "path", "stderr": "warning", "exitCode": 2]])
+        let pending = Part(["type": "tool-Bash", "state": "approval-requested", "input": ["command": "pwd"]])
+        XCTAssertNil(SimpleRun(parts: [bash, pending]))
+        let run = try XCTUnwrap(SimpleRun(parts: [bash]))
+        XCTAssertTrue(run.failed)
+        XCTAssertEqual(run.single?.text, "path\nwarning\n退出码 2")
+        let read = Part(["type": "tool-Read", "state": "output-available", "input": ["args": ["file_path": "/tmp/example.png"]]])
+        XCTAssertEqual(SimpleRun(parts: [read, read])?.label, "已读取 2 个文件")
+        XCTAssertEqual(SimpleRun(parts: [read])?.single?.fileName, "example.png")
+    }
+}

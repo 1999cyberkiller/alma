@@ -193,7 +193,14 @@ private final class LineLayer: CALayer {
                 // Out to whole pixels, as Text fills it.
                 let s = contentsScale, r = CGRect(x: (at.x + min(a, b)) * s, y: (base - font.ascender) * s, width: abs(b - a) * s, height: (font.ascender - font.descender) * s)
                     .insetBy(dx: 0.01, dy: 0.01).integral
-                ctx.fill(CGRect(x: r.minX / s, y: r.minY / s, width: r.width / s, height: r.height / s))
+                let chip = CGRect(x: r.minX / s, y: r.minY / s, width: r.width / s, height: r.height / s)
+                    .insetBy(dx: -3, dy: -0.5)
+                ctx.saveGState()
+                ctx.setLineWidth(1 / s)
+                ctx.setStrokeColor(UIColor.label.withAlphaComponent(0.13).resolvedColor(with: traits).cgColor)
+                ctx.addPath(CGPath(roundedRect: chip, cornerWidth: 6, cornerHeight: 6, transform: nil))
+                ctx.drawPath(using: .fillStroke)
+                ctx.restoreGState()
             }
             f.draw(at: at, in: ctx)
             // On the baseline, as Text stands a picture.

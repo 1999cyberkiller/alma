@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 /// One model GET /api/herdr/models?agent= lists: its id (what the agent's
@@ -46,7 +47,7 @@ struct AgentLaunchModel: Identifiable, Hashable, Sendable {
 /// arguments that pick them (`{model}` and `{effort}` stand for the picks,
 /// e.g. Codex's `["-c", "model_reasoning_effort={effort}"]`). A host that
 /// says nothing of `launch` (an older Alma, or an agent with no flag for
-/// it: OpenCode, Amp, Devin) leaves both templates empty, and a new chat
+/// it: Amp, Devin, Hermes) leaves both templates empty, and a new chat
 /// offers no pickers (desktop: herdr.AgentLaunch).
 struct AgentLaunch: Equatable, Sendable {
     var models: [AgentLaunchModel] = []
@@ -62,6 +63,41 @@ struct AgentLaunch: Equatable, Sendable {
     /// Global default permission mode reported by the host ("ask" or "bypass")
     /// for supported agents; nil for older hosts.
     var defaultPermissionMode: String? = nil
+    /// The computer puts a running OpenCode chat on another model itself
+    /// (OpenCode 2); OpenCode 1 and an older Alma can't.
+    var canSwitch = false
+
+    /// Why there is no model to pick; nil where there are some, or an older
+    /// host doesn't say.
+    var problem: Problem?
+
+    /// The command the host asked for an empty list, and how it went
+    /// (missing, timeout, empty or failed).
+    struct Problem: Equatable, Sendable {
+        var code: String
+        var command: String
+        var detail = ""
+
+        init(code: String, command: String, detail: String = "") {
+            self.code = code
+            self.command = command
+            self.detail = detail
+        }
+
+        init?(_ j: JSONValue?) {
+            guard let code = j?["code"]?.string, !code.isEmpty, let command = j?["command"]?.string, !command.isEmpty else { return nil }
+            self.init(code: code, command: command, detail: j?["detail"]?.string ?? "")
+        }
+
+        var text: String {
+            switch code {
+            case "missing": String(localized: "“\(String(command.prefix { $0 != " " }))” isn't installed there")
+            case "timeout": String(localized: "“\(command)” took too long")
+            case "empty": String(localized: "“\(command)” listed no models")
+            default: String(localized: "“\(command)” failed") + (detail.isEmpty ? "" : ": \(detail)")
+            }
+        }
+    }
 
     /// The model (an id or alias as the config has it: "opus",
     /// "claude-opus-5-5") and the level (lowercase); either may be unknown.
@@ -85,7 +121,7 @@ struct AgentLaunch: Equatable, Sendable {
         }
     }
 
-    init(models: [AgentLaunchModel] = [], efforts: [String] = [], modelArgs: [String] = [], effortArgs: [String] = [], current: Current? = nil, loading: Bool = false, defaultPermissionMode: String? = nil) {
+    init(models: [AgentLaunchModel] = [], efforts: [String] = [], modelArgs: [String] = [], effortArgs: [String] = [], current: Current? = nil, loading: Bool = false, defaultPermissionMode: String? = nil, canSwitch: Bool = false) {
         self.models = models
         self.efforts = efforts
         self.modelArgs = modelArgs.contains { $0.contains("{model}") } ? modelArgs : []
@@ -93,6 +129,7 @@ struct AgentLaunch: Equatable, Sendable {
         self.current = current
         self.loading = loading
         self.defaultPermissionMode = defaultPermissionMode
+        self.canSwitch = canSwitch
     }
 
     /// The route's answer; an old host's `{models:[…]}` reads as no launch.
@@ -103,7 +140,8 @@ struct AgentLaunch: Equatable, Sendable {
         let launch = j?["launch"]
         let perm = j?["defaultPermissionMode"]?.string.flatMap { $0 == "ask" || $0 == "bypass" ? $0 : nil }
         self.init(models: models, efforts: strings(j?["efforts"]), modelArgs: strings(launch?["model"]), effortArgs: strings(launch?["effort"]),
-                  current: Current(j?["current"]), loading: j?["loading"]?.bool == true, defaultPermissionMode: perm)
+                  current: Current(j?["current"]), loading: j?["loading"]?.bool == true, defaultPermissionMode: perm, canSwitch: j?["switch"]?.bool == true)
+        if models.isEmpty, !loading { problem = Problem(j?["problem"]) }
     }
 
     /// Applies an explicit permission mode to raw CLI args (fallback when talking to an older host).
@@ -175,6 +213,8 @@ struct AgentLaunch: Equatable, Sendable {
             return hasMode ? cleaned : cleaned + ["--permission-mode", "dangerous"]
         case .amp:
             return cleaned.contains("--dangerously-allow-all") ? cleaned : cleaned + ["--dangerously-allow-all"]
+        case .hermes:
+            return cleaned.contains("--yolo") ? cleaned : cleaned + ["--yolo"]
         }
     }
 
@@ -189,10 +229,70 @@ struct AgentLaunch: Equatable, Sendable {
         model(id) ?? models.first { $0.id.caseInsensitiveCompare(id) == .orderedSame }
     }
 
+    /// The Claude version a model's id or a list's name says
+    /// ("claude-sonnet-5-6", "Sonnet 5.6"), its 1M context aside; nil when
+    /// it says none ("Sonnet", "Sonnet · glm-4.6").
+    ///
+    /// The composer asks for every listed model again with each letter
+    /// typed, so what a name says is kept (postmortem/571).
+    static func claudeVersion(_ s: String) -> String? {
+        if let kept = versions.withLock({ $0[s] }) { return kept }
+        let said = readVersion(s)
+        versions.withLock { all in
+            if all.count >= 500 { all.removeAll() }
+            all[s] = .some(said)
+        }
+        return said
+    }
+
+    private static let versions = OSAllocatedUnfairLock(initialState: [String: String?]())
+
+    private static func readVersion(_ s: String) -> String? {
+        let low = s.trimmingCharacters(in: .whitespaces).lowercased()
+        if let m = low.firstMatch(of: /claude-([a-z]+)-(\d+)(?:-(\d{1,2})(?!\d))?/) {
+            return "\(m.output.1) \(m.output.2)" + (m.output.3.map { ".\($0)" } ?? "")
+        }
+        guard let m = low.wholeMatch(of: /([a-z]+ \d+(?:\.\d+)?)(?: \(1m.*\))?/) else { return nil }
+        return String(m.output.1)
+    }
+
+    private static func oneM(_ s: String) -> Bool {
+        let low = s.lowercased()
+        return low.hasSuffix("[1m]") || low.contains("(1m")
+    }
+
+    /// The listed model that is `model`'s version by the name the host gives
+    /// it: the alias `sonnet` for claude-sonnet-5-6 where it is listed as
+    /// "Sonnet 5.6" (X: @liukaybee).
+    func listedVersion(_ model: String) -> AgentLaunchModel? {
+        guard let v = Self.claudeVersion(model) else { return nil }
+        return models.first { Self.claudeVersion($0.name) == v && Self.oneM($0.id) == Self.oneM(model) }
+    }
+
+    /// The host names `row` by another version than `model`'s: "Sonnet 5.6"
+    /// isn't what a session on Sonnet 5.5 is on.
+    static func runsOther(_ row: AgentLaunchModel, than model: String) -> Bool {
+        guard let a = claudeVersion(row.name), let b = claudeVersion(model) else { return false }
+        return a != b
+    }
+
     /// A model as the pickers name it: the label the host lists it under,
     /// else "claude-opus-5-5" as "Opus 5.5" and an id as it is.
     func name(of model: String) -> String {
         listed(model)?.name ?? HerdrAgentSettings.displayName(model)
+    }
+
+    /// An OpenCode model on its button: the name the computer lists it
+    /// under, else its id without the provider.
+    func opencodeName(of model: String) -> String {
+        listed(model)?.label ?? HerdrAgentSettings.displayName(Self.opencodeSplit(model).model)
+    }
+
+    /// OpenCode's "provider/model" in two; the model's own id may hold more
+    /// slashes ("openrouter/anthropic/claude-opus-5-5").
+    static func opencodeSplit(_ id: String) -> (provider: String?, model: String) {
+        guard let slash = id.firstIndex(of: "/"), slash > id.startIndex, id.index(after: slash) < id.endIndex else { return (nil, id) }
+        return (String(id[..<slash]), String(id[id.index(after: slash)...]))
     }
 
     var canPickModel: Bool { !modelArgs.isEmpty }
@@ -404,12 +504,21 @@ final class AgentLaunchPicker {
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var touched = false
     @ObservationIgnored private var permTouched = false
+    @ObservationIgnored private let listAccounts: @MainActor () -> [HerdrAccount]
+    /// The login last picked for this agent; `account` is it while the
+    /// computer still has it.
+    private var pickedAccount: String?
 
-    init(agent: AgentKind, defaults: UserDefaults = .standard, launch: AgentLaunch? = nil, load: (() async -> AgentLaunch?)? = nil, loadFull: (() async -> AgentLaunch?)? = nil) {
+    static func accountKey(_ agent: String) -> String { "herdr.account.\(agent)" }
+
+    init(agent: AgentKind, defaults: UserDefaults = .standard, launch: AgentLaunch? = nil, load: (() async -> AgentLaunch?)? = nil, loadFull: (() async -> AgentLaunch?)? = nil,
+         accounts: @escaping @MainActor () -> [HerdrAccount] = { [] }) {
         self.agent = agent
         self.defaults = defaults
         self.load = load
         self.loadFull = loadFull
+        listAccounts = accounts
+        pickedAccount = defaults.string(forKey: Self.accountKey(agent.rawValue))
         let savedPerm = AgentLaunchPick.savedPermissionMode(for: agent.rawValue, in: defaults)
         self.permissionMode = savedPerm
         self.pick.permissionMode = savedPerm
@@ -457,6 +566,10 @@ final class AgentLaunchPicker {
 
     var supportsPermissionMode: Bool { true }
     var effectivePermissionMode: String { permissionMode ?? launch?.defaultPermissionMode ?? "ask" }
+    /// The logins the new chat can start on besides the default one.
+    var accounts: [HerdrAccount] { listAccounts() }
+    /// The one it starts on; nil: the default.
+    var account: HerdrAccount? { pickedAccount.flatMap { id in accounts.first { $0.id == id } } }
     var shown: Bool { launch?.canPick == true || (supportsPermissionMode && launch?.defaultPermissionMode != nil) }
     var showsModel: Bool { launch?.canPickModel == true }
     /// The levels the picked model takes; empty hides the level picker.
@@ -473,20 +586,22 @@ final class AgentLaunchPicker {
         let listed = l.model(pick.model) != nil
         let runs = pick.model ?? current
         let level = pick.effort ?? defaultEffort(for: pick.model)
+        let name = agent == .opencode ? l.opencodeName(of:) : l.name(of:)
         return AgentPickerState(
             launch: l,
             model: pick.model == nil ? defaultID : (listed ? pick.model : nil),
             unlisted: pick.model == nil ? (defaultID == nil ? current : nil) : (listed ? nil : pick.model),
             effort: level.flatMap { efforts.contains($0) ? $0 : nil },
             efforts: efforts,
-            modelName: runs.map(l.name(of:)) ?? String(localized: "Default"),
+            modelName: runs.map(name) ?? String(localized: "Default"),
             effortName: level.map(AgentLaunch.effortName) ?? String(localized: "Default"),
             modelSet: pick.model != nil,
             effortSet: pick.effort != nil,
-            defaultModel: current.map(l.name(of:)),
+            defaultModel: current.map(name),
             defaultEffort: defaultEffort(for: pick.model).map(AgentLaunch.effortName),
             showsModel: showsModel,
-            offersDefault: current == nil)
+            offersDefault: current == nil,
+            offersDefaultEffort: agent == .opencode && defaultEffort(for: pick.model) == nil)
     }
 
     /// The level a chat on `model` (nil: the agent's default) starts on
@@ -535,6 +650,11 @@ final class AgentLaunchPicker {
         AgentLaunchPick.savePermissionMode(mode, for: agent.rawValue, in: defaults)
     }
 
+    func choose(account: HerdrAccount?) {
+        pickedAccount = account?.id
+        defaults.set(account?.id, forKey: Self.accountKey(agent.rawValue))
+    }
+
     private func set(_ next: AgentLaunchPick) {
         touched = true
         var updated = next
@@ -572,6 +692,9 @@ struct AgentPickerState: Equatable {
     var showsModel = true
     /// The sheet starts with a Default row (a new chat: no flag).
     var offersDefault = true
+    /// The levels start with a Default row, which picks none: an OpenCode
+    /// model runs without one, and says so.
+    var offersDefaultEffort = false
     /// The computer is too old to say what is in use.
     var stale = false
     /// Said under the custom model's field.
@@ -588,20 +711,24 @@ struct AgentPickerState: Equatable {
     /// A running Claude Code chat: what the transcript says is in use,
     /// else what the session was started with, else what Claude Code starts
     /// on; checked in the host's list, aliases the user pointed elsewhere
-    /// named with what they run ("Sonnet → glm-4.6"), and the other models
-    /// they configured after it.
+    /// named with what they run ("Sonnet → glm-4.6"; a newer host has named
+    /// it already, "Sonnet · glm-4.6"), and the other models they configured
+    /// after it, unless the list has none of the aliases: a `modelPicker`
+    /// that replaces them is the whole list.
     static func running(_ s: HerdrAgentSettings, launch: AgentLaunch?) -> AgentPickerState {
         let base = launch.flatMap { $0.canPickModel && !$0.effortArgs.isEmpty ? $0 : nil } ?? .claude
         var models = base.models.map { m -> AgentLaunchModel in
-            guard let target = s.aliases[m.id.lowercased()] else { return m }
+            guard let target = s.aliases[m.id.lowercased()], m.label?.contains(" · ") != true else { return m }
             var out = m
             out.label = "\(m.name) → \(HerdrAgentSettings.displayName(target))"
             return out
         }
         let targets = Set(s.aliases.values.map { $0.lowercased() })
         var seen = Set(models.map { $0.id.lowercased() })
-        for c in s.configured where !targets.contains(c.lowercased()) && AgentLaunch.validModel(c) && seen.insert(c.lowercased()).inserted {
+        let builtIn = base.models.contains { m in AgentLaunch.claude.models.contains { $0.id == m.id } }
+        for c in s.configured where builtIn && !targets.contains(c.lowercased()) && AgentLaunch.validModel(c) && seen.insert(c.lowercased()).inserted {
             let name = HerdrAgentSettings.displayName(c)
+            if name != c, base.listedVersion(c) != nil { continue } // the alias the host names by this version
             models.append(AgentLaunchModel(id: c, label: name == c ? nil : name))
         }
         var l = base
@@ -667,11 +794,25 @@ struct AgentPickerState: Equatable {
     /// The levels Grok Build's `/effort` takes.
     static let grokEfforts = ["low", "medium", "high", "xhigh"]
 
-    /// Whether `agent` supports direct mid-chat model/effort switching via slash commands.
-    static func supportsMidChatSwitch(_ agent: String?) -> Bool {
-        switchKind(agent) != nil
+    /// Whether a running chat of `agent` switches its model and level with a
+    /// command: OpenCode's only where the computer does it (`canSwitch`).
+    static func supportsMidChatSwitch(_ agent: String?, launch: AgentLaunch? = nil) -> Bool {
+        guard let kind = switchKind(agent) else { return false }
+        return kind != .opencode || launch?.canSwitch == true && launch?.models.isEmpty == false
     }
 
+    /// A running chat's model and level buttons; nil where it can't switch.
+    static func midChat(_ s: HerdrAgentSettings, agent: String?, launch: AgentLaunch?) -> AgentPickerState? {
+        guard let agent, let kind = switchKind(agent), supportsMidChatSwitch(agent, launch: launch) else { return nil }
+        switch kind {
+        case .claude: return .running(s, launch: launch)
+        case .agy: return .agyRunning(s, launch: launch)
+        case .opencode: return launch.map { .opencodeRunning(s, launch: $0) }
+        default: return .unifiedRunning(s, agent: agent, launch: launch)
+        }
+    }
+
+    /// The agents to ask the computer's models of for a running chat.
     static func switchKind(_ agent: String?) -> AgentKind? {
         switch agent?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
         case "claude": return .claude
@@ -680,6 +821,7 @@ struct AgentPickerState: Equatable {
         case "pi": return .pi
         case "omp": return .omp
         case "grok": return .grok
+        case "opencode": return .opencode
         default: return nil
         }
     }
@@ -690,6 +832,7 @@ struct AgentPickerState: Equatable {
         case "codex": return codexEfforts
         case "grok": return grokEfforts
         case "agy": return agyEfforts
+        case "opencode": return [] // each model's own
         default: return AgentLaunch.claude.efforts
         }
     }
@@ -717,6 +860,7 @@ struct AgentPickerState: Equatable {
     static func effortCommand(agent: String, level: String?, currentModel: String?) -> String? {
         let a = agent.lowercased()
         if a == "claude" { return "/effort \(level ?? "auto")" }
+        if a == "opencode" { return "/effort \(level ?? "default")" }
         guard let level, !level.isEmpty else { return nil }
         switch a {
         case "pi":
@@ -753,6 +897,14 @@ struct AgentPickerState: Equatable {
         return nil
     }
 
+    /// The name a command takes for the model in use. A transcript names a
+    /// gateway's model without its prefix, and Codex's /model knows only the
+    /// listed one (Discord: 尉迟恭).
+    static func listedName(_ model: String?, in l: AgentLaunch?) -> String? {
+        guard let model, let l else { return model }
+        return matchInCatalog(model, in: l) ?? model
+    }
+
     /// Unified running-chat picker state for pi, omp, codex, and grok
     /// (mirroring desktop hdc_picker.go).
     static func unifiedRunning(_ s: HerdrAgentSettings, agent: String, launch: AgentLaunch?) -> AgentPickerState {
@@ -781,6 +933,39 @@ struct AgentPickerState: Equatable {
             defaultModel: nil,
             defaultEffort: nil,
             offersDefault: false,
+            stale: !s.known,
+            customNote: nil)
+    }
+
+    /// A running OpenCode chat: the computer reads what the session is on,
+    /// and switches it. Two providers may have the same model, so the
+    /// provider the session names counts first. The levels are the model's
+    /// own variants, none for one without; a session that names its model
+    /// and no level is on the model's default.
+    static func opencodeRunning(_ s: HerdrAgentSettings, launch l: AgentLaunch) -> AgentPickerState {
+        let inUse = s.current ?? l.current?.model
+        let checked = (s.model.flatMap { m in s.modelProvider.flatMap { l.model("\($0)/\(m)")?.id } })
+            ?? inUse.flatMap { matchInCatalog($0, in: l) }
+        let efforts = l.model(checked)?.efforts ?? []
+        let said = s.model != nil ? s.effort : s.currentEffort ?? (s.current == nil ? l.current?.effort : nil)
+        let level = said.flatMap { efforts.contains($0) ? $0 : nil }
+        // The session says the model alone; a start's and the config's have
+        // the provider too.
+        let bare = s.model ?? inUse.map { AgentLaunch.opencodeSplit($0).model }
+        return AgentPickerState(
+            launch: l,
+            model: checked,
+            unlisted: checked == nil ? bare : nil,
+            effort: level,
+            efforts: efforts,
+            modelName: checked.map(l.opencodeName(of:)) ?? bare.map(HerdrAgentSettings.displayName) ?? String(localized: "Default"),
+            effortName: level.map(AgentLaunch.effortName) ?? String(localized: "Default"),
+            modelSet: s.model != nil,
+            effortSet: s.effort != nil,
+            defaultModel: nil,
+            defaultEffort: nil,
+            offersDefault: false,
+            offersDefaultEffort: true,
             stale: !s.known,
             customNote: nil)
     }
@@ -854,9 +1039,10 @@ struct AgentPickerState: Equatable {
         return String(id[..<dash])
     }
 
-    /// The listed model `model` is: itself, the alias pointed at it, or
-    /// the alias of its family ("claude-opus-5-5", "Opus 5.5") where that
-    /// alias still runs Claude's own.
+    /// The listed model `model` is: itself, the alias pointed at it, the
+    /// one the host names by its version, or the alias of its family
+    /// ("claude-opus-5-5", "Opus 5.5") where that alias still runs Claude's
+    /// own and isn't named by another version.
     static func match(_ model: String, in l: AgentLaunch, aliases: [String: String]) -> String? {
         let m = model.trimmingCharacters(in: .whitespaces)
         let low = m.lowercased()
@@ -864,10 +1050,11 @@ struct AgentPickerState: Equatable {
         if let hit = l.listed(m) { return hit.id }
         let families = HerdrAgentSettings.models.map(\.alias)
         if let alias = families.first(where: { aliases[$0]?.lowercased() == low }), let hit = l.listed(alias) { return hit.id }
+        if let hit = l.listedVersion(m) { return hit.id }
         let oneM = low.hasSuffix("[1m]")
         for a in families where aliases[a] == nil && low.contains(a) {
-            if oneM, let hit = l.listed(a + "[1m]") { return hit.id }
-            if let hit = l.listed(a) { return hit.id }
+            if oneM, let hit = l.listed(a + "[1m]"), !AgentLaunch.runsOther(hit, than: m) { return hit.id }
+            if let hit = l.listed(a), !AgentLaunch.runsOther(hit, than: m) { return hit.id }
         }
         return nil
     }

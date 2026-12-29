@@ -51,13 +51,18 @@ struct ProviderConfig: Identifiable, Sendable, Equatable {
         var rows: [ProviderModelRow] = []
         for m in available {
             guard let id = m["id"]?.string, seen.insert(id).inserted else { continue }
-            let name = m["name"]?.string ?? ""
-            rows.append(ProviderModelRow(id: id, name: name.isEmpty || name == id ? nil : name, manual: m["isManual"]?.bool == true))
+            rows.append(ProviderModelRow(id: id, name: rowName(m["name"]?.string, id: id), manual: m["isManual"]?.bool == true))
         }
         for id in models where seen.insert(id).inserted {
-            rows.append(ProviderModelRow(id: id, name: nil, manual: false))
+            rows.append(ProviderModelRow(id: id, name: rowName(nil, id: id), manual: false))
         }
         return rows
+    }
+
+    /// The name above the id in a row; nil when it would only repeat the id.
+    private func rowName(_ name: String?, id: String) -> String? {
+        let shown = ModelInfo.shortName(name.flatMap { $0.isEmpty ? nil : $0 } ?? id)
+        return shown == id ? nil : shown
     }
 }
 
@@ -77,7 +82,7 @@ struct ProviderKind: Identifiable, Hashable, Sendable {
     var needsBaseURL = false
     var noKey = false
 
-    static let custom = ProviderKind(id: "", name: "Custom (OpenAI-compatible)", type: "custom", baseURL: "", needsBaseURL: true)
+    static let custom = ProviderKind(id: "", name: String(localized: "Custom (OpenAI-compatible)"), type: "custom", baseURL: "", needsBaseURL: true)
 
     static let predefined: [ProviderKind] = [
         ProviderKind(id: "magpie", name: "Magpie", type: "custom", baseURL: "http://127.0.0.1:3425/v1", noKey: true),
@@ -211,6 +216,7 @@ struct ProvidersSettings: View {
                         .swipeActions(edge: .trailing) {
                             if !p.isPlugin {
                                 Button(role: .destructive) { deleting = p } label: { Label("Delete", systemImage: "trash") }
+                                    .tint(Theme.Swipe.destructive)
                             }
                         }
                         .accessibilityIdentifier("provider.\(p.id)")
@@ -223,11 +229,12 @@ struct ProvidersSettings: View {
                 Section { Text(failure).foregroundStyle(Theme.Text.destructive) }
             }
         }
+        .astraMenuList()
         .navigationTitle("Providers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { adding = true } label: { Image(systemName: "plus") }
+                Button { adding = true } label: { Label("Add Provider", systemImage: "plus") }
                     .accessibilityLabel("Add Provider")
                     .disabled(providers == nil || !app.status.isOnline)
             }
@@ -351,6 +358,7 @@ private struct ProviderDetail: View {
                 }
             }
         }
+        .astraMenuList()
         .navigationTitle(p?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search models")
@@ -384,6 +392,7 @@ private struct ProviderDetail: View {
                 .swipeActions(edge: .trailing) {
                     if m.manual {
                         Button(role: .destructive) { removeModel(m.id) } label: { Label("Delete", systemImage: "trash") }
+                            .tint(Theme.Swipe.destructive)
                     }
                 }
             }
@@ -599,7 +608,8 @@ private struct AddProviderSheet: View {
                     Section { Text(failure).foregroundStyle(Theme.Text.destructive) }
                 }
             }
-            .navigationTitle("Add Provider")
+            .astraMenuList()
+        .navigationTitle("Add Provider")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

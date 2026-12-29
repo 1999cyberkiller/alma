@@ -42,7 +42,7 @@ final class HerdrAskTypeKeyboardUITests: XCTestCase {
         let type = button(app, "label CONTAINS 'Type something' OR label CONTAINS '输入内容'")
         XCTAssertTrue(type.waitForExistence(timeout: 30), "the question isn't shown")
         let home = button(app, "label CONTAINS 'Home'")
-        let submit = button(app, "label == 'Submit'")
+        let submit = button(app, "label == '提交'")
         XCTAssertTrue(submit.exists, "no Submit")
         save("type-1-choices")
 

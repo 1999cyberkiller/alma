@@ -541,7 +541,9 @@ enum MarkdownCache {
     private final class Blocks { let value: [MarkdownBlock]; init(_ v: [MarkdownBlock]) { value = v } }
     private final class Content { let value: MarkdownContent; init(_ v: MarkdownContent) { value = v } }
     private static let blocks: NSCache<NSString, Blocks> = { let c = NSCache<NSString, Blocks>(); c.countLimit = 400; return c }()
-    private static let contents: NSCache<NSString, Content> = { let c = NSCache<NSString, Content>(); c.countLimit = 3000; return c }()
+    /// These two, and what they keep, are for any thread: a Markdown file's
+    /// page fills them before its rows show (MarkdownPage).
+    nonisolated(unsafe) private static let contents: NSCache<NSString, Content> = { let c = NSCache<NSString, Content>(); c.countLimit = 3000; return c }()
 
     /// The top-level blocks of `text`. A streaming text changes on every
     /// tick, so it is split afresh and never stored.
@@ -554,11 +556,11 @@ enum MarkdownCache {
         return value
     }
 
-    private static let links: NSCache<NSString, NSNumber> = { let c = NSCache<NSString, NSNumber>(); c.countLimit = 3000; return c }()
+    nonisolated(unsafe) private static let links: NSCache<NSString, NSNumber> = { let c = NSCache<NSString, NSNumber>(); c.countLimit = 3000; return c }()
 
     /// Whether a prose block has a link in it: a written one, a URL, or code
     /// that is an address (CodeURL).
-    static func hasLink(_ block: String) -> Bool {
+    nonisolated static func hasLink(_ block: String) -> Bool {
         let key = block as NSString
         if let hit = links.object(forKey: key) { return hit.boolValue }
         let value = block.contains("://") || block.contains("](") || block.contains("<mailto:")
@@ -568,13 +570,13 @@ enum MarkdownCache {
     }
 
     /// A prose block's text as the parser gets it.
-    static func rewritten(_ block: String) -> String {
+    nonisolated static func rewritten(_ block: String) -> String {
         WebLinks.decorate(CodeURL.linkCode(CJKStrong.rescue(WinPaths.protect(InlineHTML.rewrite(block)))))
     }
 
     /// One prose block, rewritten and parsed. `store: false` for the block
     /// still being streamed into, which will not be asked for again.
-    static func content(_ block: String, store: Bool = true) -> MarkdownContent {
+    nonisolated static func content(_ block: String, store: Bool = true) -> MarkdownContent {
         let key = block as NSString
         if let hit = contents.object(forKey: key) { return hit.value }
         let value = MarkdownInlineImages.content(rewritten(block))
@@ -584,6 +586,7 @@ enum MarkdownCache {
 }
 
 struct MarkdownText: View, Equatable {
+    @Environment(\.replySpacing) private var spacing
     let text: String
     var streaming = false
     // Settings → Text Size, or the phone's own (Design/TextSize.swift).
@@ -624,7 +627,7 @@ struct MarkdownText: View, Equatable {
     }
 
     private var blocksView: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: spacing.blockGap) {
             // One view for a row however it shows, so it keeps its state
             // from being written to written.
             ForEach(rows) { row in
@@ -646,17 +649,33 @@ struct MarkdownText: View, Equatable {
     }
 }
 
+/// Keep the same paragraph breaks and list columns in all three renderers.
+enum ReplySpacing: Hashable, Sendable {
+    case standard, conversation
+
+    var blockGap: CGFloat { self == .conversation ? 19 : 10 }
+
+    func bulletColumn(_ size: CGFloat, standard: CGFloat) -> CGFloat {
+        self == .conversation ? size.rounded() : standard
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var replySpacing: ReplySpacing = .standard
+}
+
 /// One block of a reply. Equatable, so while a reply streams only the block
 /// being written redraws: every block before it used to run its body and be
 /// measured again on each tick (its LiveProse holds a closure, which SwiftUI
 /// cannot compare), so a long reply took the whole main thread and typing in
 /// the composer lagged behind (Discord: yaoqianxuL).
-private struct MarkdownBlockRow: View, Equatable {
+struct MarkdownBlockRow: View, Equatable {
     let block: MarkdownBlock
     let live: Bool
     let tail: Double
     /// Drawn by us while it is written (ProseFlow).
     var prose: ProseLive?
+    @Environment(\.replySpacing) private var spacing
     @Environment(\.dynamicTypeSize) private var typeSize
 
     // A live block follows its own text (ProseLive.version).
@@ -699,7 +718,7 @@ private struct MarkdownBlockRow: View, Equatable {
                             }
                         } else {
                             Markdown(MarkdownCache.content(block.text, store: !live))
-                                .markdownTheme(.alma(typeSize))
+                                .markdownTheme(.alma(typeSize, spacing: spacing))
                                 .markdownImageProvider(AlmaImageProvider(fontSize: typeSize.markdownBody))
                                 .markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: typeSize.markdownBody))
                                 .modifier(StreamTail(tail: tail))
@@ -718,7 +737,7 @@ private struct MarkdownBlockRow: View, Equatable {
 }
 
 extension MarkdownUI.Theme {
-    @MainActor private static var almaSized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
+    @MainActor private static var almaSized: [ReplySpacing: [DynamicTypeSize: MarkdownUI.Theme]] = [:]
     @MainActor private static var almaFullscreenTableSized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
     @MainActor private static var almaTableCellHeaderSized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
     @MainActor private static var almaTableCellBodySized: [DynamicTypeSize: MarkdownUI.Theme] = [:]
@@ -728,22 +747,37 @@ extension MarkdownUI.Theme {
     /// up to 28 pt. The only way in, so every Markdown view takes its size
     /// from here; a theme given `markdownBody` as is was scaled again by
     /// MarkdownUI (DynamicTypeSize.markdownThemePoints).
-    @MainActor static func alma(_ typeSize: DynamicTypeSize) -> MarkdownUI.Theme {
-        if let theme = almaSized[typeSize] { return theme }
+    @MainActor static func alma(_ typeSize: DynamicTypeSize, spacing: ReplySpacing = .standard) -> MarkdownUI.Theme {
+        if let theme = almaSized[spacing]?[typeSize] { return theme }
         let body = typeSize.markdownBody
-        let theme = almaTheme(typeSize.markdownThemePoints(body), bodySize: body)
-        almaSized[typeSize] = theme
+        var theme = almaTheme(typeSize.markdownThemePoints(body), bodySize: body)
+        if spacing == .conversation {
+            // MarkdownUI draws rich lists and the live text on older systems.
+            let column = spacing.bulletColumn(body, standard: round(1.5 * body))
+            theme = theme.bulletedListMarker { item in
+                let icon = item.listLevel == 1 ? "circle.fill" : item.listLevel == 2 ? "circle" : "square.fill"
+                Image(systemName: icon)
+                    .font(.system(size: round(body / 3)))
+                    .frame(minWidth: column, alignment: .trailing)
+                    .accessibilityHidden(true)
+            }
+        }
+        almaSized[spacing, default: [:]][typeSize] = theme
         return theme
     }
 
     @MainActor private static func almaTheme(_ size: CGFloat, bodySize: CGFloat) -> MarkdownUI.Theme {
         let cellMathSize = round(bodySize * 15.0 / 17.0)
         return MarkdownUI.Theme()
-        .text { FontSize(size) }
+        .text {
+            FontFamily(.custom(Allo.faces[0]))
+            FontSize(size)
+        }
         // In the theme: a `.markdownTextStyle(\.code)` outside
         // `.markdownTheme` is overwritten by the theme's own, so code spans
         // never had their fill and CJK code read as prose.
         .code {
+            FontFamily(.system())
             FontFamilyVariant(.monospaced)
             FontSize(.em(0.9))
             BackgroundColor(Theme.Surface.inlineCode)
@@ -796,7 +830,11 @@ extension MarkdownUI.Theme {
 
     @MainActor static func almaFootnotes(_ typeSize: DynamicTypeSize) -> MarkdownUI.Theme {
         alma(typeSize)
-        .text { FontSize(typeSize.markdownThemePoints(round(typeSize.markdownBody * 14 / 17))); ForegroundColor(Theme.Text.secondary) }
+        .text {
+            FontFamily(.custom(Allo.faces[0]))
+            FontSize(typeSize.markdownThemePoints(round(typeSize.markdownBody * 14 / 17)))
+            ForegroundColor(Theme.Text.secondary)
+        }
         .listItem { cfg in cfg.label.markdownMargin(top: .em(0.15)) }
     }
 
@@ -824,10 +862,12 @@ extension MarkdownUI.Theme {
         let bodySize = typeSize.markdownThemePoints(round(typeSize.markdownBody * 15.0 / 17.0))
         let theme = MarkdownUI.Theme()
             .text {
+                FontFamily(.custom(Allo.faces[0]))
                 FontSize(bodySize)
                 if isHeader { FontWeight(.semibold) }
             }
             .code {
+                FontFamily(.system())
                 FontFamilyVariant(.monospaced)
                 FontSize(.em(0.9))
                 BackgroundColor(Theme.Surface.inlineCode)
@@ -859,21 +899,35 @@ struct CodeBlockView: View {
     @State private var copiedAt: Date?
     @State private var copyTask: Task<Void, Never>?
 
-    private var parsed: (lang: String, code: String) {
-        var lines = source.split(separator: "\n", omittingEmptySubsequences: false)
-        guard let first = lines.first else { return ("", "") }
-        let lang = first.drop(while: { $0 == "`" || $0 == "~" || $0 == " " }).trimmingCharacters(in: .whitespaces)
-        lines.removeFirst()
-        if let last = lines.last, last.trimmingCharacters(in: .whitespaces).allSatisfy({ $0 == "`" || $0 == "~" }), !last.isEmpty { lines.removeLast() }
-        return (String(lang), lines.joined(separator: "\n"))
+    /// The language after the fence, and the code between the fences. Read
+    /// off the bytes: it runs on every pass of a reply that is being written.
+    nonisolated static func parse(_ source: String) -> (lang: String, code: String) {
+        let bytes = source.utf8
+        guard let first = bytes.firstIndex(of: 0x0A) else {
+            return (language(source[...]), "")
+        }
+        let start = bytes.index(after: first)
+        var end = bytes.endIndex
+        let last = bytes.lastIndex(of: 0x0A).map { bytes.index(after: $0) } ?? start
+        let foot = source[last...]
+        if !foot.isEmpty, foot.trimmingCharacters(in: .whitespaces).allSatisfy({ $0 == "`" || $0 == "~" }) {
+            end = last == start ? start : bytes.index(before: last)
+            // A line that ended in CR LF leaves neither.
+            if end > start, bytes[bytes.index(before: end)] == 0x0D { end = bytes.index(before: end) }
+        }
+        return (language(source[..<first]), String(source[start..<end]))
+    }
+
+    private nonisolated static func language(_ fence: Substring) -> String {
+        fence.drop { $0 == "`" || $0 == "~" || $0 == " " }.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     var body: some View {
-        let p = parsed
+        let p = Self.parse(source)
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(p.lang.isEmpty ? "code" : p.lang)
-                    .font(.caption.weight(.medium))
+                    .font(.allo(.caption, weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button {
@@ -891,7 +945,7 @@ struct CodeBlockView: View {
                     HStack(spacing: 4) {
                         if copied {
                             Text("Copied")
-                                .font(.caption.weight(.medium))
+                                .font(.allo(.caption, weight: .medium))
                                 .transition(.opacity.combined(with: .scale(scale: 0.94)))
                         }
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
@@ -908,24 +962,28 @@ struct CodeBlockView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             Theme.Surface.codeEdge.frame(height: 0.5)
-            Group {
-                if Self.wraps(p.code, language: p.lang) {
-                    HighlightedCode(code: p.code, language: p.lang, streaming: streaming)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    ScrollsIfWide(least: WideBound.code(p.code, typeSize: typeSize)) {
-                        // Its full height: in a horizontal ScrollView the text was
-                        // proposed too little and lost its last line to "…".
+            if LongCode.takes(p.code) {
+                LongCode(code: p.code, language: p.lang, wraps: Self.wraps(p.code, language: p.lang), streaming: streaming, copiedAt: copiedAt)
+            } else {
+                Group {
+                    if Self.wraps(p.code, language: p.lang) {
                         HighlightedCode(code: p.code, language: p.lang, streaming: streaming)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        ScrollsIfWide(least: WideBound.code(p.code, typeSize: typeSize)) {
+                            // Its full height: in a horizontal ScrollView the text was
+                            // proposed too little and lost its last line to "…".
+                            HighlightedCode(code: p.code, language: p.lang, streaming: streaming)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(12)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .copySweep(triggeredAt: copiedAt)
             }
-            .copySweep(triggeredAt: copiedAt)
         }
         .background(Theme.Surface.codeBlock)
         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
@@ -998,10 +1056,13 @@ struct ScrollsIfWide<Content: View>: View {
     /// widest cell's text and the 12 pt padding either side. A cell with a
     /// link, an image, math or HTML counts as empty; a table with an escape
     /// (`\|` splits no cell) is not measured.
-    static func table(_ markdown: String, typeSize: DynamicTypeSize) -> CGFloat {
+    ///
+    /// A column wraps from `narrowest` on (PlainTableLayout).
+    nonisolated static func table(_ markdown: String, typeSize: DynamicTypeSize,
+                                  narrowest: CGFloat = PlainTableLayout.narrowest) -> CGFloat {
         guard !markdown.contains("\\") else { return 0 }
         let size = round(typeSize.markdownBody * 15 / 17)
-        let body = UIFont.systemFont(ofSize: size)
+        let body = Allo.ui(ofSize: size)
         let code = UIFont.monospacedSystemFont(ofSize: size * 0.9, weight: .regular)
         var widths: [CGFloat] = []
         var columns: Int?
@@ -1024,7 +1085,7 @@ struct ScrollsIfWide<Content: View>: View {
                         w += (text as NSString).size(withAttributes: [.font: j % 2 == 1 ? code : body]).width
                     }
                 }
-                let col = max(72, w.isFinite ? w * 0.95 + 24 : 0)
+                let col = min(narrowest, max(72, w.isFinite ? w * 0.95 + 24 : 0))
                 if i < widths.count { widths[i] = max(widths[i], col) } else { widths.append(col) }
             }
         }
