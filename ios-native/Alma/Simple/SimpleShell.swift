@@ -34,6 +34,7 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
     /// under a view that is partly clear.
     private let veil = UIView()
     private let cover = UIView()
+    private let coverMask = CAGradientLayer()
     private lazy var pages = host(SimplePages(nav: nav))
     private lazy var bar = host(
         SimpleTabBar(
@@ -93,6 +94,13 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         leaf.layer.cornerCurve = .continuous
         veil.backgroundColor = UIColor(SimplePalette.page)
         cover.backgroundColor = UIColor(SimplePalette.drawer)
+        // A static mask on a solid surface. Only its parent moves, in the
+        // same Core Animation transaction as the page, including on a flick.
+        let solid = UIColor.black.cgColor
+        coverMask.colors = [UIColor.clear.cgColor, solid, solid]
+        let stop = DrawerReveal.feather / (1 + DrawerReveal.feather)
+        coverMask.locations = [0, NSNumber(value: Double(stop)), 1]
+        cover.layer.mask = coverMask
         for v in [veil, cover] { v.isUserInteractionEnabled = false }
         veil.alpha = 0
         for c in [pages, bar] {
@@ -165,7 +173,16 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         if drawerInstalled {
             drawer.view.bounds = CGRect(x: 0, y: 0, width: reach, height: all.height)
             drawer.view.center = CGPoint(x: reach / 2, y: all.midY)
-            cover.frame = all
+            let size = CGSize(width: all.width, height: all.height * (1 + DrawerReveal.feather))
+            if cover.bounds.size != size {
+                cover.bounds.size = size
+                cover.center = CGPoint(x: all.midX, y: size.height / 2)
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                coverMask.frame = cover.bounds
+                CATransaction.commit()
+                reveal(shift / reach)
+            }
         }
         if open, !dragging, page.layer.animationKeys() == nil { move(to: reach) }
     }
@@ -194,9 +211,14 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
         page.transform = CGAffineTransform(translationX: x, y: 0)
         veil.alpha = 0.6 * part
         bar.view.alpha = 1 - 0.6 * part
-        cover.alpha = 1 - part
-        let size = UIAccessibility.isReduceMotionEnabled ? 1 : 0.965 + 0.035 * part
-        drawer.view.transform = CGAffineTransform(scaleX: size, y: size)
+        reveal(part)
+    }
+
+    private func reveal(_ progress: CGFloat) {
+        let reduced = UIAccessibility.isReduceMotionEnabled
+        cover.alpha = reduced ? 1 - progress : 1
+        let y = DrawerReveal.offset(progress: reduced ? 0 : progress, height: view.bounds.height)
+        cover.transform = CGAffineTransform(translationX: 0, y: y)
     }
 
     /// The page leaves its place: the screen's round corners, and an edge.
@@ -254,9 +276,9 @@ final class SimpleShellController: UIViewController, UIGestureRecognizerDelegate
             rivals = []
             hideKeyboard()
             // Caught on its way: from where it is seen.
-            start = page.layer.presentation()?.affineTransform().tx ?? shift
+            start = min(reach, max(0, page.layer.presentation()?.affineTransform().tx ?? shift))
             lift()
-            for v in [page, leaf, veil, bar.view!, cover, drawer.view!] { v.layer.removeAllAnimations() }
+            for v in [page, leaf, veil, bar.view!, cover] { v.layer.removeAllAnimations() }
             move(to: start)
         case .changed:
             let x = min(reach, max(0, start + pan.translation(in: view).x))

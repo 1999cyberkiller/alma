@@ -76,8 +76,8 @@ enum SimpleMetrics {
     /// Between the composer, or a page's button, and the tabs under it.
     static let tabGap: CGFloat = 13.5
     /// How much of the page stays in view beside the open drawer.
-    static let drawerPeek: CGFloat = 46
-    static let pageCorner: CGFloat = 55
+    static let drawerPeek = DrawerReveal.peek
+    static let pageCorner = DrawerReveal.corner
 }
 
 /// How long ago, as briefly as a row has room for: minutes, hours, yesterday,

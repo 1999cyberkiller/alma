@@ -84,6 +84,22 @@ extension ChatMessage {
         return (metadata.raw["endResources"]?.array ?? []).compactMap(EndResource.init).filter { seen.insert($0.id).inserted }
     }
 
+    /// Use the same image predicate as FileStack. An attachment named .jpg
+    /// without a MIME type still belongs in the swipe gallery, even past +N.
+    var galleryTargets: [String] {
+        let inline = parts.filter { $0.kind == .file }.map(EndResource.init)
+        return (inline + remainingResources).filter { $0.isImage && !$0.target.isEmpty }.map(\.target)
+    }
+
+    /// A file can arrive both in the streamed parts and in the final list
+    /// of deliverables. Keep its inline position and the original metadata.
+    var remainingResources: [EndResource] {
+        let resources = endResources
+        guard !resources.isEmpty else { return [] }
+        let inline = Set(parts.filter { $0.kind == .file }.compactMap(\.url))
+        return resources.filter { !inline.contains($0.target) }
+    }
+
     /// Draws nothing in the personal conversation, so takes no time stamp
     /// and doesn't move the clock the next stamp is read from: the Mac's
     /// reminders to her, and a reply with no words, steps or files in it.

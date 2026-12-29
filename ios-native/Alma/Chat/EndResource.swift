@@ -60,6 +60,20 @@ struct EndResource: Identifiable, Equatable, Sendable {
     /// What the card is called: the given title, or the file's name.
     var name: String { title ?? file }
 
+    /// Only remove a suffix that actually identifies this file. A title
+    /// like “Milestone 1.2” or a website hostname must survive intact.
+    var cardTitle: String {
+        kind == .website ? name : Self.displayName(file: file, title: title)
+    }
+
+    static func displayName(file: String, title: String? = nil) -> String {
+        let label = title ?? file
+        let ext = (file as NSString).pathExtension
+        guard !ext.isEmpty, label.lowercased().hasSuffix("." + ext.lowercased()) else { return label }
+        let stem = (label as NSString).deletingPathExtension
+        return stem.isEmpty ? label : stem
+    }
+
     var isImage: Bool { kind == .file && (picture || FileKind.isImage(file)) }
     var isVideo: Bool { kind == .file && ChatFilePart.isVideoName(file) }
 

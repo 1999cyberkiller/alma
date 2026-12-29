@@ -525,6 +525,24 @@ final class SimpleFlowUITests: XCTestCase {
         XCTAssertTrue(settles { device.isHittable })
     }
 
+    func testPartialPullAndSwipeAcrossRecents() {
+        let app = launch("light")
+        defer { app.terminate() }
+        let list = app.buttons["simpleList"].firstMatch
+        let compose = app.buttons["simpleCompose"].firstMatch
+        guard list.waitForExistence(timeout: 20) else { return XCTFail("Missing drawer button") }
+        func point(_ x: CGFloat) -> XCUICoordinate {
+            app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.48))
+        }
+        point(0.08).press(forDuration: 0.08, thenDragTo: point(0.32), withVelocity: .slow, thenHoldForDuration: 0.35)
+        XCTAssertTrue(settles { list.isHittable && !compose.isHittable })
+        point(0.08).press(forDuration: 0.08, thenDragTo: point(0.84), withVelocity: .slow, thenHoldForDuration: 0.25)
+        XCTAssertTrue(settles { compose.isHittable })
+        XCTAssertTrue(app.staticTexts["最近对话"].firstMatch.exists)
+        point(0.78).press(forDuration: 0.08, thenDragTo: point(0.06), withVelocity: .slow, thenHoldForDuration: 0.25)
+        XCTAssertTrue(settles { list.isHittable && !compose.isHittable })
+    }
+
     func testRecentsAndSheetDismissal() {
         let app = launch("dark", at: "drawer", englishSystem: true)
         defer { app.terminate() }

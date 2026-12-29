@@ -14,6 +14,18 @@ final class SimpleMotionTests: XCTestCase {
         XCTAssertEqual(SimpleMotion.tab(at: -1, current: 3, count: 4), 0)
     }
 
+    func testRevealFollowsThePageBothWays() {
+        let height: CGFloat = 800
+        func top(_ progress: CGFloat) -> CGFloat { DrawerReveal.offset(progress: progress, height: height) }
+        XCTAssertEqual(top(-0.1) + height * DrawerReveal.feather, 0)
+        XCTAssertEqual(top(1.1), height)
+        XCTAssertEqual(top(0.5) + height * DrawerReveal.feather / 2, height / 2)
+        // At half travel, the first 200 points are clear and the last
+        // 200 are still covered. Reversing across the midpoint retraces it.
+        let drag: [CGFloat] = [0.25, 0.5, 0.75, 0.5, 0.25]
+        XCTAssertEqual(drag.map(top), [-100, 200, 500, 200, -100])
+    }
+
     func testDrawerFeedbackCrossesTheMiddleOnlyOnce() {
         XCTAssertFalse(SimpleMotion.drawerFeedback(0.52, wasOpen: false))
         XCTAssertTrue(SimpleMotion.drawerFeedback(0.56, wasOpen: false))

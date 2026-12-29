@@ -275,8 +275,9 @@ struct LongReplyEnd: View {
 
     var body: some View {
         BuiltLast {
-            if !message.endResources.isEmpty {
-                FileStack(files: message.endResources).padding(.leading, personal ? 4 : 0)
+            let resources = message.remainingResources
+            if !resources.isEmpty {
+                FileStack(files: resources).padding(.leading, personal ? 4 : 0)
             }
             SkillExtractionCard(message: message)
                 .padding(.leading, personal ? 4 : 0)

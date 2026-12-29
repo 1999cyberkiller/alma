@@ -126,7 +126,7 @@ struct SimpleDrawer: View {
                         ForEach(c.kept) { t in chat(t, pinned: true) }
                     }
                 }
-                header("Recents") { filterMenu(archived: c.archived) }
+                header("Recent chats") { filterMenu(archived: c.archived) }
                 if c.recent.isEmpty, app.threadsLoaded {
                     Text(search.isEmpty && filter == .all ? "No chats yet" : "No results")
                         .foregroundStyle(SimplePalette.secondary)

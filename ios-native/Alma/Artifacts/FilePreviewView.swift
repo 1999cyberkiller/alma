@@ -16,6 +16,7 @@ struct FilePreviewView: View {
     let path: String
 
     @State private var content: FileContent?
+    @State private var sheet: DelimitedSheet?
     /// As it was sent: shared and opened in the lightbox. Not drawn here, so
     /// it stays packed.
     @State private var image: UIImage?
@@ -105,6 +106,8 @@ struct FilePreviewView: View {
                 } else if content.tooLarge {
                     ContentUnavailableView("Too large to preview", systemImage: "doc.zipper",
                                            description: Text(ByteCountFormatter.string(fromByteCount: Int64(content.size), countStyle: .file)))
+                } else if let sheet, !showSource {
+                    SheetPreview(sheet: sheet, truncated: content.truncated)
                 } else if isMarkdown && !showSource {
                     MarkdownPage(text: content.content)
                 } else {
@@ -158,7 +161,7 @@ struct FilePreviewView: View {
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                if isMarkdown || isPage, content != nil {
+                if isMarkdown || isPage || sheet != nil, content != nil {
                     Button {
                         Haptics.selection()
                         withAnimation(Motion.snappy) { showSource.toggle() }
@@ -270,7 +273,17 @@ struct FilePreviewView: View {
                     loading = false
                     return
                 }
+                if !c.tooLarge, let separator = DelimitedSheet.separator(forExtension: (name as NSString).pathExtension) {
+                    let parsed = await Task.detached(priority: .userInitiated) {
+                        DelimitedSheet(c.content, separator: separator)
+                    }.value
+                    guard !Task.isCancelled else { return }
+                    sheet = parsed.columns > 0 ? parsed : nil
+                } else {
+                    sheet = nil
+                }
                 content = c
+                document = nil
                 if isPage { pageRevision += 1 }
                 shareURL = c.tooLarge || c.truncated ? nil : await Self.shareCopy(c.content, name: name)
             }

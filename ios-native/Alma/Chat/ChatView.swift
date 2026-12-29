@@ -996,8 +996,7 @@ struct ChatView: View {
         .onAppear { [model] in
             lightbox.gallery = {
                 model.messages.flatMap { m in
-                    m.parts.filter { $0.kind == .file && ($0.mediaType ?? "").hasPrefix("image/") }.compactMap(\.url)
-                        + m.endResources.filter(\.isImage).map(\.target)
+                    m.galleryTargets
                 }
             }
         }

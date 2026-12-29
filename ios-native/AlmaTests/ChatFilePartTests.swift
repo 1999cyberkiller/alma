@@ -19,6 +19,34 @@ final class ChatFilePartTests: XCTestCase {
         XCTAssertFalse(ChatFilePart.isVideo(part("report.pdf", "application/pdf", "http://localhost:23001/api/gallery/cache/r.pdf")))
     }
 
+    func testTitlesAndExtensionlessFiles() {
+        XCTAssertEqual(ChatFilePart.name(part("费用", "Text/CSV; charset=utf-8")), "费用.csv")
+        XCTAssertEqual(ChatFilePart.name(part("费用", "text/tab-separated-values")), "费用.tsv")
+        XCTAssertEqual(ChatFilePart.name(part("deck", "application/vnd.openxmlformats-officedocument.presentationml.presentation")), "deck.pptx")
+        XCTAssertEqual(EndResource.displayName(file: "a.pdf", title: "计划 1.2"), "计划 1.2")
+        XCTAssertEqual(EndResource.displayName(file: "a.pdf", title: "计划 1.2.PDF"), "计划 1.2")
+        XCTAssertEqual(EndResource.displayName(file: "a.b.xlsx"), "a.b")
+        XCTAssertEqual(EndResource(["type": "website", "target": "https://example.org", "title": "example.org"])?.cardTitle, "example.org")
+    }
+
+    func testInlineAndDeliveredFilesShareOneGallery() throws {
+        let message = try XCTUnwrap(ChatMessage([
+            "id": "reply", "threadId": "chat",
+            "message": ["role": "assistant", "parts": [
+                ["type": "file", "filename": "photo.JPG", "url": "/tmp/photo.JPG"],
+                ["type": "file", "filename": "report.pdf", "url": "/tmp/report.pdf"]
+            ]],
+            "metadata": ["endResources": [
+                ["type": "file", "path": "/tmp/report.pdf"],
+                ["type": "file", "path": "/tmp/photo.JPG"],
+                ["type": "file", "path": "/tmp/map.png"]
+            ]]
+        ]))
+        XCTAssertEqual(message.galleryTargets, ["/tmp/photo.JPG", "/tmp/map.png"])
+        XCTAssertEqual(message.remainingResources.map(\.target), ["/tmp/map.png"])
+        XCTAssertEqual(message.endResources.count, 3)
+    }
+
     func testNameFallsBackToTheURLAndType() {
         XCTAssertEqual(ChatFilePart.name(part("tw-1.mp4", "video/mp4")), "tw-1.mp4")
         XCTAssertEqual(ChatFilePart.name(part(nil, "video/mp4")), "inline-98fabcb7ba6c2dc7.mp4")

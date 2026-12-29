@@ -88,15 +88,18 @@ private struct FileFacts: View {
     var kind = true
     @Environment(AppModel.self) private var app: AppModel?
     @Environment(\.herdrComputer) private var computer
-    @State private var size: Int64?
+    @State private var size: (key: String, bytes: Int64)?
 
     var body: some View {
         let api = app?.api(on: computer), ext = (file as NSString).pathExtension.uppercased()
-        let bytes = size ?? url.flatMap { FileSize.seen($0, api) }
+        let key = "\(api?.scope ?? "")\n\(url ?? "")"
+        let bytes = size?.key == key ? size?.bytes : url.flatMap { FileSize.seen($0, api) }
         Text(verbatim: [kind ? FileKind.sort(file).word : "", ext, bytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? ""]
             .filter { !$0.isEmpty }.joined(separator: " · "))
             .lineLimit(1)
-            .task(id: "\(url ?? "")|\(api != nil)") { if let url { size = await FileSize.ask(url, api) } }
+            .task(id: "\(key)|\(api != nil)") {
+                if let url, let bytes = await FileSize.ask(url, api), !Task.isCancelled { size = (key, bytes) }
+            }
     }
 }
 
@@ -113,36 +116,19 @@ struct FileCard: View {
     var detail: String?
     var loading = false
 
-    /// A name without the ending the line under it says.
-    static func name(_ file: String) -> String {
-        let name = (file as NSString).deletingPathExtension
-        return name.isEmpty ? file : name
-    }
-
     var body: some View {
-        HStack(spacing: 16) {
-            AstraGlyph(icon ?? FileKind.sort(file).icon, size: 20)
+        AttachmentCardLayout(
+            icon: AstraGlyph(icon ?? FileKind.sort(file).icon, size: 20)
                 .foregroundStyle(SimplePalette.faint)
                 .opacity(loading ? 0 : 1)
-                .overlay { if loading { Spinner(size: .small) } }
-                .frame(width: 36, height: 36)
-                .background(SimplePalette.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: Self.name(title ?? file))
-                    .font(.allo(.body, weight: .semibold))
-                    .foregroundStyle(SimplePalette.ink)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Group {
-                    if let detail { Text(verbatim: detail).lineLimit(1) } else { FileFacts(file: file, url: url) }
-                }
-                .font(.allo(.subheadline))
-                .foregroundStyle(SimplePalette.secondary)
+                .overlay { if loading { Spinner(size: .small) } },
+            title: Text(verbatim: title ?? EndResource.displayName(file: file))
+                .font(.allo(.body, weight: .semibold)),
+            facts: Group {
+                if let detail { Text(verbatim: detail) } else { FileFacts(file: file, url: url) }
             }
-            Spacer(minLength: 0)
-        }
-        .padding(20)
-        .background(SimplePalette.ground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .font(.allo(.subheadline))
+        )
     }
 }
 
@@ -172,7 +158,7 @@ struct VideoTile: View {
                 }
                 .clipped()
                 .padding(.bottom, 4)
-            Text(verbatim: FileCard.name(name))
+            Text(verbatim: EndResource.displayName(file: name))
                 .font(.allo(.subheadline, weight: .semibold))
                 .foregroundStyle(SimplePalette.ink)
                 .padding(.horizontal, 10)
@@ -234,13 +220,13 @@ struct FileStack: View {
             }
             ForEach(files.filter { !$0.isImage && !$0.isVideo }) { file in
                 if let page = file.webURL {
-                    Link(destination: page) { FileCard(file: file.name, icon: .globe, detail: file.detail ?? page.host()) }
+                    Link(destination: page) { FileCard(file: file.name, title: file.name, icon: .globe, detail: file.detail ?? page.host()) }
                         .buttonStyle(.pressable)
                 } else if file.kind == .file {
                     if file.target.isEmpty {
-                        FileCard(file: file.file, title: file.title)
+                        FileCard(file: file.file, title: file.cardTitle)
                     } else {
-                        SentFileCard(name: file.file, title: file.title, route: file.target)
+                        SentFileCard(name: file.file, title: file.cardTitle, route: file.target)
                             .accessibilityIdentifier("chat.file")
                     }
                 }

@@ -39,7 +39,8 @@ enum ChatFilePart {
     }
 
     private static func mediaExtension(_ type: String?) -> String? {
-        switch (type ?? "").lowercased() {
+        let mime = (type ?? "").split(separator: ";", maxSplits: 1).first?.trimmingCharacters(in: .whitespaces).lowercased()
+        return switch mime {
         case "video/mp4": "mp4"
         case "video/quicktime": "mov"
         case "video/x-m4v": "m4v"
@@ -47,6 +48,11 @@ enum ChatFilePart {
         case "audio/mp4", "audio/x-m4a": "m4a"
         case "audio/wav", "audio/x-wav": "wav"
         case "application/pdf": "pdf"
+        case "text/csv": "csv"
+        case "text/tab-separated-values": "tsv"
+        case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx"
+        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx"
+        case "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx"
         case "text/plain": "txt"
         case "text/markdown": "md"
         case "text/html": "html"
