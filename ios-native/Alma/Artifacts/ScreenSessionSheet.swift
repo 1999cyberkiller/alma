@@ -81,7 +81,7 @@ struct ScreenSessionSheet: View {
                         .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(live.computerName.isEmpty ? String(localized: "Computer") : live.computerName)
-                            .font(.headline)
+                            .font(.allo(.headline))
                             .foregroundStyle(Theme.Text.primary)
                             .lineLimit(1)
                         routeLine
@@ -108,7 +108,7 @@ struct ScreenSessionSheet: View {
                     Text("Encrypted")
                 }
             }
-            .font(.footnote)
+            .font(.allo(.footnote))
             .foregroundStyle(Self.secondaryInk)
         }
     }
@@ -126,12 +126,12 @@ struct ScreenSessionSheet: View {
                         .animation(.default, value: link.rttMs)
                 }
             }
-            .font(.footnote)
+            .font(.allo(.footnote))
             .foregroundStyle(Self.secondaryInk)
             .accessibilityIdentifier("screen.session.route")
         } else {
             Text(live.connected ? "Connected" : "Connecting…")
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(Self.secondaryInk)
         }
     }
@@ -181,7 +181,7 @@ struct ScreenSessionSheet: View {
                 .frame(width: 48, height: 48)
                 .background(tint ? Color.red.opacity(0.88) : Color.white.opacity(0.15), in: Circle())
             Text(title)
-                .font(.caption)
+                .font(.allo(.caption))
                 .foregroundStyle(Self.secondaryInk)
         }
         .frame(maxWidth: .infinity)
@@ -207,7 +207,7 @@ struct ScreenSessionSheet: View {
                                         .strokeBorder(on ? Theme.accent : Color.white.opacity(0.22), lineWidth: on ? 2 : 1)
                                 }
                             Text(s.title)
-                                .font(.caption)
+                                .font(.allo(.caption))
                                 .foregroundStyle(on ? Theme.Text.primary : Self.secondaryInk)
                         }
                         .contentShape(Rectangle())
@@ -240,7 +240,7 @@ struct ScreenSessionSheet: View {
                 .padding(.vertical, 8)
         }
         .toggleStyle(.almaSwitch)
-        .font(.subheadline)
+        .font(.allo(.subheadline))
         .foregroundStyle(Theme.Text.primary)
     }
 
@@ -262,7 +262,7 @@ struct ScreenSessionSheet: View {
                     .frame(width: 64, height: 44)
                 Text(live.mouseMode ? "Move the pointer like a trackpad; tap to click where it is."
                                     : "Your finger clicks where it lands.")
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Self.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -272,7 +272,7 @@ struct ScreenSessionSheet: View {
                 live.showMouseHint()
             } label: {
                 Text("Gestures & Shortcuts")
-                    .font(.footnote.weight(.medium))
+                    .font(.allo(.footnote, weight: .medium))
                     .foregroundStyle(Theme.accent)
             }
             .buttonStyle(.plain)
@@ -294,7 +294,7 @@ struct ScreenSessionSheet: View {
             .pickerStyle(.segmented)
             .accessibilityIdentifier("screen.session.scaleMode")
             Text(live.scaleMode.hint)
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(Self.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -320,15 +320,10 @@ struct ScreenSessionSheet: View {
             // HD and Native hold their size on a slow link (Discord: Axel
             // Burks); Automatic and Low Data follow the link.
             Picker("Picture", selection: Binding(get: { () -> ScreenQuality? in
-                if live.quality == .saver { return .saver }
-                return live.qualityHold && (live.quality == .hd || live.quality == .native) ? live.quality : nil
+                live.quality == .saver || live.quality.holds ? live.quality : nil
             }, set: { (q: ScreenQuality?) in
                 Haptics.selection()
-                switch q {
-                case .hd?, .native?: live.setPicture(q!, hold: true)
-                case .saver?: live.setPicture(.saver, hold: false)
-                default: live.setPicture(.smooth, hold: false)
-                }
+                live.quality = q ?? .smooth
             })) {
                 Text("Automatic").tag(ScreenQuality?.none)
                 Text(ScreenQuality.hd.title).tag(ScreenQuality?.some(.hd))
@@ -365,7 +360,7 @@ struct ScreenSessionSheet: View {
             .accessibilityIdentifier("screen.session.games")
             if let m = ScreenGameMode(rawValue: game), m != .off {
                 Text(m.hint)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Self.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -379,12 +374,12 @@ struct ScreenSessionSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                 Spacer()
                 if let trailing {
                     Text(trailing)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .monospacedDigit()
                         .foregroundStyle(Self.secondaryInk)
                 }
@@ -419,10 +414,12 @@ private struct ScreenSessionSettings: View {
                 // the switch is (it was only in Settings, Discord: deepdream).
                 let fitError = fitPhone ? fitPhoneError : nil
                 let lifted = live.privacy.offered && live.privacy.state == .dismissed
-                if fitError != nil || lifted {
+                let failed = live.privacy.failed(choice: privacyScreen)
+                if fitError != nil || lifted || failed {
                     VStack(alignment: .leading, spacing: 4) {
                         if let fitError { Text(fitError) }
                         if lifted { Text("Turned off at the computer") }
+                        if failed { Text("This computer couldn’t turn on the privacy screen") }
                     }
                     .foregroundStyle(Theme.Palette.foreground2)
                 }

@@ -20,6 +20,9 @@ final class Lightbox {
         var startAnnotating = false
         /// The images a swipe pages through, `url` among them.
         var urls: [String] = []
+        /// The picture as sent, when whoever opens it has it: a file of a
+        /// workspace, whose path alone doesn't lead to it.
+        var data: Data?
     }
     var item: Item?
     /// An annotated image on its way to the message being written.
@@ -31,10 +34,10 @@ final class Lightbox {
     /// The conversation's images in reading order, asked for when one opens.
     @ObservationIgnored var gallery: @MainActor () -> [String] = { [] }
 
-    func show(_ image: UIImage, url: String, annotating: Bool = false) {
+    func show(_ image: UIImage, url: String, annotating: Bool = false, data: Data? = nil) {
         Haptics.selection()
         let urls = gallery()
-        item = Item(image: image, url: url, startAnnotating: annotating, urls: urls.contains(url) ? urls : [url])
+        item = Item(image: image, url: url, startAnnotating: annotating, urls: urls.contains(url) ? urls : [url], data: data)
     }
 }
 
@@ -46,6 +49,10 @@ struct ImageLightboxView: View {
     var onEdit: (@MainActor (ImageAnnotation.Result) async throws -> Void)? = nil
     /// The annotator adds to a message being written rather than sending.
     var drafts = false
+    /// On the page's own colour, not black, with the open picture's name.
+    var names: [String: String]? = nil
+    /// Where each picture lies on the page behind, by its url (`zoomSource`).
+    var zoom: Namespace.ID? = nil
 
     @State private var annotating = false
     @State private var chromeHidden = false
@@ -56,24 +63,28 @@ struct ImageLightboxView: View {
     @State private var index = 0
     @State private var pictures: PagePictures
     @State private var motion = PageMotion()
-    @State private var bytes = PageBytes()
+    @State private var bytes: PageBytes
     /// The page, in points and in pixels.
     @State private var pageWidth: CGFloat = 0
     @State private var box: CGSize = .zero
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var scheme
     @Environment(AppModel.self) private var app: AppModel?
     @Environment(\.herdrComputer) private var computer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(item: Lightbox.Item, dismiss: @escaping () -> Void, drafts: Bool = false,
+    init(item: Lightbox.Item, dismiss: @escaping () -> Void, drafts: Bool = false, names: [String: String]? = nil, zoom: Namespace.ID? = nil,
          onEdit: (@MainActor (ImageAnnotation.Result) async throws -> Void)? = nil) {
         self.item = item
         self.dismiss = dismiss
         self.drafts = drafts
+        self.names = names
+        self.zoom = zoom
         self.onEdit = onEdit
         let urls = item.urls.isEmpty ? [item.url] : item.urls
         _index = State(initialValue: urls.firstIndex(of: item.url) ?? 0)
         _pictures = State(initialValue: PagePictures(item.url, item.image))
+        _bytes = State(initialValue: PageBytes(item.data, for: item.url))
     }
 
     /// Backdrop and image fade as the pull-down progresses.
@@ -98,7 +109,7 @@ struct ImageLightboxView: View {
 
     var body: some View {
         ZStack {
-            Color.black
+            (names == nil ? Color.black : SimplePalette.page)
                 .opacity(1 - Double(pullProgress) * 0.85)
                 .ignoresSafeArea()
                 .onTapGesture { withAnimation(Motion.snappy) { chromeHidden.toggle() } }
@@ -119,11 +130,15 @@ struct ImageLightboxView: View {
             }
         }
         .statusBarHidden(chromeHidden)
+        .zoomedIn(from: urls[index], in: zoom)
+        // The pull below is the page's own.
+        .interactiveDismissDisabled(zoom != nil)
         .onAppear { if item.startAnnotating, onEdit != nil { annotating = true } }
         .task(id: Detail(url: urls[index], use: annotating ? .marks : zoomed ? .zoom : .page)) {
             await sharpen(urls[index], for: annotating ? .marks : zoomed ? .zoom : .page)
         }
         .onChange(of: index) { _, _ in bytes.keep(near) }
+        .task(id: index) { await play(urls[index]) }
         .task(id: index) {
             // Once the pages have come to rest: letting go of a picture
             // builds pages again, and a turn has no frame to spare for it.
@@ -164,7 +179,7 @@ struct ImageLightboxView: View {
     private func page(_ i: Int) -> some View {
         PictureReader(pictures: pictures, url: urls[i]) { image in
             if let image, i == index {
-                ZoomableImage(image: image, zoomed: $zoomed, dragOffset: $dragOffset,
+                ZoomableImage(image: image, moving: pictures.moving(urls[i]), zoomed: $zoomed, dragOffset: $dragOffset,
                               onPageDrag: urls.count > 1 ? { pageDrag($0) } : nil, onPageEnd: { pageEnd($0, $1, $2) }) {
                     dismiss()
                 }
@@ -174,9 +189,16 @@ struct ImageLightboxView: View {
             } else if let image {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)
             } else {
-                ProgressView().tint(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView().tint(ink).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+    }
+
+    /// Plays the open picture if it is one that moves.
+    private func play(_ url: String) async {
+        guard pictures.moving(url) == nil, let data = await bytes.of(url, api: api) else { return }
+        let moves = await Task.detached(priority: .userInitiated) { MovingPicture.moves(data) }.value
+        if moves, !Task.isCancelled { pictures.playing = .init(url: url, data: data) }
     }
 
     /// The chat hands over the image at its drawn size: the page shows
@@ -293,17 +315,27 @@ struct ImageLightboxView: View {
                 }
             }
             .overlay {
-                if urls.count > 1 {
-                    Text("\(index + 1) / \(urls.count)")
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(.white)
-                        .contentTransition(.numericText())
-                        .animation(Motion.snappy, value: index)
-                        .padding(.horizontal, 12)
-                        .frame(height: 32)
-                        .floatingChrome(Capsule())
-                        .environment(\.colorScheme, .dark)
-                        .accessibilityLabel("Image \(index + 1) of \(urls.count)")
+                let name = names?[urls[index]]
+                if urls.count > 1 || name != nil {
+                    VStack(spacing: 1) {
+                        if let name { Text(verbatim: name).font(.allo(.subheadline, weight: .semibold)).lineLimit(1) }
+                        if name == nil {
+                            Text("\(index + 1) / \(urls.count)").font(.allo(.footnote, weight: .semibold).monospacedDigit())
+                        } else if urls.count > 1 {
+                            Text("Image \(index + 1) of \(urls.count)").font(.allo(.caption).monospacedDigit()).opacity(0.65)
+                        }
+                    }
+                    .foregroundStyle(ink)
+                    .contentTransition(.numericText())
+                    .animation(Motion.snappy, value: index)
+                    .padding(.horizontal, name == nil ? 12 : 18)
+                    .frame(minHeight: name == nil ? 32 : 44)
+                    .floatingChrome(Capsule())
+                    .environment(\.colorScheme, names == nil ? .dark : scheme)
+                    // Between the buttons on either side.
+                    .padding(.horizontal, 98)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: name ?? "") + Text(" ") + Text("Image \(index + 1) of \(urls.count)"))
                 }
             }
             .padding(.horizontal, Theme.Spacing.gutter)
@@ -320,12 +352,14 @@ struct ImageLightboxView: View {
     private func chromeGlyph(_ symbol: String) -> some View {
         Image(systemName: symbol)
             .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(ink)
             .frame(width: 40, height: 40)
             .contentShape(Circle())
             .floatingChrome(Circle())
-            .environment(\.colorScheme, .dark)
+            .environment(\.colorScheme, names == nil ? .dark : scheme)
     }
+
+    private var ink: Color { names == nil ? .white : SimplePalette.ink }
 
     private func save(_ image: UIImage) {
         let url = urls[index], api = api, bytes = bytes
@@ -380,8 +414,15 @@ private final class PagePictures {
         let exact: Bool
     }
 
+    /// The open picture as sent, when it is one that moves.
+    struct Playing {
+        let url: String
+        let data: Data
+    }
+
     private var images: [String: UIImage]
     var sharp: Sharp?
+    var playing: Playing?
     /// The page size, in pixels, `images` were made for.
     @ObservationIgnored var made: [String: CGSize] = [:]
 
@@ -393,6 +434,8 @@ private final class PagePictures {
         if let sharp, sharp.url == url { return sharp.image }
         return images[url]
     }
+
+    func moving(_ url: String) -> Data? { playing?.url == url ? playing?.data : nil }
 
     func set(_ image: UIImage, for url: String) { images[url] = image }
 
@@ -464,6 +507,10 @@ private struct PageSlide: ViewModifier {
 @MainActor final class PageBytes {
     private var fetches: [String: Task<Data?, Never>] = [:]
 
+    init(_ data: Data? = nil, for url: String = "") {
+        if let data { fetches[url] = Task { data } }
+    }
+
     func of(_ url: String, api: AlmaAPI?) async -> Data? {
         if let under = fetches[url], let data = await under.value { return data }
         let fetch = Task { try? await api?.imageData(url: url) }
@@ -523,6 +570,8 @@ struct SharedPicture: Transferable, Sendable {
 
 private struct ZoomableImage: View {
     let image: UIImage
+    /// The picture as sent, when it moves.
+    var moving: Data?
     @Binding var zoomed: Bool
     @Binding var dragOffset: CGSize
     /// A sideways swipe at rest pages instead of pulling: its translation
@@ -547,9 +596,7 @@ private struct ZoomableImage: View {
     var body: some View {
         GeometryReader { geo in
             let fitted = fittedSize(in: geo.size)
-            Image(uiImage: image)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
+            PlayingImage(image: image, moving: moving)
                 .frame(width: fitted.width, height: fitted.height)
                 .scaleEffect(scale, anchor: anchor)
                 .offset(pan)

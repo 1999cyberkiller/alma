@@ -226,7 +226,7 @@ enum ImageAnnotation {
                 cg.strokeEllipse(in: circle)
                 cg.setLineWidth(width)
                 let text = NSAttributedString(string: "\(r.index)", attributes: [
-                    .font: UIFont.systemFont(ofSize: radius * 1.25, weight: .bold),
+                    .font: Allo.ui(ofSize: radius * 1.25, weight: .bold),
                     .foregroundColor: color.isLight ? UIColor(white: 0.07, alpha: 1) : UIColor.white,
                 ])
                 let bounds = text.size()
@@ -350,7 +350,7 @@ struct ImageAnnotateView: View {
                     } else {
                         Image(systemName: drafting ? "text.badge.plus" : "paperplane.fill").font(.footnote.weight(.semibold))
                     }
-                    Text(drafting ? "Add" : applying ? "Sending" : "Apply").font(.subheadline.weight(.semibold))
+                    Text(drafting ? "Add" : applying ? "Sending" : "Apply").font(.allo(.subheadline, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
@@ -413,7 +413,7 @@ struct ImageAnnotateView: View {
 
     private var hint: some View {
         Text("Draw on the spots to change")
-            .font(.footnote)
+            .font(.allo(.footnote))
             .foregroundStyle(.white.opacity(0.9))
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
@@ -457,7 +457,7 @@ struct ImageAnnotateView: View {
         context.fill(circle, with: .color(color))
         context.stroke(circle, with: .color(.black.opacity(0.35)), lineWidth: max(1.5, radius * 0.12))
         let text = Text("\(index)")
-            .font(.system(size: radius * 1.25, weight: .bold))
+            .font(.allo(size: radius * 1.25, weight: .bold))
             .foregroundColor(color.isLight ? Color(white: 0.07) : .white)
         context.draw(text, at: CGPoint(x: c.x, y: c.y + radius * 0.05))
     }
@@ -597,12 +597,12 @@ struct ImageAnnotateView: View {
         return Button { beginEditing(.region(r.id)) } label: {
             HStack(spacing: 6) {
                 Text("\(r.index)")
-                    .font(.caption2.weight(.bold))
+                    .font(.allo(.caption2, weight: .bold))
                     .foregroundStyle(c.isLight ? Color(white: 0.07) : .white)
                     .frame(width: 20, height: 20)
                     .background(c, in: Circle())
                 Text(r.label.isEmpty ? String(localized: "Add a note") : r.label)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(r.label.isEmpty ? .white.opacity(0.45) : .white)
                     .lineLimit(1)
                     .padding(.trailing, 4)
@@ -680,7 +680,7 @@ struct ImageAnnotateView: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: t.symbol).font(.body.weight(.semibold))
-                        Text(t.label).font(.caption2.weight(.medium))
+                        Text(t.label).font(.allo(.caption2, weight: .medium))
                     }
                     .foregroundStyle(selected ? .white : .white.opacity(0.6))
                     .frame(maxWidth: .infinity)
@@ -698,7 +698,7 @@ struct ImageAnnotateView: View {
             Button { beginEditing(.note) } label: {
                 VStack(spacing: 3) {
                     Image(systemName: note.isEmpty ? "text.bubble" : "text.bubble.fill").font(.body.weight(.semibold))
-                    Text("Note").font(.caption2.weight(.medium))
+                    Text("Note").font(.allo(.caption2, weight: .medium))
                 }
                 .foregroundStyle(note.isEmpty ? .white.opacity(0.6) : Theme.accent)
                 .frame(width: 56, height: 50)
@@ -721,7 +721,7 @@ struct ImageAnnotateView: View {
         return HStack(spacing: 8) {
             if let region {
                 Text("\(region.index)")
-                    .font(.caption.weight(.bold))
+                    .font(.allo(.caption, weight: .bold))
                     .foregroundStyle(c.isLight ? Color(white: 0.07) : .white)
                     .frame(width: 26, height: 26)
                     .background(c, in: Circle())
@@ -733,7 +733,7 @@ struct ImageAnnotateView: View {
             }
             TextField(region == nil ? "Overall note: style, lighting, keep unchanged…" : "What to change here?", text: $fieldText, axis: .vertical)
                 .lineLimit(1...4)
-                .font(.body)
+                .font(.allo(.body))
                 .foregroundStyle(.white)
                 .tint(.white)
                 .focused($fieldFocused)
@@ -1007,6 +1007,14 @@ enum ImageEditInstruction {
 
         static var current: Strings {
             let lang = Locale.preferredLanguages.first ?? "en"
+            if HoldToTalkWords.isTraditional(lang) {
+                return Strings(
+                    directive: "請直接編輯下面這張已標註的圖片（務必用影像編輯能力在原圖上修改，不要重新產生一張新圖）。",
+                    sourcePathLabel: "要編輯的來源圖片本機路徑（請用它作為編輯輸入）：",
+                    visibleHeader: "🖌️ 請按下面的標註修改這張圖片（編號對應圖上的區域）：",
+                    overallLabel: "整體說明："
+                )
+            }
             if lang.hasPrefix("zh") {
                 return Strings(
                     directive: "请直接编辑下面这张已标注的图片（务必用图像编辑能力在原图上修改，不要重新生成一张新图）。",
@@ -1021,6 +1029,14 @@ enum ImageEditInstruction {
                     sourcePathLabel: "編集元画像のローカルパス（編集入力に使用）：",
                     visibleHeader: "🖌️ 下記の注釈に従ってこの画像を編集してください（番号は画像上の領域に対応）：",
                     overallLabel: "全体："
+                )
+            }
+            if lang.hasPrefix("ko") {
+                return Strings(
+                    directive: "주석이 표시된 이 이미지를 직접 편집해 주세요(원본에 이미지 편집 기능을 사용하고, 새 이미지를 생성하지 마세요).",
+                    sourcePathLabel: "원본 이미지의 로컬 경로(편집 입력으로 사용하세요): ",
+                    visibleHeader: "🖌️ 아래 표시에 따라 이 이미지를 편집해 주세요(번호는 이미지의 영역과 일치해요):",
+                    overallLabel: "전체: "
                 )
             }
             return Strings(
@@ -1039,7 +1055,7 @@ enum ImageEditInstruction {
     /// no instruction to edit the image itself.
     static func draft(marks: [ImageAnnotation.Result.Mark], note: String) -> String {
         let lang = Locale.preferredLanguages.first ?? "en"
-        let header = lang.hasPrefix("zh") ? "图上的标注（序号对应图中区域）：" : lang.hasPrefix("ja") ? "画像の注釈（番号は画像上の領域に対応）：" : "Marks on the image (numbers match the regions):"
+        let header = HoldToTalkWords.isTraditional(lang) ? "圖上的標註（編號對應圖中區域）：" : lang.hasPrefix("zh") ? "图上的标注（序号对应图中区域）：" : lang.hasPrefix("ja") ? "画像の注釈（番号は画像上の領域に対応）：" : lang.hasPrefix("ko") ? "이미지의 표시(번호는 영역과 일치해요):" : "Marks on the image (numbers match the regions):"
         let lines = marks.map { m in "\(m.index >= 1 && m.index <= 20 ? String(circled[m.index - 1]) : "\(m.index).") \(m.label)" }
         var parts: [String] = []
         if !lines.isEmpty { parts.append(([header] + lines).joined(separator: "\n")) }

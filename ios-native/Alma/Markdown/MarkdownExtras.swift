@@ -480,22 +480,24 @@ struct AlertBlockView: View {
     let text: String
     var streaming = false
 
-    private var style: (title: LocalizedStringKey, icon: String, color: Color) {
+    private var style: (title: LocalizedStringKey, icon: AstraIcon, color: Color) {
         switch kind {
-        case "TIP": ("Tip", "lightbulb", .green)
-        case "IMPORTANT": ("Important", "exclamationmark.bubble", .purple)
-        case "WARNING": ("Warning", "exclamationmark.triangle", .orange)
-        case "CAUTION": ("Caution", "exclamationmark.octagon", .red)
-        default: ("Note", "info.circle", .blue)
+        case "TIP": ("Tip", .lightbulb, SimplePalette.online)
+        case "IMPORTANT": ("Important", .message, SimplePalette.merged)
+        case "WARNING": ("Warning", .bell, Theme.Status.waiting)
+        case "CAUTION": ("Caution", .shield, SimplePalette.destructive)
+        default: ("Note", .info, SimplePalette.dot)
         }
     }
 
     var body: some View {
         let s = style
         VStack(alignment: .leading, spacing: 6) {
-            Label(s.title, systemImage: s.icon)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(s.color)
+            HStack(spacing: 6) {
+                AstraGlyph(s.icon, size: 18)
+                Text(s.title).font(.allo(.subheadline, weight: .semibold))
+            }
+            .foregroundStyle(s.color)
             if !text.isEmpty { MarkdownText(text: text, streaming: streaming) }
         }
         .padding(.leading, 12)
@@ -516,13 +518,12 @@ struct DetailsBlockView: View {
                 open.toggle()
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(open ? 90 : 0))
+                    AstraGlyph(.chevronDown, size: 16, turn: .degrees(open ? 0 : -90))
+                        .foregroundStyle(SimplePalette.secondary)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
                         .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: open)
                     Text(summary.isEmpty ? String(localized: "Details") : summary)
-                        .font(.system(size: 17, weight: .medium))
+                        .font(.allo(size: 17, weight: .medium))
                         .foregroundStyle(Theme.Text.primary)
                         .multilineTextAlignment(.leading)
                 }
@@ -531,7 +532,7 @@ struct DetailsBlockView: View {
             .buttonStyle(.plain)
             if open, !text.isEmpty {
                 MarkdownText(text: text, streaming: streaming)
-                    .padding(.leading, 18)
+                    .padding(.leading, 22)
             }
         }
     }
@@ -545,7 +546,7 @@ struct FootnotesView: View {
     var body: some View {
         let mathSize = round(typeSize.markdownBody * 14 / 17)
         VStack(alignment: .leading, spacing: 8) {
-            Divider()
+            ReplyLook.rule.frame(height: 0.7)
             Markdown(MarkdownCache.content(text))
                 .markdownTheme(.almaFootnotes(typeSize))
                 .markdownImageProvider(AlmaImageProvider(fontSize: mathSize))

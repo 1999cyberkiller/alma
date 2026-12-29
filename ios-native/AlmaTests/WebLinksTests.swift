@@ -47,11 +47,10 @@ final class WebLinksTests: XCTestCase {
         XCTAssertEqual(WebLinks.describe(URL(string: "https://example.com/")!), "example.com")
     }
 
-    func testPutsAFaviconBeforeEveryMarkdownLink() {
-        let mark = WebLinks.mark("github.com")
-        XCTAssertEqual(WebLinks.decorate("see [alma](https://github.com/yetone/alma) now"), "see \(mark)[alma](https://github.com/yetone/alma) now")
-        XCTAssertEqual(WebLinks.decorate("<https://github.com/x>"), "\(mark)<https://github.com/x>")
-        XCTAssertEqual(WebLinks.decorate("看https://github.com/x。"), "看\(mark)<https://github.com/x>。")
+    func testABareAddressBecomesALinkAndNoSiteHasAnIcon() {
+        XCTAssertEqual(WebLinks.decorate("see [alma](https://github.com/yetone/alma) now"), "see [alma](https://github.com/yetone/alma) now")
+        XCTAssertEqual(WebLinks.decorate("<https://github.com/x>"), "<https://github.com/x>")
+        XCTAssertEqual(WebLinks.decorate("看https://github.com/x。"), "看<https://github.com/x>。")
     }
 
     func testLeavesCodeImagesAndDestinationsAlone() {
@@ -67,10 +66,9 @@ final class WebLinksTests: XCTestCase {
     @MainActor
     func testRendersABubble() async throws {
         let out = ProcessInfo.processInfo.environment["WEBLINKS_SHOT"] ?? NSTemporaryDirectory() + "weblinks.png"
-        _ = await Favicons.shared.glyph(for: "github.com")
         for scheme in [ColorScheme.dark, .light] {
             let view = LinkedText(text: "https://github.com/Guuuu233/claude-tui-boost 我觉得这个功能要彻底做在Magpie内部，见 https://example.com/docs 。")
-                .font(.message)
+                .modifier(MessageTypeface())
                 .foregroundStyle(Theme.Bubble.userText)
                 .tint(Theme.Bubble.userText)
                 .padding(.horizontal, 14)
@@ -94,8 +92,7 @@ final class WebLinksTests: XCTestCase {
         let text = (0..<600).map { "see https://example\($0).com/a/b and" }.joined(separator: " ")
         let parts = WebLinks.split(text)
         XCTAssertEqual(parts.filter { if case .link = $0 { true } else { false } }.count, 600)
-        let glyph = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in }
-        let view = LinkedText.compose(parts, glyph: { _ in glyph }).frame(width: 340)
+        let view = Text(LinkedText.compose(parts)).frame(width: 340)
         let renderer = ImageRenderer(content: view)
         XCTAssertNotNil(renderer.uiImage)
     }

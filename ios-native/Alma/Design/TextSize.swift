@@ -84,7 +84,8 @@ struct TextSizeOverride: ViewModifier {
         let base = DynamicTypeSize(systemCategory) ?? .large
         // Always the same modifier, so a change doesn't rebuild the app (and
         // close the Settings sheet it was made in).
-        content.dynamicTypeSize(size.resolvedDynamicType(from: base))
+        content.font(.allo(.body)).dynamicTypeSize(size.resolvedDynamicType(from: base))
+            .environment(\.locale, AstraLanguage.locale)
             .onAppear {
                 systemCategory = UIApplication.shared.preferredContentSizeCategory
                 Self.applyToWindows(size, systemCategory: systemCategory)
@@ -123,9 +124,9 @@ extension UIFont {
     @MainActor static var almaBody: UIFont {
         let base = UIApplication.shared.preferredContentSizeCategory
         guard let category = TextSize.current.resolvedContentSize(from: base) else {
-            return .preferredFont(forTextStyle: .body)
+            return Allo.preferred(forTextStyle: .body)
         }
-        return .preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
+        return Allo.preferred(forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
     }
 }
 

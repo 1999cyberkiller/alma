@@ -96,10 +96,10 @@ struct ScreenUnlockCard: View {
                     .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("The computer is locked")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                     Text(failure ?? (unlocking ? String(localized: "Unlocking…") : String(localized: "Enter its login password to unlock it.")))
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(failure != nil ? Theme.Text.destructive : Theme.Text.secondary)
                         .contentTransition(.opacity)
                         .fixedSize(horizontal: false, vertical: true)
@@ -138,7 +138,7 @@ struct ScreenUnlockCard: View {
             }
             Toggle(isOn: $remember) {
                 Text("Remember on this iPhone")
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
             }
             .toggleStyle(.almaSwitch)
@@ -176,10 +176,10 @@ struct ScreenUnlockAtComputerCard: View {
                 .frame(width: 20, height: 20)
             VStack(alignment: .leading, spacing: 2) {
                 Text("The computer is locked")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                 Text(hint)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -282,7 +282,7 @@ struct ScreenWorkspaceMenu: View {
             .pickerStyle(.inline)
         } label: {
             Text(verbatim: current?.name ?? "–")
-                .font(.footnote.weight(.semibold).monospacedDigit())
+                .font(.allo(.footnote, weight: .semibold).monospacedDigit())
                 .lineLimit(1)
                 .foregroundStyle(Theme.Text.primary)
                 .padding(.horizontal, 6)
@@ -356,7 +356,7 @@ struct ComputerSheet: View {
                         VStack(spacing: 10) {
                             ProgressView()
                             Text("Opening \(opening.host() ?? opening.absoluteString) on the computer…")
-                                .font(.subheadline)
+                                .font(.allo(.subheadline))
                                 .foregroundStyle(Theme.Text.secondary)
                                 .multilineTextAlignment(.center)
                         }
@@ -522,7 +522,7 @@ struct ScreenKeyboardBar: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ScreenPasteButton(live: live, fill: floating ? keyFill : nil)
-                        ForEach(ScreenModifier.allCases) { m in
+                        ForEach(ScreenModifier.on(live.resolvedShortcutPlatform)) { m in
                             ScreenModifierKey(live: live, modifier: m)
                         }
                         Rectangle()
@@ -534,7 +534,7 @@ struct ScreenKeyboardBar: View {
                                 Group {
                                     if let s = k.symbol { Image(systemName: s) } else { Text(k.label) }
                                 }
-                                .font(.footnote.weight(.medium))
+                                .font(.allo(.footnote, weight: .medium))
                                 .foregroundStyle(Theme.Text.primary)
                                 .frame(minWidth: 34)
                                 .frame(height: 30)
@@ -638,7 +638,7 @@ struct ScreenKeyboardBar: View {
                         .lineLimit(1)
                 }
             }
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .foregroundStyle(up ? Theme.Text.secondary : Theme.Text.primary)
             .frame(maxWidth: .infinity)
             .frame(height: 36)
@@ -705,7 +705,7 @@ struct LiveTypingField: UIViewRepresentable {
     func makeUIView(context: Context) -> Field {
         let field = Field()
         field.text = Self.sentinel
-        field.font = .preferredFont(forTextStyle: .subheadline)
+        field.font = Allo.preferred(forTextStyle: .subheadline)
         field.adjustsFontForContentSizeCategory = true
         field.autocapitalizationType = .none
         field.autocorrectionType = .no
@@ -978,7 +978,7 @@ struct ScreenStage: View {
                     Text(verbatim: "click \(live.debugLastClick)").accessibilityIdentifier("screen.debugLastClick")
                 }
             }
-            .font(.system(size: 4)).opacity(0.01).allowsHitTesting(false)
+            .font(.allo(size: 4)).opacity(0.01).allowsHitTesting(false)
             #endif
             PageTouchSurface(size: fit, pageSize: live.displaySize, zoom: $zoom, viewport: viewport, origin: origin,
                              covered: covered, longPress: true, pointer: live.mouseMode ? { live.cursor } : nil,
@@ -1388,7 +1388,7 @@ struct ScreenFrozenBadge: View {
             if frozen {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.mini).tint(.white)
-                    Text("Picture stalled").font(.caption.weight(.medium)).foregroundStyle(.white)
+                    Text("Picture stalled").font(.allo(.caption, weight: .medium)).foregroundStyle(.white)
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -1425,7 +1425,7 @@ struct ScreenPasteButton: View {
                 Image(systemName: "doc.on.clipboard")
                 Text("Paste")
             }
-            .font(.footnote.weight(.medium))
+            .font(.allo(.footnote, weight: .medium))
             .foregroundStyle(fill == nil ? Theme.accent : hasText ? Theme.accent : Theme.Text.tertiary)
             .frame(height: 30)
             .padding(.horizontal, 10)
@@ -1504,7 +1504,7 @@ struct ScreenGlyphStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
+            .font(.allo(.body, weight: .medium))
             .foregroundStyle(enabled ? Theme.Text.primary : Theme.Text.tertiary)
             .frame(width: 36, height: 36)
             .contentShape(Rectangle())

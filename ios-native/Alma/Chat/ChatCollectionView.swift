@@ -36,6 +36,7 @@ struct ChatCellEnvironment {
     let model: ThreadModel
     let lightbox: Lightbox
     let personalChat: Bool
+    let simpleChat: SimpleChat?
     let openOnComputer: OpenOnComputer?
     let herdrComputer: String?
     let citeJumper: CiteJumper?
@@ -49,7 +50,8 @@ struct ChatCellEnvironment {
     /// Whether a row built in the other one has to be told of this one.
     @MainActor
     func differs(from other: Self) -> Bool {
-        model !== other.model || personalChat != other.personalChat || holdSettledActivity != other.holdSettledActivity
+        model !== other.model || personalChat != other.personalChat || simpleChat != other.simpleChat
+            || holdSettledActivity != other.holdSettledActivity
             || herdrComputer != other.herdrComputer || botIM != other.botIM
     }
 }
@@ -149,8 +151,10 @@ private struct ChatMessageCellHost: View {
         }
         .modifier(SendRippleBoxModifier(box: rippleBox))
         .environment(\.sendRippleLeaves, true)
+        .environment(\.simpleTranscript, env.simpleChat != nil)
         .environment(\.touchRipples, box.touchRipples)
         .environment(\.citeMark, payload.citeMark)
+        .environment(\.simpleChat, env.simpleChat)
         .environment(\.personalChat, env.personalChat)
         .environment(\.openOnComputer, env.openOnComputer)
         .environment(\.herdrComputer, env.herdrComputer)
@@ -402,7 +406,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
     private var footer = ChatFooterPayload(loadingEarlier: false, personalPatTailCount: 0, retryStatus: nil, compacting: false, lastError: nil, unsent: false, stoppedSteerCount: 0, personalChat: false, botIM: nil, browserGuide: nil)
 
     // Cached per-conversation walks
-    private var walkSignature: (threadId: String, count: Int, firstId: String?, lastId: String?, generating: Bool, personalChat: Bool, patDates: [Date])?
+    private var walkSignature: (threadId: String, count: Int, firstId: String?, lastId: String?, generating: Bool, personalChat: Bool, projectChat: Bool, patDates: [Date])?
     private var stamps: Set<String> = []
     private var pats: PersonalPats.Placed = .none
     private var folds: [String: [TurnFold.Segment]] = [:]
@@ -430,6 +434,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
     private weak var touchRipples: TouchRipples?
     private var stillWater = true
     private var railHeld = false
+    private var placeKept = false
 
     // Scroll & pin state (kept local to avoid SwiftUI re-render loops)
     private(set) var follow = true
@@ -458,7 +463,11 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
     private var sideInsets = ChatView.SideInsets()
     private var hasMeasuredSideInsets = false
     private var lastAppliedHorizontalSide = ChatView.SideInsets()
+    /// The room the page asks for under the last line, for the capsule that
+    /// says the turn runs, and the room there is: once the turn is over it
+    /// goes only as far as the page stays put without it (giveBackRoom).
     private var statusExtraBottomInset: CGFloat = 0
+    private var statusRoom: CGFloat = 0
 
     // Sent-exchange hold (non-personal chats)
     private var holdTail = false
@@ -515,7 +524,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
         cv.delegate = self
         if #available(iOS 26.0, *) {
             cv.topEdgeEffect.style = .soft
-            cv.topEdgeEffect.isHidden = false
+            cv.topEdgeEffect.isHidden = env?.simpleChat != nil
             cv.bottomEdgeEffect.style = .soft
             cv.bottomEdgeEffect.isHidden = true
         }
@@ -546,6 +555,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
         railGrip?.attach(collectionView)
         syncTouchRipplesAttachment(stillWaterChanged: false)
         applyAdditionalSafeAreaInsets()
+        statusRoom = statusExtraBottomInset
         syncBottomContentInset(animated: false)
         if !items.isEmpty {
             var snap = NSDiffableDataSourceSnapshot<ChatListSection, ChatListItem>()
@@ -736,13 +746,14 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
             let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .estimated(ChatListCollectionView.rowEstimate))
             let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
             let section = NSCollectionLayoutSection(group: group)
-            section.interGroupSpacing = Theme.Spacing.messageGap
+            let conversation = self?.env?.simpleChat?.inProject == false && self?.env?.botIM == nil
+            section.interGroupSpacing = conversation ? SimpleMetrics.turnGap : Theme.Spacing.messageGap
             section.contentInsetsReference = .none
             let side = self?.effectiveSideInsets ?? ChatView.SideInsets()
             self?.lastAppliedHorizontalSide = side
             let h = Self.sectionHorizontalInsets(totalWidth: env.container.contentSize.width, side: side)
             section.contentInsets = NSDirectionalEdgeInsets(
-                top: 8,
+                top: conversation ? 13 : 8,
                 leading: h.leading,
                 bottom: 8,
                 trailing: h.trailing
@@ -791,6 +802,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
             lastId: messages.last?.id,
             generating: generating,
             personalChat: personalChat,
+            projectChat: env?.simpleChat?.inProject == true,
             patDates: patDates
         )
 
@@ -802,6 +814,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
                 || prev.lastId != sig.lastId
                 || prev.generating != sig.generating
                 || prev.personalChat != sig.personalChat
+                || prev.projectChat != sig.projectChat
                 || prev.patDates != sig.patDates
         } else {
             structureChanged = true
@@ -816,7 +829,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
                 sendKeyToIndex[r.id] = i
                 messageIdToSendKey[r.message.id] = r.id
             }
-            stamps = personalChat ? PersonalStamp.stamped(messages) : []
+            stamps = (personalChat || sig.projectChat) ? PersonalStamp.stamped(messages) : []
             pats = personalChat ? PersonalPats.placed(messages, pats: patDates) : .none
             folds = personalChat ? [:] : TurnFold.turns(messages, generating: generating)
             recoveryRepeats = RecoveryMessage.repeats(messages)
@@ -965,11 +978,14 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
 
     func apply(from view: ChatCollectionView) {
         let prevRows = self.rows
-        let prevStatusExtra = self.statusExtraBottomInset
         let prevStillWater = self.stillWater
         let prevThreadId = self.threadId
 
+        if #available(iOS 26.0, *), let collectionView, (env?.simpleChat == nil) != (view.env.simpleChat == nil) {
+            collectionView.topEdgeEffect.isHidden = view.env.simpleChat != nil
+        }
         self.env = view.env
+        view.env.model.keepPlace = { [weak self] in self?.keepPlace() }
         self.threadId = view.env.model.threadId
         self.messages = view.messages
         if isGenerating, !view.isGenerating { ahead.wake(after: RowsAhead.settled) }
@@ -1044,8 +1060,11 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
         syncTouchRipplesAttachment(stillWaterChanged: prevStillWater != view.stillWater)
 
         invalidateHorizontalLayoutIfNeeded()
-        if prevStatusExtra != view.statusExtraBottomInset {
+        if statusRoom < statusExtraBottomInset {
+            statusRoom = statusExtraBottomInset
             syncBottomContentInset(animated: false)
+        } else {
+            giveBackRoom()
         }
 
         // Detect prepended history (same old first message now shifted down)
@@ -1265,6 +1284,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
                 .equatable()
                 .environment(\.pageRest, ahead.rest.row(item))
                 .environment(\.rowSlices, slices)
+                .environment(\.simpleChat, env.simpleChat)
                 .environment(\.personalChat, env.personalChat)
                 .environment(\.openOnComputer, env.openOnComputer)
                 .environment(\.herdrComputer, env.herdrComputer)
@@ -1305,7 +1325,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
                         if footer.loadingEarlier {
                             ProgressView().controlSize(.small)
                         } else {
-                            Text("Load earlier messages").font(.footnote)
+                            Text("Load earlier messages").font(.allo(.footnote))
                         }
                     }
                     .disabled(footer.loadingEarlier)
@@ -1415,17 +1435,67 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
 
     private func syncBottomContentInset(animated: Bool) {
         guard isViewLoaded else { return }
-        let targetBottom = statusExtraBottomInset + holdExtraInset
+        let targetBottom = statusRoom + holdExtraInset
         guard abs(collectionView.contentInset.bottom - targetBottom) > 0.5 else { return }
         let apply = {
             self.collectionView.contentInset.bottom = targetBottom
-            self.collectionView.verticalScrollIndicatorInsets.bottom = self.statusExtraBottomInset
+            self.collectionView.verticalScrollIndicatorInsets.bottom = self.statusRoom
         }
         if animated {
             UIView.animate(withDuration: 0.28, delay: 0, usingSpringWithDamping: 1.0, initialSpringVelocity: 0, options: [.allowUserInteraction, .beginFromCurrentState], animations: apply)
         } else {
             apply()
         }
+    }
+
+    /// Lets go of the room the capsule had, now that the turn is over. The
+    /// last words are still coming out then, and the time under the reply
+    /// comes in: given back at once, the page fell by the whole room in one
+    /// frame and rose again with them (postmortem/514). So what comes takes
+    /// the room's place, and what it leaves goes when the reader scrolls
+    /// off the end or the next turn has it.
+    private func giveBackRoom() {
+        guard statusRoom > statusExtraBottomInset, isViewLoaded else { return }
+        let inset = collectionView.adjustedContentInset
+        let bare = max(-inset.top, collectionView.contentSize.height + inset.bottom - statusRoom - collectionView.bounds.height)
+        // A page that follows is at its end or on its way there.
+        let end = max(-lastAdjustedTop, lastContentHeight + lastAdjustedBottom - lastBoundsHeight)
+        let left = max(statusExtraBottomInset, Self.roomLeft(statusRoom, rest: follow ? end : collectionView.contentOffset.y, end: bare))
+        guard statusRoom - left > 0.5 else { return }
+        // Ours, not a new frame around the page: what grew still glides.
+        lastAdjustedBottom -= statusRoom - left
+        let y = collectionView.contentOffset.y
+        statusRoom = left
+        syncBottomContentInset(animated: false)
+        stayPut(y - collectionView.contentOffset.y)
+    }
+
+    /// A row that starts above the page and grows is met by UIKit: it moves
+    /// the page on by as much, animated. Taking the room back takes that
+    /// move back but not its animation, which then ran from where the page
+    /// had never been: down by the whole of it, and up again. The same
+    /// animation the other way leaves the page where it is.
+    private func stayPut(_ back: CGFloat) {
+        guard back > 0.5 else { return }
+        let layer = collectionView.layer
+        for key in layer.animationKeys() ?? [] where key.hasPrefix("bounds.origin") {
+            // Not begun: added in this very pass, for this move.
+            guard let move = layer.animation(forKey: key) as? CABasicAnimation, move.isAdditive, move.beginTime == 0,
+                  let from = (move.fromValue as? NSValue)?.cgPointValue, from.y < 0,
+                  let other = move.copy() as? CABasicAnimation else { continue }
+            other.fromValue = NSValue(cgPoint: CGPoint(x: 0, y: min(back, -from.y)))
+            // UIKit is told of the end of its own, not of this one's.
+            other.delegate = nil
+            other.isRemovedOnCompletion = true
+            layer.add(other, forKey: nil)
+            return
+        }
+    }
+
+    /// What of `room` a page resting at `rest` still needs in order to stay
+    /// there, when it would end at `end` with none.
+    nonisolated static func roomLeft(_ room: CGFloat, rest: CGFloat, end: CGFloat) -> CGFloat {
+        min(room, max(0, rest - end))
     }
 
     // MARK: - Scroll Geometry & Layout Pass
@@ -1461,6 +1531,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
         isAdjustingLayout = true
         defer { isAdjustingLayout = false }
 
+        giveBackRoom()
         let contentH = collectionView.contentSize.height
         let boundsH = collectionView.bounds.height
         let topInset = collectionView.adjustedContentInset.top
@@ -1516,6 +1587,10 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
                     setOffsetSafely(maxY, animated: false)
                 } else if collectionView.contentOffset.y < minY - 1 {
                     setOffsetSafely(minY, animated: false)
+                }
+                if placeKept, !contentGrew, maxY - collectionView.contentOffset.y <= Self.atVeryEndSlack {
+                    placeKept = false
+                    setFollow(true)
                 }
             }
             reportMetricsIfChanged()
@@ -1793,7 +1868,8 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
                 if delay > 0 { try? await Task.sleep(for: .milliseconds(delay)) }
                 guard self.follow, !self.isUserDragging else { return }
                 self.collectionView.layoutIfNeeded()
-                self.pinToActiveTarget(animated: false)
+                // The last lines may be gliding in: not cut short.
+                self.followActiveTarget(glide: true)
             }
             self.releaseHoldIfReady(animated: !UIAccessibility.isReduceMotionEnabled)
         }
@@ -1805,7 +1881,13 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
         pinToBubble = false
         holdTail = false
         heldUserSendKey = nil
+        // Nothing held (a long reply): the page is at its end already.
+        guard holdExtraInset > 0 else {
+            followActiveTarget(glide: animated)
+            return
+        }
         holdExtraInset = 0
+        statusRoom = statusExtraBottomInset
         syncBottomContentInset(animated: animated)
         setOffsetSafely(maxOffsetY, animated: animated)
     }
@@ -1828,6 +1910,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
         cellFooterPayloads.removeAll()
         setFollow(true)
         setAtBottom(true)
+        statusRoom = statusExtraBottomInset
         syncBottomContentInset(animated: false)
     }
 
@@ -1892,6 +1975,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         stopGlide()
+        placeKept = false
         isProgrammaticScroll = false
         isUserDragging = true
         userInteracted = true
@@ -1954,6 +2038,7 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
         ahead.moved(to: scrollView.contentOffset.y, scrolled: true)
         isUserDragging = false
         setDragging(false)
+        giveBackRoom()
         if railHeld { return }
         let dist = maxOffsetY - scrollView.contentOffset.y
         if dist <= Self.atVeryEndSlack && !follow && resizeAnchor.mayEngageFollow(Date()) {
@@ -1965,6 +2050,16 @@ final class ChatCollectionViewController: UIViewController, UICollectionViewDele
     }
 
     // MARK: - SwiftUI State Sync Helpers (async to never re-enter layout pass)
+
+    /// What the reader opens grows downwards, past the foot, and the row they
+    /// touched stays under the finger. Folded again, the page follows its end
+    /// as before.
+    private func keepPlace() {
+        guard follow else { return }
+        stopGlide()
+        placeKept = true
+        setFollow(false)
+    }
 
     private func setFollow(_ value: Bool) {
         guard follow != value else { return }

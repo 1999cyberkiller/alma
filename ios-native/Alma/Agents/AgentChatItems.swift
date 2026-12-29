@@ -13,7 +13,13 @@ struct AgentChatItemView: View, Equatable {
     @ViewBuilder
     private var content: some View {
         switch item.kind {
-        case .user: UserBubble(item: item)
+        case .user:
+            // A lead's report or an operation's words: Alma's, not the user's (RelayNote.swift).
+            if let note = RelayNote.of(AgentQueuedStack.display(item.text ?? "")) {
+                RelayNoteRow(note: note)
+            } else {
+                UserBubble(item: item)
+            }
         case .assistant: AssistantText(id: item.id, text: item.text ?? "")
         case .thinking: ThinkingView(text: item.text ?? "")
         case .tool:
@@ -21,7 +27,7 @@ struct AgentChatItemView: View, Equatable {
                 if let ask = tool.askPart { AnsweredQuestionCard(part: ask) } else { AgentToolCard(tool: tool) }
             }
         case .notice: NoticeView(item: item)
-        case .recap: RecapView(text: item.text ?? "")
+        case .recap: RecapView(text: item.text ?? "", ask: item.ask)
         case .teammate: TeammateView(item: item)
         }
     }
@@ -272,13 +278,16 @@ enum AgentStepsSummary {
 /// persisted tool-model summary when settled, or a crisp deterministic
 /// fallback while loading / offline. The desktop's StepsGroup.
 private struct AgentStepsGroup: View {
+    @Environment(\.simpleTranscript) private var simple
     let items: [HerdrChatItem]
     var prevTime: Date? = nil
     var span: TimeInterval? = nil
     var held = false
     var liveThought = false
-    @KeptFold("steps") private var open = false
-    @State private var collapsedThoughts: Set<String> = []
+    /// Nil until the reader folds or opens the run; then it stays, when the
+    /// run settles too.
+    @KeptChoice("steps") private var choice
+    @Environment(\.activityFolding) private var folding
 
     private var tools: [HerdrToolCall] { items.compactMap(\.tool) }
 
@@ -298,6 +307,7 @@ private struct AgentStepsGroup: View {
             // under the count so far, and fold to the line once the turn
             // is done.
             let live = running != nil || held
+            let shows = folding.steps(choice: choice, live: live)
             let aiSummary = live ? nil : ToolGroupSummaryStore.shared.summary(for: ToolGroupSummaries.herdrKey(for: items))
             let hasThinking = items.contains { $0.kind == .thinking }
             let headerText: String = {
@@ -311,104 +321,50 @@ private struct AgentStepsGroup: View {
                 return hasThinking ? "\(String(localized: "Thought")) · \(base)" : base
             }()
             VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    withAnimation(Motion.snappy) { open.toggle() }
-                } label: {
-                    HStack(spacing: 5) {
-                        if live { Spinner(size: .mini) }
-                        Text(headerText)
-                            .lineLimit(1)
-                            .truncationMode(aiSummary != nil ? .tail : .middle)
-                            // No shimmer: the spinner says a step runs, and the
-                            // working bar below is the page's one shimmer.
-                        // How long the run took, beside its line and never cut by it.
-                        if !live, let span {
-                            Text(AgentTurnFooter.duration(span))
-                                .monospacedDigit()
-                                .foregroundStyle(Theme.Text.tertiary)
+                if simple, !live, !liveThought, shows == .line {
+                    SimpleStepsLine(title: headerText, failed: tools.contains(where: \.isError)) { items.map(simpleStep) }
+                        .modifier(LoopbackOpensOnComputer())
+                    // A picture the agent only read is in its step.
+                    let images = tools.filter { AgentStepsSummary.kind($0.name) != .read }.flatMap(\.resultImages)
+                    if !images.isEmpty { ToolResultImages(urls: images.map { HerdrMedia.url(for: $0.url) }) }
+                } else {
+                    Button {
+                        // The opposite of what is on screen: the latest steps
+                        // fold away as the whole run does.
+                        withAnimation(Motion.snappy) { choice = shows == .line }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Text(headerText).shimmer(active: live)
                                 .lineLimit(1)
-                                .fixedSize()
+                                .truncationMode(aiSummary != nil ? .tail : .middle)
+                            // How long the run took, beside its line and never cut by it.
+                            if !live, let span {
+                                Text(AgentTurnFooter.duration(span))
+                                    .monospacedDigit()
+                                    .foregroundStyle(Theme.Text.tertiary)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                            }
+                            if running == nil, tools.contains(where: \.isError) {
+                                Image(systemName: "exclamationmark.circle").font(.caption)
+                            }
+                            AstraGlyph(.chevronDown, size: 14, turn: .degrees(shows == .line ? -90 : 0))
                         }
-                        if running == nil, tools.contains(where: \.isError) {
-                            Image(systemName: "exclamationmark.circle").font(.caption)
-                        }
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.semibold))
-                            .rotationEffect(.degrees(open ? 90 : 0))
+                        .font(.allo(.footnote))
+                        .foregroundStyle(Theme.Text.secondary)
+                        .contentShape(Rectangle())
                     }
-                    .font(.footnote)
-                    .foregroundStyle(Theme.Text.secondary)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .zIndex(1)
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("agent.steps")
+                    .zIndex(1)
 
-                if open {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                            if item.kind == .thinking {
-                                let itemPrevTime = index > 0 ? items[index - 1].time : prevTime
-                                let isLiveThought = liveThought && index == items.count - 1
-                                let thinkOpen = !collapsedThoughts.contains(item.id)
-                                InlineStepThinkingView(
-                                    text: item.text ?? "",
-                                    label: AgentStepsSummary.thoughtLabel(item: item, previousTime: itemPrevTime, live: isLiveThought),
-                                    open: thinkOpen,
-                                    onToggle: {
-                                        withAnimation(Motion.snappy) {
-                                            if thinkOpen {
-                                                collapsedThoughts.insert(item.id)
-                                            } else {
-                                                collapsedThoughts.remove(item.id)
-                                            }
-                                        }
-                                    }
-                                )
-                            } else {
-                                AgentChatItemView(item: item)
-                            }
-                        }
+                    switch shows {
+                    case .all: steps()
+                    case .tail: steps(latest: Self.liveTail)
+                    case .line where !live && !images.isEmpty:
+                        ToolResultImages(urls: images.map { HerdrMedia.url(for: $0.url) })
+                    case .line: EmptyView()
                     }
-                    .padding(.leading, 10)
-                    .overlay(alignment: .leading) {
-                        Capsule().fill(Theme.Text.primary.opacity(0.1)).frame(width: 2)
-                    }
-                    .padding(.bottom, 4)
-                    .transition(.opacity)
-                } else if live {
-                    let tailStart = max(0, items.count - Self.liveTail)
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(Array(items.enumerated().dropFirst(tailStart)), id: \.element.id) { index, item in
-                            if item.kind == .thinking, liveThought, index == items.count - 1 {
-                                let itemPrevTime = index > 0 ? items[index - 1].time : prevTime
-                                let thinkOpen = !collapsedThoughts.contains(item.id)
-                                InlineStepThinkingView(
-                                    text: item.text ?? "",
-                                    label: AgentStepsSummary.thoughtLabel(item: item, previousTime: itemPrevTime, live: true),
-                                    open: thinkOpen,
-                                    onToggle: {
-                                        withAnimation(Motion.snappy) {
-                                            if thinkOpen {
-                                                collapsedThoughts.insert(item.id)
-                                            } else {
-                                                collapsedThoughts.remove(item.id)
-                                            }
-                                        }
-                                    }
-                                )
-                            } else {
-                                AgentChatItemView(item: item)
-                            }
-                        }
-                    }
-                    .padding(.leading, 10)
-                    .overlay(alignment: .leading) {
-                        Capsule().fill(Theme.Text.primary.opacity(0.1)).frame(width: 2)
-                    }
-                    .padding(.bottom, 4)
-                    .transition(.opacity)
-                } else if !images.isEmpty {
-                    ToolResultImages(urls: images.map { HerdrMedia.url(for: $0.url) })
                 }
                 // What the calls sent the user (`alma send file …`), open or not.
                 AgentSentFiles(tools: tools)
@@ -417,21 +373,62 @@ private struct AgentStepsGroup: View {
         }
     }
 
+    private func simpleStep(_ item: HerdrChatItem) -> SimpleStep {
+        guard let tool = item.tool else { return SimpleStep(thought: item.text ?? "", title: String(localized: "Thought")) }
+        var step = SimpleStep(tool)
+        if AgentStepsSummary.kind(tool.name) == .agent {
+            step.detail = { AnyView(AgentJobDetail(job: tool)) }
+        } else if AgentPlan.tools.contains(tool.name) {
+            step.detail = { AnyView(ToolDetail(tool: tool)) }
+        }
+        return step
+    }
+
+    /// The run's steps: all of them, or the latest few, where only the
+    /// thought being written shows its words.
+    private func steps(latest: Int? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(items.enumerated().suffix(latest ?? items.count)), id: \.element.id) { index, item in
+                let thinking = liveThought && index == items.count - 1
+                if item.kind == .thinking, latest == nil || thinking {
+                    StepThought(
+                        text: item.text ?? "",
+                        label: AgentStepsSummary.thoughtLabel(item: item, previousTime: index > 0 ? items[index - 1].time : prevTime, live: thinking)
+                    )
+                    .environment(\.rowFoldKey, item.id)
+                } else {
+                    AgentChatItemView(item: item)
+                }
+            }
+        }
+        .padding(.leading, 10)
+        .overlay(alignment: .leading) {
+            Capsule().fill(Theme.Text.primary.opacity(0.1)).frame(width: 2)
+        }
+        .padding(.bottom, 4)
+        .transition(.opacity)
+    }
+
     /// How many of the latest steps show while they run.
     private static let liveTail = 4
 }
 
-private struct InlineStepThinkingView: View {
+/// A thought among the steps: its words are there with them, unless
+/// Settings → Fold thinking keeps them for a tap.
+private struct StepThought: View {
     let text: String
     let label: String
-    let open: Bool
-    let onToggle: () -> Void
+    @KeptChoice("thought") private var choice
+    @Environment(\.activityFolding) private var folding
 
     var body: some View {
+        let open = choice ?? !folding.foldsThinking
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                Button(action: onToggle) {
+                Button {
+                    withAnimation(Motion.snappy) { choice = !open }
+                } label: {
                     HStack(spacing: 5) {
                         Text(label)
                         Image(systemName: "chevron.right")
@@ -439,7 +436,7 @@ private struct InlineStepThinkingView: View {
                             .rotationEffect(.degrees(open ? 90 : 0))
                         Spacer(minLength: 0)
                     }
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary.opacity(0.85))
                     .padding(.vertical, 4)
                     .contentShape(Rectangle())
@@ -451,7 +448,7 @@ private struct InlineStepThinkingView: View {
                 .zIndex(1)
                 if open {
                     Text(trimmed)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .italic()
                         .foregroundStyle(Theme.Text.secondary)
                         .textSelection(.enabled)
@@ -580,7 +577,7 @@ private struct AssistantText: View {
         } } preview: {
             MessagePreview(text: text, user: false)
         }
-        .sheet(isPresented: $selecting) { SelectTextSheet(text: text, onQuote: (id.isEmpty ? nil : quote).map { quote in { s in
+        .apartSheet(isPresented: $selecting, size: .tall, inRow: true) { SelectTextSheet(text: text, onQuote: (id.isEmpty ? nil : quote).map { quote in { s in
             // The context from the occurrence selected, in the text as the sheet showed it.
             let shown = SelectableText.styled(text).string
             if let cite = Cite(quoting: s.text, in: shown, selected: s.range, messageId: id, threadId: paneID ?? "") {
@@ -591,8 +588,11 @@ private struct AssistantText: View {
 }
 
 private struct UserBubble: View {
+    @Environment(\.simpleTranscript) private var simple
     let item: HerdrChatItem
     @State private var selecting = false
+    /// What this message has been called since it was sent.
+    @Environment(\.agentRowID) private var rowID
     @Environment(\.herdrCites) private var cites
     @Environment(\.herdrQuote) private var quote
     @Environment(\.herdrPaneID) private var paneID
@@ -613,8 +613,10 @@ private struct UserBubble: View {
             Spacer(minLength: 48)
             VStack(alignment: .trailing, spacing: 6) {
                 let unwrapped = AgentQueuedStack.display(item.text ?? "")
-                ForEach(item.images, id: \.url) { RemoteImage(url: HerdrMedia.url(for: $0.url), maxHeight: 220) }
-                ForEach(HerdrMedia.imagePaths(in: unwrapped), id: \.self) { RemoteImage(url: HerdrMedia.url(for: $0), maxHeight: 220) }
+                let pictures = item.images.map(\.url) + HerdrMedia.imagePaths(in: unwrapped)
+                if !pictures.isEmpty {
+                    FileStack(files: pictures.map { EndResource(url: HerdrMedia.url(for: $0), name: HerdrSent.name($0), picture: true) }, mine: true)
+                }
                 // What Alma added under a card's task folds under the bubble.
                 let (said, boardContext) = BoardContext.split(unwrapped)
                 if !said.isEmpty {
@@ -625,18 +627,22 @@ private struct UserBubble: View {
                     let bodyText = rest.isEmpty ? text : rest
                     LinkedText(text: rest)
                         .citeMarkable { rest }
-                        .font(.message)
-                        .foregroundStyle(Theme.Bubble.userText)
+                        .modifier(MessageTypeface())
+                        .foregroundStyle(simple ? SimplePalette.ink : Theme.Bubble.userText)
                         // Links in the bubble's own colour, underlined, as
                         // Messages does; the accent is lost on the bubble.
-                        .tint(Theme.Bubble.userText)
+                        .tint(simple ? SimplePalette.ink : Theme.Bubble.userText)
                         .citeInset(cite, hasText: !rest.isEmpty)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(Theme.Bubble.user, in: RoundedRectangle(cornerRadius: Theme.Radius.bubble, style: .continuous))
-                        // Hidden while the composer's words fly into it.
-                        .sendFlightTarget(item.id)
+                        .lineSpacing(3)
+                        .padding(.horizontal, BubbleHandover.Look.bubbleInset.width)
+                        .padding(.vertical, BubbleHandover.Look.bubbleInset.height)
+                        .background(simple ? SimplePalette.question : Theme.Bubble.user,
+                                    in: RoundedRectangle(cornerRadius: simple ? 24 : Theme.Radius.bubble, style: .continuous))
                         .sendRippleLeaf()
+                        // Hidden while the composer's words fly into it, or
+                        // its bubble comes from the queue.
+                        .sendFlightTarget(rowID ?? item.id)
+                        .bubbleSpot(.chat, rowID ?? item.id, leaves: item.id.hasPrefix("sending-"))
                         .contextMenu { Deferred {
                             let plain = HerdrQuote.plainText(text)
                             if let quote, !item.id.hasPrefix("sending-") {
@@ -694,7 +700,7 @@ private struct UserBubble: View {
                         } } preview: {
                             MessagePreview(text: text, user: true)
                         }
-                        .sheet(isPresented: $selecting) {
+                        .apartSheet(isPresented: $selecting, size: .tall, inRow: true) {
                             SelectTextSheet(text: bodyText, onQuote: (item.id.hasPrefix("sending-") ? nil : quote).map { quote in { s in
                                 let shown = SelectableText.styled(bodyText).string
                                 if let c = Cite(quoting: s.text, in: shown, selected: s.range, messageId: item.id, threadId: paneID ?? "") {
@@ -706,7 +712,7 @@ private struct UserBubble: View {
                 if let boardContext { BoardContextFold(context: boardContext) }
                 if item.queued {
                     Label("Sent while working", systemImage: "text.line.first.and.arrowtriangle.forward")
-                        .font(.caption2)
+                        .font(.allo(.caption2))
                         .foregroundStyle(Theme.Text.tertiary)
                         .accessibilityLabel("Sent while the agent was working")
                 }
@@ -733,7 +739,7 @@ private struct BoardContextFold: View {
                         .font(.caption2.weight(.semibold))
                         .rotationEffect(.degrees(open ? 180 : 0))
                 }
-                .font(.caption2)
+                .font(.allo(.caption2))
                 .foregroundStyle(Theme.Text.tertiary)
                 .contentShape(Rectangle())
             }
@@ -742,7 +748,7 @@ private struct BoardContextFold: View {
             .accessibilityValue(open ? Text("Shown") : Text("Hidden"))
             if open {
                 Text(context)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -758,13 +764,23 @@ private struct BoardContextFold: View {
 /// Messages waiting for the agent to finish its turn, stacked above the
 /// composer the way Claude Code shows them under its prompt.
 struct AgentQueuedStack: View {
-    let queued: [HerdrQueuedMessage]
-    /// Claude Code's send-now key: what waits goes in at the agent's next
-    /// step rather than after its turn (Discord: xy). nil for other agents.
+    /// By value, each with what it is known as from the press of Send on
+    /// (AgentChatModel.chips): the stack on its way out still draws, and
+    /// asking then gave the last one another name, so a second one came up
+    /// where it had been.
+    let queued: [Chip]
+    /// The agent's send-now key: what waits goes in at its next step rather
+    /// than after its turn (Discord: xy). nil for an agent without one.
     var sendNow: (() async -> Void)? = nil
     @State private var sending = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        // What waits stays put as the stack grows and shrinks over it.
+        FootAnchored { stack }
+    }
+
+    private var stack: some View {
         VStack(alignment: .trailing, spacing: 6) {
             HStack(spacing: 6) {
                 Label(queued.count == 1 ? "Queued" : "\(queued.count) queued", systemImage: "clock")
@@ -793,23 +809,31 @@ struct AgentQueuedStack: View {
                     .accessibilityIdentifier("agent.queued.sendNow")
                 }
             }
-            .font(.caption.weight(.medium))
+            .font(.allo(.caption, weight: .medium))
             .foregroundStyle(Theme.Text.secondary)
             ForEach(queued) { q in
                 Text(Self.display(q.text))
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(3)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .floatingChrome(RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: false)
-                    .transition(.asymmetric(insertion: .offset(y: 10).combined(with: .opacity), removal: .scale(scale: 0.9, anchor: .bottomTrailing).combined(with: .opacity)))
+                    .sendFlightTarget(q.id)
+                    .bubbleSpot(.queue, q.id, leaves: true)
+                    .transition(reduceMotion ? .asymmetric(insertion: .opacity.animation(Motion.snappy), removal: .identity)
+                        : .asymmetric(insertion: .offset(y: 10).combined(with: .opacity), removal: .scale(scale: 0.9, anchor: .bottomTrailing).combined(with: .opacity)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.leading, 48)
         .padding(.horizontal, Theme.Spacing.gutter)
-        .animation(Motion.snappy, value: queued)
+        .animation(reduceMotion ? nil : Motion.snappy, value: queued)
+    }
+
+    struct Chip: Identifiable, Equatable {
+        let id: String
+        let text: String
     }
 
     /// Bracketed-paste prompts come back from Claude Code wrapped in
@@ -836,7 +860,7 @@ private struct ThinkingView: View {
                         .font(.caption2.weight(.semibold))
                         .rotationEffect(.degrees(open ? 90 : 0))
                 }
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(Theme.Text.secondary)
                 .contentShape(Rectangle())
             }
@@ -844,7 +868,7 @@ private struct ThinkingView: View {
             .zIndex(1)
             if open {
                 Text(text)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .italic()
                     .foregroundStyle(Theme.Text.secondary)
                     .textSelection(.enabled)
@@ -865,7 +889,11 @@ private struct NoticeView: View {
 
     var body: some View {
         let text = (item.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if let command = SlashCommand(text) {
+        if let summary = item.summary?.trimmingCharacters(in: .whitespacesAndNewlines), !summary.isEmpty {
+            // Codex wrote pages for itself when it compacted the context
+            // (X: elespitter): shown when asked for, as in Alma's own chats.
+            CompactionSeam(summary: summary)
+        } else if let command = SlashCommand(text) {
             let run = runs.run[item.id] ?? 1
             if run > 1 {
                 CommandRerunLine(command: command, run: run, time: item.time)
@@ -878,7 +906,7 @@ private struct NoticeView: View {
             // A capsule only suits one line: a wrapped notice in one
             // turns into a lozenge with a huge radius.
             Text(text)
-                .font(.caption)
+                .font(.allo(.caption))
                 .foregroundStyle(Theme.Text.secondary)
                 .lineLimit(4)
                 .padding(.horizontal, 10)
@@ -1044,7 +1072,7 @@ private struct BackgroundEventCard: View {
                 }
             VStack(alignment: .leading, spacing: 3) {
                 Text(event.title)
-                    .font(.subheadline.weight(.medium))
+                    .font(.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(open ? nil : 2)
                     .multilineTextAlignment(.leading)
@@ -1063,7 +1091,7 @@ private struct BackgroundEventCard: View {
                         Label(time.formatted(date: .omitted, time: .shortened), systemImage: "clock").labelStyle(.metaIcon)
                     }
                 }
-                .font(.caption)
+                .font(.allo(.caption))
                 .foregroundStyle(Theme.Text.secondary)
                 .lineLimit(1)
             }
@@ -1219,7 +1247,7 @@ private struct CommandCard: View {
                     sent = true
                 } label: {
                     Label(sent ? "Sent" : "Run now", systemImage: sent ? "checkmark" : "play.fill")
-                        .font(.footnote.weight(.semibold))
+                        .font(.allo(.footnote, weight: .semibold))
                 }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
@@ -1252,15 +1280,15 @@ private struct CommandCard: View {
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Theme.Text.secondary)
                     Text(command.name)
-                        .font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                     if let kind = command.kind {
-                        Text(kind).font(.caption).foregroundStyle(Theme.Text.secondary)
+                        Text(kind).font(.allo(.caption)).foregroundStyle(Theme.Text.secondary)
                     }
                     Spacer(minLength: 4)
                     if let time {
                         Text(time.formatted(date: .omitted, time: .shortened))
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.secondary)
                     }
                     if !command.args.isEmpty {
@@ -1272,7 +1300,7 @@ private struct CommandCard: View {
                 }
                 if !command.args.isEmpty {
                     Text(command.args)
-                        .font(.subheadline)
+                        .font(.allo(.subheadline))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(open ? nil : 2)
                         .multilineTextAlignment(.leading)
@@ -1306,14 +1334,14 @@ private struct CommandRerunLine: View {
                 HStack(spacing: 6) {
                     Image(systemName: command.symbol).font(.caption2.weight(.semibold))
                     Text(command.name)
-                        .font(.system(.caption, design: .monospaced).weight(.semibold))
+                        .font(.allo(.caption, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary.opacity(0.75))
                     Text(time.map { String(localized: "run \(run) · \($0.formatted(date: .omitted, time: .shortened))") } ?? String(localized: "run \(run)"))
                     Image(systemName: "chevron.down")
                         .font(.system(size: 8, weight: .bold))
                         .rotationEffect(.degrees(open ? 180 : 0))
                 }
-                .font(.caption)
+                .font(.allo(.caption))
                 .foregroundStyle(Theme.Text.secondary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -1334,12 +1362,21 @@ private struct CommandRerunLine: View {
 /// Claude Code's recap of an idle session: where things stand and what's next.
 private struct RecapView: View {
     let text: String
+    /// What the user first asked: someone back after days may not remember.
+    var ask: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label("Recap", systemImage: "clock.arrow.circlepath")
-                .font(.caption.weight(.medium))
+                .font(.allo(.caption, weight: .medium))
                 .foregroundStyle(Theme.Text.secondary)
+            if let ask {
+                Text("Original request: \(ask)")
+                    .font(.allo(.subheadline))
+                    .foregroundStyle(Theme.Text.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 2)
+            }
             MarkdownText(text: text.trimmingCharacters(in: .whitespacesAndNewlines))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1371,11 +1408,11 @@ private struct TeammateView: View {
                         .font(.caption)
                         .foregroundStyle(Theme.Text.secondary)
                     Text(String(localized: "Message from @\(item.from ?? "?")"))
-                        .font(.footnote.weight(.semibold))
+                        .font(.allo(.footnote, weight: .semibold))
                         .lineLimit(1)
                         .layoutPriority(1)
                     Text(open ? "" : preview)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1405,6 +1442,9 @@ struct AgentToolCard: View {
     let tool: HerdrToolCall
     @Environment(\.herdrPaneID) private var paneID
     @Environment(\.openHerdrSubagent) private var openSubagent
+    /// Folded with Settings → Tool calls on Expanded too: a run is one cell,
+    /// and twenty calls laid out with their output took it ten times as long
+    /// to come on screen (173 ms against 20) and eight screens of height.
     @KeptFold("tool") private var open = false
     @State private var showSubagent = false
 
@@ -1424,15 +1464,15 @@ struct AgentToolCard: View {
                 }
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: icon)
+                    Image(systemName: Self.icon(for: tool.name))
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(Theme.Text.secondary)
                         .frame(width: 18)
                     Text(tool.name)
-                        .font(.footnote.weight(.semibold))
+                        .font(.allo(.footnote, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                     Text(tool.summary ?? "")
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -1477,8 +1517,8 @@ struct AgentToolCard: View {
         }
     }
 
-    private var icon: String {
-        switch tool.name {
+    static func icon(for name: String) -> String {
+        switch name {
         case "Bash", "BashOutput", "eval": "terminal"
         case "Read": "doc.text"
         case "Write": "square.and.pencil"
@@ -1487,7 +1527,7 @@ struct AgentToolCard: View {
         case "WebFetch", "WebSearch": "globe"
         case "Task", "Agent": "person.2"
         case "TodoWrite", "todo_write", "todowrite", "update_plan", "update_steps": "checklist"
-        default: tool.name.hasPrefix("mcp__") ? "puzzlepiece.extension" : "wrench.and.screwdriver"
+        default: name.hasPrefix("mcp__") ? "puzzlepiece.extension" : "wrench.and.screwdriver"
         }
     }
 }
@@ -1499,14 +1539,16 @@ private struct ToolDetail: View {
         VStack(alignment: .leading, spacing: 10) {
             switch tool.name {
             case "Bash":
-                if let cmd = tool.string("command") { CodeBlockView(source: "```sh\n\(cmd)\n```") }
+                if let cmd = tool.string("command") {
+                    CodeBlockView(source: "```sh\n\(cmd)\n```")
+                }
             case "Edit":
                 EditDiff(old: tool.string("old_string") ?? "", new: tool.string("new_string") ?? "")
             case "MultiEdit":
                 ForEach(Array((tool.input["edits"]?.array ?? []).enumerated()), id: \.offset) { _, e in
                     VStack(alignment: .leading, spacing: 4) {
                         if let ep = e["file_path"]?.string, !ep.isEmpty {
-                            Text(ep).font(.caption.monospaced()).foregroundStyle(Theme.Text.secondary).textSelection(.enabled)
+                            Text(ep).font(.allo(.caption)).foregroundStyle(Theme.Text.secondary).textSelection(.enabled)
                         }
                         EditDiff(old: e["old_string"]?.string ?? "", new: e["new_string"]?.string ?? "")
                     }
@@ -1533,68 +1575,13 @@ private struct ToolDetail: View {
                 if !tool.input.isEmpty { CodeBlockView(source: "```json\n\(JSONValue.object(tool.input).prettyText)\n```") }
             }
             if let path = tool.string("file_path") {
-                Text(path).font(.caption.monospaced()).foregroundStyle(Theme.Text.secondary).textSelection(.enabled)
+                Text(path).font(.allo(.caption)).foregroundStyle(Theme.Text.secondary).textSelection(.enabled)
             }
-            let isTodoTool = tool.name == "TodoWrite" || tool.name == "todo_write" || tool.name == "todowrite" || tool.name == "update_plan" || tool.name == "update_steps"
-            if let result = tool.result, !result.isEmpty, (!isTodoTool || tool.isError) {
-                let text = Text(CodeURL.linked(result, color: tool.isError ? Theme.Text.destructive : Theme.Text.secondary))
-                    .font(.terminalFace(size: 12))
-                    .foregroundStyle(tool.isError ? Theme.Text.destructive : Theme.Text.secondary)
-                    .modifier(SelectableUnlessLinked(linked: !CodeURL.words(in: result).isEmpty))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                // Short output takes its own height; a ScrollView alone
-                // would always take the whole 260pt and leave a gap.
-                ViewThatFits(in: .vertical) {
-                    text.fixedSize(horizontal: false, vertical: true)
-                    ScrollView(.vertical) { text }.frame(height: 260)
-                }
-                .frame(maxHeight: 260)
-                .fixedSize(horizontal: false, vertical: true)
-                .modifier(LoopbackOpensOnComputer())
+            if let result = tool.result, !result.isEmpty, !AgentPlan.tools.contains(tool.name) || tool.isError {
+                ToolOutput(text: result, color: tool.isError ? Theme.Text.destructive : Theme.Text.secondary)
+                    .modifier(LoopbackOpensOnComputer())
             }
         }
-    }
-}
-
-/// Removed lines in red, added lines in green, trimmed to what changed.
-struct EditDiff: View {
-    let old: String
-    let new: String
-
-    var body: some View {
-        let lines = Self.diff(old: old, new: new)
-        ScrollView(.horizontal, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    Text(line.prefix + line.text)
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(line.prefix == " " ? Theme.Text.secondary : Theme.Text.primary)
-                        .padding(.horizontal, 8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(line.prefix == "-" ? Color.red.opacity(0.08) : line.prefix == "+" ? Color.green.opacity(0.09) : .clear)
-                }
-            }
-            .padding(.vertical, 6)
-        }
-        .background(Theme.Surface.code, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-    }
-
-    struct Line { var prefix: String; var text: String }
-
-    /// A line diff with the common head and tail kept as context.
-    static func diff(old: String, new: String) -> [Line] {
-        let a = old.components(separatedBy: "\n")
-        let b = new.components(separatedBy: "\n")
-        var head = 0
-        while head < a.count, head < b.count, a[head] == b[head] { head += 1 }
-        var tail = 0
-        while tail < a.count - head, tail < b.count - head, a[a.count - 1 - tail] == b[b.count - 1 - tail] { tail += 1 }
-        var out: [Line] = []
-        out += a[max(0, head - 2)..<head].map { Line(prefix: " ", text: $0) }
-        out += a[head..<(a.count - tail)].map { Line(prefix: "-", text: $0) }
-        out += b[head..<(b.count - tail)].map { Line(prefix: "+", text: $0) }
-        out += a[(a.count - tail)..<min(a.count, a.count - tail + 2)].map { Line(prefix: " ", text: $0) }
-        return out
     }
 }
 
@@ -1608,7 +1595,7 @@ private struct TodoList: View {
                     Image(systemName: step.status == "completed" ? "checkmark.circle.fill" : step.status == "in_progress" ? "circle.dotted.circle" : "circle")
                         .foregroundStyle(step.status == "completed" ? AgentStatus.done.color : step.status == "in_progress" ? Theme.Text.primary : Theme.Text.secondary)
                     Text(step.text)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .strikethrough(step.status == "completed")
                         .foregroundStyle(step.status == "completed" ? Theme.Text.secondary : Theme.Text.primary)
                 }
@@ -1652,15 +1639,15 @@ private struct AgentJobDetail: View {
         VStack(alignment: .leading, spacing: 12) {
             if let metaLine {
                 Text(metaLine)
-                    .font(.caption.monospaced())
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
             }
             if let prompt = job.string("prompt"), !prompt.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Task").font(.caption.weight(.semibold)).foregroundStyle(Theme.Text.secondary)
+                    Text("Task").font(.allo(.caption, weight: .semibold)).foregroundStyle(Theme.Text.secondary)
                     Text(prompt)
-                        .font(.subheadline)
+                        .font(.allo(.subheadline))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1672,7 +1659,7 @@ private struct AgentJobDetail: View {
             }
             if let report = job.result?.trimmingCharacters(in: .whitespacesAndNewlines), !report.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Report").font(.caption.weight(.semibold)).foregroundStyle(Theme.Text.secondary)
+                    Text("Report").font(.allo(.caption, weight: .semibold)).foregroundStyle(Theme.Text.secondary)
                     AssistantText(text: report)
                 }
             }
@@ -1847,10 +1834,10 @@ struct AgentTurnFooter: View {
                 }
             }
         }
-        .font(.caption)
+        .font(.allo(.caption))
         .foregroundStyle(Theme.Text.tertiary)
         .padding(.top, -6)
-        .sheet(isPresented: $showingChanges) { AgentTurnChangesSheet(changes: AgentTurnChanges.of(end.edits)) }
+        .apartSheet(isPresented: $showingChanges, size: .half, inRow: true) { AgentTurnChangesSheet(changes: AgentTurnChanges.of(end.edits)) }
     }
 
     static func duration(_ t: TimeInterval) -> String {
@@ -1865,6 +1852,9 @@ struct AgentTurnFooter: View {
 /// Codex (`update_plan`), Agy (`update_steps`), OpenCode (`todowrite`), Grok (`todo_write`),
 /// and omp (`todo` -> `TodoWrite`).
 struct AgentPlan: Equatable, Sendable {
+    /// The calls that write one.
+    static let tools: Set = ["TodoWrite", "todo_write", "todowrite", "update_plan", "update_steps"]
+
     struct Step: Equatable, Sendable {
         var text: String
         var status: String
@@ -1946,7 +1936,7 @@ struct AgentPlanPill: View {
                 Image(systemName: "checklist")
                     .font(.footnote.weight(.semibold))
                 Text("\(plan.done)/\(plan.steps.count)")
-                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .font(.allo(.footnote, weight: .semibold).monospacedDigit())
                     .contentTransition(.numericText())
             }
             .foregroundStyle(Theme.Text.primary)
@@ -1975,14 +1965,14 @@ private struct AgentPlanStepsList: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if isActive && working {
                         SpinnerMark()
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                     } else {
                         Image(systemName: isDone ? "checkmark.circle.fill" : isActive ? "circle.dotted.circle" : "circle")
                             .font(.footnote)
                             .foregroundStyle(isDone ? AgentStatus.done.color : isActive ? Theme.Text.primary : Theme.Text.tertiary)
                     }
                     Text(label)
-                        .font(.footnote.weight(isActive ? .semibold : .regular))
+                        .font(.allo(.footnote, weight: isActive ? .semibold : .regular))
                         .strikethrough(isDone)
                         .foregroundStyle(isDone ? Theme.Text.secondary : Theme.Text.primary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2050,13 +2040,13 @@ struct AgentTodoBar: View {
                                 .foregroundStyle(Theme.Text.secondary)
                         }
                         Text(headerText)
-                            .font(.footnote.weight(plan.allDone ? .regular : .medium))
+                            .font(.allo(.footnote, weight: plan.allDone ? .regular : .medium))
                             .foregroundStyle(plan.allDone ? Theme.Text.secondary : Theme.Text.primary)
                             .lineLimit(1)
                             .truncationMode(.tail)
                         Spacer(minLength: 4)
                         Text("\(plan.done)/\(plan.steps.count)")
-                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .font(.allo(.caption, weight: .semibold).monospacedDigit())
                             .foregroundStyle(plan.allDone ? AgentStatus.done.color : Theme.Text.secondary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
@@ -2123,9 +2113,9 @@ struct AgentFailureRow: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "exclamationmark.circle").foregroundStyle(Theme.Text.destructive)
             VStack(alignment: .leading, spacing: 4) {
-                Text(s.headline).font(.subheadline).foregroundStyle(.secondary)
+                Text(s.headline).font(.allo(.subheadline)).foregroundStyle(.secondary)
                 if let id = failure.errorID {
-                    Text("Error ID: \(id)").font(.caption.monospaced()).foregroundStyle(Theme.Text.tertiary)
+                    Text("Error ID: \(id)").font(.allo(.caption)).foregroundStyle(Theme.Text.tertiary)
                 }
                 if let detail = s.detail {
                     HStack(spacing: 12) {
@@ -2133,7 +2123,7 @@ struct AgentFailureRow: View {
                             withAnimation(Motion.snappy) { expanded.toggle() }
                         } label: {
                             Text(expanded ? "Hide details ▾" : "Details ▸")
-                                .font(.caption.weight(.medium))
+                                .font(.allo(.caption, weight: .medium))
                                 .foregroundStyle(Theme.Text.secondary)
                         }
                         .buttonStyle(.plain)
@@ -2148,7 +2138,7 @@ struct AgentFailureRow: View {
                                 }
                             } label: {
                                 Text(copied ? "Copied" : "Copy")
-                                    .font(.caption.weight(.medium))
+                                    .font(.allo(.caption, weight: .medium))
                                     .foregroundStyle(Theme.Text.secondary)
                             }
                             .buttonStyle(.plain)
@@ -2157,7 +2147,7 @@ struct AgentFailureRow: View {
                     .padding(.top, 2)
                     if expanded {
                         Text(detail)
-                            .font(.caption2.monospaced())
+                            .font(.allo(.caption2))
                             .foregroundStyle(Theme.Text.secondary)
                             .padding(8)
                             .frame(maxWidth: .infinity, alignment: .leading)

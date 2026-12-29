@@ -45,8 +45,8 @@ struct DevFoldSurface: View {
             HStack(spacing: 10) {
                 Circle().fill(.green).frame(width: 8, height: 8)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(titles[i]) chat \(r + 1)").font(.body)
-                    Text("some preview text of the last message").font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    Text("\(titles[i]) chat \(r + 1)").font(.allo(.body))
+                    Text("some preview text of the last message").font(.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             .padding(.vertical, 4)

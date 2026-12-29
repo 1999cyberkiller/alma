@@ -106,7 +106,7 @@ struct ScreenGamePad: View {
                     arrowsRaw = arrows == .arrows ? ScreenGameArrows.wasd.rawValue : ScreenGameArrows.arrows.rawValue
                 } label: {
                     Text(arrows == .arrows ? "↑↓←→" : "WASD")
-                        .font(.caption2.weight(.semibold))
+                        .font(.allo(.caption2, weight: .semibold))
                         .foregroundStyle(gameSecondaryInk)
                         .padding(.horizontal, 10)
                         .frame(height: 26)
@@ -150,7 +150,7 @@ private struct ScreenGameButton: View {
 
     var body: some View {
         Text(title)
-            .font(.subheadline.weight(.semibold))
+            .font(.allo(.subheadline, weight: .semibold))
             .foregroundStyle(Theme.Text.primary)
             .frame(width: wide ? 132 : 60, height: 60)
             .quickGlass()
@@ -320,7 +320,7 @@ struct ScreenGameControllerChip: View {
                 Text("Connect a game controller")
             }
         }
-        .font(.footnote.weight(.medium))
+        .font(.allo(.footnote, weight: .medium))
         .foregroundStyle(Theme.Text.primary)
         .padding(.horizontal, 14)
         .frame(height: 32)

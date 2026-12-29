@@ -1094,7 +1094,7 @@ struct DictationPill: View {
                     }
                 }
             }
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .animation(reduceMotion ? nil : Motion.snappy, value: dictation.transcript.isEmpty)

@@ -55,7 +55,7 @@ extension AppModel {
 /// short list; ↑↓ pick, Return opens, Esc closes.
 struct ChatPalette: View {
     let chats: [ChatThread]
-    let project: (ChatThread) -> String?
+    let projects: ThreadProjects
     let onOpen: (String) -> Void
     let onNewChat: () -> Void
     let onClose: () -> Void
@@ -81,9 +81,7 @@ struct ChatPalette: View {
         if q.isEmpty {
             return [.newChat] + chats.prefix(9).enumerated().map { .chat($1, shortcut: $0 + 1) }
         }
-        let hits = chats.filter { t in
-            t.displayTitle.localizedCaseInsensitiveContains(q) || (project(t)?.localizedCaseInsensitiveContains(q) ?? false)
-        }
+        let hits = chats.lazy.filter(ChatSearch(q, projects: projects).finds)
         let new = String(localized: "New Chat").localizedCaseInsensitiveContains(q) ? [Item.newChat] : []
         return new + hits.prefix(12).map { .chat($0, shortcut: nil) }
     }
@@ -96,7 +94,7 @@ struct ChatPalette: View {
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(Theme.Text.secondary)
                 TextField("Go to a chat", text: $query)
-                    .font(.title3)
+                    .font(.allo(.title3))
                     .textFieldStyle(.plain)
                     .focused($focused)
                     .submitLabel(.go)
@@ -108,7 +106,7 @@ struct ChatPalette: View {
             Divider().opacity(0.6)
             if items.isEmpty {
                 Text("No chats match")
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 22)
@@ -119,7 +117,7 @@ struct ChatPalette: View {
                             ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                                 if i == 1, case .chat = item, query.isEmpty {
                                     Text("Recent")
-                                        .font(.footnote.weight(.semibold))
+                                        .font(.allo(.footnote, weight: .semibold))
                                         .foregroundStyle(Theme.Text.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.horizontal, 12)
@@ -175,7 +173,7 @@ struct ChatPalette: View {
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Theme.accent)
                     .frame(width: 22)
-                Text("New Chat").font(.body.weight(.medium))
+                Text("New Chat").font(.allo(.body, weight: .medium))
                 Spacer(minLength: 8)
                 KeyHint("⌘N")
             case .chat(let t, let shortcut):
@@ -184,9 +182,9 @@ struct ChatPalette: View {
                     .foregroundStyle(t.isGenerating ? Theme.accent : Theme.Text.secondary)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(t.displayTitle).font(.body).lineLimit(1)
-                    if let p = project(t) {
-                        Text(p).font(.footnote).foregroundStyle(Theme.Text.secondary).lineLimit(1)
+                    Text(t.displayTitle).font(.allo(.body)).lineLimit(1)
+                    if let p = projects.project(for: t)?.displayName {
+                        Text(p).font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 8)
@@ -212,7 +210,7 @@ private struct KeyHint: View {
 
     var body: some View {
         Text(keys)
-            .font(.subheadline.monospacedDigit())
+            .font(.allo(.subheadline).monospacedDigit())
             .foregroundStyle(Theme.Text.tertiary)
     }
 }

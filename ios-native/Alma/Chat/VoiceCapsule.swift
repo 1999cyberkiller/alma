@@ -282,7 +282,7 @@ struct VoiceCapsule: View {
                 .accessibilityHidden(true)
 
             Text(VoiceNote.clock(shown))
-                .font(.caption.monospacedDigit())
+                .font(.allo(.caption).monospacedDigit())
                 .foregroundStyle(tint.opacity(0.7))
                 .lineLimit(1)
                 .fixedSize()

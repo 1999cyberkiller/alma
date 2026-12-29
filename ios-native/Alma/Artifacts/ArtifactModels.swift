@@ -200,16 +200,14 @@ enum FileKind {
         return .other
     }
 
-    var symbol: String {
+    var icon: AstraIcon {
         switch self {
-        case .folder: return "folder.fill"
-        case .code: return "chevron.left.forwardslash.chevron.right"
-        case .markdown: return "text.alignleft"
-        case .image: return "photo"
-        case .data: return "curlybraces"
-        case .style: return "paintbrush"
-        case .text: return "doc.text"
-        case .other: return "doc"
+        case .folder: .folder
+        case .code, .style: .codeXml
+        case .markdown, .text: .scrollText
+        case .image: .image
+        case .data: .chartBar
+        case .other: .file
         }
     }
 

@@ -24,12 +24,12 @@ final class HerdrBusyNoAskUITests: XCTestCase {
         XCTAssertTrue(sent.waitForExistence(timeout: 30), "the chat didn't load")
         sleep(4)
         save("busy-no-card")
-        XCTAssertFalse(app.staticTexts["Do you want to proceed?"].firstMatch.exists, "the card came up while the chat has the agent at work")
+        XCTAssertFalse(app.staticTexts["要继续吗？"].firstMatch.exists, "the card came up while the chat has the agent at work")
     }
 
     func testWaitingCallStillHasCard() throws {
         let app = launch([:])
-        XCTAssertTrue(app.staticTexts["Do you want to proceed?"].firstMatch.waitForExistence(timeout: 30), "the approval card didn't come up for a call still waiting")
+        XCTAssertTrue(app.staticTexts["要继续吗？"].firstMatch.waitForExistence(timeout: 30), "the approval card didn't come up for a call still waiting")
         save("call-waiting-card")
     }
 }

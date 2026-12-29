@@ -61,7 +61,7 @@ struct SkillExtractionCard: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Text(skill.suggested ? "Suggested Skill" : "Skill Extracted")
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 if !skill.suggested {
@@ -70,11 +70,11 @@ struct SkillExtractionCard: View {
             }
             HStack(spacing: 6) {
                 Text(skill.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .lineLimit(1)
                 if skill.updated {
                     Text("Updated")
-                        .font(.caption2.weight(.medium))
+                        .font(.allo(.caption2, weight: .medium))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
@@ -83,7 +83,7 @@ struct SkillExtractionCard: View {
             }
             if !skill.description.isEmpty {
                 Text(skill.description)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
             }
@@ -91,7 +91,7 @@ struct SkillExtractionCard: View {
                 if preview, !skill.content.isEmpty {
                     ScrollView {
                         Text(skill.content)
-                            .font(.caption.monospaced())
+                            .font(.allo(.caption))
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(8)
@@ -100,14 +100,14 @@ struct SkillExtractionCard: View {
                     .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 if let failure {
-                    Text(failure).font(.caption).foregroundStyle(Theme.Text.destructive)
+                    Text(failure).font(.allo(.caption)).foregroundStyle(Theme.Text.destructive)
                 }
                 HStack(spacing: 14) {
                     Button {
                         answer(accept: true)
                     } label: {
                         Text(skill.updated ? "Update Skill" : "Create Skill")
-                            .font(.footnote.weight(.semibold))
+                            .font(.allo(.footnote, weight: .semibold))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .foregroundStyle(Color(uiColor: .systemBackground))
@@ -119,11 +119,11 @@ struct SkillExtractionCard: View {
                     .accessibilityIdentifier("skillSuggestionCreate")
                     if !skill.content.isEmpty {
                         Button(preview ? "Hide" : "Preview") { preview.toggle() }
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(.secondary)
                     }
                     Button("Dismiss") { answer(accept: false) }
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(.secondary)
                         .disabled(busy)
                         .accessibilityIdentifier("skillSuggestionDismiss")
@@ -144,7 +144,7 @@ struct SkillExtractionCard: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Text("No tool model is set, so this conversation wasn't checked for a reusable skill. Set one on the computer in Settings → General → Tool Model.")
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             closeButton { closed = true }

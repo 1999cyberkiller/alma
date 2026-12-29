@@ -3,9 +3,8 @@ import os
 import SwiftUI
 import UIKit
 
-/// Web links in chat, the way the desktop shows them: the site's favicon in
-/// front of the link, sitting in the line like a glyph. Typed text gets its
-/// links found and made tappable; markdown gets a favicon before each link.
+/// Web links in chat. Typed text gets its links found and made tappable;
+/// markdown gets its bare addresses made links.
 enum WebLinks {
     enum Part: Equatable {
         case text(String)
@@ -105,7 +104,8 @@ enum WebLinks {
         options: [.caseInsensitive]
     )
 
-    static func mark(_ host: String) -> String { "![](favicon://\(host))" }
+    /// What stands before a link: nothing, a link is its colour and its line.
+    static func mark(_ host: String) -> String { "" }
 
     /// A block still being written, without the link it ends in the middle
     /// of: shown as it comes, `[Alma](https://alm` would be all there and
@@ -248,6 +248,15 @@ final class Favicons: Sendable {
     /// A body line's cap height. Text stands an inline image on the baseline
     /// and takes no offset for one inside markdown, so a plate this tall is
     /// what centres on the text beside it, letters and CJK alike.
+    /// The icons there are none of yet, one after another; `came` after each.
+    @MainActor
+    func fetch(_ sites: [String], came: () -> Void) async {
+        for site in sites where cached(site) == nil {
+            _ = await glyph(for: site)
+            came()
+        }
+    }
+
     static let side: CGFloat = 13
     private static let gap: CGFloat = 4
     static let size = CGSize(width: side + gap, height: side)
@@ -316,15 +325,13 @@ struct AlmaInlineImageProvider: InlineImageProvider {
     }
 }
 
-/// Typed text with its links made tappable, each behind its site's favicon.
+/// Typed text with its links made tappable.
 struct LinkedText: View {
     let text: String
-    @State private var glyphs: [String: UIImage] = [:]
 
-    /// Links that get a favicon before them; past this they are plain
-    /// underlined links. Each glyph is one more level of nested `Text`
-    /// interpolation, and SwiftUI resolves that nesting recursively: a
-    /// prompt with hundreds of links overflowed the main thread's stack.
+    /// Pictures in one line of a reply (`ProseDoc`, `PlainProse`): each is
+    /// one more level of nested `Text` interpolation, which SwiftUI resolves
+    /// recursively, and hundreds overflowed the main thread's stack.
     static let maxGlyphs = 24
 
     var body: some View {
@@ -344,41 +351,21 @@ struct LinkedText: View {
         }
     }
 
-    private var words: some View {
-        let parts = WebLinks.split(text)
-        return Self.compose(parts, glyph: { glyphs[$0] ?? Favicons.shared.cached($0) })
-            .task(id: text) {
-                for case .link(_, host: let host) in parts.prefix(Self.maxGlyphs * 2) where glyphs[host] == nil {
-                    glyphs[host] = await Favicons.shared.glyph(for: host)
-                }
-            }
-    }
+    /// One `Text` of flat attributed runs, however many links there are.
+    private var words: some View { Text(Self.compose(WebLinks.split(text))) }
 
-    /// The parts as one `Text`: words and links gathered into flat
-    /// attributed runs, so the nesting depth is bounded by the glyphs
-    /// (at most `maxGlyphs`), not by how many parts the text has.
-    static func compose(_ parts: [WebLinks.Part], glyph: (String) -> UIImage?) -> Text {
-        var line = Text(verbatim: "")
-        var run = AttributedString()
-        var glyphed = 0
-        for part in parts {
+    static func compose(_ parts: [WebLinks.Part]) -> AttributedString {
+        parts.reduce(into: AttributedString()) { out, part in
             switch part {
             case .text(let words):
                 // Code in it reads as code (UserCode.swift).
-                run += UserCode.attributed(words, fill: Theme.Surface.inlineCode)
-            case .link(let url, let host):
+                out += UserCode.attributed(words, fill: Theme.Surface.inlineCode)
+            case .link(let url, _):
                 var label = AttributedString(WebLinks.describe(url))
                 label.link = url
                 label.underlineStyle = .single
-                if glyphed < maxGlyphs, let g = glyph(host) {
-                    glyphed += 1
-                    line = Text("\(line)\(Text(run))\(Image(uiImage: g))")
-                    run = label
-                } else {
-                    run += label
-                }
+                out += label
             }
         }
-        return Text("\(line)\(Text(run))")
     }
 }

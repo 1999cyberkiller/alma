@@ -41,7 +41,7 @@ final class DuoHerdrSwitchUITests: XCTestCase {
         // button is the one in its top bar, found once while it is alone.
         // The rail's tabs (SideTabs): herdr and Alma.
         let agents = app.sideTab("herdr")
-        let chats = app.sideTab("Alma")
+        let chats = app.sideTab("Astra")
         let empty = app.staticTexts["No chats yet"].firstMatch
         XCTAssertTrue(agents.waitForExistence(timeout: 30), "no Agents button on the chat list")
         // The agents list is built off screen once the chats settle.

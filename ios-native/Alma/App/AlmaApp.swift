@@ -1,6 +1,15 @@
 import SwiftUI
 import UIKit
 
+/// The development language is also the interface language on a phone set
+/// to a different locale. Keyboard, recognition and translation keep their
+/// own independent language selections.
+enum AstraLanguage {
+    static let identifier = Bundle.main.developmentLocalization ?? "zh-Hans"
+    static let locale = Locale(identifier: identifier)
+    static let preferred = [identifier] + Locale.preferredLanguages
+}
+
 @main
 struct AlmaApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
@@ -11,6 +20,9 @@ struct AlmaApp: App {
     init() {
         // First: this launch is counted before anything else can hang it.
         _ = LaunchGuard.shared
+        Allo.register()
+
+        FirstUse.early()
         AppPresence.observeLifecycle(
             background: UIApplication.didEnterBackgroundNotification,
             foreground: [UIApplication.willEnterForegroundNotification, UIApplication.didBecomeActiveNotification]
@@ -44,12 +56,7 @@ struct AlmaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(app)
-                // A thread link tapped in a message opens over its page.
-                .environment(\.openURL, OpenURLAction { ThreadLink.open($0) })
-                // Settings → Appearance → Text Size.
-                .modifier(TextSizeOverride())
-                .modifier(PhoneWidth())
+                .modifier(AppSurroundings(app: app))
                 // The window's override is the one place light/dark is
                 // decided (see Appearance); set as the window first holds
                 // the root, so a saved Light or Dark is there from frame one.
@@ -85,14 +92,14 @@ struct AlmaApp: App {
                 .onOpenURL { url in
                     if let link = PairingLink.parse(url.absoluteString) {
                         app.pendingPairingLink = link
-                    } else if url.scheme == "alma", url.host == "share" {
+                    } else if AppLink.reads(url.scheme), url.host == "share" {
                         app.takeShares()
                     } else if let action = AlmaWidgetAction.parse(url) {
                         app.pendingIntent = PendingIntent(action: action.intentAction)
                     } else if let compose = ComposeLink.parse(url) {
                         app.composeLink = compose
                     } else if let id = ThreadLink.id(url) {
-                        // An `alma://thread/<id>` link from outside the app.
+                        // An `astra-app://thread/<id>` link from outside the app.
                         app.requestedThreadId = id
                     }
                 }
@@ -115,6 +122,21 @@ struct AlmaApp: App {
             default: LaunchGuard.shared.sceneLeft(toBackground: false)
             }
         }
+    }
+}
+
+/// What every page of the app is given, whichever window it is in.
+struct AppSurroundings: ViewModifier {
+    let app: AppModel
+
+    func body(content: Content) -> some View {
+        content
+            .environment(app)
+            // A thread link tapped in a message opens over its page.
+            .environment(\.openURL, OpenURLAction { ThreadLink.open($0) })
+            // Settings → Appearance → Text Size.
+            .modifier(TextSizeOverride())
+            .modifier(PhoneWidth())
     }
 }
 

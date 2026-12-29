@@ -110,7 +110,7 @@ final class ProseUIView: UIView {
         for (i, b) in layout.bars.enumerated() where Double(b.from) < ink.front {
             let l = bars[i] ?? {
                 let l = CALayer()
-                l.backgroundColor = UIColor(Theme.Text.primary.opacity(0.22)).resolvedColor(with: traitCollection).cgColor
+                l.backgroundColor = UIColor(SimplePalette.cardEdge).resolvedColor(with: traitCollection).cgColor
                 layer.addSublayer(l)
                 bars[i] = l
                 return l
@@ -124,7 +124,7 @@ final class ProseUIView: UIView {
     private func recolour() {
         for l in lines { l?.traits = traitCollection; l?.contentsScale = traitCollection.displayScale; l?.setNeedsDisplay() }
         for l in marks { l?.traits = traitCollection; l?.contentsScale = traitCollection.displayScale; l?.setNeedsDisplay() }
-        for l in bars { l?.backgroundColor = UIColor(Theme.Text.primary.opacity(0.22)).resolvedColor(with: traitCollection).cgColor }
+        for l in bars { l?.backgroundColor = UIColor(SimplePalette.cardEdge).resolvedColor(with: traitCollection).cgColor }
     }
 
     @objc private func tapped(_ g: UITapGestureRecognizer) {
@@ -187,13 +187,18 @@ private final class LineLayer: CALayer {
             let f = line.fragment
             f.attributedString.enumerateAttribute(ProseLook.fill, in: f.characterRange) { value, range, _ in
                 guard let colour = value as? UIColor, let font = f.attributedString.attribute(.font, at: range.location, effectiveRange: nil) as? UIFont else { return }
-                let a = f.locationForCharacter(at: range.location).x, b = f.locationForCharacter(at: NSMaxRange(range)).x
-                let base = at.y + f.glyphOrigin.y
+                // Within a line, the place between two letters is half way into the
+                // room kept there; at its end there is none.
+                let half = ReplyLook.codeRoom / 2, end = NSMaxRange(range), goesOn = end < NSMaxRange(f.characterRange)
+                let a = f.locationForCharacter(at: range.location).x + (range.location > f.characterRange.location ? half : 0)
+                let b = f.locationForCharacter(at: end).x
+                let ends = f.attributedString.attribute(.kern, at: end - 1, effectiveRange: nil) != nil
+                ctx.setLineWidth(1 / 3)
                 ctx.setFillColor(colour.cgColor)
-                // Out to whole pixels, as Text fills it.
-                let s = contentsScale, r = CGRect(x: (at.x + min(a, b)) * s, y: (base - font.ascender) * s, width: abs(b - a) * s, height: (font.ascender - font.descender) * s)
-                    .insetBy(dx: 0.01, dy: 0.01).integral
-                ctx.fill(CGRect(x: r.minX / s, y: r.minY / s, width: r.width / s, height: r.height / s))
+                ctx.setStrokeColor(UIColor(ReplyLook.codeEdge).cgColor)
+                ctx.addPath(InlineCodeBox.path(left: at.x + min(a, b), right: at.x + max(a, b) - (ends && goesOn ? half : 0), baseline: at.y + f.glyphOrigin.y,
+                                         ascent: font.ascender, descent: -font.descender).cgPath)
+                ctx.drawPath(using: .fillStroke)
             }
             f.draw(at: at, in: ctx)
             // On the baseline, as Text stands a picture.
@@ -272,7 +277,7 @@ private final class MarkLayer: CALayer {
             let s = contentsScale
             frame = CGRect(x: (mark.box.minX * s).rounded() / s - 2, y: (mark.box.minY * s).rounded() / s - 2,
                            width: mark.box.width + 4, height: mark.box.height + 4)
-        case .number: frame = CGRect(x: mark.box.minX - 2, y: mark.box.minY - 2, width: mark.box.width + 4, height: (metrics.size * 1.6 + 4).rounded(.up))
+        case .number: frame = CGRect(x: mark.box.minX - 2, y: mark.box.minY - 2, width: mark.box.width + 4 + ReplyLook.numberTuck, height: (metrics.size * 1.6 + 4).rounded(.up))
         }
     }
 
@@ -287,7 +292,7 @@ private final class MarkLayer: CALayer {
         traits.performAsCurrent {
             UIGraphicsPushContext(ctx)
             defer { UIGraphicsPopContext() }
-            let colour = mark.dim ? UIColor.secondaryLabel : UIColor.label
+            let colour = mark.dim ? UIColor(SimplePalette.secondary) : UIColor.label
             switch mark.kind {
             case .bullet(let level):
                 let name = level <= 1 ? "circle.fill" : level == 2 ? "circle" : "square.fill"
@@ -298,7 +303,7 @@ private final class MarkLayer: CALayer {
             case .number(let n):
                 let font = ProseMetrics.digits(metrics.size), s = contentsScale
                 let text = NSAttributedString(string: "\(n).", attributes: [.font: font, .foregroundColor: colour])
-                text.draw(at: CGPoint(x: 2 + mark.box.width - metrics.width(ofNumber: n), y: ((2 + font.ascender) * s).rounded() / s - font.ascender))
+                text.draw(at: CGPoint(x: 2, y: ((2 + font.ascender) * s).rounded() / s - font.ascender))
             }
         }
     }

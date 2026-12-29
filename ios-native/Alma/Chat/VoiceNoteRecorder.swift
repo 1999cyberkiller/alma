@@ -63,7 +63,7 @@ final class VoiceNoteRecorder: @unchecked Sendable {
     init(url: URL = VoiceNoteFiles.newRecording()) throws {
         self.url = url
         guard let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Self.sampleRate, channels: 1, interleaved: false) else {
-            throw NSError(domain: "VoiceNote", code: 1, userInfo: [NSLocalizedDescriptionKey: "No audio format"])
+            throw NSError(domain: "VoiceNote", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "No audio format")])
         }
         self.target = target
         var settings: [String: Any] = [

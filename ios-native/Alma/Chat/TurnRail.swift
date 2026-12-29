@@ -14,7 +14,8 @@ struct TurnRailMark: Identifiable, Equatable {
 
     init(id: String, text: String) {
         self.id = id
-        let line = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        // A lead's report or an operation's words go by their title.
+        let line = RelayNote.shown(text).split(whereSeparator: \.isWhitespace).joined(separator: " ")
         self.text = line.isEmpty ? String(localized: "Attachment") : String(line.prefix(400))
     }
 }
@@ -27,6 +28,7 @@ struct TurnRailMark: Identifiable, Equatable {
 @Observable
 final class TurnRailReading {
     private(set) var current: Int?
+    private(set) var previous: Int?
     @ObservationIgnored private let tracker = TurnRailTracker()
     @ObservationIgnored private var opened = false
     /// The height of the reading area.
@@ -56,10 +58,14 @@ final class TurnRailReading {
         take(tracker.report(id, top: top, marks: marks, viewport: viewport, atEnd: atEnd, firstLoadedId: firstLoadedId))
     }
 
-    func reset() { tracker.reset() }
+    func reset() {
+        tracker.reset()
+        previous = nil
+    }
 
     private func take(_ now: Int?) {
         if now != current { current = now }
+        if previous != tracker.previous { previous = tracker.previous }
     }
 }
 
@@ -73,11 +79,13 @@ final class TurnRailTracker {
     /// a weeks-long agy loop's has thousands of marks (X: @Orz_C); only the
     /// rows laid out are looked at now.
     private var positions: [String: Int] = [:]
+
     private var positionsOf = TurnRailMarksKey.empty
     /// The last resolved mark id: kept so scrolling inside a long turn whose
     /// opening user row left the lazy stack (or before `turns` expanded the
     /// rail) holds its place instead of snapping to tick 0.
     private var lastId: String?
+    private(set) var previous: Int?
 
     /// Resets cached positions when switching to another conversation.
     func reset() {
@@ -85,6 +93,7 @@ final class TurnRailTracker {
         positions.removeAll(keepingCapacity: true)
         positionsOf = .empty
         lastId = nil
+        previous = nil
     }
 
     /// True while the row for `id` is currently laid out in the transcript.
@@ -106,6 +115,7 @@ final class TurnRailTracker {
     }
 
     func current(marks: [TurnRailMark], viewport: CGFloat, atEnd: Bool, firstLoadedId: String? = nil) -> Int? {
+        previous = nil
         guard !marks.isEmpty else { return nil }
         // At the end it is the last message, laid out or not: one that isn't
         // has yet to say where it is, or is far above its long reply. The
@@ -126,7 +136,14 @@ final class TurnRailTracker {
         // The rows laid out, in rail order: the last whose top is above the
         // line, before the first one below it.
         let laidOut = tops.compactMap { id, y in positions[id].map { (i: $0, y: y) } }.sorted { $0.i < $1.i }
-        if let first = laidOut.first?.i {
+        if let row = laidOut.first {
+            let first = row.i
+            // Leave the arriving prompt clear. Once it goes under the bar
+            // the button goes back to its start, even in a one-turn chat.
+            if !atEnd {
+                if row.y < -12 { previous = first }
+                else if row.y > 56, first > 0 { previous = first - 1 }
+            }
             var found: Int?
             for row in laidOut {
                 if row.y <= line { found = row.i } else { break }
@@ -140,15 +157,18 @@ final class TurnRailTracker {
         // No user message is currently laid out (e.g. a long active turn whose
         // opening message sits above the loaded page or left the lazy stack).
         if let lastId, let idx = positions[lastId] {
+            if !atEnd { previous = idx }
             return idx
         }
         if let firstLoadedId, let idx = positions[firstLoadedId] {
             let picked = max(0, idx - 1)
             lastId = marks[picked].id
+            if !atEnd, idx > 0 { previous = picked }
             return picked
         }
         let last = marks.count - 1
         lastId = marks[last].id
+        if !atEnd { previous = last }
         return last
     }
 }
@@ -256,10 +276,22 @@ final class TurnRailGrip: NSObject, UIGestureRecognizerDelegate {
     /// The press, at a place in the rail's box.
     var onPress: ((UIGestureRecognizer.State, CGPoint) -> Void)?
 
+    /// Which way a finger last moved the conversation.
+    let reader = Reader()
+    @MainActor @Observable
+    final class Reader { fileprivate(set) var goesBack = false }
+
+    @objc private func panned(_ pan: UIPanGestureRecognizer) {
+        let speed = pan.velocity(in: pan.view).y
+        if abs(speed) > 60, reader.goesBack != (speed > 0) { reader.goesBack = speed > 0 }
+    }
+
     /// The scroll view the rail is over (its list hands it over).
     func attach(_ s: UIScrollView) {
-        if scroll !== s, placed.pausedPan {
+        if scroll !== s {
             placed.restorePan()
+            scroll?.panGestureRecognizer.removeTarget(self, action: nil)
+            s.panGestureRecognizer.addTarget(self, action: #selector(panned))
         }
         scroll = s
     }
@@ -855,11 +887,11 @@ struct TurnRail: View {
                 .shadow(color: Theme.shade(0.12), radius: 14, y: 5)
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(i + 1) / \(marks.count)")
-                    .font(.caption2.monospacedDigit())
+                    .font(.allo(.caption2).monospacedDigit())
                     .foregroundStyle(Theme.Text.secondary)
                     .contentTransition(.numericText(value: Double(i)))
                 Text(marks[i].text)
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
@@ -1023,13 +1055,25 @@ extension View {
     /// The turn rail over a conversation, when it has two messages sent or
     /// more. The scroll view's own indicator gives way to it: both sat at the
     /// same edge, and a finger there could take the indicator for the rail.
-    func turnRail(_ marks: [TurnRailMark], reading: TurnRailReading, hidden: Bool = false, grip: TurnRailGrip, hold: @escaping (Bool) -> Void = { _ in }, jump: @escaping (String) -> Void) -> some View {
-        let shown = marks.count > 1 && !hidden
+    func turnRail(_ marks: [TurnRailMark], reading: TurnRailReading, hidden: Bool = false, previousOnly: Bool = false, grip: TurnRailGrip, hold: @escaping (Bool) -> Void = { _ in }, jump: @escaping (String) -> Void) -> some View {
+        let shown = marks.count > 1 && !hidden && !previousOnly
         return scrollIndicators(shown ? .hidden : .automatic, axes: .vertical)
+            .overlay(alignment: .top) {
+                if previousOnly && !hidden {
+                    SimplePreviousMessage(reading: reading, reader: grip.reader, marks: marks, jump: jump)
+                }
+            }
             .overlay {
                 if shown {
                     TurnRail(marks: marks, reading: reading, hold: hold, grip: grip, jump: jump)
                         .coordinateSpace(.named("turnRail"))
+                        // Fingers reach the rail through its grip, never
+                        // through these views. iOS 17 hands a touch to the
+                        // host SwiftUI puts around a UIKit view even when
+                        // that view takes none: the anchor, as large as the
+                        // page, kept every drag from the conversation
+                        // under it (postmortem/619).
+                        .allowsHitTesting(false)
                         .transition(.opacity)
                 }
             }

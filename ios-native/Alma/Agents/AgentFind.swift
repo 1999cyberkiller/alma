@@ -80,6 +80,8 @@ enum AgentFind {
         case .user:
             // Board context folds away under the bubble: not searched.
             let text = BoardContext.split(AgentQueuedStack.display(text)).text
+            // A note shows its chip alone until it is opened.
+            if let note = RelayNote.of(text) { return note.title }
             // A quote on top shows as its card; the bubble is the rest.
             return cites[item.id] == nil ? text : HerdrQuote.splitAll(text)?.rest ?? text
         case .assistant:
@@ -169,6 +171,7 @@ struct AgentFindRenderer: TextRenderer {
 
     func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
         let origin = layout.first?.first?.characterIndices.min()
+        InlineCodeBox.draw(layout, in: &ctx)
         // Each glyph (a run's element is a one-glyph slice) with the match
         // it is in, -1 for none, and each match's block a line.
         var blocks: [(CGRect, Int)] = []
@@ -283,7 +286,7 @@ struct AgentFindBar: View {
                             Text("No matches")
                         }
                     }
-                    .font(.footnote.monospacedDigit())
+                    .font(.allo(.footnote).monospacedDigit())
                     .foregroundStyle(count == 0 && !loadingOlder ? Theme.Text.destructive : Theme.Text.secondary)
                     .lineLimit(1)
                     .fixedSize()

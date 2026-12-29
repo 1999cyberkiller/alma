@@ -137,9 +137,9 @@ struct UserCodeBlock: View {
         Text(verbatim: code)
             .font(.code)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(Theme.Surface.inlineCode, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Theme.Surface.inlineCode, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .citeMarkable { code }
     }
 }

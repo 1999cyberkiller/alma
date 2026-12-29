@@ -2,13 +2,13 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "extended-srgb:0.93000,0.94500,0.96500,1.00000"
+        "automatic-gradient": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "automatic-gradient": "extended-srgb:0.17000,0.19000,0.22000,1.00000"
+        "automatic-gradient": "extended-srgb:0.10200,0.10200,0.11800,1.00000"
       }
     }
   ],
@@ -16,22 +16,17 @@
     {
       "layers": [
         {
-          "name": "ink",
-          "image-name": "ink.png",
-          "glass": false
-        },
-        {
-          "name": "figure",
-          "image-name": "figure.png",
+          "name": "star",
+          "image-name": "star.png",
           "glass": true
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 0.3
       },
       "translucency": {
-        "enabled": true,
+        "enabled": false,
         "value": 0.4
       },
       "specular": true

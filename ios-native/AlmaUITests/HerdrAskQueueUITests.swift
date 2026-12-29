@@ -20,7 +20,7 @@ final class HerdrAskQueueUITests: XCTestCase {
         app.launchEnvironment = ["ALMA_DEV_SCREEN": "herdr", "ALMA_DEV_NO_SAFE_MODE": "1", "ALMA_DEV_HERDR_OPEN": "p1",
                                  "ALMA_DEV_HERDR_APPROVAL": "queue"]
         app.launch()
-        let yes = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'Yes'")).firstMatch
+        let yes = app.buttons.matching(NSPredicate(format: "label ENDSWITH '是'")).firstMatch
         for i in 1...4 {
             XCTAssertTrue(text(app, "check-\(i)/README").waitForExistence(timeout: i == 1 ? 30 : 10), "question \(i) isn't shown")
             XCTAssertTrue(yes.waitForExistence(timeout: 5), "no Yes on question \(i)")
@@ -32,7 +32,7 @@ final class HerdrAskQueueUITests: XCTestCase {
                 XCTAssertTrue(text(app, "check-\(i + 1)/README").waitForExistence(timeout: 10), "Yes on question \(i) didn't go")
             }
         }
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'Yes'")).firstMatch.waitForNonExistence(timeout: 10),
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label ENDSWITH '是'")).firstMatch.waitForNonExistence(timeout: 10),
                       "the last question stayed")
         save("queue-done")
     }

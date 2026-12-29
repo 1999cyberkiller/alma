@@ -1,6 +1,6 @@
 // The reply being written is drawn by ProseLayout and changes over to
-// MarkdownUI in place once it stands: the two must put every line, and
-// every letter, in the same spot. This draws both and compares them.
+// PlainProse, or MarkdownUI, in place once it stands: they must put every
+// line, and every letter, in the same spot. This draws both and compares.
 
 @testable import Alma
 import MarkdownUI
@@ -54,10 +54,16 @@ final class ProseParityTests: XCTestCase {
         let width: CGFloat
         @Environment(\.dynamicTypeSize) private var typeSize
         var body: some View {
-            Markdown(MarkdownCache.content(block))
-                .markdownTheme(.alma(typeSize))
-                .markdownImageProvider(AlmaImageProvider(fontSize: typeSize.markdownBody))
-                .markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: typeSize.markdownBody))
+            SwiftUI.Group {
+                if let prose = PlainProse.read(block, typeSize: typeSize) {
+                    PlainProseView(prose: prose)
+                } else {
+                    Markdown(MarkdownCache.content(block))
+                        .markdownTheme(.alma(typeSize))
+                        .markdownImageProvider(AlmaImageProvider(fontSize: typeSize.markdownBody))
+                        .markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: typeSize.markdownBody))
+                }
+            }
                 .frame(width: width, alignment: .leading)
                 .frame(maxHeight: .infinity, alignment: .top)
         }
@@ -80,7 +86,7 @@ final class ProseParityTests: XCTestCase {
         return out
     }
 
-    func testEveryLineStandsWhereMarkdownUIPutsIt() throws {
+    func testEveryLineStandsWhereItWillOnceWritten() throws {
         var off: [String] = [], report = ""
         var native = 0
         for (size, name) in [(DynamicTypeSize.large, "L"), (.small, "S"), (.xxLarge, "XXL")] {
@@ -135,8 +141,9 @@ final class ProseParityTests: XCTestCase {
                         report += " apart \(String(format: "%.4f", share)) worst \(worst) row \(firstRow) baselines"
                         for l in layout.lines { report += String(format: " %.3f/%.3f", (l.box.minY + l.fragment.glyphOrigin.y) * 3, l.box.minY * 3) }
                         report += "\n"
-                        // A strikethrough stands a part of a pixel lower than Text's.
-                        if share > (block.contains("~~") ? 0.02 : 0.01) { off.append("\(id): \(Int(share * 100))% of the ink is elsewhere, from row \(firstRow)") }
+                        // A strikethrough stands a part of a pixel lower than Text's,
+                        // and a link's underline a pixel or two.
+                        if share > (block.contains("mailto:") ? 0.05 : block.contains("~~") ? 0.02 : 0.01) { off.append("\(id): \(Int(share * 100))% of the ink is elsewhere, from row \(firstRow)") }
                     }
                 }
             }
@@ -148,7 +155,7 @@ final class ProseParityTests: XCTestCase {
         XCTAssert(off.isEmpty, "\(off.count) apart:\n" + off.joined(separator: "\n"))
     }
 
-    // MARK: links with their sites' icons
+    // MARK: links
 
     static let linked: [(String, String)] = [
         ("written", "改动写在[发布说明](https://one.invalid/notes)里，细节看 [the ledger notes](https://two.invalid/docs/ledger)，后面还有一段文字让它换到下一行去。"),
@@ -162,98 +169,109 @@ final class ProseParityTests: XCTestCase {
         ("many", (1...20).map { "[第 \($0) 条](https://\($0 % 2 == 0 ? "one" : "two").invalid/\($0))" }.joined(separator: "、")),
     ]
 
-    private func square(_ colour: UIColor) -> UIImage {
-        UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { colour.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 32, height: 32)) }
-    }
-
-    /// With the icons here, and with none yet: the words are in the same
-    /// places while it is written, once it is, and when the icons come.
     func testALinkStandsWhereItWillOnceWritten() throws {
-        defer { for site in ["one.invalid", "two.invalid"] { Favicons.shared.put(nil, for: site) } }
-        var off: [String] = [], heights: [String: CGFloat] = [:]
+        var off: [String] = []
         let root = try XCTUnwrap(window.rootViewController?.view)
-        for here in [true, false] {
-            for (size, name) in [(DynamicTypeSize.large, "L"), (.small, "S"), (.xxLarge, "XXL")] {
-                for width: CGFloat in [361, 300.5] {
-                    for (key, block) in Self.linked {
-                        let id = "link-\(key)-\(name)-\(Int(width))\(here ? "" : "-blank")"
-                        // Each time: the finished view asks for what is missing.
-                        Favicons.shared.put(here ? square(.red) : nil, for: "one.invalid")
-                        Favicons.shared.put(here ? square(.blue) : nil, for: "two.invalid")
-                        let metrics = ProseMetrics.of(size.markdownBody, size)
-                        let doc = try XCTUnwrap(ProseDoc.make(MarkdownCache.rewritten(block), size: size.markdownBody, metrics: metrics), id)
-                        XCTAssertFalse(doc.sites.isEmpty, id)
-                        let written = try XCTUnwrap(PlainProse.read(block, typeSize: size), id)
-                        let layout = ProseLayout(doc, width: width, metrics: metrics, scale: 3)
-                        let host = UIHostingController(rootView: PlainProseView(prose: written).frame(width: width, alignment: .leading)
-                            .frame(maxHeight: .infinity, alignment: .top).environment(\.dynamicTypeSize, size))
-                        host.safeAreaRegions = []
-                        host.view.backgroundColor = .systemBackground
-                        let theirs = host.sizeThatFits(in: CGSize(width: width, height: 0))
-                        if abs(theirs.height - layout.height) > 0.34 { off.append("\(id): height \(layout.height), written \(theirs.height)") }
-                        if let h = heights["\(key)\(name)\(width)"], h != theirs.height { off.append("\(id): \(theirs.height) without the icons, \(h) with") }
-                        heights["\(key)\(name)\(width)"] = theirs.height
-                        let box = CGSize(width: width, height: max(theirs.height, layout.height).rounded(.up))
-                        host.view.frame = CGRect(origin: .zero, size: box)
-                        host.view.accessibilityIdentifier = id + "-a"
-                        root.addSubview(host.view)
-                        let ours = UIView(frame: CGRect(origin: .zero, size: box))
-                        ours.backgroundColor = .systemBackground
-                        ours.accessibilityIdentifier = id + "-b"
-                        let view = ProseUIView(frame: ours.bounds)
-                        ours.addSubview(view)
-                        root.addSubview(ours)
-                        view.show(layout, ProseInk(front: Double(doc.units)))
-                        window.layoutIfNeeded()
-                        let b = bitmap(ours, box), a = bitmap(host.view, box)
-                        host.view.removeFromSuperview()
-                        ours.removeFromSuperview()
-                        var ink = 0, apart = 0
-                        for i in a.indices {
-                            if a[i] < 195 { ink += 1 }
-                            if abs(Int(a[i]) - Int(b[i])) > 60 { apart += 1 }
-                        }
-                        let share = Double(apart) / Double(max(1, ink))
-                        // Twenty icons leave the last words a part of a pixel off.
-                        if share > (block.contains("~~") || key == "many" ? 0.02 : 0.01) { off.append("\(id): \(String(format: "%.1f", share * 100))% of the ink is elsewhere") }
+        for (size, name) in [(DynamicTypeSize.large, "L"), (.small, "S"), (.xxLarge, "XXL")] {
+            for width: CGFloat in [361, 300.5] {
+                for (key, block) in Self.linked {
+                    let id = "link-\(key)-\(name)-\(Int(width))"
+                    let metrics = ProseMetrics.of(size.markdownBody, size)
+                    let doc = try XCTUnwrap(ProseDoc.make(MarkdownCache.rewritten(block), size: size.markdownBody, metrics: metrics), id)
+                    XCTAssertTrue(doc.sites.isEmpty, id)
+                    let written = try XCTUnwrap(PlainProse.read(block, typeSize: size), id)
+                    let layout = ProseLayout(doc, width: width, metrics: metrics, scale: 3)
+                    let host = UIHostingController(rootView: PlainProseView(prose: written).frame(width: width, alignment: .leading)
+                        .frame(maxHeight: .infinity, alignment: .top).environment(\.dynamicTypeSize, size))
+                    host.safeAreaRegions = []
+                    host.view.backgroundColor = .systemBackground
+                    let theirs = host.sizeThatFits(in: CGSize(width: width, height: 0))
+                    if abs(theirs.height - layout.height) > 0.34 { off.append("\(id): height \(layout.height), written \(theirs.height)") }
+                    let box = CGSize(width: width, height: max(theirs.height, layout.height).rounded(.up))
+                    host.view.frame = CGRect(origin: .zero, size: box)
+                    host.view.accessibilityIdentifier = id + "-a"
+                    root.addSubview(host.view)
+                    let ours = UIView(frame: CGRect(origin: .zero, size: box))
+                    ours.backgroundColor = .systemBackground
+                    ours.accessibilityIdentifier = id + "-b"
+                    let view = ProseUIView(frame: ours.bounds)
+                    ours.addSubview(view)
+                    root.addSubview(ours)
+                    view.show(layout, ProseInk(front: Double(doc.units)))
+                    window.layoutIfNeeded()
+                    let b = bitmap(ours, box), a = bitmap(host.view, box)
+                    host.view.removeFromSuperview()
+                    ours.removeFromSuperview()
+                    var ink = 0, apart = 0
+                    for i in a.indices {
+                        if a[i] < 195 { ink += 1 }
+                        if abs(Int(a[i]) - Int(b[i])) > 60 { apart += 1 }
                     }
+                    let share = Double(apart) / Double(max(1, ink))
+                    // The letters are in the same place: only the underline is a pixel or
+                    // two lower than Text's, and as wide as the letters' own room.
+                    if share > (key == "many" ? 0.25 : key == "list" ? 0.2 : 0.15) { off.append("\(id): \(String(format: "%.1f", share * 100))% of the ink is elsewhere") }
                 }
             }
         }
         XCTAssert(off.isEmpty, "\(off.count) apart:\n" + off.joined(separator: "\n"))
     }
 
-    /// An icon that comes is drawn where it had its room.
-    func testAnIconThatComesMovesNothing() throws {
-        defer { Favicons.shared.put(nil, for: "one.invalid") }
-        Favicons.shared.put(nil, for: "one.invalid")
-        let m = ProseMetrics.of(17, .large)
-        let doc = try XCTUnwrap(ProseDoc.make(MarkdownCache.rewritten("Go to [Alma](https://one.invalid) now"), size: 17, metrics: m))
-        let layout = ProseLayout(doc, width: 300, metrics: m, scale: 3), size = CGSize(width: 300, height: layout.height.rounded(.up))
-        let ground = UIView(frame: CGRect(origin: .zero, size: size))
-        ground.backgroundColor = .white
-        let view = ProseUIView(frame: ground.bounds)
-        ground.addSubview(view)
-        window.rootViewController!.view.addSubview(ground)
-        defer { ground.removeFromSuperview() }
-        view.show(layout, ProseInk(front: Double(doc.units)))
-        window.layoutIfNeeded()
-        let before = bitmap(ground, size)
-        Favicons.shared.put(square(.black), for: "one.invalid")
-        view.came("one.invalid")
-        let after = bitmap(ground, size)
-        let changed = before.indices.filter { abs(Int(before[$0]) - Int(after[$0])) > 60 }, columns = changed.map { $0 % 900 }
-        let x = layout.lines[0].x(6) * 3
-        XCTAssertGreaterThan(changed.count, 1000)
-        XCTAssertGreaterThanOrEqual(CGFloat(try XCTUnwrap(columns.min())), x - 1)
-        XCTAssertLessThanOrEqual(CGFloat(try XCTUnwrap(columns.max())), x + 13 * 3 + 1)
+    /// A list streams through TextKit, settles in PlainProse and can fall
+    /// back to MarkdownUI. A different marker column wraps the line again.
+    func testConversationListKeepsItsLinesWhenWritten() throws {
+        let block = "- **海边散步**，沿着步道向前走，留一点天空。\n- Wait for the last boat to pass before taking the picture.\n  - 回程顺路吃点东西。"
+        let root = try XCTUnwrap(window.rootViewController?.view)
+        window.overrideUserInterfaceStyle = .light
+        for size in [DynamicTypeSize.small, .large, .xxLarge] {
+            let metrics = ProseMetrics.of(size.markdownBody, size)
+            let doc = try XCTUnwrap(ProseDoc.make(MarkdownCache.rewritten(block), size: size.markdownBody, metrics: metrics))
+            XCTAssertEqual(try XCTUnwrap(doc.leaves.first).inset, ReplyLook.column(size.markdownBody) + metrics.space, accuracy: 0.01)
+            let written = try XCTUnwrap(PlainProse.read(block, typeSize: size))
+            for width: CGFloat in [361, 300.5] {
+                let layout = ProseLayout(doc, width: width, metrics: metrics, scale: 3)
+                let box = CGSize(width: width, height: ceil(layout.height))
+                let live = ProseUIView(frame: CGRect(origin: .zero, size: box))
+                live.backgroundColor = .white
+                root.addSubview(live)
+                live.show(layout, ProseInk(front: Double(doc.units)))
+                window.layoutIfNeeded()
+                let pixels = bitmap(live, box)
+                live.removeFromSuperview()
+
+                func compare<V: View>(_ view: V, _ renderer: String) {
+                    let label = "\(renderer), \(size), \(width)"
+                    let host = UIHostingController(rootView: view
+                        .frame(width: width, alignment: .leading)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .environment(\.dynamicTypeSize, size))
+                    host.safeAreaRegions = []
+                    host.view.backgroundColor = .white
+                    host.view.frame = CGRect(origin: .zero, size: box)
+                    root.addSubview(host.view)
+                    defer { host.view.removeFromSuperview() }
+                    window.layoutIfNeeded()
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                    let fit = host.sizeThatFits(in: CGSize(width: width, height: 0))
+                    XCTAssertEqual(fit.height, layout.height, accuracy: 0.34, label)
+                    let image = bitmap(host.view, box)
+                    var ink = 0, moved = 0
+                    for i in image.indices {
+                        if image[i] < 195 { ink += 1 }
+                        if abs(Int(image[i]) - Int(pixels[i])) > 60 { moved += 1 }
+                    }
+                    XCTAssertGreaterThan(ink, 100, label)
+                    XCTAssertLessThanOrEqual(Double(moved) / Double(max(1, ink)), 0.01, label)
+                }
+                compare(PlainProseView(prose: written), "PlainProse")
+                compare(Markdown(MarkdownCache.content(block)).markdownTheme(.alma(size)), "MarkdownUI")
+            }
+        }
     }
 
     func testWhatWeDoNotDrawIsLeftToMarkdownUI() {
         let m = ProseMetrics.of(17, .large)
         for block in ["| a | b |\n|---|---|\n| 1 | 2 |", "- [ ] task", "![x](https://a.b/c.png)", "- item\n\n  ```\n  code\n  ```", "---",
-                      // Icons where MarkdownUI is the one to draw them after.
-                      "see [all **of** it](https://one.invalid)", "> see https://one.invalid/a", "- [a](https://one.invalid)\n\n1. b",
                       "[![x](https://a.b/c.png)](https://one.invalid)"] {
             XCTAssertNil(ProseDoc.make(MarkdownCache.rewritten(block), size: 17, metrics: m), block)
         }

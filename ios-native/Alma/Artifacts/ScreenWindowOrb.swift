@@ -137,7 +137,7 @@ struct ScreenWindowOrb: View {
                 .frame(width: size, height: size)
         } else if let w {
             Text(String(w.app.prefix(1)))
-                .font(.system(size: size * 0.5, weight: .semibold))
+                .font(.allo(size: size * 0.5, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: size, height: size)
                 .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(.white.opacity(0.18)))

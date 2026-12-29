@@ -74,7 +74,7 @@ private struct SpaceRow: View {
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                 Text(summary(tabs: snapshot.tabs(in: workspace).count, agents: agents.count, folder: workspace.shortFolder ?? panes.first?.shortCwd, computer: fleet?.machine(of: workspace, in: snapshot) ?? workspace.machine))
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -162,7 +162,7 @@ private struct AgentRow: View {
                     Text([snapshot.workspace(pane.workspaceID).flatMap { fleet?.machine(of: $0, in: snapshot) ?? $0.machine } ?? fleet?.computer(of: pane.id), snapshot.workspace(pane.workspaceID)?.label, pane.shortCwd].compactMap { $0 }.joined(separator: " · "))
                         .lineLimit(1)
                 }
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -235,7 +235,12 @@ struct PermissionMark: View {
 /// nothing for agents without a mark.
 struct AgentGlyph: View {
     let agent: String?
-    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 11
+    @ScaledMetric private var size: CGFloat
+
+    init(agent: String?, base: CGFloat = 11) {
+        self.agent = agent
+        _size = ScaledMetric(wrappedValue: base, relativeTo: .footnote)
+    }
 
     var body: some View {
         switch agent {

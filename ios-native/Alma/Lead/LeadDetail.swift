@@ -180,7 +180,7 @@ struct LeadDetailPage: View {
                     }
                     if let failure = page.failure {
                         Label(failure, systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.destructive)
                             .transition(.opacity)
                     }
@@ -200,7 +200,7 @@ struct LeadDetailPage: View {
                     if child.state == .needsYou, child.ask == nil, page.detail != nil {
                         Button { open(child) } label: {
                             Text(String(localized: "Open"))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.allo(.subheadline, weight: .semibold))
                                 .foregroundStyle(Theme.Text.primary)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 40)
@@ -274,7 +274,7 @@ struct LeadMeta: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { tl in
             Text(words(tl.date))
-                .font(.caption)
+                .font(.allo(.caption))
                 .lineLimit(1)
         }
     }
@@ -307,13 +307,13 @@ private struct LeadPRRow: View {
                     .foregroundStyle(PRBadge.tint(pr))
                 PRBadge(pr: pr)
                 Text(pr.title)
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if failed {
                     Text(Lead.ciFailed)
-                        .font(.caption.weight(.medium))
+                        .font(.allo(.caption, weight: .medium))
                         .foregroundStyle(Theme.Text.destructive)
                         .fixedSize()
                 }
@@ -361,12 +361,12 @@ struct LeadAskCard: View {
                         Text(ask.title)
                     }
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.allo(.subheadline, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
             }
             if !ask.detail.isEmpty {
                 Text(ask.detail)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -395,7 +395,7 @@ struct LeadAskCard: View {
         return VStack(alignment: .leading, spacing: 6) {
             if !q.text.isEmpty {
                 Text(q.text)
-                    .font(.subheadline.weight(.medium))
+                    .font(.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Theme.Text.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 2)
@@ -427,10 +427,10 @@ struct LeadAskCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(o.title).foregroundStyle(Theme.Text.primary)
                     if !o.detail.isEmpty {
-                        Text(o.detail).font(.caption).foregroundStyle(Theme.Text.secondary)
+                        Text(o.detail).font(.allo(.caption)).foregroundStyle(Theme.Text.secondary)
                     }
                     if o.recommended {
-                        Text("Recommended").font(.caption2).foregroundStyle(Theme.Text.tertiary)
+                        Text("Recommended").font(.allo(.caption2)).foregroundStyle(Theme.Text.tertiary)
                     }
                 }
                 .multilineTextAlignment(.leading)
@@ -438,7 +438,7 @@ struct LeadAskCard: View {
                 Spacer(minLength: 0)
                 if ask.atOnce, sending == n { Spinner(size: .mini) }
             }
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -476,7 +476,7 @@ struct LeadAskCard: View {
             .answersOnReturn(secret: q.secret) { returned(from: i) }
             .accessibilityIdentifier("leadAskOwn")
         }
-        .font(.subheadline)
+        .font(.allo(.subheadline))
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(draft.text(i).isEmpty ? Theme.Text.primary.opacity(0.06) : Theme.accent.opacity(0.16), in: Self.row)
@@ -506,7 +506,7 @@ struct LeadAskCard: View {
                 if sending == 0 { Spinner(size: .mini, tint: Theme.Surface.background) }
                 Text("Submit")
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.allo(.subheadline, weight: .semibold))
             .foregroundStyle(Theme.Surface.background)
             .frame(maxWidth: .infinity)
             .frame(height: 40)
@@ -530,7 +530,7 @@ struct LeadAskCard: View {
                         Text(options[j].title)
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.allo(.subheadline, weight: .semibold))
                             .foregroundStyle(filled ? Theme.Surface.background : Theme.Text.primary)
                             .opacity(sending == j + 1 ? 0 : 1)
                             .overlay { if sending == j + 1 { Spinner(size: .mini, tint: filled ? Theme.Surface.background : nil) } }

@@ -19,10 +19,10 @@ final class HerdrSleepSettingTests: XCTestCase {
 
     func testChoices() {
         XCTAssertEqual(setting(true, 30).choices, [0, 15, 30, 60, 120, 240])
-        XCTAssertEqual(setting(true, 30).choices.map(HerdrSleepSetting.label), ["Off", "15 min", "30 min", "1 h", "2 h", "4 h"])
+        XCTAssertEqual(setting(true, 30).choices.map(HerdrSleepSetting.label), ["关", "15 分钟", "30 分钟", "1 小时", "2 小时", "4 小时"])
         // A time Settings doesn't offer shows in its place.
         XCTAssertEqual(setting(true, 45).choices, [0, 15, 30, 45, 60, 120, 240])
-        XCTAssertEqual(HerdrSleepSetting.label(1440), "24 h")
+        XCTAssertEqual(HerdrSleepSetting.label(1440), "24 小时")
         // Off: neither kind of quitting.
         XCTAssertEqual(setting(false, 30, reap: false).choice, 0)
         XCTAssertEqual(setting(false, 30, reap: false).choices, HerdrSleepSetting.offered)
@@ -30,7 +30,7 @@ final class HerdrSleepSettingTests: XCTestCase {
         let tasks = setting(false, 30)
         XCTAssertEqual(tasks.choice, HerdrSleepSetting.tasksOnly)
         XCTAssertEqual(tasks.choices, [0, HerdrSleepSetting.tasksOnly, 15, 30, 60, 120, 240])
-        XCTAssertEqual(HerdrSleepSetting.label(HerdrSleepSetting.tasksOnly), "Task chats only")
+        XCTAssertEqual(HerdrSleepSetting.label(HerdrSleepSetting.tasksOnly), "仅任务对话")
     }
 
     func testWhatAChoiceSends() {

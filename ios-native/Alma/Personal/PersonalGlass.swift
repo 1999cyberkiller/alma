@@ -19,12 +19,12 @@ private struct PersonalGlass<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             // Magpie's card: solid, a hairline for its edge, no shadow. The
-            // reader's own bubble is a pill, with no edge.
+            // reader's own bubble is blue, with no edge.
             if weight == .regular {
                 shape.fill(Theme.Personal.glass)
                     .overlay { shape.strokeBorder(Theme.Personal.glassEdge, lineWidth: 0.5) }
             } else {
-                shape.fill(Theme.Personal.glassLight)
+                shape.fill(Theme.Personal.turn)
             }
         }
     }
@@ -158,7 +158,7 @@ struct TwoTone: View {
     var body: some View {
         (Text(lead).foregroundColor(Theme.Personal.ink)
             + Text(rest.isEmpty ? "" : separator + rest).foregroundColor(restColor).fontWeight(restWeight))
-            .font(.system(size: size, weight: .semibold))
+            .font(.allo(size: size, weight: .semibold))
             .tracking(size >= 20 ? -0.4 : -0.1)
             .lineSpacing(size * 0.08)
             .fixedSize(horizontal: false, vertical: true)

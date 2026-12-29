@@ -577,6 +577,7 @@ final class SystemVoiceSink: NSObject, VoiceSink {
 struct SpeakButton: View {
     let id: String
     let text: String
+    var compact = false
     @Environment(AppModel.self) private var app: AppModel?
     private let voice = VoiceOut.shared
 
@@ -589,16 +590,16 @@ struct SpeakButton: View {
             ZStack {
                 switch phase {
                 case .idle:
-                    Image(systemName: "speaker.wave.2")
+                    if compact { AstraGlyph(.play, size: 17) } else { Image(systemName: "speaker.wave.2") }
                 case .loading:
                     Spinner(size: .mini)
                 case .speaking:
                     Image(systemName: "stop.fill")
                 }
             }
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(phase == .idle ? Theme.Personal.muted : Theme.accent)
-            .frame(width: 28, height: 28)
+            .font(compact ? .system(size: 14) : .footnote.weight(.medium))
+            .foregroundStyle(phase == .idle ? (compact ? SimplePalette.secondary : Theme.Personal.muted) : Theme.accent)
+            .frame(width: compact ? 32 : 28, height: compact ? 36 : 28)
             .contentShape(Circle())
         }
         .buttonStyle(.plain)

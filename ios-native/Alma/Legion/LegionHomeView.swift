@@ -126,12 +126,12 @@ struct LegionHomeView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(op.squadName.isEmpty ? String(localized: "legion.squad", defaultValue: "Squad") : op.squadName)
-                    .font(.body.weight(.medium)).foregroundStyle(Theme.Text.primary)
+                    .font(.allo(.body, weight: .medium)).foregroundStyle(Theme.Text.primary)
                 Spacer(minLength: 0)
-                Text(status(op)).font(.footnote).fontWeight(op.needsYou > 0 ? .semibold : .regular).foregroundStyle(op.needsYou > 0 ? Theme.accent : Theme.Text.secondary)
+                Text(status(op)).font(.allo(.footnote)).fontWeight(op.needsYou > 0 ? .semibold : .regular).foregroundStyle(op.needsYou > 0 ? Theme.accent : Theme.Text.secondary)
             }
             if !op.task.isEmpty {
-                Text(op.task).font(.subheadline).foregroundStyle(Theme.Text.secondary).lineLimit(2)
+                Text(op.task).font(.allo(.subheadline)).foregroundStyle(Theme.Text.secondary).lineLimit(2)
             }
         }
         .padding(.vertical, 2)
@@ -152,11 +152,11 @@ struct LegionHomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(s.name).foregroundStyle(Theme.Text.primary)
                 Text(s.folder.isEmpty ? String(localized: "legion.home.members", defaultValue: "\(s.members) members") : "\(s.folder) · " + String(localized: "legion.home.members", defaultValue: "\(s.members) members"))
-                    .font(.footnote).foregroundStyle(Theme.Text.secondary).lineLimit(1)
+                    .font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary).lineLimit(1)
             }
             Spacer(minLength: 0)
             if s.activeOp != nil {
-                Text(String(localized: "legion.home.inOperation", defaultValue: "In operation")).font(.footnote).foregroundStyle(Theme.Text.secondary)
+                Text(String(localized: "legion.home.inOperation", defaultValue: "In operation")).font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -187,6 +187,23 @@ struct LegionHomeView: View {
     }
 }
 
+/// A squad's unsent task: closing the sheet, or Alma, does not lose it.
+enum LegionDraft {
+    static func key(_ squad: String) -> String { "legion.draft." + squad }
+
+    static func text(squad: String, in store: UserDefaults = .standard) -> String {
+        store.string(forKey: key(squad)) ?? ""
+    }
+
+    static func keep(_ text: String, squad: String, in store: UserDefaults = .standard) {
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            store.removeObject(forKey: key(squad))
+        } else {
+            store.set(text, forKey: key(squad))
+        }
+    }
+}
+
 /// A new operation for a squad: the task, then go.
 struct LegionDeploySheet: View {
     @AppEnvironment private var app
@@ -203,7 +220,7 @@ struct LegionDeploySheet: View {
             Form {
                 Section {
                     TextField(String(localized: "legion.deploy.task", defaultValue: "What should the squad do?"), text: $task, axis: .vertical)
-                        .lineLimit(4...10)
+                        .lineLimit(8...14)
                         .focused($focused)
                         .accessibilityIdentifier("legionDeployTask")
                 } footer: {
@@ -220,7 +237,11 @@ struct LegionDeploySheet: View {
                         .accessibilityIdentifier("legionDeployGo")
                 }
             }
-            .onAppear { focused = true }
+            .onAppear {
+                if task.isEmpty { task = LegionDraft.text(squad: squad.id) }
+                focused = true
+            }
+            .onChange(of: task) { _, now in LegionDraft.keep(now, squad: squad.id) }
         }
     }
 
@@ -233,6 +254,7 @@ struct LegionDeploySheet: View {
             defer { sending = false }
             do {
                 let r = try await LegionAPI(backend: b).deploy(squad: squad.id, task: text)
+                LegionDraft.keep("", squad: squad.id)
                 dismiss()
                 if !r.lead.isEmpty { started(r.lead, r.op) }
             } catch {

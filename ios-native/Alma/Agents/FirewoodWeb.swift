@@ -22,14 +22,14 @@ struct FirewoodWeb: View {
             case .failed:
                 VStack(spacing: 10) {
                     Text("Couldn't load")
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                     Button {
                         Haptics.selection()
                         keeper.retry()
                     } label: {
                         Text("Try Again")
-                            .font(.footnote.weight(.semibold))
+                            .font(.allo(.footnote, weight: .semibold))
                             .foregroundStyle(Theme.Text.primary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
@@ -45,7 +45,7 @@ struct FirewoodWeb: View {
             // How many times the page has been loaded: the UI test checks
             // that switching games doesn't load it again.
             Text(verbatim: "firewood loads \(keeper.loads)")
-                .font(.system(size: 8))
+                .font(.allo(size: 8))
                 .foregroundStyle(.clear)
                 .allowsHitTesting(false)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -174,7 +174,7 @@ final class ScreenLaptopShotsUITests: XCTestCase {
         dock.buttons.firstMatch.tap()
         let notice = app.staticTexts["laptop.apps.notice"]
         XCTAssertTrue(notice.waitForExistence(timeout: 3), "no word on why the app didn't open")
-        XCTAssertTrue(notice.label.contains("Update Alma"), notice.label)
+        XCTAssertTrue(notice.label.contains("Update Astra"), notice.label)
         XCTAssertLessThan(notice.frame.maxY, dock.frame.minY, "the notice sits over the dock")
         if let dir = env["DESIGN_SHOTS_DIR"] {
             try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)

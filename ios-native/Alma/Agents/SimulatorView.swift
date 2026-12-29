@@ -32,7 +32,7 @@ struct SimulatorPickerSheet: View {
                 } else if let error {
                     ContentUnavailableView("No Simulators", systemImage: "iphone.slash", description: Text(error))
                 } else if devices != nil {
-                    ContentUnavailableView("No Simulators", systemImage: "iphone.slash", description: Text("Install an iOS runtime in Xcode or an Android emulator on the computer."))
+                    ContentUnavailableView("No Simulators", systemImage: "iphone.slash", description: Text("Install an iOS runtime in Xcode, or create an emulator in Android Studio on the computer. Other Android emulators don't show here yet."))
                 } else {
                     ProgressView()
                 }
@@ -67,13 +67,13 @@ struct SimulatorPickerSheet: View {
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(d.name).foregroundStyle(.primary)
-                    Text(d.runtime).font(.caption).foregroundStyle(.secondary)
+                    Text(d.runtime).font(.allo(.caption)).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if d.booted {
                     HStack(spacing: 5) {
                         Circle().fill(Theme.Status.done).frame(width: 7, height: 7)
-                        Text("Running").font(.caption).foregroundStyle(.secondary)
+                        Text("Running").font(.allo(.caption)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -261,7 +261,7 @@ struct SimulatorFullView: View {
                     .padding(.top, 4)
             }
         }
-        .font(.callout)
+        .font(.allo(.callout))
         .foregroundStyle(.white.opacity(0.75))
         .padding(32)
     }
@@ -314,6 +314,7 @@ struct SimulatorFullView: View {
         case .direct:
             switch app.shownRoad {
             case .tailscale?: return String(localized: "Tailscale")
+            case .vpn?: return String(localized: "Direct over VPN")
             case .internet?: return String(localized: "Direct over the internet")
             default: return String(localized: "Local network")
             }
@@ -334,8 +335,8 @@ struct SimulatorFullView: View {
             HStack(spacing: 10) {
                 Image(systemName: live.device.symbol).foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(live.device.name).font(.subheadline.weight(.semibold))
-                    Text(statusLine).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    Text(live.device.name).font(.allo(.subheadline, weight: .semibold))
+                    Text(statusLine).font(.allo(.caption)).foregroundStyle(.secondary).monospacedDigit()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Button {
@@ -395,7 +396,7 @@ struct SimulatorFullView: View {
     private func bigLabel(_ title: LocalizedStringKey, _ symbol: String) -> some View {
         VStack(spacing: 6) {
             Image(systemName: symbol).font(.title3)
-            Text(title).font(.caption)
+            Text(title).font(.allo(.caption))
         }
         .frame(maxWidth: .infinity, minHeight: 62)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.08)))
@@ -418,7 +419,7 @@ struct SimulatorFullView: View {
             action()
         } label: {
             Label(title, systemImage: symbol)
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background(Capsule().fill(.white.opacity(0.08)))

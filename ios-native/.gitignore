@@ -5,3 +5,7 @@ build/
 *.xcuserstate
 xcuserdata/
 .swiftpm/
+# The private Astra icon set, copied in by scripts/sync-astra-icons.mjs
+Alma/Resources/AstraIcons.xcassets/
+# The developer's own signing team (Config/Signing.xcconfig)
+Config/Signing.local.xcconfig

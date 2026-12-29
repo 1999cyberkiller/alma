@@ -110,7 +110,7 @@ final class LeadTests: XCTestCase {
         XCTAssertEqual(Lead.continuedFrom(try XCTUnwrap(l.handoffFrom)), w("Continued from Fix CI", "接续自 Fix CI"))
         XCTAssertEqual(Lead.continuedIn(try XCTUnwrap(l.latestHandoff)),
                        w("Continued in Second · Claude Code on Mac mini", "已在 Second 继续 · Mac mini 上的 Claude Code"))
-        XCTAssertEqual(Lead.continuedIn(l.handoffTo[0]), w("Continued in First · Alma", "已在 First 继续 · Alma"))
+        XCTAssertEqual(Lead.continuedIn(l.handoffTo[0]), w("Continued in First · Astra", "已在 First 继续 · Astra"))
         XCTAssertEqual(Lead.ledBy(try XCTUnwrap(l.lead)), w("Led by Ship 0.4", "由 Ship 0.4 主导"))
         let untitled = try XCTUnwrap(LeadInfo(["ref": "alma:z", "title": " "]))
         XCTAssertEqual(Lead.ledBy(untitled), w("Led by Untitled", "由 未命名 主导"))
@@ -120,7 +120,7 @@ final class LeadTests: XCTestCase {
         let l = try links()
         let at = l.children[1].updatedAt
         XCTAssertEqual(Lead.meta(l.children[1], now: at.addingTimeInterval(180)), w("Codex · Studio · Working · 3m", "Codex · Studio · 干活中 · 3 分钟"))
-        XCTAssertEqual(Lead.meta(l.children[0], now: at.addingTimeInterval(20)), w("Alma · Needs you · now", "Alma · 等你回复 · 刚刚"))
+        XCTAssertEqual(Lead.meta(l.children[0], now: at.addingTimeInterval(20)), w("Astra · Needs you · now", "Astra · 等你回复 · 刚刚"))
         XCTAssertEqual(Lead.ago(at, now: at.addingTimeInterval(7200)), w("2h", "2 小时"))
         XCTAssertEqual(Lead.ago(at, now: at.addingTimeInterval(3 * 86_400)), w("3d", "3 天"))
         XCTAssertEqual(Lead.ago(.distantPast, now: at), "", "no time, no word")
@@ -214,6 +214,19 @@ final class LeadTests: XCTestCase {
         XCTAssertEqual(LeadAskDraft(a).answers(a), [LeadAskAnswer()], "none ticked is an answer on a screen")
     }
 
+    /// The chats a lead has put away come beside the leads (Discord: jym).
+    func testAllNamesTheChatsPutAway() async throws {
+        let backend = StubLeadBackend()
+        backend.answer = (200, try XCTUnwrap(JSONValue.parse(Data(#"{"leads":[{"ref":"alma:c1","children":["alma:k1"]}],"childThreads":["k1","old",3]}"#.utf8))))
+        let api = LeadAPI(backend: backend)
+        let all = try await api.all()
+        XCTAssertEqual(all.leads.map(\.ref), ["alma:c1"])
+        XCTAssertEqual(all.childThreads, ["k1", "old"])
+        backend.answer = (200, ["leads": []])
+        let older = try await api.all()
+        XCTAssertTrue(older.childThreads.isEmpty)
+    }
+
     func testDetailAndAnswerRequests() async throws {
         let backend = StubLeadBackend()
         backend.answer = (200, try XCTUnwrap(JSONValue.parse(Data("""
@@ -294,6 +307,7 @@ final class LeadTests: XCTestCase {
         XCTAssertEqual(Lead.agentTitle("amp"), "Amp")
         XCTAssertEqual(Lead.agentTitle("opencode"), "OpenCode")
         XCTAssertEqual(Lead.agentTitle("devin"), "Devin")
+        XCTAssertEqual(Lead.agentTitle("hermes"), "Hermes")
         XCTAssertEqual(Lead.agentTitle("agy"), "Antigravity")
         XCTAssertEqual(Lead.agentTitle("grok"), "Grok Build")
     }

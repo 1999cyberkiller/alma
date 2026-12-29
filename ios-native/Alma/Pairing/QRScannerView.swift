@@ -16,9 +16,9 @@ struct QRScannerView: View {
             if denied {
                 VStack(spacing: 12) {
                     Image(systemName: "camera.fill").font(.largeTitle).foregroundStyle(.secondary)
-                    Text("Camera access is off").font(.headline)
+                    Text("Camera access is off").font(.allo(.headline))
                     Text("Allow the camera in Settings, or paste the pairing link instead.")
-                        .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(.allo(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     Button("Open Settings") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }.buttonStyle(.bordered)
@@ -44,7 +44,7 @@ struct QRScannerView: View {
                 }
                 Spacer()
                 Text("Scan the QR in Alma → Settings → Remote Access")
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(.white.opacity(0.85))
                     .padding(.bottom, 40)
             }

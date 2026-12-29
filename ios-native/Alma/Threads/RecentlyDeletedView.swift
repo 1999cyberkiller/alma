@@ -118,7 +118,7 @@ struct RecentlyDeletedView: View {
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                     Text(DeletedThread.remaining(t.daysLeft()))
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

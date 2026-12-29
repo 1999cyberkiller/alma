@@ -33,6 +33,8 @@ struct WorktreeStep: Equatable, Sendable {
 /// hds_worktree.go, Android: AgentPendingTab.kt).
 @MainActor @Observable
 final class WorktreeCreation: Identifiable {
+    enum Voice { case dictate, speak }
+    var voice: Voice?
     struct LogLine: Identifiable, Equatable {
         let index: Int
         let step: WorktreeStep
@@ -56,7 +58,7 @@ final class WorktreeCreation: Identifiable {
     let title: String
     /// Short name of the chat agent when known ("Claude", "Codex", …).
     let agentName: String?
-    /// The branch it starts from; empty: the repository's default.
+    /// The branch it starts from; empty: the one the computer picks.
     let base: String
     /// True for chat-capable agents: wait for the first message before creating.
     let lazy: Bool
@@ -80,7 +82,15 @@ final class WorktreeCreation: Identifiable {
     fileprivate(set) var pendingImages: [UIImage] = []
     fileprivate(set) var pendingFileNames: [String] = []
     /// Live draft in the composer (the first prompt before submit, or follow-up text while preparing).
-    var draft = ""
+    var draft = "" {
+        didSet { if blankSelection != nil { blankSelection = nil } }
+    }
+    private(set) var blankSelection: FieldSelection?
+
+    func pickPrompt(_ prompt: PromptInfo) {
+        draft = prompt.content
+        blankSelection = FieldSelection(blankOf: draft, in: draft)
+    }
     /// Pending uploads attached in the lazy composer.
     var attachments: [Attachment] = []
     /// Last upload failure message shown above the lazy composer.
@@ -88,20 +98,32 @@ final class WorktreeCreation: Identifiable {
     /// Progress lines emitted during the current attempt, oldest first.
     fileprivate(set) var steps: [LogLine] = []
     fileprivate var attempt = 0
+    /// The first message's words on their way from the field to the bubble.
+    let flight = SendFlight()
+    /// Each message sent from here is a bubble of its own: after a failure
+    /// another can take its place.
+    fileprivate(set) var sends = 0
+    var bubble: String { "first-\(sends)" }
     /// Its page is on screen (it opens with it): the chat takes its place once made.
     var shown = true
     /// Makes the tab (true: in a worktree); when `prompt` is non-nil also starts the agent and sends it.
     /// Returns the scoped pane id and whether delivering the prompt failed (in which case follow-up draft is not written over it).
     fileprivate let make: (Bool, String?, @escaping @MainActor (WorktreeStep) -> Void) async throws -> (paneID: String, promptError: String?)?
     fileprivate let open: (String, String?) -> Void
+    /// Told in the turn the chat takes the page's place, just before it does.
+    @ObservationIgnored var handsOver: ((String, String, FieldSelection?) -> Void)?
     /// A failure after the page was left: told the way a failed start is.
     fileprivate let failedAway: (String) -> Void
     fileprivate let uploadData: ((Data, String, String?) async throws -> String)?
     fileprivate let uploadFile: ((URL, String, String) async throws -> String)?
     fileprivate let loadCommands: (() async -> [AgentCommand])?
     fileprivate let loadMentions: (() async -> [AgentCommand])?
+    fileprivate let loadPrompts: (() async -> [PromptInfo]?)?
     fileprivate(set) var ownCommands: [AgentCommand]?
     fileprivate(set) var mentions: [AgentCommand]?
+    /// The computer's saved prompts, read once "/" is typed.
+    fileprivate(set) var prompts: [PromptInfo]?
+    fileprivate(set) var loadingPrompts = false
 
     var canUpload: Bool { uploadData != nil }
 
@@ -125,7 +147,8 @@ final class WorktreeCreation: Identifiable {
         uploadData: ((Data, String, String?) async throws -> String)?,
         uploadFile: ((URL, String, String) async throws -> String)?,
         loadCommands: (() async -> [AgentCommand])?,
-        loadMentions: (() async -> [AgentCommand])?
+        loadMentions: (() async -> [AgentCommand])?,
+        loadPrompts: (() async -> [PromptInfo]?)?
     ) {
         self.id = id
         self.title = title
@@ -143,6 +166,7 @@ final class WorktreeCreation: Identifiable {
         self.uploadFile = uploadFile
         self.loadCommands = loadCommands
         self.loadMentions = loadMentions
+        self.loadPrompts = loadPrompts
     }
 }
 
@@ -163,6 +187,7 @@ final class WorktreeCreations {
         agentName: String? = nil,
         base: String,
         lazy: Bool = false,
+        voice: WorktreeCreation.Voice? = nil,
         worktree: Bool = true,
         agent: AgentKind? = nil,
         picker: AgentLaunchPicker? = nil,
@@ -172,7 +197,8 @@ final class WorktreeCreations {
         uploadData: ((Data, String, String?) async throws -> String)? = nil,
         uploadFile: ((URL, String, String) async throws -> String)? = nil,
         loadCommands: (() async -> [AgentCommand])? = nil,
-        loadMentions: (() async -> [AgentCommand])? = nil
+        loadMentions: (() async -> [AgentCommand])? = nil,
+        loadPrompts: (() async -> [PromptInfo]?)? = nil
     ) -> String {
         seq += 1
         let c = WorktreeCreation(
@@ -190,8 +216,10 @@ final class WorktreeCreations {
             uploadData: uploadData,
             uploadFile: uploadFile,
             loadCommands: loadCommands,
-            loadMentions: loadMentions
+            loadMentions: loadMentions,
+            loadPrompts: loadPrompts
         )
+        c.voice = lazy ? voice : nil
         items[c.id] = c
         if !lazy {
             run(c, worktree: true)
@@ -205,6 +233,16 @@ final class WorktreeCreations {
             }
         }
         return AgentRoute.creating(c.id)
+    }
+
+    /// Asked again at the next "/" when the computer didn't answer.
+    func loadPrompts(_ c: WorktreeCreation) {
+        guard c.prompts == nil, !c.loadingPrompts, let load = c.loadPrompts else { return }
+        c.loadingPrompts = true
+        Task {
+            c.prompts = await load()
+            c.loadingPrompts = false
+        }
     }
 
     static func composeMessage(paths: [String], text: String) -> String {
@@ -265,6 +303,7 @@ final class WorktreeCreations {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let message = Self.composeMessage(paths: c.attachments.compactMap(\.path), text: trimmed)
         guard !message.isEmpty else { return nil }
+        c.sends += 1
         c.pendingPrompt = message
         c.pendingText = trimmed
         c.pendingImages = c.attachments.compactMap(\.thumbnail)
@@ -296,16 +335,20 @@ final class WorktreeCreations {
                         c.steps.append(.init(index: c.steps.count, step: step))
                     }
                 }
+                // A tab made faster than the words come down waits for them:
+                // its page has them in their place, and they were seen twice.
+                await c.flight.down()
                 c.busy = false
                 guard let out else {
                     finish(c, failed: String(localized: "The computer didn't open the tab."))
                     return
                 }
-                let followUp = out.promptError == nil
+                let followUp = out.promptError == nil && !AgentComposerDrafts.hasDraft(forScopedPane: out.paneID)
                     ? Self.composeMessage(paths: c.attachments.compactMap(\.path), text: c.draft)
                     : ""
                 items[c.id] = nil
                 if c.shown {
+                    c.handsOver?(out.paneID, followUp, c.blankSelection)
                     c.open(out.paneID, followUp.isEmpty ? nil : followUp)
                 } else if let err = out.promptError {
                     c.failedAway(err)
@@ -338,14 +381,26 @@ final class WorktreeCreations {
 
 /// The page of a chat awaiting deferred worktree creation or while its worktree is made.
 struct WorktreeCreatingView: View {
+    @Environment(\.simpleChat) private var simpleChat
+    @Environment(AppModel.self) private var app: AppModel?
     let id: String
     @Environment(\.chatHeaderInPage) private var headerInPage
     @State private var focusRequest = 0
+    @State private var dictation = Dictation()
+    @State private var speak = false
+    @State private var dictationRequest = 0
     @State private var choosingPhotos = false
     @State private var takingPhoto = false
     @State private var choosingFiles = false
     @State private var picks: [PhotosPickerItem] = []
     @State private var slashClosed = false
+    /// Where the words leave from when sent.
+    @State private var wordsOrigin = SendFlightOrigin()
+    @State private var handOver = ChatHandOver()
+    /// The chat this page is about, after it is made too: the page is still
+    /// drawn for a moment then.
+    @State private var kept: WorktreeCreation?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The composer ends where the running chat's will (BottomLine), so it
     /// stays put as the page gives way to it.
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -354,13 +409,36 @@ struct WorktreeCreatingView: View {
     private var sink: CGFloat { BottomLine.sink(sizeClass, rail: rail, keyboard: keyboardDocked) }
     private var creations: WorktreeCreations { .shared }
 
+    private func taskChip(_ label: String, icon: AstraIcon, online: Bool? = nil) -> some View {
+        HStack(spacing: 7) {
+            AstraGlyph(icon, size: 19)
+                .overlay(alignment: .topTrailing) {
+                    if let online { Circle().fill(online ? SimplePalette.online : SimplePalette.faint).frame(width: 6, height: 6) }
+                }
+            Text(label).font(.allo(.footnote)).lineLimit(1)
+        }
+        .foregroundStyle(SimplePalette.ink)
+        .padding(.horizontal, 12).frame(height: 40)
+        .floatingChrome(Capsule(), interactive: false)
+    }
+
     var body: some View {
-        let c = creations.items[id]
+        let c = creations.items[id] ?? kept
         ZStack {
-            Theme.Surface.background.ignoresSafeArea()
+            (simpleChat == nil ? Theme.Surface.background : SimplePalette.page).ignoresSafeArea()
+                .background(SendFlightMark { [handOver] in handOver.mark = $0 })
             if let c {
                 if c.lazy {
                     lazyContent(c)
+                    // The first message flies as every later one does
+                    // (AgentPaneView).
+                    SendFlightLayer(flight: c.flight, bubble: .sent) { words in
+                        LinkedText(text: words)
+                            .modifier(MessageTypeface())
+                            .foregroundStyle(Theme.Bubble.userText)
+                            .tint(Theme.Bubble.userText)
+                    }
+                    .ignoresSafeArea()
                 } else {
                     centeredContent(c)
                         .frame(maxWidth: 340)
@@ -375,7 +453,7 @@ struct WorktreeCreatingView: View {
                 PageHeaderBack()
                 VStack(alignment: .leading, spacing: 1) {
                     Text(c?.title ?? "")
-                        .font(.headline)
+                        .font(.allo(.headline))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
@@ -384,13 +462,13 @@ struct WorktreeCreatingView: View {
                             Image(systemName: "arrow.triangle.branch")
                                 .font(.caption2)
                             Text(headerSubtitle(c))
-                                .font(.caption)
+                                .font(.allo(.caption))
                                 .lineLimit(1)
                         }
                         .foregroundStyle(Theme.Text.secondary)
                     } else if let c, c.lazy, let agent = c.agentName {
                         Text(agent)
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .lineLimit(1)
                             .foregroundStyle(Theme.Text.secondary)
                     }
@@ -401,10 +479,28 @@ struct WorktreeCreatingView: View {
         }
         .onAppear {
             guard let c else { return }
+            kept = c
             c.shown = true
-            if c.lazy && c.pendingPrompt == nil { focusRequest += 1 }
+            c.handsOver = { [handOver] in handOver.begin(to: $0, draft: $1, blank: $2) }
+            if c.lazy && c.pendingPrompt == nil && c.voice == nil { focusRequest += 1 }
         }
-        .onDisappear { if let c { creations.left(c) } }
+        .task(id: id) {
+            guard let c, let voice = c.voice else { return }
+            c.voice = nil
+            speak = voice == .speak
+            await dictation.start()
+            if Task.isCancelled { dictation.cancel() }
+        }
+        .task(id: dictationRequest) {
+            guard dictationRequest > 0, dictation.state == .idle else { return }
+            speak = false
+            await dictation.start()
+            if Task.isCancelled { dictation.cancel() }
+        }
+        .onDisappear {
+            dictation.cancel()
+            if let c { creations.left(c) }
+        }
     }
 
     private func headerSubtitle(_ c: WorktreeCreation) -> String {
@@ -413,13 +509,13 @@ struct WorktreeCreatingView: View {
         return branch
     }
 
-    private func fromText(_ c: WorktreeCreation) -> String {
-        c.base.isEmpty ? String(localized: "From the default branch") : String(localized: "From \(c.base)")
+    func fromText(_ c: WorktreeCreation) -> String {
+        c.base.isEmpty ? String(localized: "From the base branch") : String(localized: "From \(c.base)")
     }
 
-    private func readyDetail(_ c: WorktreeCreation) -> String {
+    func readyDetail(_ c: WorktreeCreation) -> String {
         c.base.isEmpty
-            ? String(localized: "A fresh worktree from the default branch will be created when you send your first message.")
+            ? String(localized: "A fresh worktree from the base branch will be created when you send your first message.")
             : String(localized: "A fresh worktree from \(c.base) will be created when you send your first message.")
     }
 
@@ -435,65 +531,11 @@ struct WorktreeCreatingView: View {
 
     @ViewBuilder
     private func lazyContent(_ c: WorktreeCreation) -> some View {
-        Group {
-            if c.pendingPrompt != nil {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 18) {
-                            HStack {
-                                Spacer(minLength: 48)
-                                VStack(alignment: .trailing, spacing: 6) {
-                                    ForEach(Array(c.pendingImages.enumerated()), id: \.offset) { _, img in
-                                        Image(uiImage: img)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(maxWidth: 220, maxHeight: 220)
-                                            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.bubble, style: .continuous))
-                                    }
-                                    ForEach(Array(c.pendingFileNames.enumerated()), id: \.offset) { _, name in
-                                        HStack(spacing: 5) {
-                                            Image(systemName: "doc")
-                                                .font(.caption)
-                                                .foregroundStyle(Theme.Text.secondary)
-                                            Text(name)
-                                                .font(.footnote)
-                                                .foregroundStyle(Theme.Text.primary)
-                                                .lineLimit(1)
-                                                .truncationMode(.middle)
-                                        }
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 6)
-                                        .background(Theme.Text.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                    }
-                                    if !c.pendingText.isEmpty {
-                                        Text(c.pendingText)
-                                            .font(.message)
-                                            .foregroundStyle(Theme.Bubble.userText)
-                                            .padding(.horizontal, 14)
-                                            .padding(.vertical, 10)
-                                            .background(Theme.Bubble.user, in: RoundedRectangle(cornerRadius: Theme.Radius.bubble, style: .continuous))
-                                    }
-                                }
-                                .opacity(0.6)
-                            }
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-
-                            inlineCard(c)
-                                .id("wt-card")
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
-                        }
-                        .padding(.horizontal, Theme.Spacing.gutter)
-                        .padding(.vertical, 16)
-                    }
-                    .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: c.steps.count) { _, _ in
-                        withAnimation(Motion.snappy) { proxy.scrollTo("wt-card", anchor: .bottom) }
-                    }
-                    .onChange(of: c.error) { _, _ in
-                        withAnimation(Motion.snappy) { proxy.scrollTo("wt-card", anchor: .bottom) }
-                    }
-                }
-            } else {
+        let sent = c.pendingPrompt != nil
+        ZStack {
+            if !sent, let simpleChat, let app {
+                SimpleCodingStart(app: app, nav: simpleChat.nav, creation: c)
+            } else if !sent {
                 // The words give their room up to the composer: iPhone Duo's
                 // outer screen has little left with the keyboard up and a
                 // photo attached.
@@ -506,11 +548,54 @@ struct WorktreeCreatingView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .onTapGesture { focusRequest += 1 }
+                .transition(.opacity.animation(Motion.enter))
             }
+            // There before anything is sent: what comes in with a scroll
+            // view made for it has no way of its own to come in.
+            ScrollViewReader { proxy in
+                ScrollView {
+                    // The room AgentChatList leaves: the message stays where
+                    // it is as the page gives way to the chat's.
+                    VStack(alignment: .leading, spacing: 14) {
+                        if sent {
+                            firstMessage(c)
+                                .id(c.bubble)
+                                .transition(messageEnters(c))
+                            inlineCard(c)
+                                .id("wt-card")
+                                .transition(cardEnters)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Theme.Spacing.gutter)
+                    .padding(.vertical, 12)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: c.steps.count) { _, _ in
+                    withAnimation(Motion.snappy) { proxy.scrollTo("wt-card", anchor: .bottom) }
+                }
+                .onChange(of: c.error) { _, _ in
+                    withAnimation(Motion.snappy) { proxy.scrollTo("wt-card", anchor: .bottom) }
+                }
+            }
+            .allowsHitTesting(sent)
         }
+        .environment(c.flight)
         .animation(Motion.snappy, value: c.pendingPrompt != nil)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            composerBar(c)
+            if dictation.state != .idle {
+                DictationPill(dictation: dictation, onSend: { words in
+                    c.draft = c.draft.isEmpty ? words : c.draft + " " + words
+                    if speak && c.canSend { creations.submit(c) }
+                    else { focusRequest += 1 }
+                }, sendSymbol: speak ? "arrow.up" : "checkmark", sendLabel: speak ? "Send" : "Use these words")
+                .padding(.horizontal, Theme.Spacing.gutter)
+            } else {
+                composerBar(c)
+                    .background(alignment: .top) {
+                        if simpleChat != nil { SimpleFootFade(page: SimplePalette.page) }
+                    }
+            }
         }
         // As the running chat's band sinks (AgentPaneView).
         .safeAreaPadding(.bottom, sink > 0 ? max(0, BottomLine.homeInset - sink) : 0)
@@ -520,9 +605,68 @@ struct WorktreeCreatingView: View {
         .background { if OrientationLock.isDuo { RailProbe(rail: $rail) } }
     }
 
+    /// The first message, as the running chat draws it: it stands in the same
+    /// place there.
+    private func firstMessage(_ c: WorktreeCreation) -> some View {
+        HStack {
+            Spacer(minLength: 48)
+            VStack(alignment: .trailing, spacing: 6) {
+                ForEach(Array(c.pendingImages.enumerated()), id: \.offset) { _, img in
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 220, maxHeight: 220)
+                        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.bubble, style: .continuous))
+                }
+                ForEach(Array(c.pendingFileNames.enumerated()), id: \.offset) { _, name in
+                    HStack(spacing: 5) {
+                        Image(systemName: "doc")
+                            .font(.allo(.caption))
+                            .foregroundStyle(Theme.Text.secondary)
+                        Text(name)
+                            .font(.allo(.footnote))
+                            .foregroundStyle(Theme.Text.primary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Theme.Text.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                if !c.pendingText.isEmpty {
+                    LinkedText(text: c.pendingText)
+                        .modifier(MessageTypeface())
+                        .foregroundStyle(Theme.Bubble.userText)
+                        .tint(Theme.Bubble.userText)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                        .background(Theme.Bubble.user, in: RoundedRectangle(cornerRadius: Theme.Radius.bubble, style: .continuous))
+                        .sendFlightTarget(c.bubble)
+                }
+            }
+        }
+    }
+
+    /// Its words fly in (SendFlight); one with pictures or files, or a paste
+    /// of pages, comes up into place instead.
+    private func messageEnters(_ c: WorktreeCreation) -> AnyTransition {
+        // The one before it, which failed, makes room.
+        let leaves = AnyTransition.opacity.animation(Motion.enter)
+        if c.flight.hides(c.bubble) { return .asymmetric(insertion: .identity, removal: leaves) }
+        if reduceMotion { return leaves }
+        return .asymmetric(insertion: .opacity.combined(with: .offset(y: 24)).animation(Motion.settle), removal: leaves)
+    }
+
+    /// The steps come in under the message once it is nearly there.
+    private var cardEnters: AnyTransition {
+        let move = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.26).delay(0.18)
+        let enters: AnyTransition = reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8))
+        return .asymmetric(insertion: enters.animation(move), removal: .opacity)
+    }
+
     private func hintTitle(_ c: WorktreeCreation) -> some View {
         Text(c.inWorktree ? "New worktree chat" : "New chat")
-            .font(.headline)
+            .font(.allo(.headline))
             .foregroundStyle(Theme.Text.primary)
     }
 
@@ -535,7 +679,7 @@ struct WorktreeCreatingView: View {
                     .foregroundStyle(Theme.Text.secondary.opacity(0.75))
                 hintTitle(c)
                 Text(readyDetail(c))
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 320)
@@ -566,13 +710,13 @@ struct WorktreeCreatingView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(failed ? (c.worktree ? String(localized: "Couldn't create the worktree") : String(localized: "Couldn't start the chat")) : cardTitle(c))
-                    .font(.subheadline.weight(.medium))
+                    .font(.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                     .layoutPriority(1)
                 if c.worktree {
                     Text(fromText(c))
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .foregroundStyle(Theme.Text.secondary.opacity(0.7))
                         .lineLimit(1)
                 }
@@ -589,7 +733,7 @@ struct WorktreeCreatingView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if !error.isEmpty {
                         Text(error)
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.secondary)
                             .lineLimit(6)
                             .textSelection(.enabled)
@@ -632,7 +776,7 @@ struct WorktreeCreatingView: View {
             VStack(spacing: 4) {
                 Image(systemName: "doc").font(.title3).foregroundStyle(Theme.Text.secondary)
                 Text(a.name ?? String(localized: "File"))
-                    .font(.caption2)
+                    .font(.allo(.caption2))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -685,18 +829,53 @@ struct WorktreeCreatingView: View {
         var rows = [row(String(localized: "Ask every time"), "ask"), row(String(localized: "Full access"), "bypass")]
         rows[0].startsGroup = true
         rows[0].groupTitle = String(localized: "Permission mode")
+        return rows + accountItems(picker)
+    }
+
+    /// The logins to start on, while the computer has more than the default.
+    private func accountItems(_ picker: AgentLaunchPicker) -> [AttachMenuItem] {
+        let accounts = picker.accounts
+        guard !accounts.isEmpty else { return [] }
+        let cur = picker.account
+        func row(_ title: String, _ account: HerdrAccount?) -> AttachMenuItem {
+            AttachMenuItem(title: title, checked: cur == account) {
+                Haptics.selection()
+                picker.choose(account: account)
+            }
+        }
+        var rows = [row(String(localized: "Default account"), nil)] + accounts.map { row($0.name, $0) }
+        rows[0].startsGroup = true
+        rows[0].groupTitle = String(localized: "Account")
         return rows
+    }
+
+    /// A picked prompt fills the field, its first {{blank}} selected; Send
+    /// sends it.
+    private func pickPrompt(_ prompt: PromptInfo, into c: WorktreeCreation) {
+        Haptics.selection()
+        c.pickPrompt(prompt)
+        // One that is itself a "/name" would hold the list open.
+        slashClosed = true
+        focusRequest += 1
     }
 
     @ViewBuilder
     private func composerBar(_ c: WorktreeCreation) -> some View {
         @Bindable var bindable = c
         let canSend = c.canSend
-        let placeholder = c.agentName.map { String(localized: "Message \($0)") } ?? String(localized: "Message")
+        let placeholder = c.agentName.map { String(localized: "Message \(HerdrAccount.named($0, on: c.picker?.account?.name))") } ?? String(localized: "Message")
         let submit = {
             guard c.canSend else { return }
             Haptics.impact(.light)
-            creations.submit(c)
+            let typed = c.draft
+            let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+            if c.attachments.isEmpty { c.flight.start(text: words, from: wordsOrigin) }
+            // A word an input method still composes is settled first, as in
+            // the running chat: cleared while marked, it came back.
+            TextComposition.endComposition()
+            creations.submit(c, text: typed)
+            c.flight.claim(c.bubble, text: words)
+            TextComposition.clearLeftover(typed) { c.draft.isEmpty }
         }
         let agentRaw = c.agent?.rawValue
         let slashQuery = slashClosed ? nil : AgentCommand.slashQuery(c.draft)
@@ -708,13 +887,14 @@ struct WorktreeCreatingView: View {
             let all = AgentCommand.builtIn(agentRaw).filter { !ownNames.contains($0.name) } + own
             return AgentCommand.matching(q, in: all)
         } ?? []
+        let matchedPrompts = slashQuery.map { PromptInfo.matching($0, in: c.prompts ?? []) } ?? []
         let matchedMentions: [AgentCommand] = (mention != nil && mentionSigil != nil)
             ? AgentCommand.matchingMentions(mention!.query, in: c.mentions ?? [], sigil: mentionSigil!)
             : []
-        let listShown = !matchedSlash.isEmpty || !matchedMentions.isEmpty
+        let listShown = !matchedSlash.isEmpty || !matchedPrompts.isEmpty || !matchedMentions.isEmpty
         VStack(spacing: 6) {
-            if !matchedSlash.isEmpty {
-                SlashCommandList(commands: matchedSlash) { cmd in
+            if !matchedSlash.isEmpty || !matchedPrompts.isEmpty {
+                SlashCommandList(commands: matchedSlash, prompts: matchedPrompts, pickPrompt: { pickPrompt($0, into: c) }) { cmd in
                     Haptics.selection()
                     c.draft = "/\(cmd.name) "
                 }
@@ -730,7 +910,7 @@ struct WorktreeCreatingView: View {
             }
             if let uploadError = c.uploadError {
                 Text(uploadError)
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.destructive)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Theme.Spacing.gutter)
@@ -766,11 +946,23 @@ struct WorktreeCreatingView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, Theme.Spacing.gutter)
             }
+            if simpleChat != nil, c.pendingPrompt == nil {
+                HStack(spacing: 8) {
+                    if let app, let name = app.pairing?.title ?? app.agents?.backend.displayName {
+                        taskChip(name, icon: .monitor, online: app.status.isOnline)
+                    }
+                    if !c.title.isEmpty { taskChip(c.title, icon: .folder) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 8)
+                .accessibilityIdentifier("simpleTaskContext")
+            }
             AgentComposerCard(onTap: { focusRequest += 1 }) {
                 AgentComposerField(
                     text: $bindable.draft,
-                    placeholder: placeholder,
+                    placeholder: simpleChat != nil && c.pendingPrompt == nil ? "开始编程任务" : placeholder,
                     focusRequest: focusRequest,
+                    selection: c.blankSelection,
                     onReturn: submit,
                     onEscape: {
                         guard listShown else { return false }
@@ -790,6 +982,7 @@ struct WorktreeCreatingView: View {
                         }
                     }
                 )
+                .sendFlightOrigin(wordsOrigin)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .frame(minHeight: 36)
@@ -809,19 +1002,33 @@ struct WorktreeCreatingView: View {
                     }
                 }
                 // The permission mode, level and model the agent starts on,
-                // until the first message goes, where a running chat has them.
-                if c.pendingPrompt == nil, let picker = c.picker, picker.shown {
-                    if picker.supportsPermissionMode { AgentMoreButton { permissionItems(picker) } }
-                    if !picker.state.efforts.isEmpty {
-                        AgentEffortButton(state: picker.state) { level in
+                // where a running chat has them. While it starts they stand
+                // there, not to be changed.
+                if let picker = c.picker, picker.shown {
+                    Group {
+                        if picker.supportsPermissionMode { AgentMoreButton { permissionItems(picker) } }
+                        if !picker.state.efforts.isEmpty {
+                            AgentEffortButton(state: picker.state) { level in
+                                Haptics.selection()
+                                picker.choose(effort: level)
+                            }
+                        }
+                        AgentModelButton(state: picker.state) { model, custom in
                             Haptics.selection()
-                            picker.choose(effort: level)
+                            picker.choose(model: model, custom: custom)
                         }
                     }
-                    AgentModelButton(state: picker.state) { model, custom in
-                        Haptics.selection()
-                        picker.choose(model: model, custom: custom)
+                    .disabled(c.busy)
+                    // Only their colour: where they stand moves with the card.
+                    .animation(Motion.enter) { $0.opacity(c.busy ? 0.4 : 1) }
+                }
+                if simpleChat != nil, !c.busy, c.pendingPrompt == nil {
+                    Button { dictationRequest += 1 } label: {
+                        SimpleRoundGlyph { AstraGlyph(.mic, size: 21) }
                     }
+                    .buttonStyle(.pressable)
+                    .accessibilityLabel("听写")
+                    .accessibilityIdentifier("simpleTaskDictate")
                 }
                 AgentSendButton(canSend: canSend, sending: c.busy, action: submit)
                     .animation(Motion.snappy, value: canSend)
@@ -830,6 +1037,9 @@ struct WorktreeCreatingView: View {
         .padding(.top, 8)
         .padding(.bottom, 8)
         .animation(Motion.snappy, value: HideKeyboardButton.shows)
+        // The words leaving close the card up, as in the running chat.
+        .animation(Motion.snappy, value: c.draft.isEmpty)
+        .onChange(of: slashQuery != nil, initial: true) { _, typed in if typed { creations.loadPrompts(c) } }
         .onChange(of: c.draft) { _, now in
             if slashClosed, AgentCommand.slashQuery(now) == nil,
                AgentCommand.mentionSigil(c.agent?.rawValue).flatMap({ AgentCommand.mentionQuery(now, sigil: $0) }) == nil {
@@ -872,11 +1082,11 @@ struct WorktreeCreatingView: View {
                     .font(.title2)
                     .foregroundStyle(Theme.Text.destructive)
                 Text("Couldn't create the worktree")
-                    .font(.headline)
+                    .font(.allo(.headline))
                     .foregroundStyle(Theme.Text.primary)
                 if !error.isEmpty {
                     Text(error)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(8)
@@ -896,10 +1106,10 @@ struct WorktreeCreatingView: View {
                     .font(.title2)
                     .foregroundStyle(Theme.Text.secondary)
                 Text("Creating worktree…")
-                    .font(.headline)
+                    .font(.allo(.headline))
                     .foregroundStyle(Theme.Text.primary)
                 Text(fromText(c))
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                 SweepBar()
@@ -923,7 +1133,7 @@ private struct ElapsedLabel: View {
             let sec = Int(tl.date.timeIntervalSince(since))
             if sec >= 1 {
                 Text(sec < 60 ? "\(sec)s" : String(format: "%dm %02ds", sec / 60, sec % 60))
-                    .font(.caption.monospacedDigit())
+                    .font(.allo(.caption).monospacedDigit())
                     .foregroundStyle(Theme.Text.secondary.opacity(0.75))
             }
         }
@@ -960,7 +1170,7 @@ private struct StepLog: View {
                     }
                     .frame(width: 12, height: 12)
                     Text(WorktreeCreations.stepText(line.step))
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .foregroundStyle(
                             last && failed ? Theme.Text.destructive.opacity(0.85)
                             : last ? Theme.Text.primary.opacity(0.85)
@@ -1012,7 +1222,7 @@ private struct StepTimeline: View {
                     }
                     .frame(width: Self.mark, height: Self.mark)
                     Text(WorktreeCreations.stepText(line.step))
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .foregroundStyle(
                             last && failed ? Theme.Text.destructive.opacity(0.85)
                             : last ? Theme.Text.primary.opacity(0.9)
@@ -1023,7 +1233,7 @@ private struct StepTimeline: View {
                     Spacer(minLength: 8)
                     if !last {
                         Text(Self.duration(lines[idx + 1].at.timeIntervalSince(line.at)))
-                            .font(.caption2.monospacedDigit())
+                            .font(.allo(.caption2).monospacedDigit())
                             .foregroundStyle(Theme.Text.secondary.opacity(0.6))
                             .transition(.opacity)
                     }
@@ -1073,5 +1283,58 @@ private struct SweepBar: View {
             }
         }
         .clipShape(Capsule())
+    }
+}
+
+/// Keep the actual device and recent tasks in view while writing the
+/// first message. Leaving the pending creation would lose an unsent draft.
+private struct SimpleCodingStart: View {
+    let app: AppModel
+    let nav: SimpleNav
+    let creation: WorktreeCreation
+    @State private var leaveFor: String?
+
+    var body: some View {
+        let fleet = app.agentFleet(only: app.pairing?.id ?? "")
+        let recents = fleet.map { SimpleSession.all($0) } ?? []
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                SimplePageTitle(Text("Code")).padding(.bottom, 5.5)
+                SimpleSectionLabel("Device")
+                if let name = app.pairing?.title ?? app.agents?.backend.displayName {
+                    HStack(spacing: 16) {
+                        AstraGlyph(.monitor)
+                            .overlay(alignment: .topTrailing) {
+                                Circle().fill(app.status.isOnline ? SimplePalette.online : SimplePalette.faint)
+                                    .frame(width: 7, height: 7).offset(x: 2, y: -1)
+                            }
+                        Text(name).font(.allo(.body)).lineLimit(1)
+                    }
+                    .padding(.horizontal, SimpleMetrics.margin).frame(minHeight: 48)
+                }
+                if !recents.isEmpty {
+                    SimpleSectionLabel("Recent tasks")
+                    ForEach(recents) { session in
+                        Button {
+                            if creation.draft.isEmpty && creation.attachments.isEmpty {
+                                nav.path = [session.route]
+                            } else {
+                                leaveFor = session.route
+                            }
+                        } label: { SimpleSessionRow(session: session) }
+                        .buttonStyle(.pressableRow)
+                    }
+                }
+            }
+            .foregroundStyle(SimplePalette.ink)
+            .padding(.bottom, 28)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .simpleScrollEdges()
+        .confirmationDialog("放弃未发送的内容？", isPresented: Binding(get: { leaveFor != nil }, set: { if !$0 { leaveFor = nil } }),
+                            titleVisibility: .visible, presenting: leaveFor) { route in
+            Button("放弃并打开任务", role: .destructive) { nav.path = [route] }
+            Button("取消", role: .cancel) {}
+        }
     }
 }

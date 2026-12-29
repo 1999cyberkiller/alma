@@ -79,17 +79,17 @@ final class LiveTranslateLangShotsUITests: XCTestCase {
         app.terminate()
     }
 
-    /// Settings: the languages side by side and the model they go to.
+    /// Translation languages stay in Settings. Only the composer chooses models.
     func testSettingsModel() throws {
         XCUIDevice.shared.appearance = .dark
         let app = try launch(source: "auto", target: "zh-Hans", settings: true)
-        let model = app.buttons["settings.model.translation"]
-        for _ in 0..<8 where !model.exists { app.swipeUp() }
-        XCTAssertTrue(model.waitForExistence(timeout: 15), "no model row")
-        XCTAssertTrue(model.label.contains("模型"), model.label)
+        defer { app.terminate() }
+        let target = app.descendants(matching: .any)["settings.liveTranslate.target"].firstMatch
+        for _ in 0..<8 where !target.isHittable { app.swipeUp() }
+        XCTAssertTrue(target.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["settings.liveTranslate.source"].firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any)["settings.model.translation"].firstMatch.exists)
         XCTAssertFalse(app.staticTexts["settings.liveTranslate.same"].exists)
-        sleep(1)
-        shot("ios-lt-settings-model")
-        app.terminate()
+        shot("ios-lt-settings-languages")
     }
 }

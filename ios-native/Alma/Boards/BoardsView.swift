@@ -121,6 +121,7 @@ struct BoardsView: View {
                     .swipeActions(edge: .leading, allowsFullSwipe: true) { forwardSwipe(card) }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button("Delete", systemImage: "trash", role: .destructive) { deleting = card }
+                            .tint(Theme.Swipe.destructive)
                         Button("Move", systemImage: "arrow.right.square") { moving = card }
                             .tint(Theme.Swipe.neutral)
                     }
@@ -407,7 +408,7 @@ struct BoardColumnBar: View {
                     .foregroundStyle(on ? Theme.Surface.background.opacity(0.7) : Theme.Text.secondary)
                     .contentTransition(.numericText())
             }
-            .font(.subheadline.weight(on ? .semibold : .regular))
+            .font(.allo(.subheadline, weight: on ? .semibold : .regular))
             .foregroundStyle(on ? Theme.Surface.background : Theme.Text.primary)
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
@@ -456,16 +457,16 @@ private struct BoardColumnsView<CardMenu: View>: View {
         let cards = store.cards(in: c)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
-                Text(c.title).font(.headline).foregroundStyle(Theme.Text.primary)
+                Text(c.title).font(.allo(.headline)).foregroundStyle(Theme.Text.primary)
                 Text("\(cards.count)")
-                    .font(.subheadline.monospacedDigit())
+                    .font(.allo(.subheadline).monospacedDigit())
                     .foregroundStyle(Theme.Text.secondary)
                     .contentTransition(.numericText())
                 Spacer(minLength: 0)
                 if c == .todo {
                     Button("Add Card", systemImage: "plus", action: add)
                         .labelStyle(.iconOnly)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Text.secondary)
                 }
             }
@@ -539,7 +540,7 @@ struct BoardCardRow: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(card.title.isEmpty ? String(localized: "Untitled") : card.title)
-                    .font(.body)
+                    .font(.allo(.body))
                     .foregroundStyle(card.column == .done ? Theme.Text.secondary : Theme.Text.primary)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
@@ -547,7 +548,7 @@ struct BoardCardRow: View {
                 if let issue = card.issue {
                     // Board issue sync (X: @JonahFu)
                     Text(verbatim: issue.tag)
-                        .font(.footnote.monospacedDigit())
+                        .font(.allo(.footnote).monospacedDigit())
                         .foregroundStyle(Theme.Text.tertiary)
                         .strikethrough(issue.closed, color: Theme.Text.tertiary)
                         .fixedSize()
@@ -557,7 +558,7 @@ struct BoardCardRow: View {
                         Image(systemName: "paperclip")
                         Text(card.attachments.count, format: .number)
                     }
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.tertiary)
                     .fixedSize()
                     .accessibilityElement(children: .ignore)
@@ -571,7 +572,7 @@ struct BoardCardRow: View {
                     Image(systemName: "exclamationmark.triangle.fill").imageScale(.small)
                     Text(error)
                 }
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(Theme.Text.destructive)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
@@ -579,7 +580,7 @@ struct BoardCardRow: View {
             BoardChatLine(card: card)
             if card.column == .review, let reply = card.lastReply {
                 Text(verbatim: BoardText.plain(reply))
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -602,7 +603,7 @@ struct BoardIssuesErrorLine: View {
             Text(message)
                 .textSelection(.enabled)
         }
-        .font(.footnote)
+        .font(.allo(.footnote))
         .foregroundStyle(Theme.Text.secondary)
         .lineLimit(2)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -651,7 +652,7 @@ struct BoardChatLine: View {
 struct NeedsYouBadge: View {
     var body: some View {
         Text("Needs You")
-            .font(.caption.weight(.semibold))
+            .font(.allo(.caption, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)

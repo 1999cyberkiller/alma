@@ -8,6 +8,9 @@ import SwiftUI
 struct NewProjectSheet: View {
     @AppEnvironment private var app
     @Environment(\.dismiss) private var dismiss
+    /// In the phone form, picking a folder returns to the form. Only its
+    /// confirmation button creates the project.
+    var onSelectFolder: ((String) -> Void)? = nil
     /// The project made (or found), once it is in the list.
     var onCreated: (Workspace) -> Void
 
@@ -48,7 +51,7 @@ struct NewProjectSheet: View {
     private func page(_ path: String?, isRoot: Bool) -> some View {
         ComputerFolderPage(
             path: path, isRoot: isRoot, showHidden: $showHidden, busy: creating,
-            pickTitle: { p in isProject(p) ? "Open Project" : "Use This Folder" },
+            pickTitle: { p in onSelectFolder == nil && isProject(p) ? "Open Project" : "Use This Folder" },
             mark: { p in isProject(p) ? "Project" : nil },
             onUp: goUp, onHome: goHome, onPick: create,
             onOpen: { stack.append($0) }
@@ -77,6 +80,12 @@ struct NewProjectSheet: View {
 
     private func create(_ path: String) {
         guard !creating else { return }
+        if let onSelectFolder {
+            Haptics.selection()
+            onSelectFolder(path)
+            dismiss()
+            return
+        }
         creating = true
         Task {
             defer { creating = false }

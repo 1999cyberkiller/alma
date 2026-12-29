@@ -91,6 +91,7 @@ struct ScheduledSendSheet: View {
                     }
                 }
             }
+            .clearOnGlass()
             .navigationTitle("Schedule a Send")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -128,7 +129,7 @@ struct ScheduledSendStrip: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.Text.secondary)
             Text(String(localized: "Sends “\(send.text)” at \(ScheduledSend.when(send.at))"))
-                .font(.footnote.weight(.medium))
+                .font(.allo(.footnote, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -142,7 +143,7 @@ struct ScheduledSendStrip: View {
                 Haptics.selection()
                 sendNow()
             }
-            .font(.footnote.weight(.semibold))
+            .font(.allo(.footnote, weight: .semibold))
             .foregroundStyle(Theme.accent)
             Button {
                 Haptics.selection()

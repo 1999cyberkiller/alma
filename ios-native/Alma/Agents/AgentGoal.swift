@@ -249,7 +249,7 @@ struct GoalChip: View {
                     }
                     if let loop = ongoing.loop { loopPart(loop, now: context.date) }
                 }
-                .font(.caption.weight(.medium))
+                .font(.allo(.caption, weight: .medium))
                 .lineLimit(1)
                 .padding(.horizontal, 11)
                 .frame(height: 28)
@@ -326,9 +326,10 @@ struct LoopRowTime: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: GoalGlyph.loop).imageScale(.small)
-            if let next = loop.next { Text(GoalText.time(next)).monospacedDigit() }
+            if let next = loop.next { Text(GoalText.time(next)).monospacedDigit().lineLimit(1) }
         }
-        .font(.footnote)
+        .font(.allo(.footnote))
+        .fixedSize()
         .foregroundStyle(Theme.Text.secondary)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(loop.next.map { Text("Loop, next at \(GoalText.time($0))") } ?? Text("Loop"))
@@ -424,9 +425,9 @@ struct GoalSheet: View {
                     Spacer(minLength: 8)
                     goalStatus(goal, now: now)
                 }
-                .font(.subheadline)
+                .font(.allo(.subheadline))
                 Text(goal.objective)
-                    .font(.body)
+                    .font(.allo(.body))
                     .foregroundStyle(Theme.Text.primary)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -479,7 +480,7 @@ struct GoalSheet: View {
                 }
             }
         }
-        .font(.footnote)
+        .font(.allo(.footnote))
         .monospacedDigit()
         .foregroundStyle(goal.isHeld ? GoalTint.amber : Theme.Text.secondary)
         .lineLimit(1)
@@ -503,14 +504,14 @@ struct GoalSheet: View {
                 }
                 Text([goal.tokensUsed.map { GoalText.tokens($0, of: goal.tokenBudget) },
                       goal.timeUsed.map { GoalText.span(TimeInterval($0)) }].compactMap { $0 }.joined(separator: " · "))
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .monospacedDigit()
                     .foregroundStyle(Theme.Text.secondary)
             }
         } else {
             Text(goal.checks > 0 ? String(localized: "Set \(GoalText.time(goal.since)) · \(GoalText.checks(goal.checks))")
                                  : String(localized: "Set \(GoalText.time(goal.since))"))
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .monospacedDigit()
                 .foregroundStyle(Theme.Text.secondary)
         }
@@ -528,11 +529,11 @@ struct GoalSheet: View {
                     Text(final ? String(localized: "Final check · \(GoalText.time(check.at))")
                                : String(localized: "Last check · \(GoalText.time(check.at))"))
                 }
-                .font(.caption)
+                .font(.allo(.caption))
                 .monospacedDigit()
                 .foregroundStyle(Theme.Text.secondary)
                 Text(check.reason.isEmpty ? (check.met ? String(localized: "Met") : String(localized: "Not yet")) : check.reason)
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Palette.foreground2)
                     .lineLimit(lastExpanded ? nil : 3)
                     .multilineTextAlignment(.leading)
@@ -560,7 +561,7 @@ struct GoalSheet: View {
                         .font(.caption2.weight(.semibold))
                         .rotationEffect(.degrees(earlierShown ? 180 : 0))
                 }
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(Theme.Text.secondary)
                 .contentShape(Rectangle())
             }
@@ -578,7 +579,7 @@ struct GoalSheet: View {
                             .foregroundStyle(Theme.Palette.foreground2)
                             .lineLimit(1)
                     }
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .transition(.opacity)
                 }
             }
@@ -596,15 +597,15 @@ struct GoalSheet: View {
                     Text("Loop").fontWeight(.semibold)
                     Spacer(minLength: 8)
                     Text(loopPace(loop, now: now))
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .monospacedDigit()
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                 }
-                .font(.subheadline)
+                .font(.allo(.subheadline))
                 if !loop.prompt.isEmpty {
                     Text(loop.prompt)
-                        .font(.system(.subheadline, design: .monospaced))
+                        .font(.allo(.subheadline))
                         .foregroundStyle(Theme.Text.primary)
                         .textSelection(.enabled)
                         .lineLimit(6)
@@ -615,7 +616,7 @@ struct GoalSheet: View {
                 }
                 Text(loop.runs > 0 ? String(localized: "Run \(loop.runs) · since \(GoalText.time(loop.since))")
                                    : String(localized: "Since \(GoalText.time(loop.since))"))
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .monospacedDigit()
                     .foregroundStyle(Theme.Text.secondary)
                 if GoalCommand.loops(agent) {
@@ -656,7 +657,7 @@ struct GoalSheet: View {
                 Text(title)
                 Spacer(minLength: 0)
             }
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .foregroundStyle(Theme.Text.secondary)
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
@@ -680,7 +681,7 @@ private struct GoalButton: View {
                 if let systemImage { Image(systemName: systemImage).imageScale(.small) }
                 Text(title)
             }
-            .font(.subheadline)
+            .font(.allo(.subheadline))
             .foregroundStyle(quiet ? Theme.Text.secondary : Theme.Text.primary)
             .padding(.horizontal, quiet ? 6 : 12)
             .frame(height: 32)
@@ -719,12 +720,12 @@ struct GoalEditor: View {
                 .labelsHidden()
             } else {
                 Label("Goal", systemImage: GoalGlyph.goal)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
             }
             TextField(draft.kind == .goal ? String(localized: "When is it done?") : String(localized: "What to run each time, such as /babysit-prs"),
                       text: $draft.text, axis: .vertical)
                 .lineLimit(3...8)
-                .font(.body)
+                .font(.allo(.body))
                 .focused($focused)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
@@ -740,7 +741,7 @@ struct GoalEditor: View {
             }
             if !draft.trimmed.isEmpty {
                 Text("Sends \(Text(draft.command).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.Palette.foreground2)) to \(agentName)")
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(2)
                     .truncationMode(.middle)
@@ -754,7 +755,7 @@ struct GoalEditor: View {
                     start(draft.command)
                 } label: {
                     Text(draft.kind == .goal ? String(localized: "Start goal") : String(localized: "Start loop"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Surface.background)
                         .padding(.horizontal, 16)
                         .frame(height: 36)

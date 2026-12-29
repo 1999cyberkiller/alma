@@ -1,30 +1,15 @@
 // A `file` part that isn't a picture, in either side of the chat: a video
 // (`alma send video`, or one picked from the library) plays in the chat, any
-// other file is a card that opens it. Replies used to drop these parts, so
+// other file is a card that opens it (FileCard.swift). Replies used to drop
+// these parts, so
 // a video Alma sent never showed on the phone at all (yetone, 2026-12-21).
 // Their url is the Mac's (http://localhost:23001/api/gallery/cache/…, or a
 // file on it); the bytes come over whatever link the phone has, as images do
 // (AlmaAPI.imageData).
 
-import AVFoundation
-import AVKit
 import SwiftUI
 
-struct ChatFilePart: View {
-    let part: Part
-
-    var body: some View {
-        let name = Self.name(part)
-        if (part.url ?? "").isEmpty {
-            FileChip(name: name, mediaType: part.mediaType ?? "")
-        } else if Self.isVideo(part) {
-            ChatVideoCard(url: part.url ?? "", name: name)
-        } else {
-            SentFileCard(name: name, route: part.url ?? "")
-                .accessibilityIdentifier("chat.file")
-        }
-    }
-
+enum ChatFilePart {
     /// The file's name: as sent, else the url's last path segment, given the
     /// media type's extension when it has none (the preview goes by it).
     static func name(_ p: Part) -> String {
@@ -72,7 +57,7 @@ struct ChatFilePart: View {
     }
 }
 
-/// A video in the chat: a quiet card with a play button; a tap brings the
+/// A video in the chat: a tile (VideoTile); a tap brings the
 /// clip over and plays it on a page of its own, full screen, with the
 /// system's controls (FullScreenVideo). It played inside the bubble, where
 /// SwiftUI's player has no full-screen button (Discord: TheSiren).
@@ -81,7 +66,6 @@ struct ChatVideoCard: View {
     let name: String
     @Environment(AppModel.self) private var app: AppModel?
     @Environment(\.herdrComputer) private var computer
-    @State private var aspect: CGFloat = 16 / 9
     @State private var loading = false
     @State private var failure: String?
 
@@ -89,50 +73,17 @@ struct ChatVideoCard: View {
     /// one plays again without fetching.
     @MainActor private static var copies: [String: URL] = [:]
 
-    private let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-
     var body: some View {
+        // Inside a view of its own, so the button is read and found as one.
         ZStack {
-            Button(action: play) {
-                ZStack {
-                    Theme.Surface.code
-                    Circle()
-                        .fill(.regularMaterial)
-                        .frame(width: 52, height: 52)
-                        .overlay {
-                            if loading {
-                                Spinner(size: .small)
-                            } else {
-                                Image(systemName: failure == nil ? "play.fill" : "arrow.clockwise")
-                                    .font(.system(size: 20, weight: .semibold))
-                                    .foregroundStyle(Theme.Text.primary)
-                                    .offset(x: failure == nil ? 2 : 0)
-                            }
-                        }
-                }
-                .overlay(alignment: .bottomLeading) {
-                    Text(failure ?? name)
-                        .font(.caption2)
-                        .foregroundStyle(Theme.Text.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .padding(.horizontal, 10)
-                        .padding(.bottom, 8)
-                }
-                .contentShape(shape)
-            }
-            .buttonStyle(.pressable)
-            .disabled(loading)
-            // On the button itself (not a wrapper around it), so it reads
-            // and is found as one button.
-            .accessibilityLabel(Text(name))
-            .accessibilityValue(Text(failure ?? (loading ? String(localized: "Loading…") : "")))
-            .accessibilityHint(Text("Plays the video"))
-            .accessibilityIdentifier("chat.video")
+            Button(action: play) { VideoTile(name: name, url: url, loading: loading, failure: failure) }
+                .buttonStyle(.pressable)
+                .disabled(loading)
+                .accessibilityLabel(Text(name))
+                .accessibilityValue(Text(failure ?? (loading ? String(localized: "Loading…") : "")))
+                .accessibilityHint(Text("Plays the video"))
+                .accessibilityIdentifier("chat.video")
         }
-        .aspectRatio(aspect, contentMode: .fit)
-        .frame(maxWidth: 300, maxHeight: 380)
-        .clipShape(shape)
     }
 
     private func play() {
@@ -169,22 +120,7 @@ struct ChatVideoCard: View {
         }
     }
 
-    private func start(_ file: URL) {
-        FullScreenVideo.present(file)
-        // The card takes the clip's shape for the next look at it.
-        Task { if let shape = await Self.aspect(of: file) { aspect = shape } }
-    }
-
-    /// The clip's width over its height, as it is shown (rotation applied).
-    private static func aspect(of file: URL) async -> CGFloat? {
-        let asset = AVURLAsset(url: file)
-        guard let track = try? await asset.loadTracks(withMediaType: .video).first,
-              let loaded = try? await track.load(.naturalSize, .preferredTransform) else { return nil }
-        let shown = loaded.0.applying(loaded.1)
-        let w = abs(shown.width), h = abs(shown.height)
-        guard w > 0, h > 0 else { return nil }
-        return w / h
-    }
+    private func start(_ file: URL) { FullScreenVideo.present(file) }
 
     /// The bytes under the clip's own name (AVPlayer goes by the extension).
     private static func write(_ data: Data, name: String) throws -> URL {

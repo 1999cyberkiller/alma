@@ -28,7 +28,7 @@ struct ScreenTargetButton: View {
         } label: {
             if compact {
                 glyph
-                    .font(.footnote.weight(.semibold))
+                    .font(.allo(.footnote, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                     .frame(width: 30, height: 30)
                     .contentShape(Circle())
@@ -42,7 +42,7 @@ struct ScreenTargetButton: View {
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(Theme.Text.secondary)
                 }
-                .font(.footnote.weight(.medium))
+                .font(.allo(.footnote, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
                 .padding(.leading, 8)
                 .padding(.trailing, 10)
@@ -185,13 +185,13 @@ struct ScreenTargetPicker: View {
                 .padding(.top, 6)
             ZStack {
                 Text(wall ? "Windows" : "Control")
-                    .font(.headline)
+                    .font(.allo(.headline))
                     .foregroundStyle(Theme.Text.primary)
                     .accessibilityAddTraits(.isHeader)
                 HStack {
                     Spacer()
                     Button("Done") { close() }
-                        .font(.body.weight(.semibold))
+                        .font(.allo(.body, weight: .semibold))
                         .buttonStyle(.pressable)
                         .foregroundStyle(Theme.Text.primary)
                         .padding(.horizontal, 14)
@@ -226,7 +226,7 @@ struct ScreenTargetPicker: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Text(title)
-                    .font(.footnote.weight(.semibold))
+                    .font(.allo(.footnote, weight: .semibold))
                     .foregroundStyle(Theme.Text.secondary)
                 if busy {
                     ProgressView()
@@ -400,11 +400,11 @@ private struct ScreenDisplayCard: View {
                             in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                 Text(size.width > 0 ? "\(Int(size.width)) × \(Int(size.height))" : (fallbackSubtitle ?? String(localized: "Whole desktop")))
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .monospacedDigit()
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
@@ -457,11 +457,11 @@ private struct ScreenWindowCard: View {
                 appIcon
                 VStack(alignment: .leading, spacing: 1) {
                     Text(window.app)
-                        .font(.footnote.weight(.semibold))
+                        .font(.allo(.footnote, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                     Text(subtitle)
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .foregroundStyle(window.title.isEmpty ? Theme.Text.tertiary : Theme.Text.secondary)
                         .lineLimit(1)
                 }

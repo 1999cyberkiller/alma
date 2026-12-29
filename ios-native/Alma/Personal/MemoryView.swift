@@ -98,7 +98,7 @@ struct MemoryView: View {
                             Text("All \(model.total.formatted())")
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                         }
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.allo(size: 15, weight: .medium))
                         .foregroundStyle(Theme.Personal.ink)
                         .padding(.leading, 16)
                         .padding(.trailing, 12)
@@ -159,7 +159,7 @@ private struct MemoryPanel: View {
             HStack(spacing: 7) {
                 PersonalDot(symbol: look.symbol, tint: look.tint)
                 Text(MemoryLook.header(memory, topic: look.topic))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.allo(size: 13, weight: .medium))
                     .foregroundStyle(Theme.Personal.muted)
                     .lineLimit(1)
             }
@@ -180,13 +180,13 @@ private struct KeptPanel: View {
             HStack(spacing: 7) {
                 PersonalDot(symbol: "pin.fill", tint: Theme.Personal.red)
                 Text("Always kept")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.allo(size: 13, weight: .medium))
                     .foregroundStyle(Theme.Personal.muted)
             }
             VStack(spacing: 0) {
                 ForEach(Array(memories.enumerated()), id: \.element.id) { i, m in
                     Text(m.content)
-                        .font(.system(size: 15))
+                        .font(.allo(size: 15))
                         .foregroundStyle(Theme.Personal.ink)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -214,7 +214,8 @@ struct MemoryListView: View {
     private var shown: [Memory] {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return model.items }
-        return model.items.filter { $0.content.localizedCaseInsensitiveContains(q) || $0.tags.contains { $0.localizedCaseInsensitiveContains(q) } }
+        let words = SearchWords(q)
+        return model.items.filter { words.isIn($0.content) || $0.tags.contains(where: words.isIn) }
     }
 
     var body: some View {
@@ -222,10 +223,10 @@ struct MemoryListView: View {
             ForEach(shown) { m in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(m.content)
-                        .font(.system(size: 16))
+                        .font(.allo(size: 16))
                         .foregroundStyle(Theme.Personal.ink)
                     Text(MemoryLook.header(m, topic: MemoryLook.of(m).topic))
-                        .font(.system(size: 13))
+                        .font(.allo(size: 13))
                         .foregroundStyle(Theme.Personal.muted)
                 }
                 .padding(.vertical, 4)
@@ -235,11 +236,12 @@ struct MemoryListView: View {
                         Haptics.impact(.medium)
                         Task { await model.delete(m, api: app.api) }
                     } label: { Label("Forget", systemImage: "trash") }
+                    .tint(Theme.Swipe.destructive)
                 }
             }
             if model.items.count < model.total && query.isEmpty {
                 Text("Showing the newest \(model.items.count) of \(model.total).")
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Personal.mutedOnPage)
                     .listRowBackground(Color.clear)
             }

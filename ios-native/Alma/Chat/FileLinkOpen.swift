@@ -95,7 +95,7 @@ private struct FileLinkSheet: View {
                     FilePreviewView(ws: source, path: source.name)
                 } else if let source {
                     VStack(spacing: 14) {
-                        FileChip(name: name, mediaType: "")
+                        FileCard(file: name).padding(.horizontal, 16)
                         Button("Share") {
                             if let url = try? source.copy() { shared = ExportedFiles(urls: [url]) }
                         }
@@ -104,7 +104,7 @@ private struct FileLinkSheet: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let failure {
                     Text(failure)
-                        .font(.callout)
+                        .font(.allo(.callout))
                         .foregroundStyle(Theme.Text.secondary)
                         .multilineTextAlignment(.center)
                         .padding(32)

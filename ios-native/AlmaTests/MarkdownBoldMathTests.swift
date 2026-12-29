@@ -133,9 +133,9 @@ final class MarkdownBoldMathTests: XCTestCase {
         let (_, boldLinkMathHTML) = assertHoisted("[**$x$**](https://example.com)")
         XCTAssertEqual(mathURLs(in: boldLinkMathHTML), ["x"])
 
-        // Link favicon inside bold link is also hoisted so it renders.
-        let (_, boldLinkHTML) = assertHoisted("**[Alma](https://github.com/yetone/alma)**")
-        XCTAssertTrue(boldLinkHTML.contains("favicon://github.com"), boldLinkHTML)
+        // Nothing stands before a link.
+        let boldLinkHTML = MarkdownCache.content("**[Alma](https://github.com/yetone/alma)**").renderHTML()
+        XCTAssertFalse(boldLinkHTML.contains("favicon://"), boldLinkHTML)
         XCTAssertTrue(boldLinkHTML.contains("<strong><a href=\"https://github.com/yetone/alma\">Alma</a></strong>"), boldLinkHTML)
 
         // Underscore bold and italic with inline math.

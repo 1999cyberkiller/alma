@@ -138,14 +138,14 @@ struct RoutinesView: View {
     private var headline: some View {
         let on = model.routines.filter(\.enabled).count
         if let error = model.error {
-            TwoTone(lead: "Routines aren't reachable.", rest: error)
+            TwoTone(lead: String(localized: "Routines aren't reachable."), rest: error)
         } else if model.loaded && model.routines.isEmpty {
-            TwoTone(lead: "No routines yet.", rest: "Ask Alma to do something on a schedule and it shows up here.")
+            TwoTone(lead: String(localized: "No routines yet."), rest: String(localized: "Ask Astra to do something on a schedule and it shows up here."))
         } else if model.loaded {
-            TwoTone(lead: on == 1 ? "1 routine." : "\(on) routines.",
-                    rest: "Alma tells you in the chat when one is done.")
+            TwoTone(lead: String(localized: "\(on) routines."),
+                    rest: String(localized: "Astra tells you in the chat when one is done."))
         } else {
-            TwoTone(lead: "Routines", rest: "")
+            TwoTone(lead: String(localized: "Routines"), rest: "")
         }
     }
 
@@ -156,13 +156,13 @@ struct RoutinesView: View {
         } label: {
             HStack(spacing: 8) {
                 Text("New")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.allo(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.Personal.ink)
                     .padding(.horizontal, 12)
                     .frame(height: 36)
                     .personalChip(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 Text("Or just say it in the chat")
-                    .font(.system(size: 15))
+                    .font(.allo(size: 15))
                     .foregroundStyle(Theme.Personal.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
@@ -192,11 +192,11 @@ private struct RoutineCard: View {
                         .saturation(routine.enabled ? 1 : 0.2)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(routine.name)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.allo(size: 16, weight: .semibold))
                             .foregroundStyle(Theme.Personal.ink)
                             .lineLimit(1)
                         Text(RoutineSchedule.line(routine))
-                            .font(.system(size: 13).monospacedDigit())
+                            .font(.allo(size: 13).monospacedDigit())
                             .foregroundStyle(Theme.Personal.muted)
                             .lineLimit(1)
                     }
@@ -391,17 +391,17 @@ struct RoutineDetailView: View {
                 HStack(spacing: 12) {
                     PersonalTile(symbol: look.symbol, tint: look.tint)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(current.name).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
-                        Text(RoutineSchedule.describe(current)).font(.system(size: 14).monospacedDigit()).foregroundStyle(Theme.Personal.muted)
+                        Text(current.name).font(.allo(size: 20, weight: .semibold)).foregroundStyle(Theme.Personal.ink)
+                        Text(RoutineSchedule.describe(current)).font(.allo(size: 14).monospacedDigit()).foregroundStyle(Theme.Personal.muted)
                     }
                 }
                 .padding(.top, 22)
 
                 if !current.prompt.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("What Alma does").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
+                        Text("What Alma does").font(.allo(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
                         Text(current.prompt)
-                            .font(.system(size: 15))
+                            .font(.allo(size: 15))
                             .foregroundStyle(Theme.Personal.ink)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -416,15 +416,15 @@ struct RoutineDetailView: View {
                 VStack(spacing: 0) {
                     if let modelLabel {
                         HStack(spacing: 12) {
-                            Text("Model").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
+                            Text("Model").font(.allo(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
                             Spacer(minLength: 0)
-                            Text(modelLabel).font(.system(size: 15)).foregroundStyle(Theme.Personal.muted).lineLimit(1)
+                            Text(modelLabel).font(.allo(size: 15)).foregroundStyle(Theme.Personal.muted).lineLimit(1)
                         }
                         .padding(.vertical, 8)
                         .overlay(alignment: .bottom) { Rectangle().fill(Theme.Personal.hairline).frame(height: 0.5) }
                     }
                     HStack(spacing: 12) {
-                        Text("Thinking").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
+                        Text("Thinking").font(.allo(size: 15, weight: .medium)).foregroundStyle(Theme.Personal.ink)
                         Spacer(minLength: 0)
                         Picker("Thinking", selection: Binding(
                             get: { current.reasoningEffort ?? "" },
@@ -450,17 +450,17 @@ struct RoutineDetailView: View {
 
                 if !runs.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Recent runs").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
+                        Text("Recent runs").font(.allo(size: 13, weight: .medium)).foregroundStyle(Theme.Personal.muted)
                         VStack(spacing: 0) {
                             ForEach(Array(runs.prefix(5).enumerated()), id: \.element.id) { i, run in
                                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                                     Text(run.startedAt?.formatted(.dateTime.month(.defaultDigits).day().hour(.twoDigits(amPM: .omitted)).minute()) ?? "—")
                                         .lineLimit(1)
-                                        .font(.system(size: 13).monospacedDigit())
+                                        .font(.allo(size: 13).monospacedDigit())
                                         .foregroundStyle(Theme.Personal.muted)
                                         .frame(width: 92, alignment: .leading)
                                     Text(run.error ?? run.result ?? (run.completedAt == nil ? String(localized: "Running…") : String(localized: "Done")))
-                                        .font(.system(size: 15))
+                                        .font(.allo(size: 15))
                                         .foregroundStyle(run.error == nil ? Theme.Personal.ink : Theme.Text.destructive)
                                         .lineLimit(2)
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -493,7 +493,7 @@ struct RoutineDetailView: View {
                         Group {
                             if running { ProgressView().tint(Theme.Personal.onPrimary) } else { Text("Run now") }
                         }
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.allo(size: 16, weight: .semibold))
                         .foregroundStyle(Theme.Personal.onPrimary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)

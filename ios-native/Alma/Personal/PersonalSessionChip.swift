@@ -111,7 +111,7 @@ enum PersonalSessionPhase: Equatable {
         case .running: Theme.dyn(0x5b7fbf, 0x7f9dd6)
         case .done: Theme.dyn(0x4f9a6b, 0x67b583)
         case .failed: Theme.dyn(0xc9574f, 0xe58a82)
-        case .waiting, .skipped, .idle: Theme.dyn(0x85858d, 0x8b8b94)
+        case .waiting, .skipped, .idle: Theme.dyn(0x868686, 0x8c8c8c)
         }
     }
 }
@@ -302,17 +302,17 @@ struct PersonalSessionChip: View {
                 .font(.system(size: 9.5, weight: .semibold))
                 .foregroundStyle(Theme.Personal.muted)
             Text(title)
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.allo(size: 12.5, weight: .medium))
                 // A step under the bubble's ink: it names the session, it doesn't speak.
                 .foregroundStyle(Theme.Personal.ink.opacity(0.82))
                 .lineLimit(1)
                 .truncationMode(.tail)
             Text(verbatim: "·")
-                .font(.system(size: 12))
+                .font(.allo(size: 12))
                 .foregroundStyle(Theme.Personal.muted.opacity(0.6))
             if status == nil { PersonalSessionDot(phase: phase) }
             Text(status ?? phase.label)
-                .font(.system(size: 12))
+                .font(.allo(size: 12))
                 .foregroundStyle(Theme.Personal.muted)
                 .lineLimit(1)
                 .fixedSize()

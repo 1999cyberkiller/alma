@@ -50,10 +50,27 @@ enum CodeURL {
         return URL(string: "http://" + t)
     }
 
+    /// The computer's own address: on the phone it leads nowhere.
+    static func loopback(_ url: URL) -> Bool {
+        guard let host = url.host?.lowercased() else { return false }
+        return host == "localhost" || host.hasSuffix(".localhost") || host == "::1" || host.hasPrefix("127.")
+    }
+
+    /// Whether `text` can have an address in it: a colon with a slash or a
+    /// port after it. Most output has none, and its words need no look.
+    static func mayHold(_ text: String) -> Bool {
+        var colon = false
+        for c in text.utf8 {
+            if colon, c == 0x2F || (0x30...0x39).contains(c) { return true }
+            colon = c == 0x3A
+        }
+        return false
+    }
+
     /// The words of `text` that are wholly an address, the brackets, quotes
     /// and sentence punctuation around them left out.
     static func words(in text: String) -> [(range: Range<String.Index>, url: URL)] {
-        guard text.contains(":") else { return [] }
+        guard mayHold(text) else { return [] }
         var out: [(Range<String.Index>, URL)] = []
         var i = text.startIndex
         while i < text.endIndex {
@@ -117,20 +134,60 @@ enum CodeURL {
         return out
     }
 
+    private static let linkedCode = try! NSRegularExpression(pattern: #"\[(`([^`\n]+)`)\]\((?:http://)?\2\)"#)
+
+    /// The links of `linkCode` as code again, for Foundation, which forgets
+    /// that a link's words are code. PlainLook makes them links once more.
+    static func unlinkCode(_ markdown: String) -> String {
+        guard markdown.contains("[`") else { return markdown }
+        let out = NSMutableString(string: markdown)
+        for m in linkedCode.matches(in: markdown, range: NSRange(location: 0, length: out.length)).reversed() {
+            guard let u = url(out.substring(with: m.range(at: 2))), isMade(u) else { continue }
+            out.replaceCharacters(in: m.range, with: out.substring(with: m.range(at: 1)))
+        }
+        return out as String
+    }
+
+    private static let bareLink = try! NSRegularExpression(pattern: #"<(https?://[^<>\s]+)>"#)
+
+    /// The same for Markdown that cmark wrote back, where there is no source
+    /// to read (a table's MarkdownContent): a link whose words are its address
+    /// is written <https://a.b>, its code forgotten. An address written bare
+    /// as well as in code is taken for code here.
+    static func codeAgain(_ rendered: String) -> String {
+        guard rendered.contains("<http") else { return rendered }
+        let out = NSMutableString(string: rendered)
+        for m in bareLink.matches(in: rendered, range: NSRange(location: 0, length: out.length)).reversed() {
+            let words = out.substring(with: m.range(at: 1))
+            guard let u = url(words), isMade(u) else { continue }
+            out.replaceCharacters(in: m.range, with: "`" + words + "`")
+        }
+        return out as String
+    }
+
     // MARK: Output
 
-    /// A command's output with its addresses links, in the output's own
-    /// colour, a faint underline the only sign: a tap opens them.
+    /// A command's output with its addresses links; `dress` gives them
+    /// their look.
+    static func linked(_ text: String) -> NSAttributedString {
+        let out = NSMutableAttributedString(string: text)
+        for w in words(in: text) { out.addAttribute(.link, value: w.url, range: NSRange(w.range, in: text)) }
+        return out
+    }
+
     static func linked(_ text: String, color: Color) -> AttributedString {
-        var a = AttributedString(text)
-        for w in words(in: text) {
-            guard let lo = AttributedString.Index(w.range.lowerBound, within: a),
-                  let hi = AttributedString.Index(w.range.upperBound, within: a) else { continue }
-            a[lo..<hi].link = w.url
-            a[lo..<hi].foregroundColor = color
-            a[lo..<hi].underlineStyle = Text.LineStyle(pattern: .solid, color: color.opacity(0.45))
+        var out = AttributedString(linked(text))
+        dress(&out, color: color)
+        return out
+    }
+
+    /// The links in the output's own colour, a faint underline the only
+    /// sign: a tap opens them.
+    static func dress(_ text: inout AttributedString, color: Color) {
+        for range in text.runs.filter({ $0.link != nil }).map(\.range) {
+            text[range].foregroundColor = color
+            text[range].underlineStyle = Text.LineStyle(pattern: .solid, color: color.opacity(0.45))
         }
-        return a
     }
 }
 
@@ -165,8 +222,7 @@ struct LoopbackOpensOnComputer: ViewModifier {
         if let openOnComputer {
             content.environment(\.openURL, OpenURLAction { url in
                 if ThreadLink.id(url) != nil || ComposeLink.parse(url) != nil { return ThreadLink.open(url) } // the root's action, which this one hides
-                guard let host = url.host?.lowercased(),
-                      host == "localhost" || host.hasSuffix(".localhost") || host == "::1" || host.hasPrefix("127.") else { return ThreadLink.web(url) }
+                guard CodeURL.loopback(url) else { return ThreadLink.web(url) }
                 openOnComputer(url)
                 return .handled
             })
@@ -183,7 +239,7 @@ struct LoopbackOpensOnComputer: ViewModifier {
 /// the list: Back went to the list (Discord: Been).
 enum ThreadLink {
     static func id(_ url: URL) -> String? {
-        guard url.scheme == "alma", url.host == "thread",
+        guard AppLink.reads(url.scheme), url.host == "thread",
               let id = url.pathComponents.dropFirst().first, id != "new" else { return nil }
         return id
     }
@@ -241,7 +297,7 @@ struct ComposeLink: Equatable {
     let id = UUID()
 
     static func parse(_ url: URL) -> ComposeLink? {
-        guard url.scheme?.lowercased() == "alma" else { return nil }
+        guard AppLink.reads(url.scheme) else { return nil }
         let host = url.host?.lowercased()
         let parts = url.pathComponents.filter { $0 != "/" }
         if host == "thread", parts == ["new"] { return ComposeLink(target: .new, text: "") }

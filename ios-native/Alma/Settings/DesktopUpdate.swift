@@ -275,6 +275,14 @@ extension View {
     func desktopUpdateDot() -> some View { modifier(DesktopUpdateDot()) }
 }
 
+/// Settings in a bar: the gear, with its name for the "…" the system folds
+/// a full bar into. That menu leaves out a button that has only a glyph.
+struct SettingsBarLabel: View {
+    var body: some View {
+        Label { Text("Settings") } icon: { Image(systemName: "gearshape").desktopUpdateDot() }
+    }
+}
+
 /// Drops in under the status bar once per version when an update is ready on
 /// the computer, wherever the phone is (herdr included), and leaves on its
 /// own. Restart from it, or later from Settings.
@@ -302,14 +310,14 @@ struct DesktopUpdateNote: View {
                         .foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Alma \(v) is ready")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.allo(.subheadline, weight: .semibold))
                         Group {
                             // Which computer, when the phone knows its name
                             // (several can be paired; a relay pairing's
                             // host is the relay's, so it never stands in).
                             if let name = app.pairing?.name, !name.isEmpty { Text("On \(name)") } else { Text("On your computer") }
                         }
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .lineLimit(1)
                             .foregroundStyle(.secondary)
                     }
@@ -317,7 +325,7 @@ struct DesktopUpdateNote: View {
                         Haptics.selection()
                         confirming = true
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .buttonStyle(.borderless)
                     .disabled(asking)
                 }

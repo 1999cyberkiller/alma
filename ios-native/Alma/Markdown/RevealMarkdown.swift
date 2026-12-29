@@ -186,6 +186,7 @@ struct StreamTailRenderer: TextRenderer {
         var total = 0
         for line in layout { for run in line { total += run.count } }
         let from = Double(total) - tail
+        InlineCodeBox.draw(layout, in: &ctx)
         var k = 0
         for line in layout {
             for run in line {

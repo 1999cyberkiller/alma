@@ -110,7 +110,7 @@ struct SwarmGraph: View {
                     if i >= 0, i < snap.posts.count {
                         let p = snap.posts[i]
                         Text("#\(p.seq)  \(Swarm.displayName(p.agent)): \(p.text.replacingOccurrences(of: "\n", with: " "))")
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.secondary)
                             .lineLimit(1)
                             .padding(.horizontal, 20)
@@ -147,7 +147,7 @@ struct SwarmGraph: View {
         } label: {
             Label(replaying ? String(localized: "swarm.stopReplay", defaultValue: "Stop") : String(localized: "swarm.replay", defaultValue: "Replay"),
                   systemImage: replaying ? "stop.fill" : "clock.arrow.circlepath")
-                .font(.footnote.weight(.medium))
+                .font(.allo(.footnote, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
@@ -257,8 +257,8 @@ struct SwarmGraph: View {
             }
             circle(&ctx, n.p, n.r + 1.75, ring)
             circle(&ctx, n.p, n.r, fill)
-            ctx.draw(Text(Swarm.initial(n.name)).font(.system(size: n.r * 0.82, weight: .semibold)).foregroundColor(ink), at: n.p)
-            let label = ctx.resolve(Text(Swarm.displayName(n.name)).font(.system(size: 11.5, weight: .medium))
+            ctx.draw(Text(Swarm.initial(n.name)).font(.allo(size: n.r * 0.82, weight: .semibold)).foregroundColor(ink), at: n.p)
+            let label = ctx.resolve(Text(Swarm.displayName(n.name)).font(.allo(size: 11.5, weight: .medium))
                 .foregroundColor(n.state == "stopped" ? Theme.Text.secondary : fg.opacity(0.8)))
             let ls = label.measure(in: CGSize(width: 160, height: 20))
             let lp = CGPoint(x: n.p.x, y: n.p.y + n.r + 5 + ls.height / 2)
@@ -278,7 +278,7 @@ struct SwarmGraph: View {
         }
         if nodes.count <= 1 {
             ctx.draw(Text(String(localized: "swarm.noGraph", defaultValue: "Mentions between members show up here"))
-                .font(.subheadline).foregroundColor(Theme.Text.secondary), at: CGPoint(x: size.width / 2, y: size.height - 40))
+                .font(.allo(.subheadline)).foregroundColor(Theme.Text.secondary), at: CGPoint(x: size.width / 2, y: size.height - 40))
         }
     }
 

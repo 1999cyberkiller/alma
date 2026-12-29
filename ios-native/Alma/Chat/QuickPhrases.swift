@@ -205,7 +205,7 @@ private struct PhraseChip: View {
 
     var body: some View {
         Text(text)
-            .font(.callout.weight(lit ? .semibold : .regular))
+            .font(.allo(.callout, weight: lit ? .semibold : .regular))
             .foregroundStyle(lit ? Theme.Personal.onPrimary : Theme.Personal.ink)
             .lineLimit(1)
             .truncationMode(.tail)
@@ -267,6 +267,7 @@ struct QuickPhrasesEditor: View {
                 }
             }
         }
+        .astraMenuList()
         .navigationTitle("Quick Phrases")
         .toolbar { EditButton() }
         .onAppear { phrases = QuickPhrases.decode(raw) }

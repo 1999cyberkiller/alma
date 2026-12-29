@@ -36,7 +36,7 @@ enum DictationEngine: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .alma: "Alma"
+        case .alma: "Astra"
         case .apple: "Apple"
         case .streaming: "Paraformer"
         case .senseVoice: "SenseVoice"
@@ -94,10 +94,10 @@ struct VoiceInputSettings: View {
                         HStack(spacing: SettingsGrid.rowGapX) {
                             VStack(alignment: .leading, spacing: SettingsGrid.subtitleGapY) {
                                 Text(engine.title)
-                                    .font(.body)
+                                    .font(.allo(.body))
                                     .foregroundStyle(Theme.Text.primary)
                                 Text(engine.subtitle)
-                                    .font(.footnote)
+                                    .font(.allo(.footnote))
                                     .foregroundStyle(Theme.Text.secondary)
                                     .multilineTextAlignment(.leading)
                             }
@@ -144,7 +144,7 @@ struct VoiceInputSettings: View {
                     TextField("Resource ID", text: $resourceID, prompt: Text(DoubaoKeys.defaultResource))
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                        .font(.callout.monospaced())
+                        .font(.allo(.callout))
                 } footer: {
                     Text("From the Volcengine console → Doubao Speech → Streaming Speech Recognition (big model). Keys stay in this device's Keychain; audio goes to Volcengine while you dictate.")
                 }
@@ -162,11 +162,11 @@ struct VoiceInputSettings: View {
                     switch testResult {
                     case .success(let resource)?:
                         Label(String(localized: "Connected (\(resource))"), systemImage: "checkmark.circle")
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.secondary)
                     case .failure(let error)?:
                         Text(error.localizedDescription)
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.destructive)
                     case nil:
                         EmptyView()
@@ -224,7 +224,7 @@ struct VoiceInputSettings: View {
             Button("Remove Model", role: .destructive) { removing = m }
         case .failed(let message):
             Text(message)
-                .font(.footnote)
+                .font(.allo(.footnote))
                 .foregroundStyle(Theme.Text.destructive)
             Button("Try Again") { downloads.start(m) }
         }

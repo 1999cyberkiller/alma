@@ -43,7 +43,7 @@ enum HerdrRewind {
 
         /// Its first line, for a row.
         var summary: String {
-            let said = said
+            let said = RelayNote.shown(said)
             return said.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: true).first.map(String.init) ?? said
         }
     }
@@ -396,7 +396,7 @@ struct AgentRewindSheet: View {
 
     private func message(_ text: String) -> some View {
         Text(text)
-            .font(.callout)
+            .font(.allo(.callout))
             .foregroundStyle(Theme.Text.secondary)
             .multilineTextAlignment(.center)
             .padding(32)
@@ -413,7 +413,7 @@ struct AgentRewindSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let time = point.time {
                         Text(Self.time(time))
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.secondary)
                             .fixedSize()
                     }
@@ -470,8 +470,8 @@ private struct AgentRewindOptions: View {
     var body: some View {
         List {
             Section {
-                Text(point.said)
-                    .font(.callout)
+                Text(RelayNote.shown(point.said))
+                    .font(.allo(.callout))
                     .lineLimit(4)
             }
             if point.modes.isEmpty {

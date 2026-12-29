@@ -20,9 +20,12 @@ enum MacScope {
         "agent.composer.drafts",
         "agents.workspace",
         "agents.pinned",
+        "agents.pinnedWorkspaces",
+        "agents.later",
         "launch.lastAgentPage",
         "launch.shown",
         "threads.collapsedProjects",
+        "simple.pinnedProjects",
     ]
 
     /// `base` for the computer `mac`. With no computer (nothing paired)

@@ -28,7 +28,7 @@ struct AgentModelButton: View {
         if state.showsModel {
             button
                 .onChange(of: request) { choosingModel = true }
-                .sheet(isPresented: $choosingModel) {
+                .apartSheet(isPresented: $choosingModel, size: AgentModelSheet.size(state)) {
                     AgentModelSheet(state: state, onModel: onModel)
                 }
                 .alert("Custom model", isPresented: $typing) {
@@ -103,7 +103,9 @@ struct AgentModelSheet: View {
     @State private var typed = ""
 
     private var launch: AgentLaunch { state.launch }
-    private var long: Bool { launch.models.count > 12 }
+    private var long: Bool { Self.long(launch) }
+    private static func long(_ launch: AgentLaunch) -> Bool { launch.models.count > 12 }
+    static func size(_ state: AgentPickerState) -> SheetSize { long(state.launch) ? .tall : .half }
     private var picked: String? { state.model }
 
     var body: some View {
@@ -156,21 +158,25 @@ struct AgentModelSheet: View {
                     // A model in use, or typed, that the host doesn't list stays where it can be seen.
                     if let m = state.unlisted {
                         let name = HerdrAgentSettings.displayName(m)
-                        row(name, id: name == m ? nil : m, description: nil, checked: true, mono: name == m) { dismiss() }
+                        row(name, id: name == m ? nil : m, description: nil, checked: true) { dismiss() }
                             .id(m)
                     }
                 }
             }
+            if let why = launch.problem {
+                Section { note(why.text) }
+            }
             ForEach(sections, id: \.group) { s in
                 Section {
+                    // scrollTo finds a row by its ForEach id. An .id() on it
+                    // has the List make every row (postmortem/541).
                     ForEach(s.models) { m in
                         row(m.name, id: m.label == nil || m.label == m.id ? nil : m.id, description: m.description, checked: m.id == picked) { choose(m.id) }
-                            .id(m.id)
                     }
                 } header: {
                     if let g = s.group {
                         Text(g)
-                            .font(.footnote.weight(.medium))
+                            .font(.allo(.footnote, weight: .medium))
                             .foregroundStyle(Theme.Text.secondary)
                             .textCase(nil)
                     }
@@ -190,13 +196,7 @@ struct AgentModelSheet: View {
             }
             if state.stale, q.isEmpty {
                 Section {
-                    Text("Update Alma on the computer to see which is in use")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.Text.secondary)
-                        .padding(.horizontal, 14)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+                    note(String(localized: "Update Alma on the computer to see which is in use"))
                 }
             }
         }
@@ -211,32 +211,42 @@ struct AgentModelSheet: View {
         }
     }
 
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.allo(.footnote))
+            .foregroundStyle(Theme.Text.secondary)
+            .padding(.horizontal, 14)
+            .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+
     private func choose(_ model: String?, custom: Bool = false) {
         onModel(model, custom)
         dismiss()
     }
 
-    /// A model: its name, its id in mono where the name isn't it, and what
+    /// A model: its name, its id where the name differs, and what
     /// its catalog says; a check on the one picked.
-    private func row(_ name: String, id: String?, description: String?, checked: Bool, mono: Bool = false, action: @escaping () -> Void) -> some View {
+    private func row(_ name: String, id: String?, description: String?, checked: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
-                        .font(mono ? .body.monospaced() : .body)
+                        .font(.allo(.body))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if let id {
                         Text(id)
-                            .font(.caption.monospaced())
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
                     if let description {
                         Text(description)
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.secondary)
                             .lineLimit(2)
                     }

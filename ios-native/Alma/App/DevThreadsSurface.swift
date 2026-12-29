@@ -15,9 +15,19 @@ struct DevThreadsSurface: View {
 
     var body: some View {
         Group {
-            if ready { ThreadsView() } else { Color.clear }
+            // ALMA_DEV_SIMPLE=1: the simple interface over the same chats.
+            if !ready { Color.clear } else if SimplePrefs.shared.shown { SimpleRootView() } else { ThreadsView() }
         }
         .onAppear {
+            // ALMA_DEV_THREADS_MODELS=<n>: as many models as an account lists
+            // (hundreds, behind a router); every third doesn't think.
+            if let n = ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_MODELS"].flatMap({ Int($0) }) {
+                let list: [JSONValue] = (0..<n).map { i in
+                    ["providerId": .string("p\(i / 20)"), "providerName": .string("Provider \(i / 20)"), "id": .string("model-\(i)"),
+                     "name": .string("Model number \(i)"), "capabilities": ["reasoning": .bool(i % 3 != 2), "vision": .bool(i % 2 == 0)]]
+                }
+                app.devSeedModels(list.compactMap(ModelInfo.init), selected: "p0:model-3", effort: "medium")
+            }
             guard !ready else { return }
             // ALMA_DEV_THREADS_PERSONAL=1: Alma's home first, the list pushed over it.
             UserDefaults.standard.set(ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_PERSONAL"] == "1", forKey: "home.personal")
@@ -39,6 +49,10 @@ struct DevThreadsSurface: View {
             // ALMA_DEV_THREADS_MANY=1: eight more projects of four chats
             // each, a Projects page several screens long.
             var threads = Self.threads
+            if DevSimpleFixture.enabled {
+                threads = DevSimpleFixture.retitled(threads)
+                workspaces = DevSimpleFixture.workspaces
+            }
             if ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_MANY"] == "1" {
                 for p in 0..<8 {
                     workspaces.append(["id": .string("m\(p)"), "name": .string("project-\(p)"), "path": .string("/Users/me/code/p\(p)"), "threadCount": 4])
@@ -67,21 +81,23 @@ struct DevThreadsSurface: View {
                 ]]])
             }
             // ALMA_DEV_THREADS_BOTS=1: Alma and two bots of the user's, in a
-            // room, over the chats, both groups as the defaults have them;
-            // =keep leaves the folds as the last run left them.
-            if let bots = ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_BOTS"] {
-                if bots != "keep" { UserDefaults.standard.removeObject(forKey: BotsSidebar.key) }
-                let seed: [JSONValue] = [
+            // room, over the chats; =4: two bots more.
+            if ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_BOTS"] != nil {
+                var seed: [JSONValue] = [
                     ["id": "alma", "slug": "alma", "name": "Alma", "isDefault": true, "enabled": true],
                     ["id": "designer", "slug": "designer", "name": "Designer", "color": "#8b5cf6", "enabled": true, "dmThreadId": "c2"],
                     ["id": "pm", "slug": "pm", "name": "Product Manager", "color": "#f59e0b", "enabled": true],
                     ["id": "old", "slug": "old", "name": "Retired", "enabled": false],
                 ]
+                if ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_BOTS"] == "4" {
+                    seed += [["id": "writer", "slug": "writer", "name": "Writer", "color": "#4a83d8", "enabled": true],
+                             ["id": "scout", "slug": "scout", "name": "Researcher", "color": "#3fa37a", "enabled": true]]
+                }
                 let room: JSONValue = ["threadId": "c3", "title": "Designer & Product Manager", "mode": "group", "members": [
                     ["botId": "designer", "slug": "designer", "name": "Designer", "color": "#8b5cf6"],
                     ["botId": "pm", "slug": "pm", "name": "Product Manager", "color": "#f59e0b"],
                 ]]
-                app.bots.devSeed(seed.compactMap(BotProfile.init), rooms: [room].compactMap(BotRoom.init))
+                app.bots.devSeed(seed.compactMap(BotProfile.init), rooms: [room].compactMap(BotRoom.init), arranged: false)
             }
             // ALMA_DEV_THREADS_HERDR=1: the Mac runs herdr (the bar's Agents button).
             if ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_HERDR"] == "1" {
@@ -90,6 +106,18 @@ struct DevThreadsSurface: View {
             // ALMA_DEV_THREADS_UNSEEN="c4,c6": replies that ended while those were closed.
             let unseen = (ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_UNSEEN"] ?? "").split(separator: ",").enumerated()
             app.devSeedUnseen(Dictionary(uniqueKeysWithValues: unseen.map { (String($1), Date().addingTimeInterval(-Double($0 + 1) * 240)) }))
+            if DevSimpleFixture.enabled {
+                let pages = app.threads.map { ($0, (DevSimpleFixture.conversation($0.id) ?? Self.conversation($0.id)) + DevSimpleWorks.handedOver($0)) }
+                DevSimpleFixture.seed(app, chats: FakeFarBackend(milliseconds: 0, pages: pages))
+            }
+
+            // ALMA_DEV_THREADS_WAITING="c5": chats that ask for an approval.
+            app.devSeedApprovals((ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_WAITING"] ?? "").split(separator: ",").map(String.init))
+            // ALMA_DEV_THREADS_DRAFT="c1": chats with words typed and not sent.
+            let drafts = Set((ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_DRAFT"] ?? "").split(separator: ",").map(String.init))
+            for t in app.threads where drafts.contains(t.id) || ComposerDrafts.hasDraft(t.id, mac: MacScope.current) {
+                ComposerDrafts.save(t.id, drafts.contains(t.id) ? "Ask about the build" : "", mac: MacScope.current)
+            }
             if let trash = ProcessInfo.processInfo.environment["ALMA_DEV_THREADS_TRASH"] {
                 app.useBackendForTesting(FakeTrashBackend(entries: trash == "empty" || trash == "old" ? [] : Self.deleted, known: Self.threads, old: trash == "old"))
                 Task {
@@ -252,7 +280,8 @@ struct DevThreadsSurface: View {
         }
         let files = DevChatFilesFixture.enabled ? [DevChatFilesFixture.reply(threadId: threadId, at: iso(1))] : []
         let guide = DevBrowserGuideFixture.enabled ? DevBrowserGuideFixture.turn(threadId: threadId, at: iso(1)) : []
-        return (rows + files + guide).compactMap(ChatMessage.init)
+        let workLog = DevSimpleFixture.workLog(threadId, at: iso(1))
+        return (rows + files + guide + workLog).compactMap(ChatMessage.init)
     }
 
     /// Recently Deleted's fixture: (thread, days since it was deleted).
@@ -316,7 +345,7 @@ struct DevThreadsSurface: View {
 }
 
 /// A Mac some milliseconds away that has every chat's page and nothing else.
-private final class FakeFarBackend: Backend, @unchecked Sendable {
+final class FakeFarBackend: Backend, @unchecked Sendable {
     private let wait: Duration
     private let pages: [String: Data]
 

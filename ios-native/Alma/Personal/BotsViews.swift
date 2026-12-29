@@ -86,10 +86,10 @@ struct BotAuthorHeader: View {
         HStack(spacing: 6) {
             BotAvatarCircle(avatar: author.avatar, fallback: seed, colorHex: author.color, size: 20, mood: mood)
             Text(author.name)
-                .font(.caption.weight(.semibold))
+                .font(.allo(.caption, weight: .semibold))
                 .foregroundStyle(tint)
             Text("@\(author.slug)")
-                .font(.caption2)
+                .font(.allo(.caption2))
                 .foregroundStyle(Theme.Text.tertiary)
         }
         .accessibilityElement(children: .combine)
@@ -132,13 +132,13 @@ struct BotSpeakingCapsule: View {
                 }
             }
             label
-                .font(.caption.weight(.medium))
+                .font(.allo(.caption, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)
             if let startedAt {
                 TimelineView(.periodic(from: startedAt, by: 1)) { ctx in
                     Text(TurnStatusCapsules.elapsed(from: startedAt, to: ctx.date))
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .monospacedDigit()
                         .foregroundStyle(Theme.Text.secondary)
                 }
@@ -181,6 +181,8 @@ struct BotRoomBannerView: View {
     @State private var showNewTask = false
     @State private var busy = false
     @State private var errorText: String?
+    /// A task's two lines and its margins, at the text size in use.
+    @ScaledMetric(relativeTo: .caption) private var goalTaskHeight: CGFloat = 42
 
     /// Every member thinking now: they think at once, and each one's chip
     /// carries the pulse.
@@ -196,7 +198,7 @@ struct BotRoomBannerView: View {
             HStack(spacing: 8) {
                 if let budget = room.budgetUsd {
                     Text("\(PersonalMoney.format(room.spentUsd))/\(PersonalMoney.format(budget))")
-                        .font(.caption2.monospacedDigit())
+                        .font(.allo(.caption2).monospacedDigit())
                         .foregroundStyle(room.spentUsd >= budget ? Theme.Text.destructive : Theme.Text.secondary)
                 }
 
@@ -212,10 +214,10 @@ struct BotRoomBannerView: View {
                         if let goal = room.activeGoal {
                             let done = goal.tasks.filter { $0.status == "done" }.count
                             Text(goal.tasks.isEmpty ? botGoalStatusLabel(goal.status) : "\(done)/\(goal.tasks.count)")
-                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .font(.allo(.caption2, weight: .semibold).monospacedDigit())
                         } else {
                             Text("Goal")
-                                .font(.caption2.weight(.medium))
+                                .font(.allo(.caption2, weight: .medium))
                         }
                     }
                     .foregroundStyle(room.activeGoal != nil ? Theme.Text.primary : Theme.Text.secondary)
@@ -269,7 +271,7 @@ struct BotRoomBannerView: View {
                                     }
                                 }
                             Text(member.name)
-                                .font(.caption.weight(isSpeaking ? .semibold : .medium))
+                                .font(.allo(.caption, weight: isSpeaking ? .semibold : .medium))
                                 .foregroundStyle(isSpeaking ? tint : Theme.Text.primary)
                             // The chip says who is speaking with the pulse on
                             // its avatar; the name and the timer live on the
@@ -277,7 +279,7 @@ struct BotRoomBannerView: View {
                             // still shows one status entry per turn.
                             if room.mode != "group", member.role == "lead" || member.role == "reviewer" {
                                 Text(member.role == "lead" ? LocalizedStringKey("Lead") : LocalizedStringKey("Rev"))
-                                    .font(.system(size: 9, weight: .semibold))
+                                    .font(.allo(size: 9, weight: .semibold))
                                     .foregroundStyle(Theme.Text.tertiary)
                                     .padding(.horizontal, 4)
                                     .padding(.vertical, 1)
@@ -300,19 +302,19 @@ struct BotRoomBannerView: View {
                         .font(.caption)
                         .foregroundStyle(Theme.Status.waiting)
                     Text(room.pauseReason.map { $0 == "Paused by user" ? botTr("Paused by user") : $0 } ?? botTr("Room is paused"))
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(2)
                     Spacer()
                     Button("Resume") { togglePause() }
-                        .font(.caption.weight(.semibold))
+                        .font(.allo(.caption, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
             }
 
             if let errorText {
                 Text(errorText)
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.destructive)
             }
 
@@ -351,10 +353,10 @@ struct BotRoomBannerView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(goal.title.isEmpty ? botTr("Active Goal") : goal.title)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.allo(.subheadline, weight: .semibold))
                                 .foregroundStyle(Theme.Text.primary)
                             Text(botGoalStatusLabel(goal.status))
-                                .font(.caption2.weight(.semibold))
+                                .font(.allo(.caption2, weight: .semibold))
                                 .foregroundStyle(statusColor(goal.status))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -362,7 +364,7 @@ struct BotRoomBannerView: View {
                         }
                         if !goal.objective.isEmpty {
                             Text(goal.objective)
-                                .font(.caption)
+                                .font(.allo(.caption))
                                 .foregroundStyle(Theme.Text.secondary)
                                 .lineLimit(3)
                         }
@@ -372,11 +374,11 @@ struct BotRoomBannerView: View {
                         if goal.status == "planning" || goal.status == "awaiting_plan_ok" {
                             Button("Start") { setGoalStatus("executing") }
                                 .font(.caption.weight(.semibold))
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(.borderedProminent).foregroundStyle(Theme.Palette.primaryForeground)
                                 .controlSize(.mini)
                         } else if goal.status != "done" && goal.status != "cancelled" {
                             Button("Done") { setGoalStatus("done") }
-                                .font(.caption.weight(.semibold))
+                                .font(.allo(.caption, weight: .semibold))
                                 .buttonStyle(.bordered)
                                 .controlSize(.mini)
                         }
@@ -396,80 +398,46 @@ struct BotRoomBannerView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(goal.acceptanceCriteria, id: \.self) { ac in
                             HStack(alignment: .top, spacing: 5) {
-                                Text("•").font(.caption2).foregroundStyle(Theme.Text.tertiary)
-                                Text(ac).font(.caption2).foregroundStyle(Theme.Text.secondary)
+                                Text("•").font(.allo(.caption2)).foregroundStyle(Theme.Text.tertiary)
+                                Text(ac).font(.allo(.caption2)).foregroundStyle(Theme.Text.secondary)
                             }
                         }
                     }
                 }
 
                 if !goal.tasks.isEmpty {
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach(goal.tasks) { task in
-                            HStack(spacing: 8) {
-                                Image(systemName: taskIcon(task.status))
-                                    .font(.caption)
-                                    .foregroundStyle(statusColor(task.status))
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(task.title)
-                                        .font(.caption.weight(.medium))
-                                        .foregroundStyle(Theme.Text.primary)
-                                        .lineLimit(1)
-                                    HStack(spacing: 6) {
-                                        if let owner = app.bots.bot(for: task.ownerBotId) {
-                                            Text("@\(owner.slug)")
-                                                .font(.caption2)
-                                                .foregroundStyle(botReadableTint(owner.color, dark: scheme == .dark))
-                                        }
-                                        Text(botTaskStatusLabel(task.status))
-                                            .font(.caption2)
-                                            .foregroundStyle(Theme.Text.tertiary)
-                                        if let summary = task.resultSummary {
-                                            Text("· \(summary)")
-                                                .font(.caption2)
-                                                .foregroundStyle(Theme.Text.secondary)
-                                                .lineLimit(1)
-                                        }
-                                    }
-                                }
-                                Spacer(minLength: 4)
-                                if let runThread = task.runThreadId {
-                                    Button("View") {
-                                        app.requestedPush = true
-                                        app.requestedThreadId = runThread
-                                    }
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(Theme.accent)
-                                } else if task.status != "done" {
-                                    Button("✓") {
-                                        markTaskDone(task.id)
-                                    }
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(Theme.Text.secondary)
-                                }
-                            }
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(Theme.Surface.cell.opacity(0.7), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    let tall = CGFloat(goal.tasks.count) * (goalTaskHeight + 5) - 5
+                    let typing = KeyboardPresence.shared.softwareKeys
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 5) {
+                            ForEach(goal.tasks) { goalTaskRow($0) }
                         }
                     }
+                    .scrollBounceBehavior(.basedOnSize)
+                    // As tall as its tasks, and at most two fifths of the page:
+                    // the buttons under a long list stay on the screen (#627).
+                    // While someone types, two tasks: the page is measured
+                    // without the keyboard, and the composer needs its place.
+                    .containerRelativeFrame(.vertical, alignment: .top) { page, _ in min(tall, page * (typing ? 0.11 : 0.4)) }
+                    .animation(Motion.enter, value: typing)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
 
                 HStack {
                     Button("Edit Goal") { showNewGoal = true }
-                        .font(.caption2.weight(.medium))
+                        .font(.allo(.caption2, weight: .medium))
                         .foregroundStyle(Theme.accent)
                     Spacer()
                 }
             } else {
                 HStack {
                     Text("No active goal yet.")
-                        .font(.caption)
+                        .font(.allo(.caption))
                         .foregroundStyle(Theme.Text.secondary)
                     Spacer()
                     Button("Set Goal") { showNewGoal = true }
                         .font(.caption.weight(.semibold))
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).foregroundStyle(Theme.Palette.primaryForeground)
                         .controlSize(.mini)
                 }
             }
@@ -484,6 +452,56 @@ struct BotRoomBannerView: View {
         case "awaiting_plan_ok", "waiting_approval", "review": Theme.Status.waiting
         default: Theme.Text.secondary
         }
+    }
+
+    /// One task of the goal: how it stands, who has it, and what can be done.
+    private func goalTaskRow(_ task: BotGoalTask) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: taskIcon(task.status))
+                .font(.allo(.caption))
+                .foregroundStyle(statusColor(task.status))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(task.title)
+                    .font(.allo(.caption, weight: .medium))
+                    .foregroundStyle(Theme.Text.primary)
+                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    if let owner = app.bots.bot(for: task.ownerBotId) {
+                        Text("@\(owner.slug)")
+                            .font(.caption2)
+                            .foregroundStyle(botReadableTint(owner.color, dark: scheme == .dark))
+                    }
+                    Text(botTaskStatusLabel(task.status))
+                        .font(.allo(.caption2))
+                        .foregroundStyle(Theme.Text.tertiary)
+                    if let summary = task.resultSummary {
+                        Text("· \(summary)")
+                            .font(.caption2)
+                            .foregroundStyle(Theme.Text.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            }
+            Spacer(minLength: 4)
+            if let runThread = task.runThreadId {
+                Button("View") {
+                    app.requestedPush = true
+                    app.requestedThreadId = runThread
+                }
+                .font(.allo(.caption2, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+            } else if task.status != "done" {
+                Button("✓") {
+                    markTaskDone(task.id)
+                }
+                .font(.allo(.caption2, weight: .semibold))
+                .foregroundStyle(Theme.Text.secondary)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .frame(height: goalTaskHeight)
+        .background(Theme.Surface.cell.opacity(0.7), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     private func taskIcon(_ status: String) -> String {
@@ -578,20 +596,20 @@ private struct RoomMembersSheet: View {
         NavigationStack {
             List {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 Section("Current Members") {
                     ForEach(room.members) { m in
                         HStack(spacing: 10) {
                             BotAvatarCircle(avatar: m.avatar, fallback: m.slug, colorHex: m.color, size: 28)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(m.name).font(.body)
-                                Text(room.mode == "group" ? "@\(m.slug)" : "@\(m.slug) · \(botRoleLabel(m.role))").font(.caption).foregroundStyle(.secondary)
+                                Text(m.name).font(.allo(.body))
+                                Text(room.mode == "group" ? "@\(m.slug)" : "@\(m.slug) · \(botRoleLabel(m.role))").font(.allo(.caption)).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if room.members.count > 1 {
                                 Button("Remove", role: .destructive) { remove(m.botId) }
-                                    .font(.caption.weight(.semibold))
+                                    .font(.allo(.caption, weight: .semibold))
                                     .disabled(busy)
                             }
                         }
@@ -616,7 +634,7 @@ private struct RoomMembersSheet: View {
                                     BotAvatarCircle(avatar: b.avatar, fallback: b.slug, colorHex: b.color, size: 28)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(b.name).foregroundStyle(Theme.Text.primary)
-                                        Text("@\(b.slug)").font(.caption).foregroundStyle(.secondary)
+                                        Text("@\(b.slug)").font(.allo(.caption)).foregroundStyle(.secondary)
                                     }
                                     Spacer()
                                     Image(systemName: "plus.circle.fill").foregroundStyle(Theme.accent)
@@ -688,7 +706,7 @@ private struct RoomGoalEditorSheet: View {
         NavigationStack {
             Form {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 Section("Goal") {
                     TextField("Title", text: $title)
@@ -757,7 +775,7 @@ private struct RoomTaskEditorSheet: View {
         NavigationStack {
             Form {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 Section("Task") {
                     TextField("Title", text: $title)
@@ -827,6 +845,7 @@ struct BotsDirectoryView: View {
 
     @State private var showNewBot = false
     @State private var showNewRoom = false
+    @State private var showOrder = false
     @State private var busy = false
     @State private var errorText: String?
     @State private var pendingDelete: BotProfile?
@@ -835,7 +854,21 @@ struct BotsDirectoryView: View {
         List {
             if let errorText {
                 Section {
-                    Text(errorText).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(errorText).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
+                }
+            }
+
+            if let reason = app.bots.listError {
+                Section {
+                    Text(reason).font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary)
+                    Button("Try Again") {
+                        busy = true
+                        Task {
+                            await app.bots.refresh(app.api)
+                            busy = false
+                        }
+                    }
+                    .disabled(busy)
                 }
             }
 
@@ -846,18 +879,18 @@ struct BotsDirectoryView: View {
                             HStack(spacing: 8) {
                                 BotAvatarCircle(avatar: prop.avatar, fallback: prop.name, colorHex: prop.color, size: 28)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(prop.name).font(.subheadline.weight(.semibold))
+                                    Text(prop.name).font(.allo(.subheadline, weight: .semibold))
                                     if !prop.description.isEmpty {
-                                        Text(prop.description).font(.caption).foregroundStyle(.secondary)
+                                        Text(prop.description).font(.allo(.caption)).foregroundStyle(.secondary)
                                     }
                                     if !prop.reason.isEmpty {
-                                        Text(prop.reason).font(.caption2).foregroundStyle(.tertiary)
+                                        Text(prop.reason).font(.allo(.caption2)).foregroundStyle(.tertiary)
                                     }
                                 }
                             }
                             HStack(spacing: 10) {
                                 Button("Approve") { decideProposal(prop.id, approve: true) }
-                                    .buttonStyle(.borderedProminent)
+                                    .buttonStyle(.borderedProminent).foregroundStyle(Theme.Palette.primaryForeground)
                                     .controlSize(.small)
                                     .disabled(busy)
                                 Button("Decline", role: .destructive) { decideProposal(prop.id, approve: false) }
@@ -882,11 +915,11 @@ struct BotsDirectoryView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
                                         Text(bot.name)
-                                            .font(.body.weight(.medium))
+                                            .font(.allo(.body, weight: .medium))
                                             .foregroundStyle(Theme.Text.primary)
                                         if bot.isDefault {
                                             Text("Default")
-                                                .font(.caption2.weight(.semibold))
+                                                .font(.allo(.caption2, weight: .semibold))
                                                 .foregroundStyle(Theme.accent)
                                                 .padding(.horizontal, 5)
                                                 .padding(.vertical, 1)
@@ -894,12 +927,12 @@ struct BotsDirectoryView: View {
                                         }
                                         if !bot.enabled {
                                             Text("Off")
-                                                .font(.caption2)
+                                                .font(.allo(.caption2))
                                                 .foregroundStyle(.secondary)
                                         }
                                     }
                                     Text(bot.description.isEmpty ? "@\(bot.slug)" : "@\(bot.slug) · \(bot.description)")
-                                        .font(.caption)
+                                        .font(.allo(.caption))
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
                                 }
@@ -921,6 +954,7 @@ struct BotsDirectoryView: View {
                     .swipeActions {
                         if !bot.isDefault {
                             Button("Delete", role: .destructive) { pendingDelete = bot }
+                                .tint(Theme.Swipe.destructive)
                         }
                     }
                     .contextMenu {
@@ -953,7 +987,7 @@ struct BotsDirectoryView: View {
             Section {
                 if app.bots.rooms.isEmpty {
                     Text("No collaborative rooms yet.")
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(app.bots.rooms) { room in
@@ -968,11 +1002,11 @@ struct BotsDirectoryView: View {
                                     .background(Theme.accent.opacity(0.12), in: Circle())
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(room.title)
-                                        .font(.body.weight(.medium))
+                                        .font(.allo(.body, weight: .medium))
                                         .foregroundStyle(Theme.Text.primary)
                                     let slugs = room.members.map { "@\($0.slug)" }.joined(separator: ", ")
                                     Text("\(slugs)\(room.paused ? " · \(botTr("Paused"))" : "")")
-                                        .font(.caption)
+                                        .font(.allo(.caption))
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
                                 }
@@ -984,6 +1018,7 @@ struct BotsDirectoryView: View {
                         }
                         .swipeActions {
                             Button("Delete", role: .destructive) { deleteRoom(room.threadId) }
+                                .tint(Theme.Swipe.destructive)
                         }
                     }
                 }
@@ -1008,6 +1043,14 @@ struct BotsDirectoryView: View {
         .task {
             await app.bots.refresh(app.api)
         }
+        .toolbar {
+            if app.canOrderBots {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showOrder = true } label: { Label("Arrange Bots", systemImage: "arrow.up.arrow.down") }
+                }
+            }
+        }
+        .sheet(isPresented: $showOrder) { BotsOrderView() }
         .sheet(isPresented: $showNewBot) {
             CreateBotSheet()
         }
@@ -1119,6 +1162,8 @@ struct BotDetailView: View {
     @State private var budgetText: String
     @State private var enabled: Bool
     @State private var soul: String = ""
+    @State private var user: String?
+    @State private var showUser = false
     @State private var groups: [BotGroupMembership] = []
     @State private var loaded = false
     @State private var busy = false
@@ -1162,10 +1207,10 @@ struct BotDetailView: View {
     private var form: some View {
         Form {
             if let errorText {
-                Text(errorText).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                Text(errorText).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
             }
             if let message {
-                Text(message).font(.footnote).foregroundStyle(Theme.accent)
+                Text(LocalizedStringKey(message)).font(.allo(.footnote)).foregroundStyle(Theme.accent)
             }
 
             Section {
@@ -1208,10 +1253,24 @@ struct BotDetailView: View {
                     ProgressView()
                 } else {
                     TextEditor(text: $soul)
-                        .font(.system(.caption, design: .monospaced))
+                        .font(.allo(.caption))
                         .frame(minHeight: 160)
                     Button("Save SOUL") { saveSoul() }
                         .disabled(busy)
+                }
+            }
+
+            if user != nil {
+                Section {
+                    DisclosureGroup("Who it talks with (USER.md)", isExpanded: $showUser) {
+                        TextField(
+                            "Their name, how to address them… Empty: your own profile.",
+                            text: Binding(get: { user ?? "" }, set: { user = $0 }), axis: .vertical
+                        )
+                        .lineLimit(3...10)
+                        Button("Save") { saveUser() }
+                            .disabled(busy)
+                    }
                 }
             }
 
@@ -1219,12 +1278,12 @@ struct BotDetailView: View {
                 ForEach(channels) { ch in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(ch.displayName).font(.subheadline.weight(.medium))
-                            Text(botPlatformLabel(ch.platform)).font(.caption).foregroundStyle(.secondary)
+                            Text(ch.displayName).font(.allo(.subheadline, weight: .medium))
+                            Text(botPlatformLabel(ch.platform)).font(.allo(.caption)).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button("Unbind", role: .destructive) { unbindChannel(ch) }
-                            .font(.caption.weight(.semibold))
+                            .font(.allo(.caption, weight: .semibold))
                             .disabled(busy)
                     }
                 }
@@ -1243,18 +1302,18 @@ struct BotDetailView: View {
             Section {
                 if groups.isEmpty {
                     Text("Not joined to any group chats.")
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(groups) { g in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(g.targetName).font(.subheadline.weight(.medium))
-                                Text("\(botPlatformLabel(g.platform)) · \(botTr(g.modeLabel))").font(.caption).foregroundStyle(.secondary)
+                                Text(g.targetName).font(.allo(.subheadline, weight: .medium))
+                                Text("\(botPlatformLabel(g.platform)) · \(botTr(g.modeLabel))").font(.allo(.caption)).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Button("Leave", role: .destructive) { leaveGroup(g.id) }
-                                .font(.caption.weight(.semibold))
+                                .font(.allo(.caption, weight: .semibold))
                                 .disabled(busy)
                         }
                     }
@@ -1312,6 +1371,10 @@ struct BotDetailView: View {
         do {
             let detail = try await api.botDetail(bot.id)
             soul = detail.soul
+            if user == nil { // read again, it would take what was typed
+                user = detail.user
+                showUser = detail.user?.isEmpty == false
+            }
             groups = detail.groups
             channels = detail.bot.channels
             loaded = true
@@ -1379,6 +1442,22 @@ struct BotDetailView: View {
             do {
                 try await api.updateBotSoul(bot.id, content: soul)
                 message = "SOUL saved"
+            } catch {
+                errorText = error.localizedDescription
+            }
+        }
+    }
+
+    private func saveUser() {
+        guard let api = app.api, let user else { return }
+        busy = true
+        errorText = nil
+        message = nil
+        Task {
+            defer { busy = false }
+            do {
+                try await api.updateBotUser(bot.id, content: user)
+                message = "Saved"
             } catch {
                 errorText = error.localizedDescription
             }
@@ -1465,11 +1544,11 @@ private struct BindChannelSheet: View {
         NavigationStack {
             Form {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 if chats.isEmpty {
                     Text("No chats yet — message the Telegram, Discord, Feishu or WeChat bot first.")
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(.secondary)
                 } else {
                     Section {
@@ -1481,7 +1560,7 @@ private struct BindChannelSheet: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(t.targetName).foregroundStyle(Theme.Text.primary)
                                         Text(owner(t).map { "\(botPlatformLabel(t.platform)) · \($0)" } ?? botPlatformLabel(t.platform))
-                                            .font(.caption).foregroundStyle(.secondary)
+                                            .font(.allo(.caption)).foregroundStyle(.secondary)
                                     }
                                     Spacer()
                                     Image(systemName: "plus.circle.fill").foregroundStyle(Theme.accent)
@@ -1557,7 +1636,7 @@ private struct JoinGroupSheet: View {
         NavigationStack {
             Form {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 Section("Participation Mode") {
                     Picker("Mode", selection: $mode) {
@@ -1577,7 +1656,7 @@ private struct JoinGroupSheet: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(target.targetName).foregroundStyle(Theme.Text.primary)
-                                        Text("\(botPlatformLabel(target.platform)) · \(botTargetKindLabel(target.targetKind))").font(.caption).foregroundStyle(.secondary)
+                                        Text("\(botPlatformLabel(target.platform)) · \(botTargetKindLabel(target.targetKind))").font(.allo(.caption)).foregroundStyle(.secondary)
                                     }
                                     Spacer()
                                     Image(systemName: "plus.circle.fill").foregroundStyle(Theme.accent)
@@ -1644,7 +1723,7 @@ private struct JoinGroupSheet: View {
 
 // MARK: - Create Bot & Create Room Sheets
 
-private struct CreateBotSheet: View {
+struct CreateBotSheet: View {
     @AppEnvironment private var app
     @Environment(\.dismiss) private var dismiss
 
@@ -1660,7 +1739,7 @@ private struct CreateBotSheet: View {
         NavigationStack {
             Form {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 Section("Avatar") {
                     BotAvatarPickerView(avatar: $avatar, color: $color, seed: "new")
@@ -1683,7 +1762,7 @@ private struct CreateBotSheet: View {
                                     BotAvatarCircle(avatar: tpl.avatar, fallback: tpl.id, colorHex: tpl.color, size: 28)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(tpl.name).foregroundStyle(Theme.Text.primary)
-                                        Text(tpl.summary).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                        Text(tpl.summary).font(.allo(.caption)).foregroundStyle(.secondary).lineLimit(2)
                                     }
                                     Spacer()
                                     Image(systemName: "plus.circle.fill").foregroundStyle(Theme.accent)
@@ -1777,7 +1856,7 @@ struct CreateRoomSheet: View {
         NavigationStack {
             Form {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(Theme.Text.destructive)
+                    Text(error).font(.allo(.footnote)).foregroundStyle(Theme.Text.destructive)
                 }
                 Section {
                     TextField(autoTitle.isEmpty ? botTr("Room name") : autoTitle, text: $title)
@@ -1792,7 +1871,7 @@ struct CreateRoomSheet: View {
                                 BotAvatarCircle(avatar: bot.avatar, fallback: bot.slug, colorHex: bot.color, size: 28)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(bot.name).foregroundStyle(Theme.Text.primary)
-                                    Text("@\(bot.slug)").font(.caption).foregroundStyle(.secondary)
+                                    Text("@\(bot.slug)").font(.allo(.caption)).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")

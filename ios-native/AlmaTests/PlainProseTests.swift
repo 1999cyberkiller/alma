@@ -49,6 +49,7 @@ final class PlainProseTests: XCTestCase {
             } else {
                 Markdown(MarkdownCache.content(block, store: false)).markdownTheme(.alma(size))
                     .markdownInlineImageProvider(AlmaInlineImageProvider(fontSize: size.markdownBody))
+                    .padding(.bottom, MarkdownBlock(id: 0, text: block, kind: .prose).parts.last == .heading ? ReplyLook.headingTuck : 0)
             }
         }
         .frame(width: 361, alignment: .leading)
@@ -99,19 +100,10 @@ final class PlainProseTests: XCTestCase {
         }
     }
 
-    /// The icons, so both have them from the start.
-    private func icons() {
-        let came = expectation(description: "icons")
-        Task.detached {
-            for site in ["alma.now", "example.com"] { _ = await Favicons.shared.glyph(for: site) }
-            came.fulfill()
-        }
-        wait(for: [came], timeout: 60)
-    }
-
     private func same(_ size: DynamicTypeSize, dark: Bool = false) throws {
-        icons()
-        for (name, block) in Self.blocks {
+        // MarkdownUI has no box round code, nor room for one, and sets short
+        // numbers of a wide column ("late") away from the margin.
+        for (name, block) in Self.blocks.filter({ $0.0 != "late" }).map({ ($0, $1.replacingOccurrences(of: "`", with: "")) }) {
             guard let prose = PlainProse.read(block, typeSize: size) else {
                 XCTFail("\(name) is text: \(MarkdownCache.content(block, store: false).renderMarkdown())")
                 continue
@@ -158,8 +150,34 @@ final class PlainProseTests: XCTestCase {
     func testAndInTheDark() throws { try same(.large, dark: true) }
     func testAndAtOtherTextSizes() throws { for size in [DynamicTypeSize.xSmall, .medium, .xLarge, .accessibility1] { try same(size) } }
 
+    func testCodeHasABoxAndABareAddressHasNone() throws {
+        for (name, block) in Self.blocks where block.contains("`") { XCTAssertNotNil(PlainProse.read(block, typeSize: .large), name) }
+        let prose = try XCTUnwrap(PlainProse.read("Open `https://alma.now/made`, which is https://alma.now/made as well.", typeSize: .large))
+        let words = prose.rows[0].pieces[0].words
+        let links = words.runs[\.link].filter { $0.0 != nil }
+        XCTAssertEqual(links.map { $0.0?.absoluteString }, ["https://alma.now/made", "https://alma.now/made"])
+        XCTAssertEqual(links.map { InlineCodeBox.isIn(AttributedString(words[$0.1])) }, [true, false])
+    }
+
+    /// The room code's box takes is part of the line: none is wider than the
+    /// page, and no line is missing at the foot.
+    func testALineWithCodeStaysOnThePage() throws {
+        for block in ["正文是 17 号字，标题和正文一样大，只靠加粗和上下的空隙来区分。需要改颜色的话，找到 `ReplyLook.swift` 里的 `codeFill`，改完重新编译就能看到。",
+                      "See the notes and https://alma.now/a, or <https://www.example.com>, before `Row.swift`; they say what the third of them is for."] {
+            let image = shot(block, size: .large, plain: try XCTUnwrap(PlainProse.read(block, typeSize: .large)), dark: false)
+            let (px, w, h) = bytes(image)
+            func inked(_ y: Int, _ xs: Range<Int>) -> Bool { xs.contains { px[(y * w + $0) * 4] < 120 } }
+            let rows = (0..<h).filter { inked($0, 0..<w) }
+            XCTAssertFalse(rows.contains { inked($0, (w - 2)..<w) }, "cut at the edge: \(block)")
+            XCTAssertLessThan(h - (rows.last ?? 0), 30, "an empty line at the foot: \(block)")
+            let kept = XCTAttachment(image: image)
+            kept.lifetime = .keepAlways
+            add(kept)
+        }
+    }
+
     func testMoreThanTextIsLeftToMarkdownUI() {
-        for block in ["- [ ] to do\n- [x] done", "> a quote", "- a\n\n  > quoted\n- b", "- a\n  ```\n  code\n  ```\n- b", "---",
+        for block in ["- [ ] to do\n- [x] done", "- a\n  ```\n  code\n  ```\n- b", "---",
                       "![a](https://alma.now/a.png)", "costs $x^2$ of it", "see [`Row.swift`](https://alma.now)", "a `b` [c `d`](https://alma.now) e", "see [all **of** it](https://alma.now)", "see [~~that~~](https://alma.now)", "- a\n- b\n\n1. c\n2. d", "a std::vector<int> b",
                       "- a\n-\n- c", "3.\n4. b", "- - a", "- a\n- b\n\n* c\n* d", "| a |\n| --- |\n| b |", "see [`Row.swift`](alma://thread/1)"] {
             XCTAssertNil(PlainProse.read(block, typeSize: .large), "\(block.debugDescription) as \(MarkdownCache.content(block, store: false).renderMarkdown().debugDescription)")

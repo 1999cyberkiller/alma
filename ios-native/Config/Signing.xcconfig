@@ -1,0 +1,6 @@
+// Who signs the app. The team is each developer's own, so it stays out of
+// the public repository: put `DEVELOPMENT_TEAM = <ten letters and digits>`
+// in Config/Signing.local.xcconfig, which git ignores. A simulator build
+// needs none.
+DEVELOPMENT_TEAM =
+#include? "Signing.local.xcconfig"

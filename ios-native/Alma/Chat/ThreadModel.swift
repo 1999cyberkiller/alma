@@ -24,6 +24,11 @@ final class ThreadModel {
     /// row turns Lead mode on before the first message goes, so the first
     /// turn already leads.
     var startsLead = false
+    /// A private chat (chosen before its first message): Alma reads nothing
+    /// from her memory for it and learns nothing from it. Its row is marked
+    /// before that message goes, and no message goes until it is.
+    var startsPrivate = false
+    @ObservationIgnored private var markedPrivate = false
     /// Whether the chat has a stocking in it, and so snow.
     @ObservationIgnored let christmas = Christmas.Scan()
     private unowned let app: AppModel
@@ -73,6 +78,9 @@ final class ThreadModel {
     /// Each reply's activity segments as the reader folded them, by
     /// TurnFold.key: the user message's fold-all sets a whole turn's.
     var segmentFold: [String: Bool] = [:]
+    /// The page stays where it is as the reader opens or folds something on
+    /// it, at its end too (ChatCollectionView).
+    @ObservationIgnored var keepPlace: () -> Void = {}
     private(set) var isGenerating = false {
         didSet {
             guard isGenerating != oldValue else { return }
@@ -134,6 +142,8 @@ final class ThreadModel {
     /// A send with no computer plays a made-up turn instead of failing:
     /// a pause, then a reply streamed a few words at a time.
     var devTurn = false
+    /// What `devTurn` streams after a send, instead of its few words.
+    @ObservationIgnored var devReply: String?
     #endif
     /// A user message being rewritten in the composer; sending replaces it
     /// as a new version and regenerates everything after it.
@@ -287,6 +297,24 @@ final class ThreadModel {
             }
             lastError = nil
             onCreated?(t)
+            return await markPrivate()
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+    }
+
+    /// The server takes `isIncognito` on a row that exists, not with its
+    /// making. False: not marked, and the message that asked stays unsent.
+    private func markPrivate() async -> Bool {
+        guard startsPrivate, !markedPrivate else { return true }
+        guard let api, let id = thread?.id else {
+            lastError = RelayError.notConnected.localizedDescription
+            return false
+        }
+        do {
+            try await api.updateThread(id, fields: ["isIncognito": true])
+            markedPrivate = true
             return true
         } catch {
             lastError = error.localizedDescription
@@ -296,7 +324,7 @@ final class ThreadModel {
 
     /// True once the server row exists; a failed creation is retried here.
     private func ensureCreated() async -> Bool {
-        guard draftId != nil, thread == nil else { return true }
+        guard draftId != nil, thread == nil else { return await markPrivate() }
         if let creation, await creation.value { return true }
         let task = Task { await createOnServer() }
         creation = task
@@ -328,7 +356,7 @@ final class ThreadModel {
         t.raw = .object(o)
         thread = t
     }
-    func applyFast(_ on: Bool) { thread?.fastMode = on }
+    func applySpeed(_ speed: ComposerSpeed) { thread?.speed = speed }
 
     /// How full the model's context window is (the composer's ring): asked
     /// for when the chat opens, the model changes or a reply ends, and kept
@@ -1674,7 +1702,7 @@ final class ThreadModel {
             isGenerating = on
             if on {
                 stoppedUnprocessedSteerCount = 0
-                retryStatus = nil
+                if retryStatus?.staysWhenStarting(e.data["model"]?.string) != true { retryStatus = nil }
                 noteStreamActivity()
             }
             if !on && reason != "reset" {
@@ -1933,6 +1961,13 @@ private extension TimeInterval {
 extension ThreadModel {
     /// A fixed conversation, mid-turn, with no Mac behind it (DevDesignSurface).
     private func devPlayTurn() {
+        if let devReply {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                await DevBenchScript.stream(devReply, burst: false, into: self)
+            }
+            return
+        }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
             let id = "dev-reply-\(sendTick)"

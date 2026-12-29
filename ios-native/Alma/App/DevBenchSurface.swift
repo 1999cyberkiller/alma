@@ -6,8 +6,9 @@ import SwiftUI
 /// has to touch. ALMA_DEV_BENCH is what it runs, in order, by commas:
 /// `scroll` (the whole chat to its top and back), `prose` (a reply of
 /// paragraphs, a few characters at a time), `links` (the same with links in
-/// it) and `burst` (a reply with a list, code and a table, in chunks at
-/// uneven gaps). Each run starts from a new
+/// it), `burst` (a reply with a list, code and a table, in chunks at
+/// uneven gaps), and `ask` and `asklong` (a message sent, then a short
+/// reply or the long one). Each run starts from a new
 /// page with the same forty turns behind it and the same reply, so two runs
 /// differ only in the code. ALMA_DEV_BENCH_ROUNDS runs the list that many
 /// times. Every run adds a line to Documents/bench.txt as it ends; the last
@@ -58,6 +59,13 @@ struct DevBenchSurface: View {
                     meter.begin()
                     let far = await DevBenchScroll().run()
                     DevBenchLog.add("\(name): \(meter.end()) scrolled=\(Int(far))pt")
+                case "ask", "asklong":
+                    m.devTurn = true
+                    m.devReply = step == "ask" ? DevBenchScript.short : DevBenchScript.prose
+                    await m.send(text: "这一步为什么要这样做？", files: [])
+                    while m.isGenerating { try? await Task.sleep(for: .milliseconds(50)) }
+                    try? await Task.sleep(for: .seconds(1))
+                    DevBenchLog.add(name)
                 default:
                     let burst = step.hasPrefix("burst")
                     let text = burst ? DevBenchScript.mixed : step == "links" ? DevBenchScript.linked : DevBenchScript.prose
@@ -202,7 +210,7 @@ enum DevBenchScript {
     @MainActor static func stream(_ text: String, burst: Bool, into m: ThreadModel) async {
         var rng = Seeded(state: 7)
         m.handle(.local("thread_generating", ["isGenerating": true]))
-        m.handle(.local("message_added", ["id": "live", "threadId": "bench", "createdAt": "2026-12-24T10:00:00Z",
+        m.handle(.local("message_added", ["id": "live", "threadId": .string(m.threadId), "createdAt": .string(ISO8601DateFormatter().string(from: Date())),
                                           "message": ["role": "assistant", "parts": [["type": "text", "text": "", "state": "streaming"]]]]))
         var rest = Substring(text), seq = 0.0
         let start = ContinuousClock.now
@@ -210,7 +218,7 @@ enum DevBenchScript {
         while !rest.isEmpty {
             let n = burst ? Int.random(in: 24...110, using: &rng) : Int.random(in: 3...11, using: &rng)
             seq += 1
-            m.handle(.local("message_delta", ["messageId": "live", "threadId": "bench", "deltas": [
+            m.handle(.local("message_delta", ["messageId": "live", "threadId": .string(m.threadId), "deltas": [
                 ["type": "text_append", "seq": .number(seq), "partIndex": 0, "text": .string(String(rest.prefix(n)))],
             ]]))
             rest = rest.dropFirst(n)
@@ -220,7 +228,7 @@ enum DevBenchScript {
             try? await Task.sleep(until: start.advanced(by: .milliseconds(due)), tolerance: .zero, clock: .continuous)
         }
         seq += 1
-        m.handle(.local("message_delta", ["messageId": "live", "threadId": "bench", "deltas": [
+        m.handle(.local("message_delta", ["messageId": "live", "threadId": .string(m.threadId), "deltas": [
             ["type": "text_done", "seq": .number(seq), "partIndex": 0],
         ]]))
         m.handle(.local("thread_generating", ["isGenerating": false]))
@@ -254,6 +262,8 @@ enum DevBenchScript {
 
     static let prose = "## 先说结论\n\n" + (paragraphs + paragraphs.prefix(3)).joined(separator: "\n\n")
     static let mixed = [paragraphs[0], list, paragraphs[1], code, paragraphs[2], table, quote, paragraphs[3], list, paragraphs[4]].joined(separator: "\n\n")
+
+    static var short: String { paragraphs[0] }
 
     static let linked = [
         "改动已经合进主干，说明写在[发布记录](https://github.com/apple/swift/releases)里；排版部分参考了 [swift-markdown 的文档](https://www.swift.org/documentation/)，还有 https://developer.apple.com/documentation/uikit 上关于文字布局的几页，读完大概需要十分钟。",

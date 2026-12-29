@@ -84,8 +84,8 @@ struct WorkspaceSheet: View {
                         Toggle("Show Hidden Files", isOn: $ws.showHidden)
                         Button {
                             Task { await ws.loadAll() }
-                        } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-                    } label: { Image(systemName: "ellipsis.circle") }
+                        } label: { Label("Refresh", .refresh) }
+                    } label: { Label("Options", .ellipsis) }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }.fontWeight(.semibold)
@@ -221,12 +221,12 @@ struct FolderView<Route: Hashable>: View {
                     }
                     .contextMenu {
                         if let toChat {
-                            Button("Add to Chat", systemImage: "at") { toChat(AgentFileQuote.mention(path: n.path, isDirectory: n.isDirectory)) }
+                            Button("Add to Chat", .message) { toChat(AgentFileQuote.mention(path: n.path, isDirectory: n.isDirectory)) }
                         }
                         if !n.isDirectory {
-                            Button("Copy", systemImage: "doc.on.doc") { Task { await export([n.path], share: false) } }
-                            Button("Share", systemImage: "square.and.arrow.up") { Task { await export([n.path], share: true) } }
-                            Button("Select", systemImage: "checkmark.circle") {
+                            Button("Copy", .copy) { Task { await export([n.path], share: false) } }
+                            Button("Share", .share) { Task { await export([n.path], share: true) } }
+                            Button("Select", .circleCheck) {
                                 selected = [n.path]
                                 withAnimation(Motion.snappy) { selecting = true }
                             }
@@ -273,7 +273,7 @@ struct FolderView<Route: Hashable>: View {
                 ProgressView()
             } else {
                 Text(selected.isEmpty ? String(localized: "Select Files") : String(localized: "\(selected.count) selected"))
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.allo(.subheadline)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             Button { Task { await export(selectedPaths, share: false) } } label: {
@@ -287,7 +287,7 @@ struct FolderView<Route: Hashable>: View {
             .accessibilityLabel("Share")
         }
         .disabled(exporting)
-        .font(.body.weight(.medium))
+        .font(.allo(.body, weight: .medium))
         .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.vertical, 12)
         .background(.bar)
@@ -349,12 +349,12 @@ struct FileRow: View {
             FileGlyph(kind: kind)
             VStack(alignment: .leading, spacing: 2) {
                 Text(node.name)
-                    .font(.body)
+                    .font(.allo(.body))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if node.isDirectory {
                     Text(node.children.isEmpty ? "Empty" : "\(node.children.count) item\(node.children.count == 1 ? "" : "s")")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.allo(.footnote)).foregroundStyle(.secondary)
                 } else {
                     HStack(spacing: 6) {
                         if let s = node.size { Text(ByteCountFormatter.string(fromByteCount: Int64(s), countStyle: .file)) }
@@ -363,7 +363,7 @@ struct FileRow: View {
                             Text(d, format: .relative(presentation: .named))
                         }
                     }
-                    .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -372,16 +372,15 @@ struct FileRow: View {
     }
 }
 
-/// A 28pt tile with the file's symbol; folders read in the accent, files stay quiet.
+/// A 28pt tile with the file's icon, as on its card.
 struct FileGlyph: View {
     let kind: FileKind
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(kind == .folder ? Theme.accent.opacity(0.14) : Theme.Surface.code)
-            Image(systemName: kind.symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(kind == .folder ? Theme.accent : .secondary)
+                .fill(SimplePalette.tile)
+            AstraGlyph(kind.icon, size: 16)
+                .foregroundStyle(SimplePalette.secondary)
         }
         .frame(width: 28, height: 28)
     }
@@ -423,7 +422,7 @@ struct ChangesListView: View {
                         Text("in \(groups.count) file\(groups.count == 1 ? "" : "s")")
                             .foregroundStyle(.secondary)
                     }
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: Theme.Spacing.gutter, bottom: 6, trailing: Theme.Spacing.gutter))
@@ -451,7 +450,7 @@ struct ChangeRow: View {
         HStack(spacing: 12) {
             FileGlyph(kind: .of(name: group.name, isDirectory: false))
             VStack(alignment: .leading, spacing: 2) {
-                Text(group.name).font(.body).lineLimit(1).truncationMode(.middle)
+                Text(group.name).font(.allo(.body)).lineLimit(1).truncationMode(.middle)
                 HStack(spacing: 6) {
                     if !group.folder.isEmpty {
                         PathLine(group.folder)
@@ -461,11 +460,11 @@ struct ChangeRow: View {
                         Text("\(group.writes.count) changes").lineLimit(1).fixedSize()
                     }
                 }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.allo(.footnote)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
             DiffCount(added: group.added, removed: group.removed)
-                .font(.footnote)
+                .font(.allo(.footnote))
         }
         .padding(.vertical, 6)
     }

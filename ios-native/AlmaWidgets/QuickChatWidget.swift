@@ -23,7 +23,7 @@ enum QuickChatWidgetChoice: String, AppEnum, Sendable {
             image: .init(systemName: "square.and.pencil")
         ),
         .personalChat: DisplayRepresentation(
-            title: "Alma",
+            title: "Astra",
             subtitle: "Open Alma's main chat",
             image: .init(systemName: "bubble.left.and.bubble.right")
         ),
@@ -68,7 +68,7 @@ enum QuickChatWidgetChoice: String, AppEnum, Sendable {
     var titleKey: LocalizedStringKey {
         switch self {
         case .newChat: "New Chat"
-        case .personalChat: "Alma"
+        case .personalChat: "Astra"
         case .voiceChat: "Voice Chat"
         case .agents: "Agents"
         }
@@ -95,7 +95,7 @@ enum QuickChatWidgetChoice: String, AppEnum, Sendable {
     var inlineKey: LocalizedStringKey {
         switch self {
         case .newChat: "Alma · New Chat"
-        case .personalChat: "Alma"
+        case .personalChat: "Astra"
         case .voiceChat: "Alma · Voice"
         case .agents: "Alma · Agents"
         }
@@ -227,8 +227,8 @@ private struct QuickChatWidgetView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 brandMark
-                Text("Alma")
-                    .font(.footnote.weight(.semibold))
+                Text("Astra")
+                    .font(.allo(.footnote, weight: .semibold))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                 Spacer(minLength: 4)
@@ -242,13 +242,13 @@ private struct QuickChatWidgetView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.choice.titleKey)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.allo(size: 16, weight: .semibold))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .widgetAccentable()
                 Text(entry.choice.subtitleKey)
-                    .font(.caption2)
+                    .font(.allo(.caption2))
                     .foregroundStyle(muted)
                     .lineLimit(2)
             }
@@ -257,7 +257,7 @@ private struct QuickChatWidgetView: View {
 
             HStack(spacing: 6) {
                 Text(entry.choice.promptKey)
-                    .font(.caption2.weight(.medium))
+                    .font(.allo(.caption2, weight: .medium))
                     .foregroundStyle(muted)
                     .lineLimit(1)
                 Spacer(minLength: 4)
@@ -285,13 +285,13 @@ private struct QuickChatWidgetView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 brandMark
-                Text("Alma")
-                    .font(.footnote.weight(.semibold))
+                Text("Astra")
+                    .font(.allo(.footnote, weight: .semibold))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Text("Quick Chat")
-                    .font(.caption2.weight(.medium))
+                    .font(.allo(.caption2, weight: .medium))
                     .foregroundStyle(muted)
                     .lineLimit(1)
             }
@@ -304,7 +304,7 @@ private struct QuickChatWidgetView: View {
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(muted)
                     Text("Ask Alma anything…")
-                        .font(.subheadline)
+                        .font(.allo(.subheadline))
                         .foregroundStyle(muted)
                         .lineLimit(1)
                     Spacer(minLength: 6)
@@ -328,7 +328,7 @@ private struct QuickChatWidgetView: View {
             Spacer(minLength: 8)
 
             HStack(spacing: 8) {
-                quickPill(title: "Alma", symbol: "bubble.left.and.bubble.right", destination: AlmaWidgetAction.personalChat.url)
+                quickPill(title: "Astra", symbol: "bubble.left.and.bubble.right", destination: AlmaWidgetAction.personalChat.url)
                 quickPill(title: "Voice", symbol: "waveform", destination: AlmaWidgetAction.voiceChat.url)
                 quickPill(title: "Agents", symbol: "terminal", destination: AlmaWidgetAction.agents.url)
             }
@@ -345,7 +345,7 @@ private struct QuickChatWidgetView: View {
                     .foregroundStyle(ink)
                     .widgetAccentable()
                 Text(title)
-                    .font(.caption.weight(.medium))
+                    .font(.allo(.caption, weight: .medium))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -378,19 +378,19 @@ private struct QuickChatWidgetView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
                 Image(systemName: entry.choice.symbol)
-                    .font(.caption2.weight(.semibold))
+                    .font(.allo(.caption2, weight: .semibold))
                     .widgetAccentable()
-                Text("Alma")
-                    .font(.caption2.weight(.semibold))
+                Text("Astra")
+                    .font(.allo(.caption2, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Text(entry.choice.titleKey)
-                .font(.headline)
+                .font(.allo(.headline))
                 .lineLimit(1)
                 .widgetAccentable()
             Text(entry.choice.promptKey)
-                .font(.caption2)
+                .font(.allo(.caption2))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }

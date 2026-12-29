@@ -163,8 +163,8 @@ struct ChristmasStocking: View {
                 .frame(width: 48 * 37 / 56, height: 48)
                 .shadow(color: .black.opacity(0.18), radius: 2, x: 1, y: 2)
                 .accessibilityHidden(true)
-            Text(verbatim: "Merry Christmas")
-                .font(.system(size: 13, weight: .medium))
+            Text("Merry Christmas")
+                .font(.allo(size: 13, weight: .medium))
                 .foregroundStyle(Theme.Text.primary)
             // Once Christmas is over there is nothing to switch.
             if Christmas.isOn() {

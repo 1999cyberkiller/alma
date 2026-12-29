@@ -21,9 +21,9 @@ final class SidebarLikeShotsUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launchEnvironment = ["ALMA_DEV_SCREEN": "threads", "ALMA_DEV_NO_SAFE_MODE": "1"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Alma"].firstMatch.waitForExistence(timeout: 30), "tab bar")
+        XCTAssertTrue(app.tabBars.buttons["Astra"].firstMatch.waitForExistence(timeout: 30), "tab bar")
         XCTAssertTrue(app.buttons["threadsSettings"].firstMatch.exists, "settings in the header")
-        XCTAssertTrue(app.buttons["threadsLayoutMenu"].firstMatch.exists, "layout in the header")
+        XCTAssertTrue(app.buttons["threadsLayout.recents"].firstMatch.exists, "the layouts' titles over the list")
         XCTAssertFalse(app.textFields["threadsSearch"].firstMatch.exists, "search hidden at first")
         sleep(1)
         shot("sidebar-list")
@@ -33,9 +33,11 @@ final class SidebarLikeShotsUITests: XCTestCase {
         XCTAssertTrue(app.textFields["threadsSearch"].firstMatch.waitForExistence(timeout: 5), "search shown by a pull")
         sleep(1)
         shot("sidebar-search")
-        app.buttons["threadsLayoutMenu"].firstMatch.tap()
+        app.buttons["threadsLayout.projects"].firstMatch.tap()
         sleep(1)
-        shot("sidebar-layout-menu")
+        app.buttons["threadsProjectScope"].firstMatch.tap()
+        sleep(1)
+        shot("sidebar-projects-menu")
         app.terminate()
     }
 
@@ -66,9 +68,9 @@ final class SidebarLikeShotsUITests: XCTestCase {
             shot("herdr-2-search")
         }
         // The chats' switch stays in the tree under herdr's page: the one on screen.
-        app.tabBars.buttons["Alma"].firstMatch.tap()
+        app.tabBars.buttons["Astra"].firstMatch.tap()
         sleep(1)
-        XCTAssertTrue(app.buttons["threadsLayoutMenu"].firstMatch.waitForExistence(timeout: 5), "back on the chats")
+        XCTAssertTrue(app.buttons["threadsLayout.recents"].firstMatch.waitForExistence(timeout: 5), "back on the chats")
         shot("herdr-3-back")
         app.tabBars.buttons["herdr"].firstMatch.tap()
         sleep(1)

@@ -16,7 +16,13 @@ struct FilePreviewView: View {
     let path: String
 
     @State private var content: FileContent?
+    /// As it was sent: shared and opened in the lightbox. Not drawn here, so
+    /// it stays packed.
     @State private var image: UIImage?
+    /// The copy on this page, with the pixels the screen can show of it.
+    @State private var shown: UIImage?
+    /// As it was sent, when it is one that moves (a GIF).
+    @State private var moving: Data?
     /// A PDF or Office/iWork file, copied to a temp file under its own name.
     /// These were read through the text endpoint and showed as mojibake.
     @State private var document: URL?
@@ -100,11 +106,7 @@ struct FilePreviewView: View {
                     ContentUnavailableView("Too large to preview", systemImage: "doc.zipper",
                                            description: Text(ByteCountFormatter.string(fromByteCount: Int64(content.size), countStyle: .file)))
                 } else if isMarkdown && !showSource {
-                    ScrollView {
-                        MarkdownText(text: content.content)
-                            .padding(.horizontal, Theme.Spacing.gutter)
-                            .padding(.vertical, 12)
-                    }
+                    MarkdownPage(text: content.content)
                 } else {
                     SourceView(text: content.content, language: content.language, truncated: content.truncated)
                 }
@@ -122,7 +124,7 @@ struct FilePreviewView: View {
                     Button {
                         Haptics.selection()
                         quoting = true
-                    } label: { Image(systemName: "text.quote") }
+                    } label: { Label("Quote selection", .scrollText) }
                     .accessibilityLabel("Quote selection")
                     .accessibilityIdentifier("fileQuote.open")
                 }
@@ -132,7 +134,7 @@ struct FilePreviewView: View {
                     Button {
                         Haptics.selection()
                         desktopSite.toggle()
-                    } label: { Image(systemName: desktopSite ? "iphone" : "desktopcomputer") }
+                    } label: { Label(desktopSite ? "Mobile Layout" : "Desktop Layout", desktopSite ? .smartphone : .monitor) }
                     .contentTransition(.symbolEffect(.replace))
                     .accessibilityLabel(desktopSite ? "Mobile Layout" : "Desktop Layout")
                     .accessibilityIdentifier("filePreview.desktopSite")
@@ -148,7 +150,7 @@ struct FilePreviewView: View {
                             openingInBrowser = false
                         }
                     } label: {
-                        if openingInBrowser { ProgressView() } else { Image(systemName: "safari") }
+                        if openingInBrowser { ProgressView() } else { Label("Open in built-in browser", .compass) }
                     }
                     .disabled(openingInBrowser)
                     .accessibilityLabel("Open in built-in browser")
@@ -161,8 +163,8 @@ struct FilePreviewView: View {
                         Haptics.selection()
                         withAnimation(Motion.snappy) { showSource.toggle() }
                     } label: {
-                        Image(systemName: !showSource ? "chevron.left.forwardslash.chevron.right"
-                              : FileKind.isHTML(name) ? "globe" : FileKind.isSVG(name) ? "photo" : "doc.richtext")
+                        Label(showSource ? (isPage ? "Show page" : "Show rendered") : "Show source",
+                              showSource ? FileKind.sort(name).icon : .codeXml)
                     }
                     .accessibilityLabel(showSource ? (isPage ? "Show page" : "Show rendered") : "Show source")
                 }
@@ -170,7 +172,7 @@ struct FilePreviewView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if let shareURL, content?.tooLarge == false || document != nil {
                     ShareLink(item: shareURL) {
-                        Image(systemName: "square.and.arrow.up")
+                        Label("Share file", .share)
                     }
                     .accessibilityLabel("Share file")
                 }
@@ -182,12 +184,11 @@ struct FilePreviewView: View {
                         Haptics.impact(.light)
                         copied = true
                         Task { try? await Task.sleep(for: .seconds(1.2)); copied = false }
-                    } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc") }
-                    .contentTransition(.symbolEffect(.replace))
+                    } label: { Label("Copy contents", copied ? .circleCheck : .copy) }
                     .accessibilityLabel("Copy contents")
                 } else if let image {
                     ShareLink(item: Image(uiImage: image), preview: SharePreview(name, image: Image(uiImage: image))) {
-                        Image(systemName: "square.and.arrow.up")
+                        Label("Share", .share)
                     }
                 }
             }
@@ -204,11 +205,9 @@ struct FilePreviewView: View {
     private func imageBody(_ image: UIImage) -> some View {
         GeometryReader { geo in
             Button {
-                lightbox?.show(image, url: path)
+                lightbox?.show(image, url: path, data: moving)
             } label: {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
+                PlayingImage(image: shown ?? image, moving: moving)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .frame(maxWidth: geo.size.width - Theme.Spacing.gutter * 2, maxHeight: geo.size.height - 32)
                     .frame(width: geo.size.width, height: geo.size.height)
@@ -217,7 +216,7 @@ struct FilePreviewView: View {
         }
     }
 
-    private static func shareCopy(_ text: String, name: String) -> URL? {
+    nonisolated private static func shareCopy(_ text: String, name: String) async -> URL? {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("share", isDirectory: true)
         let url = dir.appendingPathComponent(name)
         do {
@@ -232,7 +231,7 @@ struct FilePreviewView: View {
 
     /// The bytes under the file's own name: PDFKit and WebKit pick the
     /// renderer from the extension, and the share sheet reuses the copy.
-    private static func documentCopy(_ data: Data, name: String) throws -> URL {
+    nonisolated private static func documentCopy(_ data: Data, name: String) async throws -> URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("documents", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent(name)
@@ -246,10 +245,14 @@ struct FilePreviewView: View {
             if isImage {
                 let data = try await ws.fileBytes(path)
                 guard let img = UIImage(data: data) else { throw APIError(status: 0, message: String(localized: "Not a readable image.")) }
+                let screen = UIScreen.main.nativeBounds.size
+                (shown, moving) = await Task.detached(priority: .userInitiated) {
+                    (ImageCache.decode(data, box: screen, zoom: 1), MovingPicture.moves(data) ? data : nil)
+                }.value
                 image = img
             } else if isDocument || isMedia {
                 let data = try await ws.fileBytes(path)
-                let url = try Self.documentCopy(data, name: name)
+                let url = try await Self.documentCopy(data, name: name)
                 document = url
                 documentRevision += 1
                 shareURL = url
@@ -258,7 +261,7 @@ struct FilePreviewView: View {
                 if FileKind.looksBinary(c.content) {
                     // Bytes under a name we don't know: hand them on whole.
                     let data = try await ws.fileBytes(path)
-                    let url = try Self.documentCopy(data, name: name)
+                    let url = try await Self.documentCopy(data, name: name)
                     content = nil
                     document = url
                     documentRevision += 1
@@ -269,7 +272,7 @@ struct FilePreviewView: View {
                 }
                 content = c
                 if isPage { pageRevision += 1 }
-                shareURL = c.tooLarge || c.truncated ? nil : Self.shareCopy(c.content, name: name)
+                shareURL = c.tooLarge || c.truncated ? nil : await Self.shareCopy(c.content, name: name)
             }
             error = nil
         } catch {
@@ -293,18 +296,16 @@ struct SourceView: View {
     let language: String
     var truncated = false
     @Environment(\.colorScheme) private var scheme
-    @State private var rows: [Row] = []
-
-    struct Row: Identifiable {
-        let id: Int
-        let number: Int?
-        let text: AttributedString
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// nil until the first cut is done; the last one stays up while the next
+    /// is made (a rotation, dark mode, a rewritten file).
+    @State private var page: SourcePage?
+    @State private var rest = SourceRest()
+    @Environment(\.displayScale) private var scale
 
     /// Same font the highlighter stamps on its output, so the gutter lines up.
-    private static let font = Font.code
     private static var uiFont: UIFont {
-        UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .callout).pointSize, weight: .regular)
+        UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .code).pointSize, weight: .regular)
     }
     private static var charWidth: CGFloat {
         ("0000000000" as NSString).size(withAttributes: [.font: uiFont]).width / 10
@@ -317,31 +318,20 @@ struct SourceView: View {
     }
 
     var body: some View {
-        let cw = Self.charWidth
-        let lineCount = text.utf8.reduce(1) { $1 == 10 ? $0 + 1 : $0 }
-        let gutter = CGFloat(max(String(lineCount).count, 2)) * cw
         GeometryReader { geo in
-            // The columns a row holds at this width.
-            let columns = max(20, (geo.size.width - gutter - 12 - Theme.Spacing.gutter * 2 - 2) / cw)
+            let width = geo.size.width
+            let metrics = SourceMetrics.of(typeSize, scale: scale)
             ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(rows) { row in
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            // A space, not "": an empty text has no baseline
-                            // and the wrapped row came out taller.
-                            Text(row.number.map(String.init) ?? " ")
-                                .foregroundStyle(.tertiary)
-                                .frame(width: gutter, alignment: .trailing)
-                            Text(row.text)
-                                .lineLimit(1)
-                                .fixedSize(horizontal: true, vertical: false)
+                    if let page {
+                        ForEach(0..<SourceBlock.count(page), id: \.self) { id in
+                            SourceBlock(page: page, id: id, metrics: metrics, rest: rest)
                         }
-                        .font(Self.font)
-                    }
-                    if truncated {
-                        Text("Truncated — the file is longer than this preview.")
-                            .font(.caption).foregroundStyle(.secondary)
-                            .padding(.top, 12)
+                        if truncated {
+                            Text("Truncated — the file is longer than this preview.")
+                                .font(.allo(.caption)).foregroundStyle(.secondary)
+                                .padding(.top, 12)
+                        }
                     }
                 }
                 .textSelection(.enabled)
@@ -349,47 +339,23 @@ struct SourceView: View {
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .topLeading)
             }
-            .task(id: TaskKey(text: text, language: language, dark: scheme == .dark, columns: Int(columns * 100))) {
-                rows = Self.buildRows(text, language: language, dark: scheme == .dark, columns: columns, wide: Self.wideWidth)
+            .onScrollMovement { rest.moving = $0 }
+            .task(id: Cut(text: text, language: language, dark: scheme == .dark, width: width, type: typeSize)) {
+                let layout = SourcePage.Layout(width: width - Theme.Spacing.gutter * 2 - 2,
+                                               column: Self.charWidth, wide: Self.wideWidth)
+                let next = await SourcePage.make(text, language: language, dark: scheme == .dark, layout: layout)
+                if !Task.isCancelled { page = next }
             }
         }
     }
 
-    private struct TaskKey: Equatable {
+    /// What the page on screen was cut for.
+    private struct Cut: Equatable {
         let text: String
         let language: String
         let dark: Bool
-        let columns: Int
-    }
-
-    private static func buildRows(_ text: String, language: String, dark: Bool, columns: CGFloat, wide: CGFloat) -> [Row] {
-        let attr = text.count > 40_000
-            ? AttributedString(text)
-            : Highlighter.shared.attributed(text, language: language, dark: dark)
-        var rows: [Row] = []
-        var number = 0
-        func emit(_ line: AttributedSubstring) {
-            number += 1
-            let chars = line.characters
-            var start = chars.startIndex
-            for (n, count) in SourceWrap.rows(chars, columns: columns, wide: wide).enumerated() {
-                let end = chars.index(start, offsetBy: count)
-                rows.append(Row(id: rows.count, number: n == 0 ? number : nil, text: AttributedString(line[start..<end])))
-                start = end
-            }
-        }
-        let chars = attr.characters
-        var lineStart = chars.startIndex
-        var i = chars.startIndex
-        while i < chars.endIndex {
-            if chars[i].isNewline {
-                emit(attr[lineStart..<i])
-                lineStart = chars.index(after: i)
-            }
-            i = chars.index(after: i)
-        }
-        if lineStart < chars.endIndex || rows.isEmpty { emit(attr[lineStart..<chars.endIndex]) }
-        return rows
+        let width: CGFloat
+        let type: DynamicTypeSize
     }
 }
 

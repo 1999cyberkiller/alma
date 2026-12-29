@@ -86,7 +86,7 @@ struct LeadStrip: View {
                 }
                 if shown.count > 8 {
                     Text("+\(shown.count - 8)")
-                        .font(.caption2.monospacedDigit())
+                        .font(.allo(.caption2).monospacedDigit())
                         .foregroundStyle(Theme.Text.secondary)
                         .padding(.leading, 2)
                 }
@@ -99,13 +99,13 @@ struct LeadStrip: View {
                     .foregroundStyle(Theme.Text.secondary)
             }
             Text(shown.isEmpty ? String(localized: "lead.mode", defaultValue: "Lead mode") : Lead.threads(shown.count))
-                .font(.footnote.weight(.semibold))
+                .font(.allo(.footnote, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)
                 .contentTransition(.numericText())
             if let waits {
                 Text("· " + waits.words)
-                    .font(.footnote.weight(.medium))
+                    .font(.allo(.footnote, weight: .medium))
                     .foregroundStyle(waits.onPerson ? Theme.accent : Theme.Text.secondary)
                     .lineLimit(1)
                     .transition(.opacity)
@@ -170,7 +170,7 @@ struct LeadBanners: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Theme.Text.tertiary)
                 Text(text)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -232,7 +232,7 @@ struct LeadSheet: View {
                             Text(shown.isEmpty
                                  ? String(localized: "lead.threadsHeader", defaultValue: "Threads")
                                  : Lead.threads(shown.count))
-                                .font(.footnote.weight(.semibold))
+                                .font(.allo(.footnote, weight: .semibold))
                                 .foregroundStyle(Theme.Text.secondary)
                                 .lineLimit(1)
                             Spacer(minLength: 8)
@@ -248,7 +248,7 @@ struct LeadSheet: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Text(String(localized: "lead.archived", defaultValue: "Archived (\(archived.count))"))
-                                        .font(.footnote.weight(.semibold))
+                                        .font(.allo(.footnote, weight: .semibold))
                                         .foregroundStyle(Theme.Text.secondary)
                                     Image(systemName: "chevron.right")
                                         .font(.caption2.weight(.semibold))
@@ -275,7 +275,7 @@ struct LeadSheet: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(Lead.untitled(model.links?.lead?.title ?? ""))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                 }
@@ -313,7 +313,7 @@ struct LeadSheet: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Theme.Text.secondary)
                 Text(sort.title)
-                    .font(.caption.weight(.medium))
+                    .font(.allo(.caption, weight: .medium))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
             }
@@ -343,13 +343,13 @@ struct LeadSheet: View {
         Section {
             TextField(String(localized: "lead.goalPlaceholder", defaultValue: "What should the threads get done?"),
                       text: $goal, axis: .vertical)
-                .font(.body)
+                .font(.allo(.body))
                 .lineLimit(1...8)
                 .focused($goalFocused)
                 .listRowBackground(Theme.Surface.background)
         } header: {
             Text(String(localized: "lead.goal", defaultValue: "Goal"))
-                .font(.footnote.weight(.semibold))
+                .font(.allo(.footnote, weight: .semibold))
                 .foregroundStyle(Theme.Text.secondary)
                 .textCase(nil)
         }
@@ -422,7 +422,7 @@ struct LeadCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(Lead.untitled(child.title))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -435,7 +435,7 @@ struct LeadCard: View {
                 }
                 if let line = why ?? child.lastReply {
                     Text(line)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(why == nil ? Theme.Text.tertiary : Theme.Text.primary.opacity(0.82))
                         .lineLimit(2)
                         .padding(.top, 1)

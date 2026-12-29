@@ -120,7 +120,7 @@ struct LeadHandOffSheet: View {
                 Section {
                     DisclosureGroup(String(localized: "Advanced"), isExpanded: $advanced) {
                         TextField(String(localized: "lead.handoff.folder", defaultValue: "Folder"), text: $folder)
-                            .font(.callout.monospaced())
+                            .font(.allo(.callout))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     }
@@ -129,7 +129,7 @@ struct LeadHandOffSheet: View {
             }
             if let sendError {
                 Section {
-                    Text(sendError).font(.footnote).foregroundStyle(Theme.Text.secondary)
+                    Text(sendError).font(.allo(.footnote)).foregroundStyle(Theme.Text.secondary)
                 }
             }
         }

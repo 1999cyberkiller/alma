@@ -210,8 +210,8 @@ struct ScreenMouseHint: View {
         ("hand.tap", "Click", "Tap"),
         ("hand.draw", "Drag, select", "Tap, then touch again and slide"),
         ("contextualmenu.and.cursorarrow", "Right-click", "Hold, then lift"),
-        ("arrow.up.and.down", "Scroll", "Slide one finger"),
-        ("plus.magnifyingglass", "Zoom", "Pinch, then slide two fingers"),
+        ("arrow.up.and.down", "Scroll", "Slide one finger, or two when zoomed in"),
+        ("plus.magnifyingglass", "Zoom", "Pinch, then slide one finger to look around"),
     ]
 
     var body: some View {
@@ -223,11 +223,11 @@ struct ScreenMouseHint: View {
                     .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(live.mouseMode ? "Mouse mode" : "Touch")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                     Text(live.mouseMode ? "The screen is a trackpad: taps click at the pointer."
                                         : "Fingers act where they land. The hand button switches to a mouse.")
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -254,10 +254,10 @@ struct ScreenMouseHint: View {
                             .foregroundStyle(Theme.Text.secondary)
                             .frame(width: 20)
                         Text(row.action)
-                            .font(.footnote.weight(.medium))
+                            .font(.allo(.footnote, weight: .medium))
                             .foregroundStyle(Theme.Text.primary)
                         Text(row.gesture)
-                            .font(.footnote)
+                            .font(.allo(.footnote))
                             .foregroundStyle(Theme.Text.secondary)
                     }
                 }

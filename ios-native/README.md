@@ -77,12 +77,15 @@ xcodebuild -project Alma.xcodeproj -scheme Alma -configuration Debug \
   -destination "platform=iOS Simulator,id=$U" -derivedDataPath /tmp/alma-dd \
   CONFIGURATION_BUILD_DIR=/tmp/alma-out CODE_SIGNING_ALLOWED=NO build
 xcrun simctl install $U /tmp/alma-out/Alma.app
-SIMCTL_CHILD_ALMA_DEV_BASE_URL=http://127.0.0.1:23002 xcrun simctl launch $U me.yetone.alma
+SIMCTL_CHILD_ALMA_DEV_BASE_URL=http://127.0.0.1:23002 xcrun simctl launch $U me.cyberkiller1999.astra
 xcrun simctl io $U screenshot shot.png
 xcrun simctl ui $U appearance dark   # or light
 ```
 
 ## Release
+
+This is upstream's (yetone/alma). Astra has a bundle id and a signing team of
+its own: see [ASTRA.md](ASTRA.md).
 
 Release config uses manual signing (`Apple Distribution`, profile
 `Alma App Store`, team `LY7MVTUDZG`) and bundle id `me.yetone.alma`, the

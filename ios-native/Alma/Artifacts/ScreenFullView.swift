@@ -971,7 +971,7 @@ struct ScreenFullView: View {
                 .frame(width: 6, height: 6)
             if words {
                 Text(statusText)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                     .contentTransition(.opacity)
@@ -992,7 +992,7 @@ struct ScreenFullView: View {
                     withAnimation(Motion.snappy) {
                         if live.scaleMode == .fit { zoom = PageZoom() } else { live.resetZoom() }
                     }
-                } label: { Text("1×").font(.footnote.weight(.medium)) }
+                } label: { Text("1×").font(.allo(.footnote, weight: .medium)) }
                     .buttonStyle(.plain)
                     .foregroundStyle(Theme.Text.primary)
                     .fixedSize()
@@ -1020,7 +1020,7 @@ struct ScreenFullView: View {
                         .minimumScaleFactor(0.7)
                 }
             }
-            .font(.caption2.monospacedDigit())
+            .font(.allo(.caption2).monospacedDigit())
             .foregroundStyle(Theme.Text.secondary)
             .contentTransition(.opacity)
         }

@@ -187,15 +187,15 @@ struct WebBrowserView: View {
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
             Menu {
-                Button("Reload", systemImage: "arrow.clockwise") { model.webView.reload() }
-                Button("Copy Link", systemImage: "link") { UIPasteboard.general.url = model.url }
-                ShareLink(item: model.url) { Label("Share", systemImage: "square.and.arrow.up") }
-                Button("Open in Safari", systemImage: "safari") { UIApplication.shared.open(model.url) }
+                Button("Reload", .refresh) { model.webView.reload() }
+                Button("Copy Link", .copy) { UIPasteboard.general.url = model.url }
+                ShareLink(item: model.url) { Label("Share", .share) }
+                Button("Open in Safari", .compass) { UIApplication.shared.open(model.url) }
             } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.semibold))
+                AstraGlyph(.ellipsis, size: 22)
                     .foregroundStyle(Theme.Text.primary)
                     .frame(width: 44, height: 44)
+                    .contentShape(Circle())
                     .floatingChrome(Circle())
             }
             .accessibilityLabel("More")
@@ -213,14 +213,17 @@ struct WebBrowserView: View {
 
     private func circle(_ symbol: String, _ label: LocalizedStringKey, id: String,
                         action: @escaping () -> Void) -> some View {
+        // The glass is the button's style, not part of its label: glass in
+        // a label let the tap through to the page on iOS 26 (Discord: Cccc).
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Theme.Text.primary)
-                .frame(width: 44, height: 44)
-                .floatingChrome(Circle())
+                .frame(width: 44 - 2 * GlassButton.inset, height: 44 - 2 * GlassButton.inset)
         }
-        .buttonStyle(.plain)
+        .glassButton(.circle)
+        // The style asks for more room across than the circle it draws.
+        .frame(width: 44, height: 44)
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
     }

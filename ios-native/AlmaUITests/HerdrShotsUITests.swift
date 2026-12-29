@@ -72,7 +72,7 @@ final class HerdrShotsUITests: XCTestCase {
         shot("9-reconnecting")
         app.terminate()
 
-        app = herdr(["ALMA_DEV_HERDR_OPEN": "p1"], wait: "Do you want to proceed?")
+        app = herdr(["ALMA_DEV_HERDR_OPEN": "p1"], wait: "要继续吗？")
         shot("10-approval")
         app.terminate()
     }
@@ -88,24 +88,42 @@ final class HerdrShotsUITests: XCTestCase {
         let style = ProcessInfo.processInfo.environment["DESIGN_SHOTS_STYLE"] ?? "light"
         for (name, file) in [("clipped", "screenshot-2026-11-30-112x33.txt"), ("full", "heredoc-full-120x75.txt")] {
             let screen = try String(contentsOf: fixtures.appendingPathComponent(file), encoding: .utf8)
-            let app = herdr(["ALMA_DEV_HERDR_OPEN": "p1", "ALMA_DEV_HERDR_SCREEN": screen], wait: "Do you want to proceed?")
+            let app = herdr(["ALMA_DEV_HERDR_OPEN": "p1", "ALMA_DEV_HERDR_SCREEN": screen], wait: "要继续吗？")
             shot("prompt-\(name)-collapsed-\(style)")
             let toggle = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show all' OR label BEGINSWITH '展开全部'")).firstMatch
             if toggle.waitForExistence(timeout: 3) {
-                let question = app.staticTexts["Do you want to proceed?"].firstMatch
+                let question = app.staticTexts["要继续吗？"].firstMatch
                 let top = question.frame.minY
                 toggle.tap()
                 sleep(1)
                 shot("prompt-\(name)-expanded-\(style)")
-                // Unfolded, the card grows up to the header (the clipped one
-                // has room to); one already there keeps its place and scrolls.
+                let ceiling = app.buttons.firstMatch.frame.maxY
+                let collapse = app.buttons["收起"].firstMatch
+                XCTAssertTrue(collapse.exists)
+                XCTAssertLessThanOrEqual(question.frame.minY, top + 1, "the card shrank")
+                XCTAssertGreaterThan(question.frame.minY, ceiling - 1, "the card went under the header")
                 if name == "clipped" {
-                    XCTAssertLessThan(question.frame.minY, top - 40, "the card didn't grow")
-                } else {
-                    XCTAssertLessThanOrEqual(question.frame.minY, top + 1, "the card shrank")
+                    if top - ceiling > 82 {
+                        XCTAssertLessThan(question.frame.minY, top - 40, "the card didn't grow")
+                    } else {
+                        // The collapsed card already reaches the header on SE.
+                        // Reach the end by scrolling inside the expanded command.
+                        XCTAssertEqual(question.frame.minY, top, accuracy: 1)
+                        XCTAssertFalse(collapse.isHittable)
+                        let start = app.coordinate(withNormalizedOffset: .zero)
+                            .withOffset(CGVector(dx: app.frame.midX, dy: top + 205))
+                        for _ in 0..<5 where !collapse.isHittable {
+                            start.press(forDuration: 0.07, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -145)),
+                                        withVelocity: .slow, thenHoldForDuration: 0.25)
+                        }
+                        XCTAssertTrue(collapse.isHittable, "the end of the expanded command is unreachable")
+                        XCTAssertEqual(question.frame.minY, top, accuracy: 1)
+                        shot("prompt-clipped-scrolled-\(style)")
+                        collapse.tap()
+                        XCTAssertTrue(toggle.waitForExistence(timeout: 4))
+                        XCTAssertFalse(collapse.exists)
+                    }
                 }
-                XCTAssertGreaterThan(question.frame.minY, app.buttons.firstMatch.frame.maxY - 1, "the card went under the header")
-                XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label IN {'Show less', '收起'}")).firstMatch.exists)
             } else {
                 print("SHOTS: \(file) fits in 12 lines, no Show all")
             }

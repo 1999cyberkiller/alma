@@ -7,7 +7,9 @@ import SwiftUI
 /// button moves while one types (X: @Alex540545947).
 struct AgentComposerCard<Content: View>: View {
     /// The chat it writes to, for the snow on it at Christmas.
+    @Environment(\.simpleChat) private var simpleChat
     var chat: AgentChatModel?
+    var compact = false
     /// A tap on the card itself is a tap on the field.
     var onTap: () -> Void
     /// The field first, then the tools (`ComposerBarLayout`'s keys say which
@@ -16,36 +18,43 @@ struct AgentComposerCard<Content: View>: View {
     @Namespace private var glassSpace
 
     private static var radius: CGFloat { 22 }
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Self.radius, style: .continuous) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: simpleChat == nil ? Self.radius : (compact ? 29 : 26), style: .continuous) }
 
     var body: some View {
-        ComposerBarLayout(card: true) { content() }
+        ComposerBarLayout(card: !compact, spacing: simpleChat == nil ? 2 : 8, rowGap: simpleChat == nil ? 2 : 6) { content() }
             .composerGlassContainer(spacing: 4)
-            .padding(8)
+            .padding(simpleChat == nil ? 8 : 10)
             // No minHeight here: on a short page it let the card be squashed
             // to that, under its own field and buttons, which hung out.
             // Not interactive glass: it would swell under an open menu and
             // take the taps on its lowest row (see AttachMenuButton).
-            .composerGlassPiece(shape, id: "bar", in: glassSpace)
+            .composerGlassPiece(shape, id: "bar", in: glassSpace, tint: simpleChat != nil ? SimplePalette.bar : nil)
             .contentShape(shape)
             .onTapGesture(perform: onTap)
-            .overlay(alignment: .top) { ChristmasPile(chat: chat, radius: Self.radius) }
-            .padding(.horizontal, Theme.Spacing.gutter)
+            .overlay(alignment: .top) { if simpleChat == nil { ChristmasPile(chat: chat, radius: Self.radius) } }
+            .padding(.horizontal, simpleChat == nil ? Theme.Spacing.gutter : (compact ? SimpleMetrics.gutter : 8))
     }
 }
 
 /// The card's +.
 struct AgentAttachButton: View {
+    @Environment(\.simpleChat) private var simpleChat
     var disabled = false
     var items: () -> [AttachMenuItem]
     @State private var open = false
     @State private var pressed = false
 
     var body: some View {
-        Image(systemName: "plus")
-            .font(.system(size: 19, weight: .regular))
-            .foregroundStyle(Theme.Personal.ink.opacity(disabled ? 0.35 : 1))
-            .frame(width: ComposerTools.size, height: ComposerTools.size)
+        Group {
+            if simpleChat != nil {
+                SimpleRoundGlyph { AstraGlyph(.plus, size: 22) }
+            } else {
+                Image(systemName: "plus")
+                    .font(.system(size: 19, weight: .regular))
+                    .foregroundStyle(Theme.Personal.ink.opacity(disabled ? 0.35 : 1))
+                    .frame(width: ComposerTools.size, height: ComposerTools.size)
+            }
+        }
             .scaleEffect(pressed ? 0.96 : 1)
             .opacity(pressed ? 0.85 : 1)
             .accessibilityHidden(true)
@@ -74,11 +83,13 @@ struct AgentMoreButton: View {
 /// the model's name is cut.
 struct AgentEffortButton: View {
     let state: AgentPickerState
-    var onEffort: (_ level: String) -> Void
+    /// nil: the Default row.
+    var onEffort: (_ level: String?) -> Void
     @State private var open = false
 
     var body: some View {
-        ComposerEffortButton(levels: state.efforts, selection: state.effort, unset: state.effortName, open: $open, onSelect: onEffort)
+        ComposerEffortButton(levels: state.efforts, selection: state.effort, unset: state.effortName, open: $open,
+                             onDefault: state.offersDefaultEffort ? { onEffort(nil) } : nil, onSelect: onEffort)
             .layoutValue(key: ComposerBarLayout.Leading.self, value: true)
             .layoutValue(key: ComposerBarLayout.Yields.self, value: true)
     }
@@ -152,7 +163,7 @@ struct AgentContextButton: View {
                 let said = String(localized: "Context: \(ContextUsage.tokens(tokens)) tokens")
                 ToolFace {
                     Text(ContextUsage.brief(tokens))
-                        .font(.caption.weight(.medium))
+                        .font(.allo(.caption, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(Theme.Personal.ink.opacity(0.6))
                 }

@@ -33,7 +33,7 @@ final class SideTabsUITests: XCTestCase {
             XCTAssertTrue(remote.waitForExistence(timeout: 20), "no tab bar (\(lang.code))")
             sleep(1)
             let window = app.windows.firstMatch.frame
-            let tabs = ["Alma", "herdr", lang.remote].map { bar.buttons[$0].firstMatch }.filter { $0.exists }
+            let tabs = ["Astra", "herdr", lang.remote].map { bar.buttons[$0].firstMatch }.filter { $0.exists }
             XCTAssertGreaterThanOrEqual(tabs.count, 2, "tabs missing (\(lang.code))")
             for t in tabs {
                 XCTAssertTrue(t.isHittable, "\(t.label) can't be tapped (\(lang.code))")
@@ -77,7 +77,7 @@ final class SideTabsUITests: XCTestCase {
         try XCTSkipIf(app.windows.firstMatch.frame.width > 440, "a phone's home, not one beside a page")
         let chats = app.buttons["Chats and search"].firstMatch
         XCTAssertTrue(chats.waitForExistence(timeout: 20), "no home")
-        let herdr = app.tabBars.buttons["herdr"].firstMatch, alma = app.tabBars.buttons["Alma"].firstMatch
+        let herdr = app.tabBars.buttons["herdr"].firstMatch, alma = app.tabBars.buttons["Astra"].firstMatch
         XCTAssertFalse(herdr.waitForExistence(timeout: 12) && herdr.isHittable, "tabs over the home's foot")
         shot("home-foot")
         for round in 0..<2 {

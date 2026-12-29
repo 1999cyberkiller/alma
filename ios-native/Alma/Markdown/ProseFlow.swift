@@ -198,8 +198,8 @@ final class ProseFlow {
     /// stands at once, and only what comes after flows.
     func set(_ new: String, streaming: Bool, whole: Bool, native: Bool, typeSize: DynamicTypeSize, now: Double = ProseFlow.now()) {
         let first = text == nil
-        guard first || new != text || streaming != self.streaming || native != self.native || typeSize != self.typeSize else { return }
         let look = native != self.native || typeSize != self.typeSize
+        guard first || new != text || streaming != self.streaming || look else { return }
         self.native = native
         self.typeSize = typeSize
         if self.streaming, !streaming { pace.finish(at: now) }

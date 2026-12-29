@@ -5,7 +5,7 @@ import Foundation
 import Security
 
 enum Keychain {
-    private static let service = "me.yetone.alma.pairing"
+    private static let service = "me.cyberkiller1999.astra.pairing"
 
     static func set(_ value: String, for key: String) throws {
         let data = Data(value.utf8)

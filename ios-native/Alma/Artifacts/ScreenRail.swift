@@ -213,7 +213,7 @@ struct ScreenRailStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(.allo(.body, weight: .semibold))
             .foregroundStyle(enabled ? Theme.Text.primary : Theme.Text.tertiary)
             .frame(width: ScreenRailMetrics.width, height: height)
             .contentShape(Rectangle())

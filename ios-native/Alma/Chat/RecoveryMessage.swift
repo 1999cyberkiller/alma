@@ -55,7 +55,7 @@ struct RecoveryRow: View {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.caption.weight(.medium))
                         Text("Picked up where it left off")
-                            .font(.caption.weight(.semibold))
+                            .font(.allo(.caption, weight: .semibold))
                         Image(systemName: "chevron.down")
                             .font(.caption2.weight(.semibold))
                             .rotationEffect(.degrees(open ? 180 : 0))
@@ -76,7 +76,7 @@ struct RecoveryRow: View {
             }
             if open {
                 Text("Alma restarted while this task was running, so it continued from where it stopped. Nothing you need to do.")
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 12)

@@ -73,11 +73,11 @@ struct AgentSwarmSheet: View {
     private func header(_ snap: SwarmSnapshot) -> some View {
         VStack(spacing: 1) {
             Text(snap.title)
-                .font(.subheadline.weight(.semibold))
+                .font(.allo(.subheadline, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)
             Text(meta(snap))
-                .font(.caption2)
+                .font(.allo(.caption2))
                 .foregroundStyle(Theme.Text.secondary)
                 .lineLimit(1)
         }
@@ -118,11 +118,11 @@ private struct SwarmOverview: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(sec.title)
-                                .font(.footnote.weight(.semibold))
+                                .font(.allo(.footnote, weight: .semibold))
                                 .foregroundStyle(Theme.Text.secondary)
                             if !sec.goal.isEmpty {
                                 Text(sec.goal)
-                                    .font(.footnote)
+                                    .font(.allo(.footnote))
                                     .foregroundStyle(Theme.Text.tertiary)
                                     .lineLimit(1)
                             }
@@ -143,11 +143,11 @@ private struct SwarmOverview: View {
     private var goal: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(snap.plan.map { $0.goalTitle.isEmpty ? snap.title : $0.goalTitle } ?? snap.title)
-                .font(.title3.weight(.semibold))
+                .font(.allo(.title3, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
             if let line = snap.plan?.goalLine, !line.isEmpty {
                 Text(line)
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.secondary)
             }
         }
@@ -161,10 +161,10 @@ private struct SwarmOverview: View {
                 .foregroundStyle(Theme.Text.primary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "swarm.finished", defaultValue: "Finished"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                 if !done.summary.isEmpty {
                     Text(done.summary)
-                        .font(.subheadline)
+                        .font(.allo(.subheadline))
                         .foregroundStyle(Theme.Text.secondary)
                 }
             }
@@ -181,11 +181,11 @@ private struct SwarmOverview: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(String(localized: "swarm.progress", defaultValue: "Progress"))
-                    .font(.footnote.weight(.semibold))
+                    .font(.allo(.footnote, weight: .semibold))
                     .foregroundStyle(Theme.Text.secondary)
                 Spacer()
                 Text(String(localized: "swarm.ofDone", defaultValue: "\(snap.doneCount) of \(ws) done"))
-                    .font(.footnote.monospacedDigit())
+                    .font(.allo(.footnote).monospacedDigit())
                     .foregroundStyle(Theme.Text.secondary)
             }
             GeometryReader { g in
@@ -211,13 +211,13 @@ private struct SwarmOverview: View {
             HStack(spacing: 2) {
                 SwarmDot(state: n == 0 ? "waiting" : k, size: 5.5)
                 Text(Swarm.stateLabel(k))
-                    .font(.caption2)
+                    .font(.allo(.caption2))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             Text("\(n)")
-                .font(.title3.weight(.semibold).monospacedDigit())
+                .font(.allo(.title3, weight: .semibold).monospacedDigit())
                 .foregroundStyle(you ? Theme.accent : n == 0 ? Theme.Text.tertiary : Theme.Text.primary)
                 .contentTransition(.numericText())
                 .padding(.leading, 3)
@@ -247,17 +247,17 @@ private struct SwarmOverview: View {
                 }
                 .frame(width: 14)
                 Text(m.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                     .layoutPriority(1)
                 Text(m.state == "working" && !m.activity.isEmpty ? m.activity : snap.task(for: m))
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(m.done ? Theme.Text.tertiary : Theme.Text.secondary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Swarm.stateLabel(m.state))
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Swarm.stateLabelColor(m.state))
                     .lineLimit(1)
                     .fixedSize()
@@ -286,7 +286,7 @@ private struct SwarmOverview: View {
                     }
                 } label: {
                     Text(armed ? String(localized: "swarm.endConfirm", defaultValue: "Tap again to end") : String(localized: "swarm.end", defaultValue: "End swarm"))
-                        .font(.footnote.weight(.semibold))
+                        .font(.allo(.footnote, weight: .semibold))
                         .foregroundStyle(armed ? Theme.Text.destructive : Theme.Text.primary)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -329,14 +329,14 @@ private struct SwarmBoard: View {
                     LazyVStack(alignment: .leading, spacing: 2) {
                         if posts.isEmpty {
                             Text(String(localized: "swarm.noPosts", defaultValue: "Nothing on the board yet"))
-                                .font(.subheadline)
+                                .font(.allo(.subheadline))
                                 .foregroundStyle(Theme.Text.secondary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 60)
                         }
                         if let first = posts.first, first.seq > 1, snap.total > snap.posts.count {
                             Text(String(localized: "swarm.older", defaultValue: "Earlier posts are on the computer: alma swarm read --since 0"))
-                                .font(.caption)
+                                .font(.allo(.caption))
                                 .foregroundStyle(Theme.Text.tertiary)
                                 .frame(maxWidth: .infinity)
                                 .multilineTextAlignment(.center)
@@ -389,7 +389,7 @@ private struct SwarmBoard: View {
                         channel = ch
                     } label: {
                         Text(ch.isEmpty ? String(localized: "swarm.allChannels", defaultValue: "All") : "#\(ch)")
-                            .font(.footnote.weight(.medium))
+                            .font(.allo(.footnote, weight: .medium))
                             .foregroundStyle(on ? Theme.Surface.background : Theme.Text.secondary)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 5)
@@ -410,7 +410,7 @@ private struct SwarmBoard: View {
         VStack(alignment: .leading, spacing: 6) {
             if let error = model.error {
                 Text(error)
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.destructive)
                     .padding(.horizontal, 6)
             }
@@ -418,7 +418,7 @@ private struct SwarmBoard: View {
                 TextField(channel.isEmpty || channel == "main" ? String(localized: "swarm.placeholder", defaultValue: "Post to the board — @name wakes them")
                                                                : String(localized: "swarm.placeholderIn", defaultValue: "Post to #\(channel)"),
                           text: $draft, axis: .vertical)
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .lineLimit(1...5)
                     .focused($focused)
                     .padding(.vertical, 8)
@@ -485,7 +485,7 @@ struct SwarmAvatar: View {
                     .foregroundStyle(Theme.Text.secondary)
             } else {
                 Text(Swarm.initial(name))
-                    .font(.system(size: size * 0.44, weight: .semibold))
+                    .font(.allo(size: size * 0.44, weight: .semibold))
                     .foregroundStyle(fg)
             }
         }
@@ -522,14 +522,14 @@ private struct SwarmPostRow: View {
                     badgeView(badge)
                 }
                 Text(SwarmRichText.make(post.text.trimmingCharacters(in: .whitespacesAndNewlines)))
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(quiet ? Theme.Text.secondary : Theme.Text.primary.opacity(0.92))
                     .lineLimit(long && !expanded ? 8 : nil)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if long && !expanded {
                     Button(String(localized: "swarm.more", defaultValue: "More"), action: expand)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .buttonStyle(.plain)
                 }
@@ -546,23 +546,23 @@ private struct SwarmPostRow: View {
     private var head: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(Swarm.displayName(post.agent))
-                .font(.subheadline.weight(.semibold))
+                .font(.allo(.subheadline, weight: .semibold))
                 .foregroundStyle(Theme.Text.primary)
                 .lineLimit(1)
             if !post.channel.isEmpty, post.channel != "main" {
                 Text("#\(post.channel)")
-                    .font(.caption)
+                    .font(.allo(.caption))
                     .foregroundStyle(Theme.Text.secondary)
                     .lineLimit(1)
             }
             if let t = post.time {
                 Text(Swarm.clock.string(from: t))
-                    .font(.caption.monospacedDigit())
+                    .font(.allo(.caption).monospacedDigit())
                     .foregroundStyle(Theme.Text.tertiary)
             }
             Spacer(minLength: 0)
             Text("#\(post.seq)")
-                .font(.caption2.monospacedDigit())
+                .font(.allo(.caption2).monospacedDigit())
                 .foregroundStyle(Theme.Text.secondary.opacity(0.55))
         }
     }
@@ -581,7 +581,7 @@ private struct SwarmPostRow: View {
             if post.kind == "done" {
                 Image(systemName: "checkmark").font(.system(size: 9, weight: .bold))
             }
-            Text(text).font(.caption2.weight(.semibold))
+            Text(text).font(.allo(.caption2, weight: .semibold))
         }
         .foregroundStyle(Theme.Text.primary)
         .padding(.horizontal, 6)
@@ -608,7 +608,7 @@ enum SwarmRichText {
                 // shown as the post's badge
             } else if low.hasPrefix("@") {
                 var s = AttributedString(tok)
-                s.font = .subheadline.weight(.semibold)
+                s.font = .allo(.subheadline, weight: .semibold)
                 if low == "@you" {
                     s.foregroundColor = Theme.accent
                     s.backgroundColor = Theme.accent.opacity(0.14)
@@ -693,13 +693,13 @@ private struct SwarmMemberRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(m.name)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.allo(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.Text.primary)
                         .strikethrough(m.isKilled)
                         .lineLimit(1)
                     if m.isCoordinator && m.name != Swarm.coordinator {
                         Text(String(localized: "swarm.coordinator", defaultValue: "coordinator"))
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.secondary)
                     }
                     if m.done {
@@ -711,20 +711,20 @@ private struct SwarmMemberRow: View {
                     HStack(spacing: 1) {
                         SwarmDot(state: m.state, size: 6, phase: Double(m.name.count) * 0.11)
                         Text(Swarm.stateLabel(m.state))
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Swarm.stateLabelColor(m.state))
                     }
                     .fixedSize()
                 }
                 if m.state == "working" && !m.activity.isEmpty {
                     Text(m.activity)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                     // Still: the state dot says it works; a sweep on every member was noise.
                 } else if !m.brief.isEmpty {
                     Text(m.brief)
-                        .font(.footnote)
+                        .font(.allo(.footnote))
                         .foregroundStyle(Theme.Text.secondary)
                         .lineLimit(1)
                 }
@@ -732,17 +732,17 @@ private struct SwarmMemberRow: View {
                     let meta = [m.agent, m.model].filter { !$0.isEmpty }.joined(separator: " · ")
                     if !meta.isEmpty {
                         Text(meta)
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.tertiary)
                             .lineLimit(1)
                     }
                     Label("\(m.posts)", systemImage: "bubble.left")
                         .labelStyle(SwarmCountLabel())
-                        .font(.caption.monospacedDigit())
+                        .font(.allo(.caption).monospacedDigit())
                         .foregroundStyle(Theme.Text.tertiary)
                     if m.unread > 0 && !m.isKilled {
                         Text("\(m.unread)")
-                            .font(.caption2.weight(.semibold).monospacedDigit())
+                            .font(.allo(.caption2, weight: .semibold).monospacedDigit())
                             .foregroundStyle(Theme.Text.primary)
                             .padding(.horizontal, 6)
                             .frame(minHeight: 17)

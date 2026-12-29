@@ -198,7 +198,7 @@ struct CiteText: View {
                 Text(attributed)
             }
         }
-        .font(.footnote)
+        .font(.allo(.footnote))
         .lineLimit(lineLimit)
         .multilineTextAlignment(.leading)
     }
@@ -472,6 +472,7 @@ struct CiteMarkRenderer: TextRenderer {
                 ctx.fill(RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: r.insetBy(dx: -2, dy: -1)), with: fill)
             }
         }
+        InlineCodeBox.draw(layout, in: &ctx)
         for line in layout { ctx.draw(line) }
     }
 }

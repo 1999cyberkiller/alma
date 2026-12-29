@@ -90,7 +90,7 @@ struct AgentDockSheet: View {
                         Button {
                             Task { await refresh() }
                         } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-                    } label: { Image(systemName: "ellipsis.circle") }
+                    } label: { Label("Options", systemImage: "ellipsis.circle") }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }.fontWeight(.semibold)
@@ -182,7 +182,7 @@ private struct AgentDockChanges: View {
                         Text("in \(files.count) file\(files.count == 1 ? "" : "s")")
                             .foregroundStyle(.secondary)
                     }
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: Theme.Spacing.gutter, bottom: 6, trailing: Theme.Spacing.gutter))
@@ -192,7 +192,7 @@ private struct AgentDockChanges: View {
                             AgentDockFileRow(name: file.name,
                                              folder: AgentDockPaths.relative(AgentDockPaths.resolve(file.folder, cwd: model.cwd), to: model.cwd),
                                              detail: file.changes.count > 1 ? String(localized: "\(file.changes.count) changes") : nil) {
-                                DiffCount(added: file.added, removed: file.removed).font(.footnote)
+                                DiffCount(added: file.added, removed: file.removed).font(.allo(.footnote))
                             }
                         }
                         .listRowBackground(Color.clear)
@@ -219,7 +219,7 @@ private struct AgentDockFileRow<Trailing: View>: View {
         HStack(spacing: 12) {
             FileGlyph(kind: .of(name: name, isDirectory: false))
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.body).lineLimit(1).truncationMode(.middle)
+                Text(name).font(.allo(.body)).lineLimit(1).truncationMode(.middle)
                 if !folder.isEmpty || detail != nil {
                     HStack(spacing: 6) {
                         if !folder.isEmpty { PathLine(folder) }
@@ -228,7 +228,7 @@ private struct AgentDockFileRow<Trailing: View>: View {
                             Text(detail).lineLimit(1).fixedSize()
                         }
                     }
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.allo(.footnote)).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 8)
@@ -244,9 +244,6 @@ private struct AgentDockFileChanges: View {
     let path: String
     let subagent: String?
 
-    /// Lines drawn per change; past it a line says how many more.
-    private static let rowCap = 400
-
     private var file: AgentTurnChanges.File? {
         let items = subagent == nil ? model.items : (model.subagent?.items ?? [])
         let changes = subagent == nil ? model.changes(items) : AgentTurnChanges(items.compactMap(\.tool))
@@ -259,13 +256,7 @@ private struct AgentDockFileChanges: View {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if let file {
                     ForEach(Array(file.changes.enumerated()), id: \.offset) { _, change in
-                        let rows = LineDiff.rows(LineDiff.diff(change.old, change.new))
-                        DiffView(rows: Array(rows.prefix(Self.rowCap)), path: file.path, old: change.old, new: change.new)
-                        if rows.count > Self.rowCap {
-                            Text("\(rows.count - Self.rowCap) more lines")
-                                .font(.caption)
-                                .foregroundStyle(Theme.Text.tertiary)
-                        }
+                        DiffView(change: .sides(old: change.old, new: change.new), path: file.path)
                     }
                 }
             }
@@ -280,15 +271,15 @@ private struct AgentDockFileChanges: View {
             if let file {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
-                        Text(HerdrSent.name(path)).font(.headline).lineLimit(1)
-                        DiffCount(added: file.added, removed: file.removed).font(.caption)
+                        Text(HerdrSent.name(path)).font(.allo(.headline)).lineLimit(1)
+                        DiffCount(added: file.added, removed: file.removed).font(.allo(.caption))
                     }
                 }
             }
             if AgentDockPaths.isInside(path, model.cwd) {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: AgentDockPath.workspace(.file(AgentDockPaths.relative(path, to: model.cwd)))) {
-                        Image(systemName: "doc.text")
+                        Label("Open File", systemImage: "doc.text")
                     }
                     .accessibilityLabel("Open File")
                 }
@@ -362,7 +353,7 @@ private struct AgentDockGit: View {
             }
             if status.isClean {
                 Label("No uncommitted changes", systemImage: "checkmark.circle")
-                    .font(.subheadline)
+                    .font(.allo(.subheadline))
                     .foregroundStyle(Theme.Text.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 28)
@@ -382,17 +373,17 @@ private struct AgentDockGit: View {
                 Section {
                     ForEach(model.commits) { c in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(c.subject).font(.subheadline).lineLimit(1)
+                            Text(c.subject).font(.allo(.subheadline)).lineLimit(1)
                             Spacer(minLength: 8)
                             if let d = c.date {
                                 Text(d, format: .relative(presentation: .named))
-                                    .font(.caption)
+                                    .font(.allo(.caption))
                                     .foregroundStyle(Theme.Text.tertiary)
                                     .lineLimit(1)
                                     .fixedSize()
                             }
                             Text(c.shortHash)
-                                .font(.caption.monospaced())
+                                .font(.allo(.caption))
                                 .foregroundStyle(Theme.Text.tertiary)
                                 .fixedSize()
                         }
@@ -420,7 +411,7 @@ private struct AgentDockGit: View {
             Text(title)
             if let count { Text("\(count)").monospacedDigit().foregroundStyle(Theme.Text.tertiary) }
         }
-        .font(.footnote.weight(.semibold))
+        .font(.allo(.footnote, weight: .semibold))
         .foregroundStyle(Theme.Text.secondary)
         .textCase(nil)
     }
@@ -445,6 +436,7 @@ private struct AgentDockGit: View {
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if !f.staged {
                             Button("Discard", systemImage: "arrow.uturn.backward", role: .destructive) { discarding = f }
+                                .tint(Theme.Swipe.destructive)
                         }
                     }
                     .contextMenu {
@@ -465,7 +457,7 @@ private struct AgentDockGit: View {
                         Haptics.selection()
                         Task { await all.1() }
                     }
-                    .font(.footnote.weight(.medium))
+                    .font(.allo(.footnote, weight: .medium))
                     .foregroundStyle(Theme.accent)
                     .disabled(model.busy.contains("all"))
                 }
@@ -481,7 +473,7 @@ private struct AgentDockGit: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.Text.tertiary)
             Text(status.branch ?? String(localized: "No branch"))
-                .font(.subheadline.weight(.medium))
+                .font(.allo(.subheadline, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
             if status.ahead > 0 || status.behind > 0 {
@@ -489,7 +481,7 @@ private struct AgentDockGit: View {
                     if status.ahead > 0 { Text(verbatim: "↑\(status.ahead)") }
                     if status.behind > 0 { Text(verbatim: "↓\(status.behind)") }
                 }
-                .font(.caption.monospacedDigit())
+                .font(.allo(.caption).monospacedDigit())
                 .foregroundStyle(Theme.Text.tertiary)
             }
             Spacer(minLength: 8)
@@ -524,7 +516,7 @@ private struct AgentDockGit: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: symbol).font(.caption.weight(.bold))
-                Text(title).font(.footnote.weight(.semibold))
+                Text(title).font(.allo(.footnote, weight: .semibold))
             }
             .foregroundStyle(Theme.accent)
             .padding(.horizontal, 10)
@@ -541,7 +533,7 @@ private struct AgentDockGit: View {
         return HStack(alignment: .bottom, spacing: 4) {
             TextField("Commit message", text: $model.message, axis: .vertical)
                 .lineLimit(1...6)
-                .font(.subheadline)
+                .font(.allo(.subheadline))
                 .focused($messageFocused)
                 .disabled(generating || committing)
                 .opacity(generating ? 0.5 : 1)
@@ -553,7 +545,7 @@ private struct AgentDockGit: View {
                 Group {
                     if generating { Spinner(size: .small) } else { Image(systemName: "sparkles") }
                 }
-                .font(.subheadline.weight(.medium))
+                .font(.allo(.subheadline, weight: .medium))
                 .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
             }
@@ -570,7 +562,7 @@ private struct AgentDockGit: View {
                 Group {
                     if committing { Spinner(size: .mini, tint: Theme.Palette.primaryForeground) } else { Image(systemName: "checkmark") }
                 }
-                .font(.footnote.weight(.bold))
+                .font(.allo(.footnote, weight: .bold))
                 .foregroundStyle(model.canCommit || committing ? Theme.Palette.primaryForeground : Theme.Text.tertiary)
                 .frame(width: 32, height: 32)
                 .background(model.canCommit || committing ? Theme.accent : Theme.Surface.separator.opacity(0.6), in: Circle())
@@ -599,13 +591,13 @@ private struct GitFileLine: View {
             }
             .frame(width: 16)
             Text(file.name)
-                .font(.subheadline)
+                .font(.allo(.subheadline))
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .layoutPriority(1)
             if !file.folder.isEmpty {
                 Text(file.folder)
-                    .font(.footnote)
+                    .font(.allo(.footnote))
                     .foregroundStyle(Theme.Text.tertiary)
                     .lineLimit(1)
                     .truncationMode(.head)
@@ -623,7 +615,7 @@ private struct GitStatusLetter: View {
 
     var body: some View {
         Text(file.letter)
-            .font(.footnote.weight(.semibold).monospaced())
+            .font(.allo(.footnote, weight: .semibold))
             .foregroundStyle(color)
             .frame(minWidth: 16)
     }
@@ -643,21 +635,21 @@ private struct AgentDockGitDiff: View {
     let model: AgentDockModel
     let file: GitFile
     @Environment(\.dismiss) private var dismiss
-    @State private var rows: [LineDiff.Row]?
+    @State private var page: DiffPage?
     @State private var error: String?
     @State private var discarding = false
-
-    private static let rowCap = 2000
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.displayScale) private var scale
 
     var body: some View {
         Group {
-            if let rows, !rows.isEmpty {
+            if let page, !page.rows.isEmpty {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
-                        DiffView(rows: Array(rows.prefix(Self.rowCap)), path: file.path)
-                        if rows.count > Self.rowCap {
-                            Text("\(rows.count - Self.rowCap) more lines")
-                                .font(.caption)
+                        DiffColumn(page: page, metrics: DiffMetrics.of(type, scale: scale))
+                        if page.more > 0 {
+                            Text("\(page.more) more lines")
+                                .font(.allo(.caption))
                                 .foregroundStyle(Theme.Text.tertiary)
                         }
                     }
@@ -665,7 +657,7 @@ private struct AgentDockGitDiff: View {
                     .padding(.vertical, 12)
                     .readableColumn()
                 }
-            } else if rows != nil {
+            } else if page != nil {
                 ContentUnavailableView("No changes to show", systemImage: "doc", description: Text("It may be a binary file."))
             } else if let error {
                 ContentUnavailableView("Couldn't load the diff", systemImage: "exclamationmark.triangle", description: Text(error))
@@ -705,7 +697,7 @@ private struct AgentDockGitDiff: View {
         .task(id: file.id) {
             do {
                 let text = try await model.diff(file)
-                rows = UnifiedDiff.rows(text)
+                page = await DiffPage.make(.patch(text), language: "", dark: false, wide: CodeWidth.column(.footnote).wide).page
             } catch {
                 if !error.isCancellation { self.error = error.localizedDescription }
             }
@@ -750,7 +742,7 @@ private struct AgentDockOutputs: View {
                         ForEach(group.files) { f in row(f, subagent: picked?.id) }
                     } header: {
                         dayTitle(group.day)
-                            .font(.footnote.weight(.semibold))
+                            .font(.allo(.footnote, weight: .semibold))
                             .foregroundStyle(Theme.Text.secondary)
                             .textCase(nil)
                     }
@@ -801,7 +793,7 @@ private struct AgentDockOutputs: View {
         } else if let picked, picked.tool.done, let result = picked.tool.result, !result.isEmpty {
             // A subagent that wrote nothing: its answer is what it made.
             Text(result)
-                .font(.subheadline)
+                .font(.allo(.subheadline))
                 .foregroundStyle(Theme.Text.primary)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -839,7 +831,7 @@ private struct AgentDockOutputs: View {
                     .foregroundStyle(Theme.Text.tertiary)
                     .accessibilityHidden(true)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.allo(.subheadline, weight: .semibold))
             .foregroundStyle(Theme.Text.primary)
             .padding(.horizontal, 12)
             .frame(height: 32)
@@ -872,7 +864,7 @@ private struct AgentDockOutputs: View {
 
     @ViewBuilder private func trailing(_ f: HerdrOutputs.File) -> some View {
         if f.changed && (f.added > 0 || f.removed > 0) {
-            DiffCount(added: f.added, removed: f.removed).font(.footnote)
+            DiffCount(added: f.added, removed: f.removed).font(.allo(.footnote))
         } else if f.sent {
             Image(systemName: "paperplane").font(.footnote).foregroundStyle(Theme.Text.tertiary)
         }

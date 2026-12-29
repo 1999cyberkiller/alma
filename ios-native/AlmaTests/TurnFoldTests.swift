@@ -101,3 +101,34 @@ final class TurnFoldTests: XCTestCase {
         XCTAssertFalse(TurnFold.anyOpen(live, choices: [:], defaultOpen: false))
     }
 }
+
+@MainActor
+final class SimpleTranscriptTests: XCTestCase {
+    func testPreviousMessageDoesNotSkipLongReplies() {
+        let marks = ["a", "b", "c"].map { TurnRailMark(id: $0, text: $0) }
+        let reading = TurnRailReading()
+        reading.resize(640, marks: marks, atEnd: false, firstLoadedId: "a")
+        reading.report("b", top: -120, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertEqual(reading.previous, 1)
+        reading.report("b", top: 0, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertNil(reading.previous, "Keep the prompt clear while it lands")
+        reading.report("b", top: 80, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertEqual(reading.previous, 0)
+        reading.report("a", top: 0, marks: marks, atEnd: false, firstLoadedId: "a")
+        XCTAssertNil(reading.previous)
+    }
+
+    func testToolsNeverHideApprovalsOrDiscardErrors() throws {
+        let bash = Part(["type": "tool-Bash", "state": "output-available", "input": ["command": "pwd"], "output": ["stdout": "path", "stderr": "warning", "exitCode": 2]])
+        let pending = Part(["type": "tool-Bash", "state": "approval-requested", "input": ["command": "pwd"]])
+        XCTAssertFalse(ActivityPhase.build([bash, pending]).allSatisfy(\.settled), "A step that waits on the reader keeps its card")
+        let step = SimpleStep(bash)
+        XCTAssertTrue(step.failed)
+        XCTAssertEqual(step.title, "pwd")
+        XCTAssertEqual(SimpleStep.output(bash).string?.hasPrefix("path\nwarning\n"), true)
+        let read = Part(["type": "tool-Read", "state": "output-available", "input": ["args": ["file_path": "/tmp/example.png"]],
+                         "output": ["images": ["data:image/png;base64,AA=="], "size": 3]])
+        XCTAssertEqual(SimpleStep(read).note, "tmp/example.png")
+        XCTAssertEqual(SimpleStep.output(read), ["size": 3], "A picture is drawn, not printed")
+    }
+}

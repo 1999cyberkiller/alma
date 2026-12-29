@@ -58,45 +58,54 @@ struct SkillsSettings: View {
     @State private var failure: String?
 
     var body: some View {
-        List {
+        SimpleSheetPage(title: "Skills", gap: 14) {
             if let prefs {
-                Section {
-                    Toggle("Learn skills from chats", isOn: binding(prefs.enabled) { p, v in p.enabled = v; return ("enabled", v) })
-                        .toggleStyle(.almaSwitch)
-                    if prefs.enabled {
-                        Toggle("Save without asking", isOn: binding(prefs.autoSave) { p, v in p.autoSave = v; return ("autoSave", v) })
-                            .toggleStyle(.almaSwitch)
+                SimpleGroup {
+                    SimpleGroupRow(icon: .brain, title: "Learn skills from chats") {
+                        Toggle("Learn skills from chats", isOn: binding(prefs.enabled) { p, v in
+                            p.enabled = v
+                            return ("enabled", v)
+                        }).labelsHidden().tint(SimplePalette.toggle)
                     }
-                } footer: {
-                    Text(prefs.autoSave
-                         ? "After a chat with many tool calls, Alma saves what it learned as a skill."
-                         : "After a chat with many tool calls, Alma suggests a skill under the reply for you to create or dismiss.")
+                    if prefs.enabled {
+                        SimpleGroupRow(icon: .circleCheck, title: "Save without asking") {
+                            Toggle("Save without asking", isOn: binding(prefs.autoSave) { p, v in
+                                p.autoSave = v
+                                return ("autoSave", v)
+                            }).labelsHidden().tint(SimplePalette.toggle)
+                        }
+                    }
                 }
+                SimpleNote(words: prefs.autoSave
+                    ? "After a chat with many tool calls, Alma saves what it learned as a skill."
+                    : "After a chat with many tool calls, Alma suggests a skill under the reply for you to create or dismiss.")
             }
             if let skills {
-                Section("Skills") {
+                SimpleNote(words: "Skills")
+                SimpleGroup {
                     if skills.isEmpty {
-                        Text("No skills yet").foregroundStyle(.secondary)
+                        Text("No skills yet").foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 52)
                     }
                     ForEach(skills) { s in
                         Toggle(isOn: Binding(get: { s.enabled }, set: { setEnabled(s.id, $0) })) {
-                            Text(s.name)
-                            if !s.description.isEmpty {
-                                Text(s.description).lineLimit(2)
+                            HStack(spacing: 14) {
+                                AstraGlyph(.puzzle, size: 22)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(s.name).font(.allo(.body))
+                                    if !s.description.isEmpty {
+                                        Text(s.description).font(.allo(.footnote)).foregroundStyle(SimplePalette.secondary).lineLimit(2)
+                                    }
+                                }
                             }
                         }
-                        .toggleStyle(.almaSwitch)
+                        .tint(SimplePalette.toggle).padding(.horizontal, 18).padding(.vertical, 10)
                     }
                 }
             } else if failure == nil {
-                Section { ProgressView().frame(maxWidth: .infinity) }
+                ProgressView().frame(maxWidth: .infinity)
             }
-            if let failure {
-                Section { Text(failure).foregroundStyle(Theme.Text.destructive) }
-            }
+            if let failure { Text(failure).foregroundStyle(Theme.Text.destructive) }
         }
-        .navigationTitle("Skills")
-        .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
     }

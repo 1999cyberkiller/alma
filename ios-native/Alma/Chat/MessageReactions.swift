@@ -46,7 +46,7 @@ struct ReactionChips: View {
                         Task { await thread?.toggleReaction(message.id, emoji: r.emoji) }
                     } label: {
                         Text(r.emoji)
-                            .font(.system(size: 15))
+                            .font(.allo(size: 15))
                             .padding(.horizontal, 8)
                             .frame(height: 26)
                             .background(Capsule().fill(Color.accentColor.opacity(0.12)))

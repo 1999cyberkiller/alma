@@ -1,6 +1,6 @@
 import XCTest
 
-/// Screens of the X @iamforu_ round, for review: Settings → Providers
+/// Screens of the X @iamforu_ round, for review: Composer → Providers
 /// (against a scratch server: SHOTS_BASE, as a TEST_RUNNER_ variable), her
 /// conversation's held menu, the list's sort, and the model picker over a
 /// router whose models share names. Each shot is an attachment.
@@ -30,13 +30,13 @@ final class IamforuShotsUITests: XCTestCase {
 
     func testProviders() throws {
         let base = try XCTUnwrap(base, "SHOTS_BASE not set")
-        let app = launch(["ALMA_DEV_BASE_URL": base, "ALMA_DEV_SCREEN": "settings"])
-        let row = app.descendants(matching: .any).matching(identifier: "settings.providers").firstMatch
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 30), "no Settings")
+        let app = launch(["ALMA_DEV_BASE_URL": base, "ALMA_DEV_SCREEN": "models"])
+        let row = app.descendants(matching: .any).matching(identifier: "composer.providers").firstMatch
+        XCTAssertTrue(app.navigationBars["模型"].waitForExistence(timeout: 30), "no model sheet")
         sleep(2)
         for _ in 0..<12 where !(row.exists && row.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "no Providers row in Settings")
-        shot(app, "1-settings")
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "no Providers row in model picker")
+        shot(app, "1-models")
         row.tap()
         let mock = app.staticTexts["MockLLM"].firstMatch
         XCTAssertTrue(mock.waitForExistence(timeout: 15), "MockLLM not listed")
@@ -50,7 +50,7 @@ final class IamforuShotsUITests: XCTestCase {
         shot(app, "4-provider-detail-models")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         sleep(1)
-        let add = app.buttons["Add Provider"].firstMatch
+        let add = app.buttons["添加提供商"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 5), "no Add Provider")
         add.tap()
         sleep(2)
@@ -72,14 +72,14 @@ final class IamforuShotsUITests: XCTestCase {
         app.terminate()
 
         let list = launch(["ALMA_DEV_SCREEN": "threads"], ["-threads.layout", "projects"])
-        let layout = list.buttons["threadsLayoutMenu"].firstMatch
-        XCTAssertTrue(layout.waitForExistence(timeout: 30), "no layout menu")
+        let layout = list.buttons["threadsProjectScope"].firstMatch
+        XCTAssertTrue(layout.waitForExistence(timeout: 30), "no projects menu")
         sleep(2)
         layout.tap()
         let sort = list.buttons["Sort Chats"].firstMatch
-        XCTAssertTrue(sort.waitForExistence(timeout: 5), "no Sort Chats in the layout menu")
+        XCTAssertTrue(sort.waitForExistence(timeout: 5), "no Sort Chats in the projects menu")
         sleep(1)
-        shot(list, "7-layout-menu")
+        shot(list, "7-projects-menu")
         sort.tap()
         sleep(1)
         shot(list, "8-sort-projects")

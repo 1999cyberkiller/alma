@@ -418,7 +418,7 @@ final class MarkdownTablePresenter {
     }
 
     func present(_ content: MarkdownContent, context: Context = Context()) {
-        let markdown = content.renderMarkdown()
+        let markdown = CodeURL.codeAgain(content.renderMarkdown())
         let next = Item(
             content: content,
             markdown: markdown,
@@ -526,15 +526,10 @@ private final class TableFullscreenHostingController<Content: View>: UIHostingCo
     }
 }
 
-// MARK: - Inline Table Card (Top-Right Maximize Button)
+// MARK: - Inline Table
 
-/// Wraps every inline Markdown table in a clean card with a compact header bar
-/// and a non-intrusive top-right maximize button.
-///
-/// The bar sits above the table (never floating over header cells), and uses an
-/// overlay over `.padding(.top, barHeight)` so narrow tables keep their exact
-/// natural width while wide tables pin the maximize button to the visible
-/// top-right corner during horizontal scrolling.
+/// A reply's table: lines between its rows and nothing round it, its first
+/// words under the reply's own. A tap opens it on the whole screen.
 struct MarkdownTableBlockView: View {
     let content: MarkdownContent
     /// MarkdownUI's own; none for a table read before (PlainTable.block).
@@ -548,48 +543,27 @@ struct MarkdownTableBlockView: View {
     @Environment(\.openOnComputer) private var openOnComputer
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private static let barHeight: CGFloat = 32
-
     var body: some View {
-        let read = block?.read ?? PlainTable.read(content.renderMarkdown(), typeSize: typeSize)
-        ScrollsIfWide(least: read.least) {
+        let read = block?.read ?? PlainTable.read(CodeURL.codeAgain(content.renderMarkdown()), typeSize: typeSize)
+        ScrollsIfWide(least: read.least, bleeds: true) {
             // A block with a link in it is not selectable to begin with
             // (SelectableUnlessLinked).
-            if read.linked {
-                cells(read)
-            } else {
-                cells(read).modifier(SelectableOnceStill())
-            }
-        }
-        .padding(.top, Self.barHeight)
-        .overlay(alignment: .top) {
-            VStack(spacing: 0) {
-                SwiftUI.Group {
-                    // Three columns are wide enough at any text size.
-                    if read.table.map({ $0.alignments.count > 2 }) ?? false {
-                        titled
-                    } else {
-                        ViewThatFits(in: .horizontal) {
-                            titled
-                            HStack(spacing: 0) {
-                                Spacer(minLength: 0)
-                                expandButton
-                            }
-                        }
-                    }
+            Group {
+                if read.linked {
+                    cells(read)
+                } else {
+                    cells(read).modifier(SelectableOnceStill())
                 }
-                .padding(.horizontal, 10)
-                .frame(height: Self.barHeight - 0.5)
-                .background(Theme.Surface.codeBlock)
-                .textSelection(.disabled)
-                Theme.Surface.separator.frame(height: 0.5)
             }
+            .padding(.horizontal, -PlainTableLayout.side - 1)
         }
-        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.Radius.code, style: .continuous)
-                .strokeBorder(Theme.Surface.separator, lineWidth: 1)
-        )
+        // The room round its words is the block's own already.
+        .padding(.top, -4.3)
+        .padding(.bottom, -1.4)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: expand)
+        .accessibilityAction(named: "Expand table", expand)
+        .accessibilityIdentifier("markdown.table")
     }
 
     @ViewBuilder private func cells(_ read: PlainTable.Read) -> some View {
@@ -597,42 +571,13 @@ struct MarkdownTableBlockView: View {
             PlainTableView(table: table, rows: rows)
         } else if let label {
             label
-                .markdownTableBorderStyle(.init(.insideHorizontalBorders, color: Theme.Surface.separator))
+                .markdownTableBorderStyle(.init(.insideHorizontalBorders, color: ReplyLook.rule))
                 .markdownTableBackgroundStyle(.clear)
         }
     }
 
-    private var titled: some View {
-        HStack(spacing: 6) {
-            Text("Table")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Spacer(minLength: 4)
-            expandButton
-        }
-    }
-
-    private var expandButton: some View {
-        Button {
-            MarkdownTablePresenter.shared.present(
-                content,
-                context: .init(
-                    app: app ?? AppDelegate.app,
-                    herdrComputer: herdrComputer,
-                    openOnComputer: openOnComputer
-                )
-            )
-        } label: {
-            Image(systemName: "arrow.up.left.and.arrow.down.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 28, height: 24)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableStyle(scale: 0.92, dim: 0.75))
-        .accessibilityLabel("Expand table")
-        .accessibilityIdentifier("markdown.table.expand")
+    private func expand() {
+        MarkdownTablePresenter.shared.present(content, context: .init(app: app ?? AppDelegate.app, herdrComputer: herdrComputer, openOnComputer: openOnComputer))
     }
 }
 
@@ -670,6 +615,7 @@ private struct TableFullscreenView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var copied = false
     @State private var copyTask: Task<Void, Never>?
+    @State private var read = FullTable.Read()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -686,12 +632,12 @@ private struct TableFullscreenView: View {
         HStack(spacing: 10) {
             HStack(spacing: 6) {
                 Text("Table")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.allo(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.Text.primary)
                     .lineLimit(1)
                 if let parsed = item.parsed, parsed.columnCount > 0 {
                     Text("\(parsed.columnCount) × \(parsed.totalRowCount)")
-                        .font(.caption.monospacedDigit())
+                        .font(.allo(.caption).monospacedDigit())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -699,8 +645,7 @@ private struct TableFullscreenView: View {
             Spacer(minLength: 8)
             copyMenu
             Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .font(.subheadline.weight(.semibold))
+                AstraGlyph(.x, size: 18)
                     .foregroundStyle(Theme.Text.primary)
                     .frame(width: 32, height: 32)
                     .background(Theme.Surface.code, in: Circle())
@@ -720,25 +665,23 @@ private struct TableFullscreenView: View {
             Button {
                 copyToClipboard(item.markdown)
             } label: {
-                Label("Copy Markdown", systemImage: "doc.on.doc")
+                Label("Copy Markdown", .copy)
             }
             if let parsed = item.parsed {
                 Button {
                     copyToClipboard(parsed.tsv())
                 } label: {
-                    Label("Copy TSV", systemImage: "doc.text")
+                    Label("Copy TSV", .scrollText)
                 }
             }
         } label: {
             HStack(spacing: 4) {
                 if copied {
                     Text("Copied")
-                        .font(.caption.weight(.medium))
+                        .font(.allo(.caption, weight: .medium))
                         .transition(.opacity.combined(with: .scale(scale: 0.94)))
                 }
-                Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                    .font(.subheadline.weight(.semibold))
-                    .contentTransition(.symbolEffect(.replace))
+                AstraGlyph(copied ? .circleCheck : .copy, size: 18)
             }
             .foregroundStyle(copied ? Motion.copiedTint(scheme) : Theme.Text.primary)
             .padding(.horizontal, copied ? 10 : 8)
@@ -755,11 +698,15 @@ private struct TableFullscreenView: View {
         if let parsed = item.parsed, parsed.columnCount > 0 {
             GeometryReader { geo in
                 ScrollView([.horizontal, .vertical], showsIndicators: true) {
-                    FullscreenStickyTableView(
-                        table: parsed,
-                        typeSize: typeSize,
-                        minViewportWidth: geo.size.width
-                    )
+                    if let grid = grid(parsed) {
+                        FullTableGrid(table: grid, room: geo.size.width)
+                    } else {
+                        FullscreenStickyTableView(
+                            table: parsed,
+                            typeSize: typeSize,
+                            minViewportWidth: geo.size.width
+                        )
+                    }
                 }
                 .coordinateSpace(name: "tableFullScroll")
             }
@@ -773,6 +720,12 @@ private struct TableFullscreenView: View {
                     .padding(16)
             }
         }
+    }
+
+    /// The table read ahead; nil when a cell holds more than words.
+    private func grid(_ parsed: MarkdownTableModel) -> FullTable? {
+        let table = read.value(for: typeSize) { FullTable(parsed, typeSize: typeSize) }
+        return table.plain ? table : nil
     }
 
     private func copyToClipboard(_ text: String) {
@@ -790,7 +743,7 @@ private struct TableFullscreenView: View {
 
 // MARK: - Sticky Header Fullscreen Table Grid
 
-private struct FullscreenStickyTableView: View {
+struct FullscreenStickyTableView: View {
     let table: MarkdownTableModel
     let typeSize: DynamicTypeSize
     let minViewportWidth: CGFloat

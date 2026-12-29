@@ -5,6 +5,8 @@ import UIKit
 import UserNotifications
 
 struct SettingsView: View {
+    var simple = false
+    @AppStorage(SimpleUI.nameKey) private var displayName = ""
     @AppEnvironment private var app
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appearance") private var appearance = "system"
@@ -71,6 +73,7 @@ struct SettingsView: View {
                 switch app.road {
                 case .lan?: Text("Connected · Local network").foregroundStyle(Theme.accent)
                 case .tailscale?: Text("Connected · Direct over Tailscale").foregroundStyle(Theme.accent)
+                case .vpn?: Text("Connected · Direct over VPN").foregroundStyle(Theme.accent)
                 case .internet?: Text("Connected · Direct over the internet").foregroundStyle(Theme.accent)
                 case nil: Text("Connected · Direct").foregroundStyle(Theme.accent)
                 }
@@ -99,7 +102,9 @@ struct SettingsView: View {
             String(localized: "Alma can't tell you when a reply finishes or it has a question while you're away from your computer.")
         case .authorized, .provisional, .ephemeral:
             // A `where` clause would bind to the last pattern only, so branch inside.
-            app.pushCapable == false
+            app.pushBlocked == "relay"
+                ? String(localized: "Your computer uses a self-hosted relay without push keys, so it can't notify this phone. Notifications reach the Alma app only through the Alma relay.")
+                : app.pushCapable == false
                 ? String(localized: "Notifications travel through Remote Access. Turn it on in Alma on your computer (Settings → Remote Access) and pair again.")
                 : String(localized: "Alma tells you when a reply finishes or it has a question, while you're away from your computer.")
         default:
@@ -108,8 +113,37 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
+        NavigationStack { page }
+        .presentationBackground(simple ? SimplePalette.page : Theme.Surface.grouped)
+        .presentationDetents([.large])
+        .task {
+            AppIconStore.shared.refresh()
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["ALMA_DEV_SCREEN"] == "addmac" { adding = true }
+            #endif
+            async let update: Void = app.refreshDesktopUpdate()
+            let agents = app.agents
+            async let sleep: Void? = agents?.loadSleepSetting()
+            await app.refreshNotificationStatus()
+            await update
+            _ = await sleep
+        }
+        // Restarts when a device is added, forgotten or switched to.
+        .task(id: app.pairings.map(\.id) + [app.pairing?.id ?? ""]) { await watchPresence() }
+        // No `.preferredColorScheme` here: the window's override (Appearance)
+        // already reaches this sheet, and a nil one would leave it pinned.
+    }
+
+    @ViewBuilder private var sections: some View {
+                if simple {
+                    Section {
+                        TextField("Your Name", text: $displayName)
+                            .textContentType(.nickname)
+                            .submitLabel(.done)
+                            .accessibilityIdentifier("settings.name")
+                        if SimplePrefs.offered { SimpleInterfaceToggle() }
+                    }
+                }
                 Section {
                     ForEach(app.pairings) { p in
                         Button {
@@ -120,8 +154,7 @@ struct SettingsView: View {
                             app.switchTo(p.id)
                         } label: {
                             HStack(spacing: SettingsGrid.rowGapX) {
-                                Image(systemName: "desktopcomputer")
-                                    .font(.system(size: 17))
+                                AstraGlyph(.monitor, size: 20)
                                     .foregroundStyle(.secondary)
                                     .frame(width: SettingsGrid.iconWidth)
                                 VStack(alignment: .leading, spacing: SettingsGrid.subtitleGapY) {
@@ -129,17 +162,17 @@ struct SettingsView: View {
                                     if p.id == app.pairing?.id {
                                         HStack(spacing: 5) {
                                             presenceDot(statusDot)
-                                            statusText.font(.footnote).lineLimit(1)
+                                            statusText.font(.allo(.footnote)).lineLimit(1)
                                         }
                                     } else if let state = app.presence[p.id] {
                                         HStack(spacing: 5) {
                                             presenceDot(state == .online ? Theme.Status.done : Color(.systemGray3))
                                             Text(state == .online ? "Online" : "Offline")
-                                                .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                                                .font(.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
                                         }
                                     } else {
                                         Text("Paired \(p.pairedAt.formatted(date: .abbreviated, time: .omitted))")
-                                            .font(.footnote).foregroundStyle(.secondary)
+                                            .font(.allo(.footnote)).foregroundStyle(.secondary)
                                     }
                                 }
                                 Spacer(minLength: SettingsGrid.trailingMinX)
@@ -155,12 +188,13 @@ struct SettingsView: View {
                         .accessibilityAddTraits(p.id == app.pairing?.id ? .isSelected : [])
                         .swipeActions {
                             Button("Forget", role: .destructive) { forgetting = p }
+                                .tint(Theme.Swipe.destructive)
                         }
                     }
                     Button {
                         adding = true
                     } label: {
-                        Label("Add a Device", systemImage: "plus")
+                        SimpleBarLabel("Add a Device", .plus)
                     }
                     if app.pairings.count > 1 {
                         UpdateAllDevicesRow()
@@ -197,7 +231,7 @@ struct SettingsView: View {
                             .accessibilityIdentifier("settings.notifySound")
                         if app.pushCapable == false {
                             LabeledContent("Delivery") {
-                                Text("Needs Remote Access").foregroundStyle(Theme.Status.waiting)
+                                Text(app.pushBlocked == "relay" ? "Not supported by this relay" : "Needs Remote Access").foregroundStyle(Theme.Status.waiting)
                             }
                         }
                     case .denied:
@@ -241,19 +275,19 @@ struct SettingsView: View {
                             BotsDirectoryView(onOpenThread: { dismiss() })
                         } label: {
                             HStack {
-                                Label("Bots & Rooms", systemImage: "person.2.fill")
+                                SimpleBarLabel("Bots & Rooms", .users)
                                 Spacer()
                                 let pending = app.bots.pendingProposals.count
                                 if pending > 0 {
                                     Text("\(pending) new")
-                                        .font(.caption.weight(.semibold))
+                                        .font(.allo(.caption, weight: .semibold))
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 7)
                                         .padding(.vertical, 2)
                                         .background(Theme.accent, in: Capsule())
                                 } else {
                                     Text("\(app.bots.bots.count) bots · \(app.bots.rooms.count) rooms")
-                                        .font(.footnote)
+                                        .font(.allo(.footnote))
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -272,7 +306,7 @@ struct SettingsView: View {
                             get: { shownNow == .alma && launchPage == .herdr ? .home : launchPage },
                             set: { launchPage = $0 }
                         )) {
-                            Text("Alma").tag(LaunchPage.home)
+                            Text("Astra").tag(LaunchPage.home)
                             Text("Chats").tag(LaunchPage.chats)
                             if shownNow == .both { Text("herdr").tag(LaunchPage.herdr) }
                         }
@@ -284,8 +318,6 @@ struct SettingsView: View {
                     if shownNow == .both { Text("herdr opens on the agent you had open last.") }
                 }
                 if app.pairing != nil {
-                    // The computer's providers and models, as its Settings →
-                    // Providers; it used to be a count under About (X: @iamforu_).
                     Section {
                         NavigationLink {
                             FeaturesSettings()
@@ -294,13 +326,8 @@ struct SettingsView: View {
                             LabeledContent("Features to Show", value: hidden == 0 ? String(localized: "All") : String(localized: "\(hidden) hidden"))
                         }
                         .accessibilityIdentifier("settings.features")
-                        NavigationLink {
-                            ProvidersSettings()
-                        } label: {
-                            LabeledContent("Providers", value: String(localized: "\(app.models.count) models"))
-                        }
-                        .accessibilityIdentifier("settings.providers")
-                        BackgroundModelRow(kind: .tool)
+                        NavigationLink("Coding Agents") { CodingAgentsSettings() }
+                            .accessibilityIdentifier("settings.codingAgents")
                     }
                     Section {
                         ChatSortPicker(layout: .projects, title: String(localized: "Projects"))
@@ -314,6 +341,7 @@ struct SettingsView: View {
                             Text("Keep the order you dragged chats into on your computer. Synced with desktop.")
                         }
                     }
+                    Section { ActivityFoldingRows() }
                     Section {
                         Toggle("Fold a Lead's Chats Under It", isOn: Binding(
                             get: { app.foldLeadThreads },
@@ -332,6 +360,7 @@ struct SettingsView: View {
                     }
                 }
                 Section("Appearance") {
+                    if SimplePrefs.offered, !simple { SimpleInterfaceToggle() }
                     Picker("Theme", selection: $appearance) {
                         Text("System").tag("system")
                         Text("Light").tag("light")
@@ -371,8 +400,8 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("settings.liveTranslate")
+                    LiveEmphasisRow()
                     LiveLanguageRows()
-                    if app.pairing != nil { BackgroundModelRow(kind: .translation) }
                 } header: {
                     Text("Live translation")
                 } footer: {
@@ -464,9 +493,9 @@ struct SettingsView: View {
                         if let agents = app.agents { AgentSleepRow(agents: agents) }
                         Picker("Connection route", selection: $routePreference) {
                             Text("Automatic").tag(RoutePreference.automatic)
-                            Text("Skip Tailscale").tag(RoutePreference.noTailnet)
+                            Text("Skip Tailscale / VPN").tag(RoutePreference.noTailnet)
                             Text("Relay only").tag(RoutePreference.relayOnly)
-                            Text("Tailscale only").tag(RoutePreference.tailnetOnly)
+                            Text("Tailscale / VPN only").tag(RoutePreference.tailnetOnly)
                         }
                         .onChange(of: routePreference) {
                             NotificationCenter.default.post(name: RoutePreference.changed, object: nil)
@@ -480,20 +509,30 @@ struct SettingsView: View {
                     LabeledContent("Version", value: Bundle.main.versionString)
                         .contextMenu {
                             Button { UIPasteboard.general.string = Bundle.main.versionString } label: {
-                                Label("Copy", systemImage: "doc.on.doc")
+                                SimpleBarLabel("Copy", .copy)
                             }
                         }
                     NavigationLink("Connection log") { ConnectionLogView() }
                 }
+    }
+
+    private var page: some View {
+            List {
+                sections.listRowBackground(simple ? SimplePalette.ground : Theme.Surface.cell)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(Theme.Surface.grouped)
-            .listRowBackground(Theme.Surface.cell)
+            .background(simple ? SimplePalette.page : Theme.Surface.grouped)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                if simple {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button { dismiss() } label: { SimpleBarLabel("Close", .x) }
+                    }
+                } else {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                }
             }
             .confirmationDialog(
                 "Forget \(forgetting?.title ?? String(localized: "this device"))?",
@@ -512,30 +551,12 @@ struct SettingsView: View {
             .sheet(isPresented: $adding) {
                 PairingView(onDone: { adding = false; dismiss() })
             }
-        }
-        .presentationDetents([.large])
-        .task {
-            AppIconStore.shared.refresh()
-            #if DEBUG
-            if ProcessInfo.processInfo.environment["ALMA_DEV_SCREEN"] == "addmac" { adding = true }
-            #endif
-            async let update: Void = app.refreshDesktopUpdate()
-            let agents = app.agents
-            async let sleep: Void? = agents?.loadSleepSetting()
-            await app.refreshNotificationStatus()
-            await update
-            _ = await sleep
-        }
-        // Restarts when a device is added, forgotten or switched to.
-        .task(id: app.pairings.map(\.id) + [app.pairing?.id ?? ""]) { await watchPresence() }
-        // No `.preferredColorScheme` here: the window's override (Appearance)
-        // already reaches this sheet, and a nil one would leave it pinned.
     }
 }
 
 /// The faces the Terminal tab can use, each previewed as a prompt line so
 /// the Nerd Font glyphs are the thing being chosen.
-private struct TerminalFontPicker: View {
+struct TerminalFontPicker: View {
     @AppStorage(TerminalFont.defaultsKey) private var raw = TerminalFont.jetbrains.rawValue
     private var selected: TerminalFont { TerminalFont(rawValue: raw) ?? .jetbrains }
 
@@ -550,7 +571,7 @@ private struct TerminalFontPicker: View {
                         HStack(spacing: SettingsGrid.rowGapX) {
                             VStack(alignment: .leading, spacing: SettingsGrid.sampleGapY) {
                                 Text(face.title)
-                                    .font(.body)
+                                    .font(.allo(.body))
                                     .foregroundStyle(Theme.Text.primary)
                                 Text(TerminalFont.sample)
                                     .font(Font(face.uiFont(size: 13)))
@@ -571,9 +592,7 @@ private struct TerminalFontPicker: View {
                 Text("Every face has the Nerd Font symbols, so a prompt that draws icons on your computer draws them here too.")
             }
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(Theme.Surface.grouped)
+        .astraMenuList()
         .listRowBackground(Theme.Surface.cell)
         .navigationTitle("Terminal Font")
         .navigationBarTitleDisplayMode(.inline)
@@ -582,7 +601,7 @@ private struct TerminalFontPicker: View {
 
 /// The palettes the Terminal tab can paint with: the Mac's own theme, Alma's
 /// stock look, or any of the desktop's base46 themes.
-private struct TerminalSchemePicker: View {
+struct TerminalSchemePicker: View {
     @AppStorage(TerminalScheme.defaultsKey) private var raw = "mac"
     @Environment(\.colorScheme) private var colorScheme
     private var choice: TerminalScheme.Choice { TerminalScheme.Choice(rawValue: raw) }
@@ -593,7 +612,7 @@ private struct TerminalSchemePicker: View {
             Section {
                 row(.mac, title: String(localized: "Same as Computer"), subtitle: macSubtitle,
                     preview: TerminalScheme.base46(named: dark ? TerminalScheme.macDarkTheme : TerminalScheme.macLightTheme) ?? .alma(dark: dark))
-                row(.alma, title: "Alma", subtitle: String(localized: "Follows this device's appearance"), preview: .alma(dark: dark))
+                row(.alma, title: "Astra", subtitle: String(localized: "Follows this device's appearance"), preview: .alma(dark: dark))
             } footer: {
                 Text("Same as Computer paints the theme the computer has chosen for this appearance, so both terminals look alike.")
             }
@@ -608,9 +627,7 @@ private struct TerminalSchemePicker: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(Theme.Surface.grouped)
+        .astraMenuList()
         .listRowBackground(Theme.Surface.cell)
         .navigationTitle("Color Scheme")
         .navigationBarTitleDisplayMode(.inline)
@@ -631,11 +648,11 @@ private struct TerminalSchemePicker: View {
                 SchemeSwatch(scheme: preview)
                 VStack(alignment: .leading, spacing: SettingsGrid.subtitleGapY) {
                     Text(title)
-                        .font(.body)
+                        .font(.allo(.body))
                         .foregroundStyle(Theme.Text.primary)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.caption)
+                            .font(.allo(.caption))
                             .foregroundStyle(Theme.Text.secondary)
                             .lineLimit(1)
                     }
@@ -679,6 +696,20 @@ extension Bundle {
         let v = infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let b = infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return "\(v) (\(b))"
+    }
+}
+
+/// Settings → Live translation, bilingual: which of the two stands out.
+private struct LiveEmphasisRow: View {
+    var body: some View {
+        let lt = LiveTranslator.shared
+        if lt.mode == .bilingual {
+            Picker("Emphasize", selection: Bindable(lt).translationFirst) {
+                Text("Original").tag(false)
+                Text("Translation").tag(true)
+            }
+            .accessibilityIdentifier("settings.liveTranslate.emphasis")
+        }
     }
 }
 
