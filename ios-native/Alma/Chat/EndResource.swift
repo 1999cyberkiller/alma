@@ -44,21 +44,38 @@ struct EndResource: Identifiable, Equatable, Sendable {
     }
 
     /// A file in a message or one an agent sent, at `url`.
-    init(url: String, name: String, picture: Bool = false) {
+    init(url: String, name: String, picture: Bool = false, title: String? = nil) {
         kind = .file
         target = url
-        title = nil
+        self.title = title
         detail = nil
         file = name
         self.picture = picture
     }
 
-    init(_ part: Part) {
-        self.init(url: part.url ?? "", name: ChatFilePart.name(part), picture: (part.mediaType ?? "").hasPrefix("image/"))
+    init(_ part: Part) { self.init(part, title: nil) }
+
+    init(_ part: Part, title: String?) {
+        let picture = part.mediaType?.lowercased().hasPrefix("image/") == true
+        self.init(url: part.url ?? "", name: ChatFilePart.name(part), picture: picture, title: title)
     }
 
     /// What the card is called: the given title, or the file's name.
     var name: String { title ?? file }
+
+    /// Only remove a suffix that actually identifies this file. A title
+    /// like “Milestone 1.2” or a website hostname must survive intact.
+    var cardTitle: String {
+        kind == .website ? name : Self.displayName(file: file, title: title)
+    }
+
+    static func displayName(file: String, title: String? = nil) -> String {
+        let label = title ?? file
+        let ext = (file as NSString).pathExtension
+        guard !ext.isEmpty, label.lowercased().hasSuffix("." + ext.lowercased()) else { return label }
+        let stem = (label as NSString).deletingPathExtension
+        return stem.isEmpty ? label : stem
+    }
 
     var isImage: Bool { kind == .file && (picture || FileKind.isImage(file)) }
     var isVideo: Bool { kind == .file && ChatFilePart.isVideoName(file) }

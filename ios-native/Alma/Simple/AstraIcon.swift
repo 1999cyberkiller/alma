@@ -145,12 +145,14 @@ enum AstraIcon: String, CaseIterable {
         }
     }
 
-    /// The build has the set. Asked of one icon: the script copies all or none.
+    /// Older local sets can predate a document or audio glyph.
+    var available: Bool { Self.present && UIImage(named: "astra-\(rawValue)") != nil }
+
     static let present = UIImage(named: "astra-menu") != nil
 
     /// For a menu, a system button or a bar item, which size it themselves.
     var image: Image {
-        Self.present ? Image("astra-\(rawValue)").renderingMode(.template) : Image(systemName: symbol)
+        available ? Image("astra-\(rawValue)").renderingMode(.template) : Image(systemName: symbol)
     }
 }
 
@@ -181,7 +183,7 @@ struct AstraGlyph: View {
 
     var body: some View {
         Group {
-            if AstraIcon.present {
+            if icon.available {
                 icon.image.resizable().scaledToFit()
             } else {
                 Image(systemName: icon.symbol).font(.system(size: size * 0.8))

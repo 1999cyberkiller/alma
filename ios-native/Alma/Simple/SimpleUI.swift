@@ -279,7 +279,7 @@ final class SimpleNav {
             last = SimplePlusRow(title: "Start a coding task", icon: .plus, disabled: !app.status.isOnline) { self.begin(.task, in: .code) }
         case .artifacts:
             rows = works.items.prefix(4).map { w in
-                SimplePlusRow(title: "\(FileCard.name(w.file.name))", icon: w.sort.icon) { self.openChat(w.chat, app) }
+                SimplePlusRow(title: "\(w.file.cardTitle)", icon: w.sort.icon) { self.openChat(w.chat, app) }
             }
             last = SimplePlusRow(title: "New Chat", icon: .plus) { self.newChat(app) }
         }

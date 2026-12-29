@@ -57,7 +57,7 @@ struct SimpleProjectReply: ViewModifier {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(SimplePalette.projectReply, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(SimplePalette.projectReply, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .environment(\.replyCard, true)
         } else {
             content

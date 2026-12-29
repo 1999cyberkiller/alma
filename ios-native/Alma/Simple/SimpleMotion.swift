@@ -14,6 +14,13 @@ enum SimpleMotion {
         return shift + travel > reach * 0.5
     }
 
+    /// UIKit uses distances per second. A fast release near either edge
+    /// must not throw the page past its stop or briefly reverse the reveal.
+    static func settlingVelocity(speed: CGFloat, distance: CGFloat) -> CGFloat {
+        guard abs(distance) > 1 else { return 0 }
+        return min(12, max(0, speed / distance))
+    }
+
     static func tab(at position: CGFloat, current: Int, count: Int) -> Int {
         guard abs(position - CGFloat(current)) > 0.55 else { return current }
         return min(count - 1, max(0, Int(position.rounded())))

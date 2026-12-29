@@ -135,6 +135,7 @@ struct SimpleChatBar: ViewModifier {
     let othersWaiting: Bool
     let title: String
     let actions: Actions
+    @State private var showingFiles = false
 
     func body(content: Content) -> some View {
         if let simple {
@@ -144,6 +145,9 @@ struct SimpleChatBar: ViewModifier {
                 .toolbar {
                     if simple.isHome {
                         ToolbarItem(placement: .topBarLeading) { SimpleMenuButton(nav: simple.nav, waiting: othersWaiting) }
+                    }
+                    if model.hasChatFiles && !simple.isHome {
+                        ToolbarItem(placement: .topBarTrailing) { chatFilesButton }
                     }
                     if let project {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -175,8 +179,11 @@ struct SimpleChatBar: ViewModifier {
                                     Label { Text("Show Screen") } icon: { AstraIcon.monitor.image }
                                 }
                                 .accessibilityIdentifier("simpleComputer")
-                                newChatButton(simple.nav)
-                                Menu { menuItems } label: { SimpleBarLabel("More", .ellipsis) }
+                                if model.hasChatFiles { chatFilesButton } else { newChatButton(simple.nav) }
+                                Menu {
+                                    if model.hasChatFiles { newChatButton(simple.nav) }
+                                    menuItems
+                                } label: { SimpleBarLabel("More", .ellipsis) }
                                     .accessibilityIdentifier("simpleMore")
                             }
                         } else {
@@ -195,9 +202,19 @@ struct SimpleChatBar: ViewModifier {
                         }
                     }
                 }
+                .sheet(isPresented: $showingFiles) {
+                    ChatFilesSheet(model: model)
+                        .presentationDetents([.medium, .large])
+                        .presentationDragIndicator(.visible)
+                }
         } else {
             content
         }
+    }
+
+    private var chatFilesButton: some View {
+        Button { showingFiles = true } label: { SimpleBarLabel("Files", .copy) }
+            .accessibilityIdentifier("simpleChatFiles")
     }
 
     private var projectID: String? {

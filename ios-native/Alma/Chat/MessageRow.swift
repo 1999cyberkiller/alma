@@ -84,6 +84,44 @@ extension ChatMessage {
         return (metadata.raw["endResources"]?.array ?? []).compactMap(EndResource.init).filter { seen.insert($0.id).inserted }
     }
 
+    /// Keep the position, resolved filename and media type of the inline
+    /// part, but use the human-readable title supplied on completion.
+    func inlineResources(_ files: [Part]) -> [EndResource] {
+        let delivered = endResources
+        return files.map { part in
+            let title = delivered.first { $0.kind == .file && $0.target == part.url }?.title
+            return EndResource(part, title: title)
+        }
+    }
+
+    /// Latest occurrence wins. Files can be sent with a question, streamed
+    /// inline or supplied at the end of the reply. A web link is not a file.
+    static func chatFiles(_ messages: [ChatMessage]) -> [EndResource] {
+        var seen = Set<String>()
+        return messages.reversed().flatMap { message in
+            let parts = message.parts.filter { $0.kind == .file }
+            return (message.inlineResources(parts) + message.endResources).filter {
+                $0.kind == .file && !$0.target.isEmpty && seen.insert($0.target).inserted
+            }
+        }
+    }
+
+    /// Use the same image predicate as FileStack. An attachment named .jpg
+    /// without a MIME type still belongs in the swipe gallery, even past +N.
+    var galleryTargets: [String] {
+        let inline = parts.filter { $0.kind == .file }.map(EndResource.init)
+        return (inline + remainingResources).filter { $0.isImage && !$0.target.isEmpty }.map(\.target)
+    }
+
+    /// A file can arrive both in the streamed parts and in the final list
+    /// of deliverables. Keep its inline position and the original metadata.
+    var remainingResources: [EndResource] {
+        let resources = endResources
+        guard !resources.isEmpty else { return [] }
+        let inline = Set(parts.filter { $0.kind == .file }.compactMap(\.url))
+        return resources.filter { !inline.contains($0.target) }
+    }
+
     /// Draws nothing in the personal conversation, so takes no time stamp
     /// and doesn't move the clock the next stamp is read from: the Mac's
     /// reminders to her, and a reply with no words, steps or files in it.
@@ -457,7 +495,7 @@ private struct UserRow: View {
             replyText: parsed.plain
         )
         HStack(alignment: .bottom) {
-            Spacer(minLength: simpleChat == nil ? 48 : simpleChat?.inProject == true ? 29 : 42)
+            Spacer(minLength: simpleChat == nil ? 48 : simpleChat?.inProject == true ? 37 : 42)
             VStack(alignment: .trailing, spacing: 6) {
                 if cite == nil, let reply = message.metadata.replyTo {
                     ReplyQuote(reply: reply)
@@ -1461,7 +1499,7 @@ private struct AssistantRow: View {
         case .question(let p):
             QuestionCard(part: p.withThread(message.threadId))
         case .files(let ps):
-            FileStack(files: ps.map(EndResource.init))
+            FileStack(files: message.inlineResources(ps))
         }
     }
 

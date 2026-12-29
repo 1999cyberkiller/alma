@@ -237,7 +237,7 @@ private struct SimpleWorkCard: View {
         let edge = RoundedRectangle(cornerRadius: SimpleMetrics.card, style: .continuous)
         let facts = "\(work.sort.word) · \(SimpleTime.words(work.date))"
         if row {
-            FileCard(file: work.file.file, title: work.file.title, icon: work.sort.icon, detail: facts, loading: loading)
+            FileCard(file: work.file.file, title: work.file.cardTitle, icon: work.sort.icon, detail: facts, loading: loading)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 SimplePalette.pill
@@ -250,7 +250,7 @@ private struct SimpleWorkCard: View {
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .padding(8)
-                Text(verbatim: FileCard.name(work.file.name))
+                Text(verbatim: work.file.cardTitle)
                     .font(.allo(.callout, weight: .medium))
                     .foregroundStyle(SimplePalette.ink)
                     .lineLimit(1)
@@ -361,13 +361,11 @@ enum FirstPage {
         let body: String
         switch ext {
         case "csv", "tsv":
-            let comma: Character = ext == "csv" ? "," : "\t", quotes = CharacterSet(charactersIn: "\" ")
-            var rows = ""
-            for row in text.split(whereSeparator: \.isNewline).prefix(12) {
-                rows += "<tr>"
-                for cell in row.split(separator: comma, omittingEmptySubsequences: false) { rows += "<td>" + plain(cell.trimmingCharacters(in: quotes)) }
+            let table = DelimitedSheet(text, separator: ext == "csv" ? "," : "\t", maxRows: 12)
+            let rows = table.rows.map { row in
+                "<tr>" + row.map { "<td>" + plain($0) + "</td>" }.joined() + "</tr>"
             }
-            body = "<table>" + rows + "</table>"
+            body = "<table>" + rows.joined() + "</table>"
         case "txt":
             body = "<pre>" + plain(text)
         case _ where FileKind.isMarkdown(name):

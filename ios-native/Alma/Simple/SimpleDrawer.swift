@@ -126,7 +126,7 @@ struct SimpleDrawer: View {
                         ForEach(c.kept) { t in chat(t, pinned: true) }
                     }
                 }
-                header("Recents") { filterMenu(archived: c.archived) }
+                header("Recent chats") { filterMenu(archived: c.archived) }
                 if c.recent.isEmpty, app.threadsLoaded {
                     Text(search.isEmpty && filter == .all ? "No chats yet" : "No results")
                         .foregroundStyle(SimplePalette.secondary)
@@ -470,9 +470,9 @@ private extension View {
     func drawerSelection(_ selected: Bool) -> some View {
         background {
             if selected {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(SimplePalette.pill)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, SimpleMetrics.gutter)
                     .padding(.vertical, 2)
             }
         }
